@@ -227,13 +227,18 @@ func _prepare_loop_stream(stream: AudioStream) -> void:
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_begin = 0
 
-	var bytes_per_frame := 1
-	if wav.format == AudioStreamWAV.FORMAT_16_BITS:
-		bytes_per_frame = 2
-	if wav.stereo:
-		bytes_per_frame *= 2
-
-	var frames := wav.data.size() / maxi(bytes_per_frame, 1)
+	# 注意：导入的 WAV 可能被压缩（QOA/ADPCM），此时 data.size() 不是 PCM 帧数。
+	# 必须用 get_length() * mix_rate 计算真实播放帧，否则 loop_end 会偏小，
+	# 音乐播到中途就被重置。
+	var frames := int(round(wav.get_length() * float(wav.mix_rate)))
+	if frames <= 1:
+		# 极短/未加载的流，退回按字节估算（仅 PCM 有效）
+		var bytes_per_frame := 1
+		if wav.format == AudioStreamWAV.FORMAT_16_BITS:
+			bytes_per_frame = 2
+		if wav.stereo:
+			bytes_per_frame *= 2
+		frames = wav.data.size() / maxi(bytes_per_frame, 1)
 	if frames > 1:
 		wav.loop_end = frames
 
