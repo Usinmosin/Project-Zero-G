@@ -1,0 +1,685 @@
+extends CanvasLayer
+
+# 局内 Tab 面板：装备（武器 + 服装/护甲）和背包放在一起。
+# 武器槽只展示；背包里的武器双击可以装备。打开时暂停游戏。
+
+@onready var _list: ItemList = %BackpackList
+@onready var _capacity_label: Label = %CapacityLabel
+@onready var _weapon_slots_row: HBoxContainer = %WeaponSlots
+@onready var _gear_slots_row: HBoxContainer = %GearSlots
+@onready var _btn_unequip: Button = %Btn_Unequip
+@onready var _btn_close: Button = %Btn_Close
+@onready var _panel: PanelContainer = $Center/Panel
+
+const WEAPON_SLOT_SCENE := preload("res://scenes/ui/weapon_slot.tscn")
+const GEAR_SLOT_SCENE := preload("res://scenes/ui/gear_slot.tscn")
+const PICKUP_SCENE := preload("res://scenes/entities/pickup_item.tscn")
+
+var _player: Node = null
+var _wc: Node = null
+var _equipment: EquipmentComponent = null
+var _weapon_slots: Array = []
+var _gear_views: Dictionary = {}
+var _mod_panel: WeaponModPanel = null
+var _drag_catcher: ItemDragCatcher = null
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group("inventory_panel")
+	hide()
+	_btn_unequip.pressed.connect(_on_unequip_pressed)
+	_btn_close.pressed.connect(_close)
+	_list.item_clicked.connect(_on_list_item_clicked)
+
+
+func open() -> void:
+	_open()
+
+
+func close() -> void:
+	_close()
+
+
+func _open() -> void:
+	_player = get_tree().get_first_node_in_group("player")
+	_wc = get_tree().get_first_node_in_group("weapon_controller")
+	if _player == null or _wc == null:
+		return
+
+	_equipment = _player.get_node_or_null("EquipmentComponent") as EquipmentComponent
+	if _mod_panel == null:
+		_mod_panel = WeaponModPanel.new(_player, _wc)
+		add_child(_mod_panel)
+	show()
+	if _drag_catcher == null:
+		_drag_catcher = ItemDragCatcher.new()
+		add_child(_drag_catcher)
+		move_child(_drag_catcher, 1)
+		_drag_catcher.dropped.connect(_on_drag_catcher_dropped)
+	_drag_catcher.panel_rect = _panel.get_global_rect()
+	UiState.push(self)
+
+	_build_slots()
+	_refresh_all()
+
+	if not _player.inventory.inventory_changed.is_connected(_on_inventory_changed):
+		_player.inventory.inventory_changed.connect(_on_inventory_changed)
+	if not _wc.weapon_changed.is_connected(_on_weapon_changed):
+		_wc.weapon_changed.connect(_on_weapon_changed)
+	if _equipment != null and not _equipment.equipment_changed.is_connected(_refresh_equipment):
+		_equipment.equipment_changed.connect(_refresh_equipment)
+
+
+func _close() -> void:
+	if _mod_panel != null:
+		_mod_panel.close()
+	ItemUI.close_all()
+	hide()
+	UiState.remove(self)
+
+
+func _build_slots() -> void:
+	# 武器槽（3 个）
+	for child in _weapon_slots_row.get_children():
+		_weapon_slots_row.remove_child(child)
+		child.queue_free()
+	_weapon_slots.clear()
+	for i in range(3):
+		var slot = WEAPON_SLOT_SCENE.instantiate()
+		slot.slot_index = i
+		slot.accepts_long = i in [0, 1]
+		_weapon_slots_row.add_child(slot)
+		slot.context_requested.connect(_on_weapon_slot_context)
+		slot.drop_received.connect(_on_weapon_slot_dropped)
+		_weapon_slots.append(slot)
+
+	# 服装/护甲槽（按玩家装备栏布局生成）
+	for child in _gear_slots_row.get_children():
+		_gear_slots_row.remove_child(child)
+		child.queue_free()
+	_gear_views.clear()
+	if _equipment == null or _equipment.layout == null:
+		return
+	for slot_data in _equipment.get_slots():
+		var view = GEAR_SLOT_SCENE.instantiate()
+		_gear_slots_row.add_child(view)
+		view.setup(slot_data)
+		view.context_requested.connect(_on_gear_slot_context)
+		view.drop_received.connect(_on_gear_slot_dropped)
+		_gear_views[slot_data.id] = view
+
+
+func _refresh_all() -> void:
+	_refresh_equipment()
+	_refresh_list()
+
+
+func _refresh_equipment() -> void:
+	if _wc != null:
+		for i in range(_weapon_slots.size()):
+			var stack: ItemStack = null
+			if i < _wc._slots.size():
+				stack = _wc._slots[i]
+			_weapon_slots[i].set_stack(stack)
+
+	if _equipment != null:
+		for slot_id in _gear_views:
+			var view: GearSlotView = _gear_views[slot_id]
+			view.set_stack(_equipment.get_slot_stack(slot_id))
+
+
+func _refresh_list() -> void:
+	if _player == null or _player.inventory == null:
+		return
+	var inv: Inventory = _player.inventory
+	_list.clear()
+	for stack in inv.items:
+		if stack == null or stack.item == null:
+			continue
+		var line := stack.item.display_name
+		if stack.count > 1:
+			line += "  ×%d" % stack.count
+		if stack.item is WeaponData:
+			line += "  [双击装备]"
+		_list.add_item(line)
+
+	_capacity_label.text = "容积 %.1f / %.1f    负重 %.1f / %.1f" % [
+		inv.get_total_volume(),
+		inv.max_volume,
+		inv.get_total_weight(),
+		inv.max_weight,
+	]
+
+
+func _on_inventory_changed() -> void:
+	if visible:
+		_refresh_list()
+
+
+func _on_weapon_changed(_weapon_name: String) -> void:
+	if visible:
+		_refresh_equipment()
+
+
+func _on_unequip_pressed() -> void:
+	if _wc != null:
+		_wc.unequip_current_to_backpack()
+		_refresh_all()
+
+
+func _on_backpack_list_item_activated(index: int) -> void:
+	_equip_weapon_from_index(index)
+
+
+# ==================== 右键菜单 ====================
+func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index: int) -> void:
+	if mouse_button_index != MOUSE_BUTTON_RIGHT:
+		return
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or stack.item == null:
+		return
+
+	var actions: Array = []
+	if stack.item is WeaponData:
+		actions = ["equip", "unload", "reload", "view", "drop"]
+	elif stack.item is GearData:
+		actions = ["equip", "view", "drop"]
+	elif stack.item is ConsumableData:
+		actions = ["use", "view", "drop"]
+	else:
+		actions = ["view", "drop"]
+
+	ItemUI.open_context(stack, actions, _on_context_action.bind("backpack", index))
+
+
+func _on_weapon_slot_context(slot_index: int) -> void:
+	if _wc == null or slot_index < 0 or slot_index >= _wc._slots.size():
+		return
+	var stack: ItemStack = _wc._slots[slot_index]
+	if stack == null:
+		return
+	ItemUI.open_context(stack, ["unequip", "unload", "reload", "mod", "view", "drop"], _on_context_action.bind("weapon", slot_index))
+
+
+func _on_gear_slot_context(slot_id: String) -> void:
+	if _equipment == null:
+		return
+	var stack := _equipment.get_slot_stack(slot_id)
+	if stack == null:
+		return
+	ItemUI.open_context(stack, ["unequip", "view", "drop"], _on_context_action.bind("gear:" + slot_id, -1))
+
+
+func _on_context_action(action: String, _stack: ItemStack, source: String, index: int) -> void:
+	match action:
+		"equip":
+			if source == "backpack":
+				_equip_from_backpack_index(index)
+		"unequip":
+			if source == "weapon":
+				_wc.unequip_slot_to_backpack(index)
+				_refresh_all()
+			elif source.begins_with("gear:"):
+				_unequip_gear(source.substr(5))
+		"use":
+			if source == "backpack":
+				_use_consumable(index)
+		"unload":
+			if source == "backpack":
+				_unload_backpack_weapon(index)
+			elif source == "weapon":
+				_unload_weapon_slot(index)
+		"reload":
+			if source == "backpack":
+				_reload_backpack_weapon(index)
+			elif source == "weapon":
+				_reload_weapon_slot(index)
+		"mod":
+			if source == "weapon" and _mod_panel != null:
+				_mod_panel.open(index)
+		"drop":
+			_drop_item(source, index)
+
+
+# ==================== 弹匣：退出 / 装填 ====================
+func _weapon_ammo_id(wd: WeaponData) -> String:
+	return ContentRegistry.find_ammo_id_for_caliber(wd.caliber)
+
+
+func _ensure_weapon_state(stack: ItemStack) -> WeaponState:
+	var wd := stack.item as WeaponData
+	if stack.weapon_state == null:
+		stack.weapon_state = WeaponState.new()
+	if wd != null and stack.weapon_state.magazine_ammo > 0 and stack.weapon_state.loaded_ammo_id == "":
+		stack.weapon_state.loaded_ammo_id = _weapon_ammo_id(wd)
+	return stack.weapon_state
+
+
+func _unload_backpack_weapon(index: int) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	var ws := _ensure_weapon_state(stack)
+	if ws.magazine_ammo <= 0:
+		_status("%s 的弹匣是空的。" % wd.display_name)
+		return
+	var ammo_id := ws.loaded_ammo_id if ws.loaded_ammo_id != "" else _weapon_ammo_id(wd)
+	var ammo := ContentRegistry.get_item(ammo_id)
+	if ammo == null or ammo.item_type != ItemData.ItemType.AMMO:
+		_status("找不到 %s 对应的弹药。" % wd.display_name)
+		return
+	var count := ws.magazine_ammo
+	if not _player.inventory.can_add(ammo, count):
+		_status("背包空间不足，无法退出弹匣。")
+		return
+	_player.inventory.add(ammo, count)
+	ws.magazine_ammo = 0
+	ws.loaded_ammo_id = ""
+	_player.inventory.inventory_changed.emit()
+	if _wc != null and _wc._current_state == ws:
+		_wc.ammo_changed.emit(0, _wc.get_current_max_ammo())
+	_refresh_all()
+	_status("已从 %s 退出 %d 发。" % [wd.display_name, count])
+
+
+func _reload_backpack_weapon(index: int) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	var ws := _ensure_weapon_state(stack)
+	var capacity := AttachmentService.get_effective_mag_capacity(wd, ws)
+	var needed := capacity - ws.magazine_ammo
+	if needed <= 0:
+		_status("%s 弹匣已满。" % wd.display_name)
+		return
+	var ammo_id := _weapon_ammo_id(wd)
+	var consumed := _consume_inventory_ammo(ammo_id, needed)
+	if consumed <= 0:
+		_status("没有可用的 %s 弹药。" % wd.display_name)
+		return
+	ws.magazine_ammo += consumed
+	ws.loaded_ammo_id = ammo_id
+	_player.inventory.inventory_changed.emit()
+	if _wc != null and _wc._current_state == ws:
+		_wc.ammo_changed.emit(ws.magazine_ammo, capacity)
+	_refresh_all()
+	_status("已为 %s 装填 %d 发。" % [wd.display_name, consumed])
+
+
+func _unload_weapon_slot(slot_index: int) -> void:
+	if _wc == null or slot_index < 0 or slot_index >= _wc._slots.size():
+		return
+	var stack: ItemStack = _wc._slots[slot_index]
+	if stack == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	var ws := _ensure_weapon_state(stack)
+	if ws.magazine_ammo <= 0:
+		_status("%s 的弹匣是空的。" % wd.display_name)
+		return
+	var ammo_id := ws.loaded_ammo_id if ws.loaded_ammo_id != "" else _weapon_ammo_id(wd)
+	var ammo := ContentRegistry.get_item(ammo_id)
+	if ammo == null or ammo.item_type != ItemData.ItemType.AMMO:
+		_status("找不到 %s 对应的弹药。" % wd.display_name)
+		return
+	var count := ws.magazine_ammo
+	if _player == null or not _player.inventory.can_add(ammo, count):
+		_status("背包空间不足，无法退出弹匣。")
+		return
+	_player.inventory.add(ammo, count)
+	ws.magazine_ammo = 0
+	ws.loaded_ammo_id = ""
+	_player.inventory.inventory_changed.emit()
+	if _wc._current_state == ws:
+		_wc.ammo_changed.emit(0, _wc.get_current_max_ammo())
+	_refresh_all()
+	_status("已从 %s 退出 %d 发。" % [wd.display_name, count])
+
+
+func _reload_weapon_slot(slot_index: int) -> void:
+	if _wc == null or slot_index < 0 or slot_index >= _wc._slots.size():
+		return
+	var stack: ItemStack = _wc._slots[slot_index]
+	if stack == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	var ws := _ensure_weapon_state(stack)
+	var capacity := AttachmentService.get_effective_mag_capacity(wd, ws)
+	var needed := capacity - ws.magazine_ammo
+	if needed <= 0:
+		_status("%s 弹匣已满。" % wd.display_name)
+		return
+	var ammo_id := _weapon_ammo_id(wd)
+	var consumed := _consume_inventory_ammo(ammo_id, needed)
+	if consumed <= 0:
+		_status("没有可用的 %s 弹药。" % wd.display_name)
+		return
+	ws.magazine_ammo += consumed
+	ws.loaded_ammo_id = ammo_id
+	_player.inventory.inventory_changed.emit()
+	if _wc._current_state == ws:
+		_wc.ammo_changed.emit(ws.magazine_ammo, capacity)
+	_refresh_all()
+	_status("已为 %s 装填 %d 发。" % [wd.display_name, consumed])
+
+
+func _consume_inventory_ammo(ammo_id: String, amount: int) -> int:
+	if _player == null or ammo_id == "" or amount <= 0:
+		return 0
+	var remaining := amount
+	var i := 0
+	while i < _player.inventory.items.size() and remaining > 0:
+		var s: ItemStack = _player.inventory.items[i]
+		if s != null and s.item != null and s.item.id == ammo_id and s.count > 0:
+			var take := mini(remaining, s.count)
+			s.count -= take
+			remaining -= take
+			if s.count <= 0:
+				_player.inventory.items.remove_at(i)
+				continue
+		i += 1
+	return amount - remaining
+
+
+# 拖拽弹药到背包列表中的武器行
+func can_reload_backpack_at(index: int, data: Variant) -> bool:
+	if _player == null or typeof(data) != TYPE_DICTIONARY:
+		return false
+	if str(data.get("source", "")) != "backpack":
+		return false
+	if index < 0 or index >= _player.inventory.items.size():
+		return false
+	var weapon_stack: ItemStack = _player.inventory.items[index]
+	if weapon_stack == null or not (weapon_stack.item is WeaponData):
+		return false
+	var ammo_stack = data.get("stack")
+	if not (ammo_stack is ItemStack) or ammo_stack.item == null:
+		return false
+	if ammo_stack.item.item_type != ItemData.ItemType.AMMO:
+		return false
+	var wd := weapon_stack.item as WeaponData
+	if ammo_stack.item.caliber != wd.caliber:
+		return false
+	var ws := _ensure_weapon_state(weapon_stack)
+	return AttachmentService.get_effective_mag_capacity(wd, ws) > ws.magazine_ammo
+
+
+func reload_backpack_at(index: int, data: Dictionary) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var weapon_stack: ItemStack = _player.inventory.items[index]
+	var ammo_source := str(data.get("source", ""))
+	var ammo_index := int(data.get("index", -1))
+	var ammo_stack: ItemStack = data.get("stack")
+	if ammo_stack == null or ammo_source != "backpack":
+		return
+	if ammo_index < 0 or ammo_index >= _player.inventory.items.size():
+		return
+	if _player.inventory.items[ammo_index] != ammo_stack:
+		return
+	var wd := weapon_stack.item as WeaponData
+	var ws := _ensure_weapon_state(weapon_stack)
+	var capacity := AttachmentService.get_effective_mag_capacity(wd, ws)
+	var needed := capacity - ws.magazine_ammo
+	var take := mini(needed, ammo_stack.count)
+	if take <= 0:
+		return
+	ammo_stack.count -= take
+	if ammo_stack.count <= 0:
+		_player.inventory.items.remove_at(ammo_index)
+	ws.magazine_ammo += take
+	ws.loaded_ammo_id = _weapon_ammo_id(wd)
+	_player.inventory.inventory_changed.emit()
+	if _wc != null and _wc._current_state == ws:
+		_wc.ammo_changed.emit(ws.magazine_ammo, capacity)
+	_refresh_all()
+	_status("已为 %s 装填 %d 发。" % [wd.display_name, take])
+
+
+# ==================== 拖拽 ====================
+func make_backpack_drag_data(index: int) -> Dictionary:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return {}
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or stack.item == null:
+		return {}
+	return {"source": "backpack", "index": index, "stack": stack}
+
+
+func can_drop_on_backpack(data: Variant) -> bool:
+	if typeof(data) != TYPE_DICTIONARY:
+		return false
+	var source := str(data.get("source", ""))
+	return source.begins_with("slot") or source == "gear"
+
+
+func drop_on_backpack(data: Variant) -> void:
+	var source := str(data.get("source", ""))
+	if source.begins_with("slot"):
+		_wc.unequip_slot_to_backpack(int(source.substr(4)))
+		_refresh_all()
+	elif source == "gear":
+		_unequip_gear(str(data.get("slot_id", "")))
+
+
+func _on_weapon_slot_dropped(slot_index: int, data: Dictionary) -> void:
+	var source := str(data.get("source", ""))
+	var index := int(data.get("index", -1))
+	if source == "backpack":
+		_equip_weapon_at_slot(index, slot_index)
+	elif source.begins_with("slot"):
+		var from_slot := int(source.substr(4))
+		if from_slot != slot_index:
+			_swap_weapon_slots(from_slot, slot_index)
+
+
+func _on_gear_slot_dropped(slot_id: String, data: Dictionary) -> void:
+	if _equipment == null or _player == null:
+		return
+	if str(data.get("source", "")) != "backpack":
+		return
+	var index := int(data.get("index", -1))
+	if index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or stack.item == null:
+		return
+	if _equipment.layout == null:
+		return
+	var slot := _equipment.layout.find_slot(slot_id)
+	if slot == null or not slot.accepts(stack.item):
+		_status("这个物品不能放进该装备槽。")
+		return
+	_player.inventory.items.remove_at(index)
+	_player.inventory.inventory_changed.emit()
+	_equipment.equip(slot_id, stack)
+	_refresh_all()
+	_status("已装备 %s。" % stack.item.display_name)
+
+
+func _on_drag_catcher_dropped(data: Dictionary) -> void:
+	var source := str(data.get("source", ""))
+	var index := int(data.get("index", -1))
+	if source == "backpack":
+		_drop_item("backpack", index)
+	elif source.begins_with("slot"):
+		_drop_item("weapon", int(source.substr(4)))
+	elif source == "gear":
+		_drop_item("gear:" + str(data.get("slot_id", "")), -1)
+
+
+func _equip_weapon_at_slot(index: int, slot_index: int) -> void:
+	if _player == null or _wc == null:
+		return
+	if index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	if slot_index in [0, 1] and wd.weapon_class != WeaponData.WeaponClass.LONG:
+		_status("这个槽位只能放长枪。")
+		return
+	if slot_index == 2 and wd.weapon_class != WeaponData.WeaponClass.SHORT:
+		_status("这个槽位只能放短枪。")
+		return
+	if _wc._slots[slot_index] != null:
+		_status("目标武器槽已被占用。")
+		return
+	_ensure_weapon_state_full(stack)
+	_player.inventory.items.remove_at(index)
+	_player.inventory.inventory_changed.emit()
+	_wc._slots[slot_index] = stack
+	_wc._switch_to(slot_index)
+	_refresh_all()
+
+
+func _ensure_weapon_state_full(stack: ItemStack) -> void:
+	if stack == null or not (stack.item is WeaponData) or stack.weapon_state != null:
+		return
+	var wd := stack.item as WeaponData
+	stack.weapon_state = WeaponState.new()
+	stack.weapon_state.magazine_ammo = wd.max_ammo
+	stack.weapon_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(wd.caliber)
+	stack.weapon_state.current_durability = wd.max_durability
+
+
+func _swap_weapon_slots(from_slot: int, to_slot: int) -> void:
+	if _wc == null or from_slot == to_slot:
+		return
+	# 手里拿着的槽位不参与交换，避免 HUD/当前武器状态错位
+	if _wc._current_index == from_slot or _wc._current_index == to_slot:
+		return
+	var from_stack: ItemStack = _wc._slots[from_slot]
+	var to_stack: ItemStack = _wc._slots[to_slot]
+	if from_stack == null or not (from_stack.item is WeaponData):
+		return
+	if to_stack == null:
+		return
+	if to_slot in [0, 1] and (from_stack.item as WeaponData).weapon_class != WeaponData.WeaponClass.LONG:
+		return
+	if to_slot == 2 and (from_stack.item as WeaponData).weapon_class != WeaponData.WeaponClass.SHORT:
+		return
+	_wc._slots[from_slot] = to_stack
+	_wc._slots[to_slot] = from_stack
+	_refresh_all()
+
+
+func _equip_from_backpack_index(index: int) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or stack.item == null:
+		return
+	if stack.item is WeaponData:
+		_equip_weapon_from_index(index)
+	elif stack.item is GearData:
+		if _equipment == null:
+			return
+		var slot_id := _equipment.find_empty_slot_for(stack.item)
+		if slot_id == "":
+			_status("没有空装备槽。")
+			return
+		_player.inventory.items.remove_at(index)
+		_player.inventory.inventory_changed.emit()
+		_equipment.equip(slot_id, stack)
+		_refresh_all()
+		_status("已装备 %s。" % stack.item.display_name)
+
+
+func _equip_weapon_from_index(index: int) -> void:
+	if _player == null or _wc == null:
+		return
+	var inv: Inventory = _player.inventory
+	if index < 0 or index >= inv.items.size():
+		return
+	var stack: ItemStack = inv.items[index]
+	if not (stack.item is WeaponData):
+		return
+	if _wc.equip_from_backpack(stack):
+		inv.items.remove_at(index)
+		inv.inventory_changed.emit()
+		_refresh_all()
+
+
+func _unequip_gear(slot_id: String) -> void:
+	if _equipment == null:
+		return
+	var stack := _equipment.get_slot_stack(slot_id)
+	if stack == null:
+		return
+	if _player.inventory.add(stack.item, 1, stack.weapon_state) != 0:
+		_status("背包放不下，装备仍在身上。")
+		return
+	_equipment.unequip(slot_id)
+	_refresh_all()
+
+
+func _use_consumable(index: int) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or not (stack.item is ConsumableData):
+		return
+	var consumable := stack.item as ConsumableData
+	var health: HealthComponent = _player.get_node_or_null("HealthComponent") as HealthComponent
+	if health == null:
+		return
+	if health.current_health >= health.max_health:
+		_status("生命已满，不需要使用。")
+		return
+
+	health.heal(consumable.heal_amount)
+	stack.count -= 1
+	if stack.count <= 0:
+		_player.inventory.items.remove_at(index)
+	_player.inventory.inventory_changed.emit()
+	_refresh_all()
+	_status("使用 %s，恢复 %.0f 生命。" % [consumable.display_name, consumable.heal_amount])
+
+
+func _drop_item(source: String, index: int) -> void:
+	var stack: ItemStack = null
+	if source == "backpack":
+		if index < 0 or index >= _player.inventory.items.size():
+			return
+		stack = _player.inventory.items[index]
+		_player.inventory.items.remove_at(index)
+	elif source == "weapon":
+		stack = _wc.take_slot(index)
+	elif source.begins_with("gear:"):
+		if _equipment != null:
+			stack = _equipment.unequip(source.substr(5))
+
+	if stack == null or stack.item == null:
+		return
+	_player.inventory.inventory_changed.emit()
+	_spawn_dropped(stack)
+	_refresh_all()
+	_status("已丢弃 %s（灰盒占位）。" % stack.item.display_name)
+
+
+func _spawn_dropped(stack: ItemStack) -> void:
+	if _player == null:
+		return
+	var pickup = PICKUP_SCENE.instantiate()
+	get_tree().current_scene.add_child(pickup)
+
+	var forward: Vector3 = -_player.global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	pickup.global_position = _player.global_position + forward * 0.9 + Vector3.UP * 0.45
+	pickup.setup(stack)
+
+
+func _status(text: String) -> void:
+	_capacity_label.text = text

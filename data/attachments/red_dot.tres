@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "red_dot"
+display_name = "红点瞄具"
+description = "提升人机功效。"
+slot_id = "optic"
+ergonomics_delta = 12.0
+volume = 0.5
+weight = 0.3
+max_stack = 1
+base_value = 220
+item_type = 6

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3 uid="uid://n2qmr0ub4v8q"]
+
+[ext_resource type="Script" path="res://scripts/data/consumable_data.gd" id="1_s4x18"]
+
+[resource]
+script = ExtResource("1_s4x18")
+id = "medkit"
+display_name = "医疗包"
+description = "标准战地医疗包，处理枪伤和撕裂伤。"
+volume = 3.0
+weight = 1.0
+max_stack = 3
+base_value = 50
+item_type = 2
+heal_amount = 50.0
+use_time = 1.2
+use_text = "使用医疗包，恢复 50 生命。"

@@ -1,0 +1,89 @@
+[gd_scene format=3 uid="uid://b7p4moa2sfgr8"]
+
+[ext_resource type="Script" uid="uid://bmu6vv4vb4pjx" path="res://scripts/map/nav_region.gd" id="1_smh7c"]
+[ext_resource type="PackedScene" uid="uid://dyq4e0g6i71rp" path="res://scenes/entities/player.tscn" id="2_p4o1l"]
+[ext_resource type="PackedScene" path="res://scenes/ui/raid_ui.tscn" id="3_l2lx5"]
+[ext_resource type="Script" uid="uid://rpl3kethm3nb" path="res://scripts/raid/raid_session.gd" id="4_d31ot"]
+[ext_resource type="PackedScene" uid="uid://b8oeuour6us4s" path="res://scenes/entities/extraction_zone.tscn" id="5_646el"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tpl"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_tpl"]
+sky_material = SubResource("ProceduralSkyMaterial_tpl")
+
+[sub_resource type="Environment" id="Environment_tpl"]
+background_mode = 2
+sky = SubResource("Sky_tpl")
+glow_enabled = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(40, 0.2, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(40, 0.2, 40)
+
+[node name="MapTemplate" type="Node3D" unique_id=500963999]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=493790159]
+environment = SubResource("Environment_tpl")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2060546630]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Map" type="Node3D" parent="." unique_id=1497006500]
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="Map" unique_id=330476082]
+script = ExtResource("1_smh7c")
+
+[node name="Ground" type="StaticBody3D" parent="Map" unique_id=2135533010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Ground" unique_id=162580529]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Ground" unique_id=1107172095]
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Ground" type="StaticBody3D" parent="Map/Ground" unique_id=657167930]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.213974, -0.1, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Ground/Ground" unique_id=549838849]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Ground/Ground" unique_id=1670869866]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6626587, 0, 0)
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Player" parent="." unique_id=535582783 instance=ExtResource("2_p4o1l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.27283, 1, 0)
+
+[node name="Enemies" type="Node3D" parent="." unique_id=661138790 groups=["enemy_container"]]
+
+[node name="Spawn01" type="Marker3D" parent="Enemies" unique_id=1455349429 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
+
+[node name="Spawn02" type="Marker3D" parent="Enemies" unique_id=1055980363 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 6)
+
+[node name="Spawn03" type="Marker3D" parent="Enemies" unique_id=70979100 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 4)
+
+[node name="Spawn04" type="Marker3D" parent="Enemies" unique_id=22520411 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -8)
+
+[node name="Projectiles" type="Node3D" parent="." unique_id=386612994 groups=["projectiles"]]
+
+[node name="RaidUI" parent="." unique_id=1374870287 instance=ExtResource("3_l2lx5")]
+
+[node name="RaidSession" type="Node" parent="." unique_id=1001536476]
+script = ExtResource("4_d31ot")
+
+[node name="ExtractionZone" parent="." unique_id=1800975433 instance=ExtResource("5_646el")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.49703, 0, 0)

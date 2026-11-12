@@ -1,0 +1,135 @@
+extends Node
+class_name EquipmentComponent
+
+# ==================== 通用装备栏组件 ====================
+# 玩家和所有人形敌人共用。布局由 EquipmentLayoutData（静态数据）描述，
+# 槽位内容存成 {slot_id: ItemStack}。武器、服装、头盔、防弹衣、弹挂都用同一套逻辑。
+#
+# 玩家：只挂 gear 槽（武器仍由 WeaponController 管理），load_from_profile = true
+# 敌人：完整布局（含武器槽），由 EnemyData 在生成时填入装备
+
+signal equipment_changed()
+signal slot_changed(slot_id: String, stack: ItemStack)
+
+@export var layout: EquipmentLayoutData
+@export var load_from_profile: bool = false
+
+var slots: Dictionary = {}   # slot_id -> ItemStack（空槽为 null）
+
+
+func _ready() -> void:
+	add_to_group("equipment")
+	ensure_slots()
+	if load_from_profile and GameState.profile != null:
+		load_from_dict(GameState.profile.equipment)
+
+
+# 按布局补齐槽位（不覆盖已有内容）
+func ensure_slots() -> void:
+	if layout == null:
+		return
+	for slot in layout.slots:
+		if not slots.has(slot.id):
+			slots[slot.id] = null
+
+
+func get_slots() -> Array[EquipmentSlotData]:
+	if layout == null:
+		return []
+	return layout.get_slots_sorted()
+
+
+func get_slot_data(slot_id: String) -> EquipmentSlotData:
+	if layout == null:
+		return null
+	return layout.find_slot(slot_id)
+
+
+func get_slot_stack(slot_id: String) -> ItemStack:
+	var stack = slots.get(slot_id)
+	return stack as ItemStack
+
+
+func get_equipped_stacks() -> Array[ItemStack]:
+	var out: Array[ItemStack] = []
+	for slot in get_slots():
+		var stack: ItemStack = get_slot_stack(slot.id)
+		if stack != null:
+			out.append(stack)
+	return out
+
+
+func can_accept(slot_id: String, stack: ItemStack) -> bool:
+	var slot := get_slot_data(slot_id)
+	if slot == null or stack == null or stack.item == null:
+		return false
+	return slot.accepts(stack.item)
+
+
+# 装备一件物品，返回被替换下来的旧物品（没有则 null）
+func equip(slot_id: String, stack: ItemStack) -> ItemStack:
+	if not can_accept(slot_id, stack):
+		return null
+	var old_stack := get_slot_stack(slot_id)
+	slots[slot_id] = stack
+	_notify(slot_id)
+	return old_stack
+
+
+# 卸下槽位，返回原物品
+func unequip(slot_id: String) -> ItemStack:
+	var old_stack := get_slot_stack(slot_id)
+	if old_stack == null:
+		return null
+	slots[slot_id] = null
+	_notify(slot_id)
+	return old_stack
+
+
+# 找第一个能放下该物品的空槽
+func find_empty_slot_for(item: ItemData) -> String:
+	for slot in get_slots():
+		if get_slot_stack(slot.id) == null and slot.accepts(item):
+			return slot.id
+	return ""
+
+
+# 当前使用的武器（优先主武器，其次副武器）
+func get_weapon_stack() -> ItemStack:
+	for slot in get_slots():
+		if slot.kind == EquipmentSlotData.Kind.WEAPON_LONG or slot.kind == EquipmentSlotData.Kind.WEAPON_SIDEARM:
+			var stack := get_slot_stack(slot.id)
+			if stack != null:
+				return stack
+	return null
+
+
+func clear() -> void:
+	for slot in get_slots():
+		slots[slot.id] = null
+	_notify("")
+
+
+# 序列化用：只导出非空槽
+func to_dict() -> Dictionary:
+	var out := {}
+	for slot in get_slots():
+		var stack := get_slot_stack(slot.id)
+		if stack != null:
+			out[slot.id] = stack
+	return out
+
+
+func load_from_dict(data: Dictionary) -> void:
+	ensure_slots()
+	if typeof(data) != TYPE_DICTIONARY:
+		return
+	for slot_id in data:
+		if slots.has(slot_id):
+			slots[slot_id] = data[slot_id]
+	_notify("")
+
+
+func _notify(slot_id: String) -> void:
+	slot_changed.emit(slot_id, get_slot_stack(slot_id))
+	equipment_changed.emit()

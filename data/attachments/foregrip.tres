@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "foregrip"
+display_name = "前握把"
+description = "减少上抬，提升操控。"
+slot_id = "grip"
+ergonomics_delta = 8.0
+recoil_pitch_mult = 0.9
+volume = 0.7
+weight = 0.5
+max_stack = 1
+base_value = 180
+item_type = 6

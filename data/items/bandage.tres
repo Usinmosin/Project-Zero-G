@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/consumable_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "bandage"
+display_name = "绷带"
+description = "基础止血用品。"
+volume = 0.3
+weight = 0.05
+max_stack = 5
+base_value = 20
+item_type = 2
+heal_amount = 20.0
+use_time = 0.6
+use_text = "使用绷带，恢复 20 生命。"

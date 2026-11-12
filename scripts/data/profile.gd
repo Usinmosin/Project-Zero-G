@@ -1,0 +1,19 @@
+extends Resource
+class_name Profile
+
+# 玩家所有持久数据的唯一真相源。只存 item_id，反序列化时通过 ContentRegistry 查回 ItemData。
+# 由 GameState 持有，由 SaveSystem 序列化到 user://profile.json。
+
+const VERSION := 3
+
+@export var version: int = VERSION
+@export var stash: Array[ItemStack] = []
+@export var equipped_weapons: Array[ItemStack] = [null, null, null]
+@export var backpack: Array[ItemStack] = []
+@export var equipment: Dictionary = {}       # 槽位 id -> ItemStack（服装/头盔/防弹衣/弹挂）
+@export var skills: Dictionary = {}          # {"shooting": {"level": 1, "exp": 0}}
+@export var npc_affinity: Dictionary = {}    # {npc_id: int} 每个 NPC 单独好感度
+@export var unlocked_maps: Array[String] = []
+@export var currency: int = 0
+@export var death_drop_mode: int = 0          # 0=ALL, 1=EQUIPMENT_KEPT, 2=NONE
+@export var stats: Dictionary = {"raids": 0, "extractions": 0, "kills": 0}

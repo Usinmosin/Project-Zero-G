@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EconomyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/economy_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+sell_ratio = 0.7
+buy_ratio = 1.5
+min_price = 5
+extraction_base_reward = 50
+extraction_bonus_ratio = 0.1

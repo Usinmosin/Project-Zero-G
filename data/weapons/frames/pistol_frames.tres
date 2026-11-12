@@ -1,0 +1,220 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://dwl8k6we83utk"]
+
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol2.png" id="1_rdalm"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol3.png" id="2_gmnkx"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol4.png" id="3_huow0"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol5.png" id="4_8ovnf"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol1.png" id="5_skg61"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol7.png" id="6_thf3k"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol8.png" id="7_2oukq"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol9.png" id="8_5x6t4"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol10.png" id="9_34y3l"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol11.png" id="10_7cbsh"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol12.png" id="11_tglqs"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol13.png" id="12_3josf"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol14.png" id="13_1e1qa"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol15.png" id="14_iq6wy"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/pistol_1911/Pistol16.png" id="15_wvvru"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 0.5,
+"texture": ExtResource("1_rdalm")
+}, {
+"duration": 0.5,
+"texture": ExtResource("2_gmnkx")
+}, {
+"duration": 0.5,
+"texture": ExtResource("3_huow0")
+}, {
+"duration": 0.5,
+"texture": ExtResource("4_8ovnf")
+}],
+"loop": 0,
+"name": &"fire",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_skg61")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": ExtResource("6_thf3k")
+}, {
+"duration": 0.5,
+"texture": ExtResource("7_2oukq")
+}, {
+"duration": 0.5,
+"texture": ExtResource("8_5x6t4")
+}, {
+"duration": 0.5,
+"texture": ExtResource("9_34y3l")
+}, {
+"duration": 0.5,
+"texture": ExtResource("10_7cbsh")
+}, {
+"duration": 0.5,
+"texture": ExtResource("11_tglqs")
+}, {
+"duration": 0.5,
+"texture": ExtResource("12_3josf")
+}, {
+"duration": 0.5,
+"texture": ExtResource("13_1e1qa")
+}, {
+"duration": 0.5,
+"texture": ExtResource("14_iq6wy")
+}, {
+"duration": 0.5,
+"texture": ExtResource("15_wvvru")
+}],
+"loop": 0,
+"name": &"reload",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": ExtResource("6_thf3k")
+}, {
+"duration": 0.5,
+"texture": ExtResource("7_2oukq")
+}, {
+"duration": 0.5,
+"texture": ExtResource("8_5x6t4")
+}, {
+"duration": 0.5,
+"texture": ExtResource("9_34y3l")
+}, {
+"duration": 0.5,
+"texture": ExtResource("10_7cbsh")
+}, {
+"duration": 0.5,
+"texture": ExtResource("11_tglqs")
+}, {
+"duration": 0.5,
+"texture": ExtResource("12_3josf")
+}, {
+"duration": 0.5,
+"texture": ExtResource("13_1e1qa")
+}, {
+"duration": 0.5,
+"texture": ExtResource("14_iq6wy")
+}, {
+"duration": 0.5,
+"texture": ExtResource("15_wvvru")
+}],
+"loop": 0,
+"name": &"reload_empty",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": ExtResource("6_thf3k")
+}, {
+"duration": 0.5,
+"texture": ExtResource("7_2oukq")
+}, {
+"duration": 0.5,
+"texture": ExtResource("8_5x6t4")
+}, {
+"duration": 0.5,
+"texture": ExtResource("9_34y3l")
+}, {
+"duration": 0.5,
+"texture": ExtResource("10_7cbsh")
+}, {
+"duration": 0.5,
+"texture": ExtResource("11_tglqs")
+}, {
+"duration": 0.5,
+"texture": ExtResource("12_3josf")
+}, {
+"duration": 0.5,
+"texture": ExtResource("13_1e1qa")
+}, {
+"duration": 0.5,
+"texture": ExtResource("14_iq6wy")
+}, {
+"duration": 0.5,
+"texture": ExtResource("15_wvvru")
+}],
+"loop": 0,
+"name": &"reload_stage_1",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": ExtResource("6_thf3k")
+}, {
+"duration": 0.5,
+"texture": ExtResource("7_2oukq")
+}, {
+"duration": 0.5,
+"texture": ExtResource("8_5x6t4")
+}, {
+"duration": 0.5,
+"texture": ExtResource("9_34y3l")
+}, {
+"duration": 0.5,
+"texture": ExtResource("10_7cbsh")
+}, {
+"duration": 0.5,
+"texture": ExtResource("11_tglqs")
+}, {
+"duration": 0.5,
+"texture": ExtResource("12_3josf")
+}, {
+"duration": 0.5,
+"texture": ExtResource("13_1e1qa")
+}, {
+"duration": 0.5,
+"texture": ExtResource("14_iq6wy")
+}, {
+"duration": 0.5,
+"texture": ExtResource("15_wvvru")
+}],
+"loop": 0,
+"name": &"reload_stage_2",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": ExtResource("6_thf3k")
+}, {
+"duration": 0.5,
+"texture": ExtResource("7_2oukq")
+}, {
+"duration": 0.5,
+"texture": ExtResource("8_5x6t4")
+}, {
+"duration": 0.5,
+"texture": ExtResource("9_34y3l")
+}, {
+"duration": 0.5,
+"texture": ExtResource("10_7cbsh")
+}, {
+"duration": 0.5,
+"texture": ExtResource("11_tglqs")
+}, {
+"duration": 0.5,
+"texture": ExtResource("12_3josf")
+}, {
+"duration": 0.5,
+"texture": ExtResource("13_1e1qa")
+}, {
+"duration": 0.5,
+"texture": ExtResource("14_iq6wy")
+}, {
+"duration": 0.5,
+"texture": ExtResource("15_wvvru")
+}],
+"loop": 0,
+"name": &"reload_tactical",
+"speed": 5.0
+}]

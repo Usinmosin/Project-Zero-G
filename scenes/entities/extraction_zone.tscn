@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://b8oeuour6us4s"]
+
+[ext_resource type="Script" uid="uid://7vdfixy0k40g" path="res://scripts/entities/extraction_zone.gd" id="1_dykoa"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wxsdv"]
+size = Vector3(3, 3, 3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sh3f7"]
+transparency = 1
+albedo_color = Color(0.21568628, 0.7372549, 0.27450982, 0.627451)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wxsdv"]
+material = SubResource("StandardMaterial3D_sh3f7")
+size = Vector3(3, 3, 3)
+
+[node name="ExtractionZone" type="Area3D" unique_id=106246756]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3650162, 0)
+collision_layer = 16
+script = ExtResource("1_dykoa")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=645636494]
+shape = SubResource("BoxShape3D_wxsdv")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=204867045]
+mesh = SubResource("BoxMesh_wxsdv")

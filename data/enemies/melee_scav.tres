@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/equipment/humanoid_layout.tres" id="2_layout"]
+[ext_resource type="Resource" path="res://data/items/helmet_scav.tres" id="3_helmet"]
+[ext_resource type="Resource" path="res://data/items/rig_small.tres" id="4_rig"]
+[ext_resource type="Resource" path="res://data/loot/loot_scav_common.tres" id="5_loot"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "melee_scav"
+display_name = "拾荒者"
+max_health = 35.0
+move_speed = 2.3
+tint_color = Color(0.62, 0.18, 0.72, 1)
+behavior = 0
+sight_range = 30.0
+sight_angle_deg = 120.0
+hearing_range = 22.0
+search_duration = 5.0
+patrol_wait = 2.0
+attack_range = 1.7
+attack_interval = 1.1
+attack_damage = 10.0
+equipment_layout = ExtResource("2_layout")
+helmet_item = ExtResource("3_helmet")
+rig_item = ExtResource("4_rig")
+loot_table = ExtResource("5_loot")
+ammo_drop_count = 0

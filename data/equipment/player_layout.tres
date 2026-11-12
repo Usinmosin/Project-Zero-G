@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EquipmentLayoutData" format=3 uid="uid://h12fb16awdrh"]
+
+[ext_resource type="Script" uid="uid://dc8g6cl7drlnk" path="res://scripts/data/equipment_layout_data.gd" id="1_layout"]
+[ext_resource type="Script" uid="uid://b5luyye4p4xmo" path="res://scripts/data/equipment_slot_data.gd" id="2_slot"]
+
+[sub_resource type="Resource" id="Resource_armor"]
+script = ExtResource("2_slot")
+id = "armor"
+display_name = "防弹衣"
+gear_slot = "armor"
+
+[sub_resource type="Resource" id="Resource_helmet"]
+script = ExtResource("2_slot")
+id = "helmet"
+display_name = "头盔"
+gear_slot = "helmet"
+order = 1
+
+[sub_resource type="Resource" id="Resource_rig"]
+script = ExtResource("2_slot")
+id = "rig"
+display_name = "弹挂"
+gear_slot = "rig"
+order = 2
+
+[resource]
+script = ExtResource("1_layout")
+id = "player_gear"
+display_name = "玩家装备栏"
+slots = Array[ExtResource("2_slot")]([SubResource("Resource_armor"), SubResource("Resource_helmet"), SubResource("Resource_rig")])

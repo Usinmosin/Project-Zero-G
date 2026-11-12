@@ -1,0 +1,707 @@
+extends Node3D
+
+# ==================== 信号 ====================
+signal ammo_changed(current: int, maximum: int)
+signal weapon_changed(weapon_name: String)
+
+# ==================== 配置 ====================
+# 武器槽位：0 长枪，1 长枪，2 短枪
+# 每个槽位放的是一个 ItemStack（包含武器数据和弹匣状态），如果为空则是 null
+var _slots: Array[ItemStack] = [null, null, null]
+
+# 当前手里拿着第几个槽位的武器
+var _current_index: int = -1
+var _current_data: WeaponData = null
+var _current_state: WeaponState = null
+
+# 状态机
+enum State { IDLE, RELOADING }
+var _state: State = State.IDLE
+var _fire_cooldown: float = 0.0
+var _reload_timer: float = 0.0
+var _reload_is_two_stage: bool = false
+
+# ==================== 节点引用 ====================
+@onready var _camera: Camera3D = $"../Head/Camera3D"
+@onready var _muzzle: Marker3D = $"../Head/Camera3D/MuzzlePoint"
+@onready var _shoot_player: AudioStreamPlayer = $ShootPlayer
+@onready var _shell_drop_player: AudioStreamPlayer = $ShellDropPlayer
+@onready var _reload_player: AudioStreamPlayer = $ReloadPlayer
+@onready var _bolt_player: AudioStreamPlayer = $BoltPlayer
+
+var _weapon_view: Node = null
+var _projectiles: Node3D = null
+var _recoil: Node = null
+
+@export var shell_drop_delay: float = 0.45
+@export var shell_drop_delay_variance: float = 0.15
+
+# 移动射击补偿（默认关闭）：
+#   0.0 = 子弹只按开火瞬间的准星方向 + 重力飞行，不继承玩家移动速度（推荐/默认）
+#   1.0 = 把玩家水平速度叠加到子弹上，横移时会带横向惯性（仅特殊手感需求时开启）
+@export_range(0.0, 1.0, 0.05) var inherit_player_velocity: float = 0.0
+
+
+func _ready() -> void:
+	_weapon_view = get_tree().get_first_node_in_group("weapon_view")
+	_projectiles = get_tree().get_first_node_in_group("projectiles")
+	_recoil = get_node_or_null("../RecoilComponent")
+
+	if _weapon_view == null:
+		push_warning("WeaponController: 没找到 weapon_view 组节点")
+	if _projectiles == null:
+		push_warning("WeaponController: 没找到 projectiles 组节点")
+	if _recoil == null:
+		push_warning("WeaponController: 没找到 RecoilComponent，后坐力不会生效")
+		
+	# 从存档中读取玩家的武器配置
+	if GameState.profile != null:
+		# 克隆存档里的槽位（避免直接修改存档数据，只有撤离成功才该改存档）
+		for i in range(3):
+			var src_stack: ItemStack = GameState.profile.equipped_weapons[i]
+			if src_stack != null:
+				var new_stack := ItemStack.new()
+				new_stack.item = src_stack.item
+				new_stack.count = 1
+				# 【修复】weapon_state 为空时给个空弹匣，防止空指针
+				new_stack.weapon_state = src_stack.weapon_state.copy() if src_stack.weapon_state != null else WeaponState.new()
+				_slots[i] = new_stack
+	# 如果存档里没配武器（新手状态），给把保底的枪测试用。
+	# 【P8】只有“直接 F6 运行地图、没有走基地出击流程（没有快照）”时才发测试武器，
+	# 正式出击时武器完全由基地的装备槽决定，避免凭空多出一把枪。
+	var has_weapon := false
+	for s in _slots:
+		if s != null: has_weapon = true
+
+	if not has_weapon and not GameState.has_snapshot():
+		print("[武器] 直接运行地图且未装备武器，发放测试手枪")
+		var p_weapon: WeaponData = load("res://data/weapons/pistol.tres")
+		if p_weapon:
+			var p_stack := ItemStack.new()
+			p_stack.item = p_weapon
+			p_stack.weapon_state = WeaponState.new()
+			p_stack.weapon_state.magazine_ammo = p_weapon.max_ammo
+			p_stack.weapon_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(p_weapon.caliber)
+			_slots[2] = p_stack # 发把手枪在3号槽位
+			
+	# 延迟一帧切换武器
+	call_deferred("_switch_to", 0)
+	call_deferred("_switch_to", 2) # 因为0可能为空，尝试切到2
+func _process(delta: float) -> void:
+	if _fire_cooldown > 0.0:
+		_fire_cooldown -= delta
+
+	# 换弹计时；两段式换弹允许切枪，阶段存在 WeaponState 里
+	if _state == State.RELOADING:
+		_advance_reload(delta)
+
+	# 武器切换输入：现在支持 1、2、3（换弹中也允许切，两段式会保留阶段）
+	if Input.is_action_just_pressed("weapon_1"):
+		_switch_to(0)
+		return
+	if Input.is_action_just_pressed("weapon_2"):
+		_switch_to(1)
+		return
+	if Input.is_action_just_pressed("weapon_3"):
+		_switch_to(2) # 注意：需要在项目的输入映射里加上 weapon_3 (按键3)
+		return
+
+	if Input.is_action_just_pressed("reload"):
+		_try_reload()
+		return
+
+	# 换弹中不允许开火
+	if _state == State.RELOADING:
+		return
+
+	# 只有鼠标捕获状态下才能开火
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	if _current_data == null:
+		return
+
+	# 连发/单发处理
+	if _current_data.auto_fire:
+		if Input.is_action_pressed("fire"):
+			_try_fire()
+	else:
+		if Input.is_action_just_pressed("fire"):
+			_try_fire()
+
+
+# ==================== 切换武器 ====================
+
+func _switch_to(index: int) -> void:
+	# 边界检查
+	if index < 0 or index >= _slots.size():
+		return
+	# 如果按的是当前拿的枪，就不切了
+	if index == _current_index:
+		return
+		
+	# 如果按的槽位是空的，也不切
+	var target_stack: ItemStack = _slots[index]
+	if target_stack == null:
+		return
+		
+	# 检查槽位类型是否匹配（0和1只放长枪，2只放短枪）
+	var target_data := target_stack.item as WeaponData
+	if target_data == null:
+		return
+		
+	if index in [0, 1] and target_data.weapon_class != WeaponData.WeaponClass.LONG:
+		print("槽位 ", index, " 只能放长枪！")
+		return
+	if index == 2 and target_data.weapon_class != WeaponData.WeaponClass.SHORT:
+		print("槽位 2 只能放短枪！")
+		return
+
+	# 两段式换弹：切走前保存当前段剩余时间
+	_stash_reload_stage()
+
+	# 重置状态
+	_state = State.IDLE
+	_reload_timer = 0.0
+	_reload_is_two_stage = false
+	_fire_cooldown = 0.0
+
+	_current_index = index
+	_current_data = target_data
+	_current_state = target_stack.weapon_state
+
+	# 【新增】如果弹匣里有子弹，但没记录子弹 ID（开局初始化），自动按口径推断
+	if _current_state.magazine_ammo > 0 and _current_state.loaded_ammo_id == "":
+		_current_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
+
+	# 通知 HUD 更新名字和弹药（现在的弹药数从 weapon_state 里读）
+	weapon_changed.emit(_current_data.display_name)
+	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
+
+	# 通知视觉层更换动画
+	if _weapon_view != null:
+		_weapon_view.set_weapon_frames(_current_data.sprite_frames, _current_data.tint_color)
+		_weapon_view.set_handling(AttachmentService.get_effective_ergonomics(_current_data, _current_state))
+		_refresh_attachment_overlay()
+		_weapon_view.play_idle()
+
+	# 切回来时继续未完成的两段式换弹
+	if _current_state.reload_stage > 0 and _current_data.two_stage_reload:
+		_resume_two_stage_reload()
+	else:
+		_current_state.reload_stage = 0
+		_current_state.reload_stage_remaining = 0.0
+
+
+func get_current_ammo() -> int:
+	return _current_state.magazine_ammo if _current_state else 0
+
+func get_current_max_ammo() -> int:
+	return AttachmentService.get_effective_mag_capacity(_current_data, _current_state) if _current_data else 0
+
+
+func get_current_weapon() -> WeaponData:
+	return _current_data
+
+
+func get_current_weapon_state() -> WeaponState:
+	return _current_state
+
+
+# 当前武器口径的备弹总数（不含弹匣内）
+func get_current_reserve_ammo() -> int:
+	if _current_data == null or _current_data.caliber == "":
+		return 0
+	var ammo_id := ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
+	if ammo_id == "":
+		return 0
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null or player.inventory == null:
+		return 0
+	var total := 0
+	for stack in player.inventory.items:
+		if stack != null and stack.item != null and stack.item.id == ammo_id:
+			total += stack.count
+	return total
+
+
+# ==================== 开火 ====================
+
+func _try_fire() -> void:
+	if _fire_cooldown > 0.0:
+		return
+	# 如果没子弹了，自动尝试换弹
+	if _current_state.magazine_ammo <= 0:
+		_try_reload()
+		return
+		
+		
+	# --- 耐久度消耗占位 ---
+	# 目前关闭，以后把注释删掉即可
+	# _current_state.current_durability -= _current_data.durability_loss_per_shot
+	# if _current_state.current_durability <= 0:
+	# 	print("武器损坏！")
+	# 	return
+	
+	
+	_fire_cooldown = AttachmentService.get_effective_fire_rate(_current_data, _current_state)
+	_current_state.magazine_ammo -= 1 # 扣子弹
+	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
+
+	if _current_data.shoot_sound != null and _shoot_player != null:
+		_shoot_player.stream = _current_data.shoot_sound
+		_shoot_player.play()
+	# 【新增】开火加经验（因为射速快，每次只加 0.5，打一整个弹匣升一级）
+	EventBus.skill_exp_gained.emit("shooting", 0.5)
+	_award_weapon_tag_exp()
+	_schedule_shell_drop()
+	_schedule_bolt_action()
+
+	if _weapon_view != null:
+		_weapon_view.play_fire()
+
+	_spawn_projectile()
+
+	# 后坐力在子弹生成之后应用：本发子弹按开火瞬间的准星飞，下一发才吃后坐
+	_apply_recoil()
+
+	# 枪声会吸引敌人（听觉范围由敌人的 hearing_range 再限制一次）
+	var owner_node := get_parent() as Node3D
+	if owner_node != null:
+		EventBus.noise_emitted.emit(owner_node.global_position, 35.0, "gunshot")
+
+
+# 后坐力：相机（RecoilComponent）与 2D 武器视觉（WeaponView）分开处理
+func _apply_recoil() -> void:
+	if _current_data == null:
+		return
+	if _recoil != null and _recoil.has_method("apply_recoil_stats"):
+		var r := AttachmentService.get_effective_recoil(_current_data, _current_state)
+		var ergo := AttachmentService.get_effective_ergonomics(_current_data, _current_state)
+		_recoil.apply_recoil_stats(r.pitch, r.yaw, _current_data.recoil_max_pitch, r.recovery, ergo)
+	if _weapon_view != null and _weapon_view.has_method("kick_recoil"):
+		_weapon_view.kick_recoil(_current_data.recoil_view_kick)
+
+
+func _schedule_shell_drop() -> void:
+	if _shell_drop_player == null or _shell_drop_player.stream == null:
+		return
+	var delay := shell_drop_delay + randf_range(-shell_drop_delay_variance, shell_drop_delay_variance)
+	get_tree().create_timer(delay).timeout.connect(
+		func():
+			if is_instance_valid(_shell_drop_player):
+				_shell_drop_player.play()
+	)
+
+
+func _award_weapon_tag_exp() -> void:
+	if _current_data == null:
+		return
+	var player := get_parent()
+	if player == null:
+		return
+	var skill_system = player.get_node_or_null("SkillSystem")
+	if skill_system == null or not skill_system.has_method("add_weapon_tag_exp"):
+		return
+	for tag in AttachmentService.get_effective_tags(_current_data, _current_state):
+		skill_system.add_weapon_tag_exp(
+			tag,
+			_current_data.skill_exp_per_shot,
+			AttachmentService.get_tag_exp_multiplier(_current_data, _current_state, tag)
+		)
+
+
+# 配件安装/卸载后由改装面板调用：刷新手感、美术覆盖层和 HUD 弹匣
+func on_attachments_changed() -> void:
+	if _current_data == null or _current_state == null:
+		return
+	if _weapon_view != null and _weapon_view.has_method("set_handling"):
+		_weapon_view.set_handling(AttachmentService.get_effective_ergonomics(_current_data, _current_state))
+	_refresh_attachment_overlay()
+	ammo_changed.emit(
+		_current_state.magazine_ammo,
+		AttachmentService.get_effective_mag_capacity(_current_data, _current_state)
+	)
+
+
+func _refresh_attachment_overlay() -> void:
+	if _weapon_view == null or not _weapon_view.has_method("set_attachment_overlay"):
+		return
+	var overlay: Texture2D = null
+	for att in AttachmentService.get_installed(_current_state):
+		if att.weapon_overlay != null:
+			overlay = att.weapon_overlay
+			break
+	_weapon_view.set_attachment_overlay(overlay)
+
+
+func _play_reload_sound() -> void:
+	if _reload_player == null or _current_data == null or _current_data.reload_sound == null:
+		return
+	_reload_player.stream = _current_data.reload_sound
+	_reload_player.play()
+
+
+# 栓动武器：开火后短暂延迟再拉栓
+func _schedule_bolt_action() -> void:
+	if _current_data == null or not _current_data.bolt_action or _current_data.bolt_sound == null:
+		return
+	var sound := _current_data.bolt_sound
+	get_tree().create_timer(0.28).timeout.connect(
+		func():
+			if is_instance_valid(_bolt_player) and sound != null:
+				_bolt_player.stream = sound
+				_bolt_player.play()
+	)
+
+
+
+func _spawn_projectile() -> void:
+	if _current_data == null or _current_data.projectile_scene == null:
+		return
+		
+	# 检查容器是否有效
+	if not is_instance_valid(_projectiles):
+		_projectiles = get_tree().get_first_node_in_group("projectiles")
+		if _projectiles == null:
+			return
+
+	# 获取准星射出的基准方向
+	var base_dir := -_camera.global_transform.basis.z
+
+	# 移动射击补偿：把玩家的水平速度叠进子弹，屏幕上就不会出现“子弹被甩在准星后面”的横向拖影
+	var shooter_velocity := Vector3.ZERO
+	var body := get_parent()
+	if body is CharacterBody3D and inherit_player_velocity > 0.0:
+		shooter_velocity = (body as CharacterBody3D).velocity * inherit_player_velocity
+		shooter_velocity.y = 0.0
+
+	# 从玩家背包中提取当前装填的子弹数据（找不到用默认值）
+	var stats := GunfireService.resolve_ammo(_current_state.loaded_ammo_id)
+
+	# 循环生成弹丸（普通枪 1 发，霰弹枪多颗）
+	for i in range(_current_data.pellets_per_shot):
+		var dir := GunfireService.apply_spread(base_dir, _current_data.spread_angle)
+		GunfireService.spawn_projectile(
+			_projectiles,
+			_current_data.projectile_scene,
+			_camera.global_position,
+			dir,
+			stats,
+			shooter_velocity,
+		)
+
+
+
+
+
+
+# ==================== 换弹 ====================
+# 尝试换弹
+func _try_reload() -> void:
+	if _state == State.RELOADING:
+		return
+	if _current_data == null:
+		return
+	var capacity := AttachmentService.get_effective_mag_capacity(_current_data, _current_state)
+	if _current_state.magazine_ammo >= capacity:
+		return
+		
+	# 计算需要几发子弹
+	var needed := capacity - _current_state.magazine_ammo
+	
+	# 检查玩家背包里有没有对应的弹药
+	var player := get_parent()
+	if not player.inventory:
+		return
+		
+	# 根据口径推断弹药 id（数据驱动，不再硬编码）
+	var ammo_id: String = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
+
+	if ammo_id == "":
+		print("未知口径，无法换弹")
+		return
+		
+	# 统计背包里有多少发
+	var available_ammo := 0
+	for stack in player.inventory.items:
+		if stack.item.id == ammo_id:
+			available_ammo += stack.count
+			
+	if available_ammo <= 0:
+		print("没子弹了！")
+		return
+		
+	# 记录这次能填多少
+	var reload_amount: int = mini(needed, available_ammo)
+	var was_empty := _current_state.magazine_ammo <= 0
+	
+	# 扣子弹
+	if player.inventory.remove_item(ammo_id, reload_amount):
+		# 弹匣先补上；换弹动画/阶段只是表现与状态
+		_current_state.magazine_ammo += reload_amount
+		_current_state.loaded_ammo_id = ammo_id
+		
+		if _current_data.two_stage_reload:
+			_start_two_stage_reload()
+		else:
+			_state = State.RELOADING
+			_reload_is_two_stage = false
+			_reload_timer = _current_data.reload_time
+			_current_state.reload_stage = 0
+			_current_state.reload_stage_remaining = 0.0
+			var anim := &"reload_empty" if was_empty else &"reload_tactical"
+			if _weapon_view != null:
+				_weapon_view.play_reload(_current_data.reload_time, anim)
+			_play_reload_sound()
+	else:
+		print("扣除子弹失败！")
+
+
+func _stage_one_time() -> float:
+	var total := maxf(_current_data.reload_time, 0.1)
+	return maxf(0.05, total * clampf(_current_data.reload_stage_split, 0.1, 0.9))
+
+
+func _stage_two_time() -> float:
+	var total := maxf(_current_data.reload_time, 0.1)
+	return maxf(0.05, total - _stage_one_time())
+
+
+func _start_two_stage_reload() -> void:
+	_state = State.RELOADING
+	_reload_is_two_stage = true
+	_current_state.reload_stage = 1
+	var t := _stage_one_time()
+	_current_state.reload_stage_remaining = t
+	_reload_timer = t
+	if _weapon_view != null:
+		_weapon_view.play_reload(t, &"reload_stage_1")
+	_play_reload_sound()
+
+
+func _start_reload_stage_two() -> void:
+	if _current_data == null or _current_state == null:
+		return
+	_state = State.RELOADING
+	_reload_is_two_stage = true
+	_current_state.reload_stage = 2
+	var t := _stage_two_time()
+	_current_state.reload_stage_remaining = t
+	_reload_timer = t
+	if _weapon_view != null:
+		_weapon_view.play_reload(t, &"reload_stage_2")
+
+
+func _resume_two_stage_reload() -> void:
+	if _current_state == null or _current_state.reload_stage <= 0:
+		return
+	_state = State.RELOADING
+	_reload_is_two_stage = true
+	var stage := _current_state.reload_stage
+	var remaining := _current_state.reload_stage_remaining
+	if remaining <= 0.0:
+		remaining = _stage_one_time() if stage == 1 else _stage_two_time()
+	_reload_timer = remaining
+	var anim := &"reload_stage_1" if stage == 1 else &"reload_stage_2"
+	if _weapon_view != null:
+		_weapon_view.play_reload(remaining, anim)
+
+
+func _stash_reload_stage() -> void:
+	if _state == State.RELOADING and _reload_is_two_stage and _current_state != null:
+		_current_state.reload_stage_remaining = maxf(_reload_timer, 0.0)
+
+
+func _advance_reload(delta: float) -> void:
+	if _state != State.RELOADING:
+		return
+	_reload_timer -= delta
+	if _current_state != null and _reload_is_two_stage:
+		_current_state.reload_stage_remaining = maxf(_reload_timer, 0.0)
+	if _reload_timer > 0.0:
+		return
+	if _reload_is_two_stage and _current_state != null and _current_state.reload_stage == 1:
+		_start_reload_stage_two()
+	else:
+		_finish_reload()
+
+
+# 换弹完成
+func _finish_reload() -> void:
+	_state = State.IDLE
+	_reload_is_two_stage = false
+	if _current_state != null:
+		_current_state.reload_stage = 0
+		_current_state.reload_stage_remaining = 0.0
+	# 上面的 _try_reload 已经把子弹加过了，这里只需要更新 UI
+	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
+	
+	# 【新增】换弹完成加经验
+	EventBus.skill_exp_gained.emit("reloading", 5.0)
+# ==================== 交互：丢弃 ====================
+
+func drop_current_weapon() -> void:
+	if _current_index == -1 or _current_data == null:
+		return # 手里没枪，丢个空气
+		
+	# 1. 获取当前的物品堆
+	var stack_to_drop: ItemStack = _slots[_current_index]
+	if stack_to_drop == null:
+		return
+		
+	# 2. 在玩家前方生成掉落物
+	var pickup_scene := load("res://scenes/entities/pickup_item.tscn")
+	if pickup_scene == null:
+		push_error("找不到 pickup_item.tscn")
+		return
+		
+	var drop_node := pickup_scene.instantiate() as PickupItem
+	get_tree().current_scene.add_child(drop_node)
+	
+	# 位置在玩家前方 1 米
+	drop_node.global_position = get_parent().global_position + -_camera.global_transform.basis.z * 1.0 + Vector3.UP * 1.0
+	drop_node.setup(stack_to_drop)
+	
+	# 3. 清空槽位
+	_slots[_current_index] = null
+	
+	# 4. 更新视觉和UI
+	_weapon_view.set_weapon_frames(null, Color.WHITE) # 清空武器视图
+	_current_data = null
+	_current_state = null
+	_current_index = -1
+	ammo_changed.emit(0, 0)
+	weapon_changed.emit("空手")
+	
+	# 自动切到下一个有枪的槽位（如果还有的话）
+	for i in range(3):
+		if _slots[i] != null:
+			_switch_to(i)
+			break
+
+# ==================== 交互：拾取武器 ====================
+
+# 外部（Player）尝试把捡到的武器塞给我们
+func try_pickup_weapon(stack: ItemStack) -> bool:
+	if not (stack.item is WeaponData):
+		return false
+		
+	var w_data := stack.item as WeaponData
+	
+	# 根据长枪还是短枪，寻找空闲槽位
+	var target_slot := -1
+	if w_data.weapon_class == WeaponData.WeaponClass.LONG:
+		if _slots[0] == null: target_slot = 0
+		elif _slots[1] == null: target_slot = 1
+	else:
+		if _slots[2] == null: target_slot = 2
+		
+	if target_slot == -1:
+		print("槽位已满，无法拾取该武器！")
+		return false
+		
+	# 放入槽位
+	_slots[target_slot] = stack
+	print("成功拾取武器：", w_data.display_name)
+	
+	# 如果当前是空手，捡起来直接自动拿在手里
+	if _current_index == -1:
+		_switch_to(target_slot)
+		
+	return true
+# ==================== 装备与卸下 ====================
+
+# 从背包中装备一把武器
+func equip_from_backpack(stack: ItemStack) -> bool:
+	if not (stack.item is WeaponData):
+		return false
+		
+	var w_data := stack.item as WeaponData
+	if stack.weapon_state == null:
+		stack.weapon_state = WeaponState.new()
+		stack.weapon_state.magazine_ammo = w_data.max_ammo
+		stack.weapon_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(w_data.caliber)
+		stack.weapon_state.current_durability = w_data.max_durability
+	var target_slot := -1
+	
+	# 寻找对应类型的空槽位
+	if w_data.weapon_class == WeaponData.WeaponClass.LONG:
+		if _slots[0] == null: target_slot = 0
+		elif _slots[1] == null: target_slot = 1
+	else:
+		if _slots[2] == null: target_slot = 2
+		
+	# 如果槽位满了，把原来槽位的武器卸下放回背包
+	if target_slot == -1:
+		if w_data.weapon_class == WeaponData.WeaponClass.LONG:
+			target_slot = _current_index if _current_index in [0, 1] else 0
+		else:
+			target_slot = 2
+			
+		var old_stack: ItemStack = _slots[target_slot]
+		if old_stack != null:
+			var player := get_parent()
+			if player.inventory.add(old_stack.item, 1, old_stack.weapon_state) != 0:
+				print("背包满了，无法替换武器！")
+				return false # 背包满了，无法替换
+				
+	# 把新武器放进槽位
+	_slots[target_slot] = stack
+	print("装备武器到槽位: ", target_slot)
+	
+	# 如果当前手里是空手，就直接拿在手里
+	if _current_index == -1:
+		_switch_to(target_slot)
+	elif _current_index == target_slot:
+		# 如果正好替换的是手里的武器，刷新当前状态
+		_switch_to(-1) # 强制重置
+		_switch_to(target_slot)
+		
+	return true
+
+# 把当前手里的武器卸下到背包
+func unequip_current_to_backpack() -> bool:
+	return unequip_slot_to_backpack(_current_index)
+
+
+# 卸下指定槽位到背包（右键菜单/UI 用）
+func unequip_slot_to_backpack(index: int) -> bool:
+	if index < 0 or index >= _slots.size() or _slots[index] == null:
+		return false
+
+	var stack: ItemStack = _slots[index]
+	var player := get_parent()
+	if player.inventory.add(stack.item, 1, stack.weapon_state) != 0:
+		print("背包满了，无法卸下！")
+		return false
+
+	take_slot(index)
+	return true
+
+
+# 直接从槽位取走（丢弃/转移用，不经过背包）
+func take_slot(index: int) -> ItemStack:
+	if index < 0 or index >= _slots.size():
+		return null
+	var stack: ItemStack = _slots[index]
+	if stack == null:
+		return null
+
+	_slots[index] = null
+	if _current_index == index:
+		_current_data = null
+		_current_state = null
+		_current_index = -1
+		_weapon_view.set_weapon_frames(null, Color.WHITE)
+		ammo_changed.emit(0, 0)
+		weapon_changed.emit("空手")
+
+		# 尝试切到下一把枪
+		for i in range(3):
+			if _slots[i] != null:
+				_switch_to(i)
+				break
+	else:
+		weapon_changed.emit(_current_data.display_name if _current_data != null else "空手")
+
+	return stack

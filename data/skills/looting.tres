@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://deio876rvn8lb"]
+
+[ext_resource type="Script" uid="uid://bwgil7mx0ldj5" path="res://scripts/data/skill_data.gd" id="1_k0d4c"]
+
+[resource]
+script = ExtResource("1_k0d4c")
+id = "looting"
+display_name = "搜刮"
+metadata/_custom_type_script = "uid://bwgil7mx0ldj5"

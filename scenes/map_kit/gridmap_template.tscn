@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://c4g2v6wq8x1ab"]
+
+[ext_resource type="MeshLibrary" path="res://data/gridmap/space_station_meshlib.tres" id="1_lib"]
+
+[node name="GridMapLevel" type="Node3D"]
+
+[node name="GridMap" type="GridMap" parent="."]
+mesh_library = ExtResource("1_lib")
+cell_size = Vector3(2, 2, 2)
+collision_layer = 4
+collision_mask = 4

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="NpcShopEntryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_shop_entry_data.gd" id="1_entry"]
+[ext_resource type="Resource" path="res://data/items/ammo_762.tres" id="2_item"]
+
+[resource]
+script = ExtResource("1_entry")
+item = ExtResource("2_item")
+price_multiplier = 1
+min_affinity = 2unlock_hint = "需要军需官好感度 2"

@@ -1,0 +1,128 @@
+[gd_scene format=3 uid="uid://e0kaedbd0lnc"]
+
+[ext_resource type="PackedScene" uid="uid://dyq4e0g6i71rp" path="res://scenes/entities/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/raid_ui.tscn" id="2_ui"]
+[ext_resource type="PackedScene" uid="uid://b8oeuour6us4s" path="res://scenes/entities/extraction_zone.tscn" id="3_zone"]
+[ext_resource type="Script" uid="uid://rpl3kethm3nb" path="res://scripts/raid/raid_session.gd" id="4_session"]
+[ext_resource type="Script" uid="uid://bmu6vv4vb4pjx" path="res://scripts/map/nav_region.gd" id="5_nav"]
+[ext_resource type="Script" uid="uid://bjqwiwyd5wrr0" path="res://scripts/raid/ground_loot_spawner.gd" id="6_ground"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sgp6g"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_o5qli"]
+sky_material = SubResource("ProceduralSkyMaterial_sgp6g")
+
+[sub_resource type="Environment" id="Environment_0wfyh"]
+background_mode = 2
+sky = SubResource("Sky_o5qli")
+glow_enabled = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wxsdv"]
+size = Vector3(106.54645, 0.2, 20)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sh3f7"]
+size = Vector3(106.67578, 0.2, 20)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sgp6g"]
+size = Vector3(6, 3, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o5qli"]
+size = Vector3(6, 3, 0.3)
+
+[node name="Main" type="Node3D" unique_id=1528218427]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1889367448]
+environment = SubResource("Environment_0wfyh")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=123761696]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Map" type="Node3D" parent="." unique_id=1975551784]
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="Map" unique_id=552914971]
+script = ExtResource("5_nav")
+nav_size = Vector2(104, 18)
+nav_center = Vector2(-6.5, 0)
+
+[node name="Ground" type="StaticBody3D" parent="Map" unique_id=1121193350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Ground" unique_id=1694428836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.533844, 0, 0)
+shape = SubResource("BoxShape3D_wxsdv")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Ground" unique_id=2124827516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4763184, 0, 0)
+mesh = SubResource("BoxMesh_sh3f7")
+
+[node name="Wall" type="StaticBody3D" parent="Map" unique_id=571409635]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -6)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Wall" unique_id=1918210719]
+shape = SubResource("BoxShape3D_sgp6g")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Wall" unique_id=991878352]
+mesh = SubResource("BoxMesh_o5qli")
+
+[node name="Wall" type="StaticBody3D" parent="Map/Wall" unique_id=821071304]
+transform = Transform3D(-0.008455816, 0, -0.99996424, 0, 1, 0, 0.99996424, 0, -0.008455816, 3.5711217, 0.028352737, 6.2680445)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Wall/Wall" unique_id=41565850]
+shape = SubResource("BoxShape3D_sgp6g")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Wall/Wall" unique_id=722777326]
+mesh = SubResource("BoxMesh_o5qli")
+
+[node name="Player" parent="." unique_id=2036528264 instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="GroundLoot" type="Node3D" parent="." unique_id=1859517421]
+script = ExtResource("6_ground")
+
+[node name="Enemies" type="Node3D" parent="." unique_id=603792984 groups=["enemy_container"]]
+
+[node name="Spawn01" type="Marker3D" parent="Enemies" unique_id=712035028 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 3)
+
+[node name="Spawn02" type="Marker3D" parent="Enemies" unique_id=525321157 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -4)
+
+[node name="Spawn03" type="Marker3D" parent="Enemies" unique_id=992420483 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, 5)
+
+[node name="Spawn04" type="Marker3D" parent="Enemies" unique_id=334820531 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -3)
+
+[node name="Spawn05" type="Marker3D" parent="Enemies" unique_id=1283574848 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29, 0, 2)
+
+[node name="Spawn06" type="Marker3D" parent="Enemies" unique_id=730095796 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, -6)
+
+[node name="Spawn07" type="Marker3D" parent="Enemies" unique_id=1020685441 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 8)
+
+[node name="Spawn08" type="Marker3D" parent="Enemies" unique_id=1551301857 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 8)
+
+[node name="Spawn09" type="Marker3D" parent="Enemies" unique_id=83308994 groups=["enemy_patrol", "enemy_spawn"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 0)
+
+[node name="Projectiles" type="Node3D" parent="." unique_id=356158680 groups=["projectiles"]]
+
+[node name="RaidUI" parent="." unique_id=63858775 instance=ExtResource("2_ui")]
+
+[node name="RaidSession" type="Node" parent="." unique_id=1131559694]
+script = ExtResource("4_session")
+
+[node name="ExtractionZone" parent="." unique_id=2032959586 instance=ExtResource("3_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 0)

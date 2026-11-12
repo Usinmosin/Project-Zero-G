@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3 uid="uid://rjheiy1omfno"]
+
+[ext_resource type="Script" uid="uid://c1gd12cfoeqwv" path="res://scripts/data/loot_table_data.gd" id="1_table"]
+[ext_resource type="Script" uid="uid://fhjmfse7uhfr" path="res://scripts/data/loot_entry_data.gd" id="2_entry"]
+[ext_resource type="Resource" uid="uid://n2qmr0ub4v8q" path="res://data/items/medkit.tres" id="4_medkit"]
+[ext_resource type="Resource" path="res://data/items/armor_plate.tres" id="5_armor"]
+[ext_resource type="Resource" path="res://data/items/helmet_scav.tres" id="6_helmet"]
+
+[sub_resource type="Resource" id="Resource_medkit"]
+script = ExtResource("2_entry")
+item = ExtResource("4_medkit")
+weight = 0.8
+
+[sub_resource type="Resource" id="Resource_armor"]
+script = ExtResource("2_entry")
+item = ExtResource("5_armor")
+weight = 0.15
+
+[sub_resource type="Resource" id="Resource_helmet"]
+script = ExtResource("2_entry")
+item = ExtResource("6_helmet")
+weight = 0.1
+
+[resource]
+script = ExtResource("1_table")
+id = "loot_scav_rifle"
+min_rolls = 0
+max_rolls = 1
+entries = Array[ExtResource("2_entry")]([SubResource("Resource_medkit"), SubResource("Resource_armor"), SubResource("Resource_helmet")])

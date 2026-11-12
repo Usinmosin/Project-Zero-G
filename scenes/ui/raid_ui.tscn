@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="1_hud"]
+[ext_resource type="PackedScene" uid="uid://cuj3drm5pa0kc" path="res://scenes/ui/pause_menu.tscn" id="2_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/raid_result_menu.tscn" id="3_result"]
+[ext_resource type="PackedScene" uid="uid://cmgqgvkyh4s0f" path="res://scenes/ui/debug_panel.tscn" id="4_debug"]
+[ext_resource type="PackedScene" uid="uid://yi4ghlritu3r" path="res://scenes/ui/inventory_panel.tscn" id="5_inv"]
+[ext_resource type="PackedScene" uid="uid://d3u7lbsm0461b" path="res://scenes/ui/loot_window.tscn" id="6_loot"]
+[ext_resource type="Script" uid="uid://cbfcvmd3vmdd1" path="res://scripts/game_manager.gd" id="7_gm"]
+
+[node name="RaidUI" type="Node"]
+
+[node name="HUD" parent="." instance=ExtResource("1_hud")]
+
+[node name="DebugPanel" parent="." instance=ExtResource("4_debug")]
+process_mode = 3
+
+[node name="InventoryPanel" parent="." instance=ExtResource("5_inv")]
+
+[node name="LootWindow" parent="." instance=ExtResource("6_loot")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("2_pause")]
+
+[node name="RaidResultMenu" parent="." instance=ExtResource("3_result")]
+
+[node name="GameManager" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("7_gm")

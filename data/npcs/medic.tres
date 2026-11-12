@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_shop_entry_data.gd" id="2_entry_type"]
+[ext_resource type="Resource" path="res://data/npcs/entries/medic_bandage.tres" id="3_e0"]
+[ext_resource type="Resource" path="res://data/npcs/entries/medic_medkit.tres" id="3_e1"]
+[ext_resource type="Resource" path="res://data/npcs/entries/medic_stim_pack.tres" id="3_e2"]
+
+[resource]
+script = ExtResource("1_npc")
+id = "medic"
+order = 1
+display_name = "医疗官 · 白鸦"
+title = "医疗 · 药品"
+description = "空间站里少数还愿意处理伤口的人。药品紧俏，价格不便宜。"
+accent_color = Color(0.35, 0.8, 0.78, 1)
+buy_ratio = 1.35
+sell_ratio = 0.65
+max_affinity = 10
+affinity_per_trade = 1
+affinity_per_extraction = 1
+shop_entries = Array[ExtResource("2_entry_type")]([ExtResource("3_e0"), ExtResource("3_e1"), ExtResource("3_e2")])
+buy_types = Array[int]([2])

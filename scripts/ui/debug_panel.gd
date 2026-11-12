@@ -1,0 +1,64 @@
+extends CanvasLayer
+
+func _ready() -> void:
+	# 默认隐藏
+	add_to_group("debug_panel")
+	hide()
+	
+	# 绑定按钮
+	$PanelContainer/VBoxContainer/Btn_9mm.pressed.connect(func(): _give_item("ammo_9mm", 60))
+	$PanelContainer/VBoxContainer/Btn_762.pressed.connect(func(): _give_item("ammo_762", 60))
+	$PanelContainer/VBoxContainer/Btn_Medkit.pressed.connect(func(): _give_item("medkit", 2))
+	$PanelContainer/VBoxContainer/Btn_Pistol.pressed.connect(func(): _give_item("pistol_m9", 1))
+	$PanelContainer/VBoxContainer/Btn_Rifle.pressed.connect(func(): _give_item("rifle_ak", 1))
+	$PanelContainer/VBoxContainer/Btn_Close.pressed.connect(close)
+
+	var refresh_button := Button.new()
+	refresh_button.text = "刷新敌人（F1 测试）"
+	refresh_button.pressed.connect(_refresh_enemies)
+	$PanelContainer/VBoxContainer.add_child(refresh_button)
+	$PanelContainer/VBoxContainer.move_child(refresh_button, $PanelContainer/VBoxContainer/Btn_Close.get_index())
+
+
+func _refresh_enemies() -> void:
+	var session = get_tree().get_first_node_in_group("raid_session")
+	if session != null and session.has_method("refresh_enemies"):
+		session.refresh_enemies()
+
+
+func open() -> void:
+	show()
+	UiState.push(self)
+
+
+func close() -> void:
+	hide()
+	UiState.remove(self)
+
+# 使用 ContentRegistry 查物品并塞进背包
+func _give_item(item_id: String, count: int) -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null or player.inventory == null:
+		print("没找到玩家或背包")
+		return
+		
+	# 从全局物品数据库里找这个物品
+	var item_data: ItemData = ContentRegistry.get_item(item_id)
+	if item_data == null:
+		print("找不到物品ID: ", item_id)
+		return
+		
+	# 如果是武器，给它生成一个满弹匣状态
+	var w_state: WeaponState = null
+	if item_data is WeaponData:
+		w_state = WeaponState.new()
+		w_state.magazine_ammo = (item_data as WeaponData).max_ammo
+		
+	# 加入背包
+		# 加入背包（显式声明为 int，解决类型推断报错）
+	var result: int = player.inventory.add(item_data, count, w_state)
+	
+	if result == 0:
+		print("获得物品: ", item_data.display_name, " x", count)
+	else:
+		print("背包满了，无法获得: ", item_data.display_name)

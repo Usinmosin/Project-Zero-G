@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "pistol_stock"
+display_name = "手枪枪托"
+description = "把手枪改成卡宾枪形态，获得卡宾枪标签。"
+slot_id = "stock"
+granted_tags = Array[String](["carbine"])
+ergonomics_delta = 10.0
+recoil_pitch_mult = 0.9
+weight_delta = 0.5
+volume = 1.0
+weight = 0.5
+max_stack = 1
+base_value = 120
+item_type = 6

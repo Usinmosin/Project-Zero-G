@@ -1,0 +1,57 @@
+class_name GunfireService
+
+# 玩家与敌人共用的枪械核心：解析弹药数据、计算散布、生成子弹。
+# 不持有状态，纯静态函数；音效/后坐/经验等表现仍留在各自调用方。
+
+# 从装填的子弹 id 解析伤害/弹速/重力/呼啸音；找不到给默认值
+static func resolve_ammo(loaded_ammo_id: String) -> Dictionary:
+	var ammo := ContentRegistry.get_item(loaded_ammo_id) as AmmoData
+	if ammo != null:
+		return {
+			"damage": ammo.damage,
+			"speed": ammo.projectile_speed,
+			"gravity": ammo.gravity,
+			"whiz": ammo.whiz_sound,
+		}
+	return {"damage": 10.0, "speed": 60.0, "gravity": 9.8, "whiz": null}
+
+
+# 给基准方向加随机散布（角度制）；0 表示绝对精准
+static func apply_spread(base_dir: Vector3, spread_deg: float) -> Vector3:
+	if spread_deg <= 0.0:
+		return base_dir
+	var r := deg_to_rad(spread_deg)
+	var dir := base_dir
+	dir = dir.rotated(Vector3.RIGHT, randf_range(-1.0, 1.0) * r)
+	dir = dir.rotated(Vector3.UP, randf_range(-1.0, 1.0) * r)
+	return dir.normalized()
+
+
+# 生成一颗子弹并注入飞行参数；collision_mask 为 0 时沿用场景默认
+static func spawn_projectile(
+	container: Node,
+	scene: PackedScene,
+	origin: Vector3,
+	dir: Vector3,
+	stats: Dictionary,
+	extra_velocity: Vector3 = Vector3.ZERO,
+	whiz_for_player: bool = false,
+	collision_mask: int = 0,
+) -> Projectile:
+	if container == null or scene == null:
+		return null
+	var bullet := scene.instantiate() as Projectile
+	container.add_child(bullet)
+	bullet.global_position = origin
+	if collision_mask != 0:
+		bullet.collision_mask = collision_mask
+	bullet.setup(
+		dir,
+		float(stats.get("damage", 10.0)),
+		float(stats.get("speed", 60.0)),
+		float(stats.get("gravity", 9.8)),
+		extra_velocity,
+		stats.get("whiz") as AudioStream,
+		whiz_for_player,
+	)
+	return bullet

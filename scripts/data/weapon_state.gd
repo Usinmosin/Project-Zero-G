@@ -1,0 +1,45 @@
+extends Resource
+class_name WeaponState
+
+# 武器运行时状态，原型阶段只存弹匣内弹药
+@export var magazine_ammo: int = 0
+@export var current_durability: float = 100.0
+@export var loaded_ammo_id: String = "" # 记录当前弹匣里装的是什么子弹（为未来切换子弹做准备）
+@export var reload_stage: int = 0        # 两段式换弹：0 无 / 1 第一段 / 2 第二段
+@export var reload_stage_remaining: float = 0.0  # 当前段剩余时间（切枪后保留）
+@export var installed_attachments: Array[String] = []  # 已安装配件 id（每把枪独立）
+
+
+func to_dict() -> Dictionary:
+	return {
+		"magazine_ammo": magazine_ammo,
+		"loaded_ammo_id": loaded_ammo_id,
+		"current_durability": current_durability,
+		"reload_stage": reload_stage,
+		"reload_stage_remaining": reload_stage_remaining,
+		"installed_attachments": installed_attachments.duplicate(),
+	}
+
+
+func from_dict(d: Dictionary) -> void:
+	magazine_ammo = int(d.get("magazine_ammo", 0))
+	loaded_ammo_id = str(d.get("loaded_ammo_id", ""))
+	current_durability = float(d.get("current_durability", 100.0))
+	reload_stage = int(d.get("reload_stage", 0))
+	reload_stage_remaining = float(d.get("reload_stage_remaining", 0.0))
+	installed_attachments = _to_string_array(d.get("installed_attachments", []))
+
+
+func copy() -> WeaponState:
+	var ws := WeaponState.new()
+	ws.from_dict(to_dict())
+	return ws
+
+
+func _to_string_array(value) -> Array[String]:
+	var out: Array[String] = []
+	if value is Array:
+		for v in value:
+			if v is String and v != "":
+				out.append(v)
+	return out

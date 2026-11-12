@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/gear_data.gd" id="1_gear"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "helmet_scav"
+display_name = "拾荒者头盔"
+description = "焊了铁皮的安全帽，聊胜于无。"
+volume = 3.0
+weight = 1.2
+max_stack = 1
+base_value = 180
+item_type = 5
+gear_slot = "helmet"
+armor_value = 8.0

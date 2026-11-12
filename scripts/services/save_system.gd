@@ -1,0 +1,207 @@
+extends Node
+
+# SaveSystem：把 Profile 序列化成 JSON 写盘，支持多槽位。
+# 只存 item_id，读档时通过 ContentRegistry 查回 ItemData（静态资源不重复存）。
+# 新存档写完整 id（core:pistol_m9）；旧存档的短 id 通过别名解析继续可读。
+
+const PROFILE_PATH_TEMPLATE := "user://profile_%d.json"
+
+
+func get_save_path(slot: int) -> String:
+	return PROFILE_PATH_TEMPLATE % slot
+
+
+# 保存：增加 slot 参数，默认存 0 号位
+func save(profile: Profile, slot: int = 0) -> bool:
+	if profile == null:
+		push_error("SaveSystem: profile 为空，无法保存")
+		return false
+	var path := get_save_path(slot)
+	var data := _serialize_profile(profile)
+	# 写盘前留一份上一次的备份，误操作/坏档时可以手动恢复
+	if FileAccess.file_exists(path):
+		var old_text := FileAccess.get_file_as_string(path)
+		var backup := FileAccess.open(path + ".bak", FileAccess.WRITE)
+		if backup != null:
+			backup.store_string(old_text)
+			backup.close()
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_error("SaveSystem: 无法写入 " + path)
+		return false
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()
+	print("[存档] 成功保存到槽位 ", slot)
+	return true
+
+
+# 读取：增加 slot 参数
+func load_profile(slot: int = 0) -> Profile:
+	var path := get_save_path(slot)
+	if not FileAccess.file_exists(path):
+		return null
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		push_error("SaveSystem: 无法读取 " + path)
+		return null
+	var text := f.get_as_text()
+	f.close()
+	var parsed = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("SaveSystem: 存档格式错误")
+		return null
+	return _deserialize_profile(parsed)
+
+
+# 检查某个槽位是否有存档
+func has_save(slot: int) -> bool:
+	return FileAccess.file_exists(get_save_path(slot))
+
+
+# ==================== 序列化 ====================
+
+func _serialize_profile(p: Profile) -> Dictionary:
+	return {
+		"version": p.version,
+		"stash": _serialize_stacks(p.stash, false),
+		"equipped_weapons": _serialize_stacks(p.equipped_weapons, true),
+		"backpack": _serialize_stacks(p.backpack, false),
+		"equipment": _serialize_equipment(p.equipment),
+		"skills": p.skills.duplicate(true),
+		"npc_affinity": p.npc_affinity.duplicate(true),
+		"unlocked_maps": p.unlocked_maps.duplicate(),
+		"currency": p.currency,
+		"death_drop_mode": p.death_drop_mode,
+		"stats": p.stats.duplicate(true),
+	}
+
+
+func _serialize_stacks(stacks: Array, allow_null: bool) -> Array:
+	var out: Array = []
+	for s in stacks:
+		if s == null:
+			if allow_null:
+				out.append(null)
+			else:
+				out.append({})
+			continue
+		out.append(_serialize_stack(s))
+	return out
+
+
+func _serialize_stack(s: ItemStack) -> Dictionary:
+	if s == null or s.item == null:
+		return {}
+	var d := {"item_id": ContentRegistry.canonical_id_for_item(s.item), "count": s.count}
+	if s.weapon_state != null:
+		d["weapon_state"] = s.weapon_state.to_dict()
+		d["weapon_state"]["loaded_ammo_id"] = ContentRegistry.canonical_id(str(d["weapon_state"]["loaded_ammo_id"]))
+	return d
+
+
+func _serialize_equipment(equipment: Dictionary) -> Dictionary:
+	var out := {}
+	if typeof(equipment) != TYPE_DICTIONARY:
+		return out
+	for slot_id in equipment:
+		var stack = equipment[slot_id]
+		if stack is ItemStack and stack.item != null:
+			out[str(slot_id)] = _serialize_stack(stack)
+	return out
+
+
+# ==================== 反序列化 ====================
+
+func _deserialize_profile(d: Dictionary) -> Profile:
+	var p := Profile.new()
+	p.version = int(d.get("version", Profile.VERSION))
+	p.stash = _deserialize_stacks(d.get("stash", []), false)
+	p.equipped_weapons = _deserialize_stacks(d.get("equipped_weapons", [null, null, null]), true)
+
+	# 保证 3 槽位
+	while p.equipped_weapons.size() < 3:
+		p.equipped_weapons.append(null)
+
+	p.backpack = _deserialize_stacks(d.get("backpack", []), false)
+	p.equipment = _deserialize_equipment(d.get("equipment", {}))
+
+	var skills = d.get("skills", {})
+	p.skills = skills if typeof(skills) == TYPE_DICTIONARY else {}
+
+	var affinity = d.get("npc_affinity", {})
+	if typeof(affinity) == TYPE_DICTIONARY:
+		for npc_id in affinity:
+			p.npc_affinity[str(npc_id)] = int(affinity[npc_id])
+
+	# 类型化数组转换：普通 Array -> Array[String]
+	var maps: Array[String] = []
+	for m in d.get("unlocked_maps", []):
+		maps.append(str(m))
+	p.unlocked_maps = maps
+
+	p.currency = int(d.get("currency", 0))
+	p.death_drop_mode = int(d.get("death_drop_mode", 0))
+
+	var stats = d.get("stats", {})
+	if typeof(stats) != TYPE_DICTIONARY:
+		stats = {}
+	p.stats = {
+		"raids": int(stats.get("raids", 0)),
+		"extractions": int(stats.get("extractions", 0)),
+		"kills": int(stats.get("kills", 0)),
+	}
+	return p
+
+
+func _deserialize_equipment(data) -> Dictionary:
+	var out := {}
+	if typeof(data) != TYPE_DICTIONARY:
+		return out
+	for slot_id in data:
+		var raw = data[slot_id]
+		if typeof(raw) != TYPE_DICTIONARY:
+			continue
+		var s := _deserialize_stack(raw)
+		if s != null:
+			out[str(slot_id)] = s
+	return out
+
+
+# 先用普通 Array 收集，最后 assign 转成类型化数组
+func _deserialize_stacks(arr: Array, allow_null: bool) -> Array[ItemStack]:
+	var tmp: Array = []
+	for e in arr:
+		if e == null:
+			if allow_null:
+				tmp.append(null)
+			continue
+		if typeof(e) != TYPE_DICTIONARY or e.is_empty():
+			if allow_null:
+				tmp.append(null)
+			continue
+		var s := _deserialize_stack(e)
+		if s != null:
+			tmp.append(s)
+
+	var out: Array[ItemStack] = []
+	out.assign(tmp)
+	return out
+
+
+func _deserialize_stack(d: Dictionary) -> ItemStack:
+	var item_id: String = d.get("item_id", "")
+	if item_id == "":
+		return null
+	var item: ItemData = ContentRegistry.get_item(item_id)
+	if item == null:
+		push_warning("SaveSystem: 未知 item_id = " + item_id)
+		return null
+	var s := ItemStack.new()
+	s.item = item
+	s.count = int(d.get("count", 1))
+	if d.has("weapon_state") and typeof(d["weapon_state"]) == TYPE_DICTIONARY:
+		var ws := WeaponState.new()
+		ws.from_dict(d["weapon_state"])
+		ws.loaded_ammo_id = ContentRegistry.canonical_id(ws.loaded_ammo_id)
+		s.weapon_state = ws
+	return s

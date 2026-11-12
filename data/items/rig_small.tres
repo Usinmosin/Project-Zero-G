@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/gear_data.gd" id="1_gear"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "rig_small"
+display_name = "小型弹挂"
+description = "能多塞几盒弹药的胸挂。"
+volume = 4.0
+weight = 1.0
+max_stack = 1
+base_value = 220
+item_type = 5
+gear_slot = "rig"
+extra_capacity = 5.0

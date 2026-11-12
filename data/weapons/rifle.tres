@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dsnr812xo4rmq"]
+
+[ext_resource type="PackedScene" uid="uid://b4k5vg6qjsg4e" path="res://scenes/entities/projectile.tscn" id="1_inqph"]
+[ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="2_eb2cf"]
+[ext_resource type="AudioStream" uid="uid://c1mn1oywyqbid" path="res://audio/sfx/rifle_shot.mp3" id="3_eb2cf"]
+[ext_resource type="SpriteFrames" uid="uid://0jmawevl3tff" path="res://data/weapons/frames/rifle_frames.tres" id="4_c7q8m"]
+[ext_resource type="Script" uid="uid://dvq7iuyvmhc3s" path="res://scripts/data/weapon_mod_slot_data.gd" id="5_modslot"]
+[ext_resource type="AudioStream" uid="uid://evbtjb6jubvt" path="res://audio/sfx/reload_rifle.wav" id="6_reload"]
+
+[sub_resource type="Resource" id="Mod_muzzle_rifle"]
+script = ExtResource("5_modslot")
+id = "muzzle"
+display_name = "枪口"
+enabled = true
+allowed_tags = Array[String](["suppressor", "muzzle_brake"])
+description = "AK 枪口装置接口。"
+
+[sub_resource type="Resource" id="Mod_optic_rifle"]
+script = ExtResource("5_modslot")
+id = "optic"
+display_name = "瞄具"
+enabled = true
+allowed_tags = Array[String](["red_dot", "scope"])
+description = "机匣顶部光学接口。"
+
+[sub_resource type="Resource" id="Mod_grip_rifle"]
+script = ExtResource("5_modslot")
+id = "grip"
+display_name = "握把"
+enabled = true
+allowed_tags = Array[String](["foregrip"])
+description = "护木前握把接口。"
+
+[sub_resource type="Resource" id="Mod_magazine_rifle"]
+script = ExtResource("5_modslot")
+id = "magazine"
+display_name = "弹匣"
+allowed_tags = Array[String](["extended_mag"])
+description = "当前版本不开放扩容弹匣。"
+
+[sub_resource type="Resource" id="Mod_stock_rifle"]
+script = ExtResource("5_modslot")
+id = "stock"
+display_name = "枪托"
+allowed_tags = Array[String](["stock"])
+description = "固定枪托，暂不开放。"
+
+[resource]
+script = ExtResource("2_eb2cf")
+projectile_scene = ExtResource("1_inqph")
+sprite_frames = ExtResource("4_c7q8m")
+shoot_sound = ExtResource("3_eb2cf")
+reload_sound = ExtResource("6_reload")
+tint_color = Color(0.20233008, 0.29628766, 0.6845793, 1)
+ergonomics = 45.0
+modding_enabled = true
+mod_slots = Array[ExtResource("5_modslot")]([SubResource("Mod_muzzle_rifle"), SubResource("Mod_optic_rifle"), SubResource("Mod_grip_rifle"), SubResource("Mod_magazine_rifle"), SubResource("Mod_stock_rifle")])
+tags = Array[String](["automatic_rifle"])
+recoil_pitch = 1.5
+recoil_yaw = 0.5
+recoil_max_pitch = 14.0
+recoil_recovery = 5.0
+recoil_view_kick = 5.0
+id = "rifle_ak"
+display_name = "AK-47"
+volume = 6.0
+weight = 3.0
+base_value = 120
+item_type = 4
+caliber = "7.62"
+metadata/_custom_type_script = "uid://d3ux6m0otycn3"

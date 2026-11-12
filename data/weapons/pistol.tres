@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bw1mquwt1r0jw"]
+
+[ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="1_f1n8n"]
+[ext_resource type="PackedScene" uid="uid://b4k5vg6qjsg4e" path="res://scenes/entities/projectile.tscn" id="1_wsttc"]
+[ext_resource type="AudioStream" uid="uid://c0ww8numrhwqw" path="res://audio/sfx/pistol_shot.mp3" id="3_rosya"]
+[ext_resource type="SpriteFrames" uid="uid://dwl8k6we83utk" path="res://data/weapons/frames/pistol_frames.tres" id="4_urlix"]
+[ext_resource type="Script" uid="uid://dvq7iuyvmhc3s" path="res://scripts/data/weapon_mod_slot_data.gd" id="5_modslot"]
+[ext_resource type="AudioStream" uid="uid://ojf2fqwfcymg" path="res://audio/sfx/reload_pistol.wav" id="6_reload"]
+
+[sub_resource type="Resource" id="Mod_muzzle_pistol"]
+script = ExtResource("5_modslot")
+id = "muzzle"
+display_name = "枪口"
+enabled = true
+allowed_tags = Array[String](["suppressor", "compensator"])
+description = "消音器/补偿器接口。"
+
+[sub_resource type="Resource" id="Mod_magazine_pistol"]
+script = ExtResource("5_modslot")
+id = "magazine"
+display_name = "弹匣"
+allowed_tags = Array[String](["extended_mag"])
+description = "M9 暂不开放扩容弹匣。"
+
+[sub_resource type="Resource" id="Mod_optic_pistol"]
+script = ExtResource("5_modslot")
+id = "optic"
+display_name = "瞄具"
+allowed_tags = Array[String](["red_dot"])
+description = "手枪滑套没有光学接口。"
+
+[sub_resource type="Resource" id="Mod_stock_pistol"]
+script = ExtResource("5_modslot")
+id = "stock"
+display_name = "枪托"
+enabled = true
+allowed_tags = Array[String](["stock"])
+description = "加装枪托后按卡宾枪使用（配件在手枪枪托上提供 carbine 标签）。"
+
+[sub_resource type="Resource" id="Mod_fire_control_pistol"]
+script = ExtResource("5_modslot")
+id = "fire_control"
+display_name = "连发组件"
+enabled = true
+allowed_tags = Array[String](["trigger_group"])
+description = "加装连发组件后按冲锋枪使用（配件在连发组件上提供 smg 标签）。"
+
+[resource]
+script = ExtResource("1_f1n8n")
+weapon_class = 1
+fire_rate = 0.35
+max_ammo = 12
+reload_time = 1.5
+auto_fire = false
+projectile_scene = ExtResource("1_wsttc")
+sprite_frames = ExtResource("4_urlix")
+shoot_sound = ExtResource("3_rosya")
+reload_sound = ExtResource("6_reload")
+ergonomics = 78.0
+modding_enabled = true
+mod_slots = Array[ExtResource("5_modslot")]([SubResource("Mod_muzzle_pistol"), SubResource("Mod_magazine_pistol"), SubResource("Mod_optic_pistol"), SubResource("Mod_stock_pistol"), SubResource("Mod_fire_control_pistol")])
+tags = Array[String](["pistol"])
+recoil_pitch = 2.4
+recoil_yaw = 0.55
+recoil_max_pitch = 7.0
+recoil_recovery = 12.0
+recoil_view_kick = 9.0
+id = "pistol_m9"
+display_name = "手枪"
+volume = 2.0
+weight = 1.0
+base_value = 50
+item_type = 4
+caliber = "9mm"
+metadata/_custom_type_script = "uid://d3ux6m0otycn3"

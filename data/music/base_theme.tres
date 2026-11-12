@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MusicTrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/music_track_data.gd" id="1_track"]
+[ext_resource type="AudioStream" path="res://audio/music/base_theme.wav" id="2_audio"]
+
+[resource]
+script = ExtResource("1_track")
+id = "base"
+display_name = "基地"
+stream = ExtResource("2_audio")
+volume_db = -10.0
+fade_in = 2.0
+fade_out = 1.5
+loop = true
+bus = &"Music"

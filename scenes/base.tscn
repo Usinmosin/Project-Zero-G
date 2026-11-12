@@ -1,0 +1,366 @@
+[gd_scene format=3 uid="uid://cjci1cgmbktt4"]
+
+[ext_resource type="Script" path="res://scripts/base/base_screen.gd" id="1_base"]
+[ext_resource type="Script" path="res://scripts/raid/inventory.gd" id="2_inv"]
+[ext_resource type="Script" path="res://scripts/base/item_drop_zone.gd" id="3_zone"]
+[ext_resource type="PackedScene" path="res://scenes/ui/weapon_slot.tscn" id="4_slot"]
+[ext_resource type="PackedScene" path="res://scenes/ui/save_load_panel.tscn" id="5_save"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="6_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/merchant_panel.tscn" id="7_merchant"]
+
+[node name="Base" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_base")
+
+[node name="BackpackModel" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_inv")
+max_volume = 20.0
+max_weight = 30.0
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.055, 0.075, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TopBar" type="PanelContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="TopMargin" type="MarginContainer" parent="Margin/Layout/TopBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="TopHBox" type="HBoxContainer" parent="Margin/Layout/TopBar/TopMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "撤离准备 · 基地"
+
+[node name="Spacer" type="Control" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LevelLabel" type="Label" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "总等级 1"
+
+[node name="StatsLabel" type="Label" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "行动 0 · 撤离 0 · 击杀 0"
+
+[node name="CurrencyLabel" type="Label" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "资金 ¥0"
+
+[node name="MerchantButton" type="Button" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "商人"
+
+[node name="SaveButton" type="Button" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "存档"
+
+[node name="SettingsButton" type="Button" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "设置"
+
+[node name="QuitButton" type="Button" parent="Margin/Layout/TopBar/TopMargin/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "主菜单"
+
+[node name="MainRow" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="StashZone" type="PanelContainer" parent="Margin/Layout/MainRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.1
+script = ExtResource("3_zone")
+zone = "stash"
+
+[node name="StashMargin" type="MarginContainer" parent="Margin/Layout/MainRow/StashZone"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="StashVBox" type="VBoxContainer" parent="Margin/Layout/MainRow/StashZone/StashMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StashHeader" type="HBoxContainer" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox"]
+layout_mode = 2
+
+[node name="StashTitle" type="Label" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox/StashHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "仓库"
+
+[node name="StashSpacer" type="Control" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox/StashHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StashValueLabel" type="Label" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox/StashHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "估值 ¥0"
+
+[node name="StashSep" type="HSeparator" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox"]
+layout_mode = 2
+
+[node name="StashScroll" type="ScrollContainer" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="StashList" type="VBoxContainer" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox/StashScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="StashEmpty" type="Label" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "仓库是空的。"
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="StashHint" type="Label" parent="Margin/Layout/MainRow/StashZone/StashMargin/StashVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "单击转移 · Shift+单击只转 1 个 · 可拖到右侧背包或武器槽"
+modulate = Color(1, 1, 1, 0.55)
+
+[node name="LoadoutPanel" type="PanelContainer" parent="Margin/Layout/MainRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+
+[node name="LoadoutMargin" type="MarginContainer" parent="Margin/Layout/MainRow/LoadoutPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="LoadoutVBox" type="VBoxContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LoadoutTitle" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "装备槽位"
+
+[node name="SlotsRow" type="HBoxContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Slot0" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/SlotsRow" instance=ExtResource("4_slot")]
+unique_name_in_owner = true
+layout_mode = 2
+slot_index = 0
+accepts_long = true
+
+[node name="Slot1" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/SlotsRow" instance=ExtResource("4_slot")]
+unique_name_in_owner = true
+layout_mode = 2
+slot_index = 1
+accepts_long = true
+
+[node name="Slot2" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/SlotsRow" instance=ExtResource("4_slot")]
+unique_name_in_owner = true
+layout_mode = 2
+slot_index = 2
+accepts_long = false
+
+[node name="EquipHint" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "单击槽位卸下武器 · 从仓库/背包把武器拖进来即可装备"
+modulate = Color(1, 1, 1, 0.55)
+
+[node name="GearTitle" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "服装 / 护甲"
+
+[node name="GearSlotsRow" type="HBoxContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GearHint" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "单击护甲槽卸下 · 从仓库/背包拖入对应类型的装备"
+modulate = Color(1, 1, 1, 0.55)
+
+[node name="LoadoutSep" type="HSeparator" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+layout_mode = 2
+
+[node name="BackpackHeader" type="HBoxContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+layout_mode = 2
+
+[node name="BackpackTitle" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/BackpackHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "背包"
+
+[node name="BackpackSpacer" type="Control" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/BackpackHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BackpackInfo" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/BackpackHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "容积 0 / 20    负重 0 / 30"
+
+[node name="BackpackZone" type="PanelContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("3_zone")
+zone = "backpack"
+
+[node name="BackpackMargin" type="MarginContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/BackpackZone"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="BackpackVBox" type="VBoxContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/BackpackZone/BackpackMargin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BackpackScroll" type="ScrollContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/BackpackZone/BackpackMargin/BackpackVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="BackpackList" type="VBoxContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/BackpackZone/BackpackMargin/BackpackVBox/BackpackScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="BackpackEmpty" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/BackpackZone/BackpackMargin/BackpackVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "背包是空的，可以从仓库拖入弹药和医疗包。"
+modulate = Color(1, 1, 1, 0.45)
+
+[node name="RightPanel" type="PanelContainer" parent="Margin/Layout/MainRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
+
+[node name="RightMargin" type="MarginContainer" parent="Margin/Layout/MainRow/RightPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="RightVBox" type="VBoxContainer" parent="Margin/Layout/MainRow/RightPanel/RightMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MapTitle" type="Label" parent="Margin/Layout/MainRow/RightPanel/RightMargin/RightVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "地图"
+
+[node name="MapList" type="ItemList" parent="Margin/Layout/MainRow/RightPanel/RightMargin/RightVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MapInfo" type="Label" parent="Margin/Layout/MainRow/RightPanel/RightMargin/RightVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "请选择一张地图。"
+autowrap_mode = 2
+
+[node name="LaunchButton" type="Button" parent="Margin/Layout/MainRow/RightPanel/RightMargin/RightVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "出击"
+
+[node name="StatusBar" type="PanelContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="StatusMargin" type="MarginContainer" parent="Margin/Layout/StatusBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 6
+
+[node name="StatusLabel" type="Label" parent="Margin/Layout/StatusBar/StatusMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "就绪"
+autowrap_mode = 2
+
+[node name="SavePanel" parent="." instance=ExtResource("5_save")]
+unique_name_in_owner = true
+
+[node name="SettingsMenu" parent="." instance=ExtResource("6_settings")]
+unique_name_in_owner = true
+
+[node name="MerchantPanel" parent="." instance=ExtResource("7_merchant")]
+unique_name_in_owner = true

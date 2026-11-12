@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MapData" format=3 uid="uid://dnjmfuah1qa3p"]
+
+[ext_resource type="Script" uid="uid://d2m5olxkl17ix" path="res://scripts/data/enemy_data.gd" id="1_hqt8i"]
+[ext_resource type="PackedScene" uid="uid://b7p4moa2sfgr8" path="res://scenes/maps/map_1.tscn" id="2_hx7rk"]
+[ext_resource type="Script" uid="uid://cq1gkpawyptpb" path="res://scripts/data/map_data.gd" id="2_rfhcq"]
+
+[resource]
+script = ExtResource("2_rfhcq")
+id = "testmap_1"
+display_name = "测试地图1"
+scene = ExtResource("2_hx7rk")
+metadata/_custom_type_script = "uid://cq1gkpawyptpb"

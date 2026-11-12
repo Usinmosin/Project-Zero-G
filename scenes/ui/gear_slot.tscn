@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/base/gear_slot_view.gd" id="1_gear"]
+
+[node name="GearSlot" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 66)
+size_flags_horizontal = 3
+script = ExtResource("1_gear")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="SlotNameLabel" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+text = "防弹衣"
+horizontal_alignment = 1
+
+[node name="ItemLabel" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "空"
+horizontal_alignment = 1
+clip_text = true

@@ -1,0 +1,94 @@
+extends ItemData
+class_name WeaponData
+
+# 武器数据。继承 ItemData，所以自带 id / display_name / volume / weight / caliber 等。
+# 注意：原来的 weapon_name 已统一为继承来的 display_name。
+
+enum WeaponClass {
+	LONG = 0,   # 长枪（主武器）
+	SHORT = 1,  # 短枪（副武器）
+}
+
+@export var weapon_class: WeaponClass = WeaponClass.LONG
+
+# 射击参数
+@export var fire_rate: float = 0.15
+@export var max_ammo: int = 30
+@export var reload_time: float = 2.0
+#@export var damage: float = 10.0 #已经通过子弹决定伤害。
+@export var auto_fire: bool = true
+
+@export var max_durability: float = 100.0     # 最大耐久
+@export var durability_loss_per_shot: float = 0.5 # 每发消耗
+
+# 霰弹枪专用（默认单发就填 1 和 0）
+@export var pellets_per_shot: int = 1      # 一次射击射出几发子弹
+@export var spread_angle: float = 0.0      # 散布角度（0表示绝对精准，霰弹枪可填 5.0 ~ 10.0）
+
+# 资源引用
+@export var projectile_scene: PackedScene
+@export var sprite_frames: SpriteFrames
+@export var shoot_sound: AudioStream
+@export var reload_sound: AudioStream
+@export var bolt_sound: AudioStream
+@export var bolt_action: bool = false          # 栓动武器：开火后播放拉栓声
+
+@export_group("换弹动画")
+@export var two_stage_reload: bool = false     # 两段式换弹（单管霰弹枪等）
+@export_range(0.1, 0.9, 0.05) var reload_stage_split: float = 0.45  # 第一段占总换弹时间的比例
+
+# 视觉区分
+@export var tint_color: Color = Color.WHITE
+
+# ==================== 人机功效 / 改装（参考塔科夫）====================
+@export_group("人机功效")
+@export_range(0.0, 100.0, 1.0) var ergonomics: float = 50.0  # 越高越稳、后坐回正越快、武器摆动越小
+
+@export_group("改装接口")
+@export var modding_enabled: bool = false                    # 整把武器是否开放改装
+@export var mod_slots: Array[WeaponModSlotData] = []         # 每个接口单独 enabled
+
+@export_group("标签 / 技能")
+@export var tags: Array[String] = []                         # 武器本身的标签（手枪/自动步枪...）
+@export_range(0.0, 1.0, 0.05) var mod_tag_exp_multiplier: float = 0.6  # 改装标签的经验收益系数
+@export var skill_exp_per_shot: float = 0.5                  # 每发给标签技能的经验（基础值）
+
+
+# 武器基础标签；改装获得的标签由 AttachmentService 按 WeaponState 计算
+func get_base_tags() -> Array[String]:
+	return tags
+
+
+func is_modding_available() -> bool:
+	if not modding_enabled:
+		return false
+	for slot in mod_slots:
+		if slot != null and slot.enabled:
+			return true
+	return false
+
+
+func get_enabled_mod_slots() -> Array[WeaponModSlotData]:
+	var out: Array[WeaponModSlotData] = []
+	if not modding_enabled:
+		return out
+	for slot in mod_slots:
+		if slot != null and slot.enabled:
+			out.append(slot)
+	return out
+
+
+func has_mod_slot(slot_id: String) -> bool:
+	for slot in mod_slots:
+		if slot != null and slot.id == slot_id and slot.enabled:
+			return true
+	return false
+
+# ==================== 后坐力（数据在武器 .tres 里，便于逐把武器调）====================
+# 实际应用由 Player/RecoilComponent 完成，这里只描述“这把枪有多跳”
+@export_group("后坐力")
+@export var recoil_pitch: float = 1.8          # 单发枪口上抬角度（度）
+@export var recoil_yaw: float = 0.4            # 单发左右随机偏移（±度）
+@export var recoil_max_pitch: float = 10.0     # 连续射击累计上抬的上限（度）
+@export var recoil_recovery: float = 9.0       # 回正速度，越大回得越快
+@export var recoil_view_kick: float = 6.0      # 2D 武器视觉后坐（像素）

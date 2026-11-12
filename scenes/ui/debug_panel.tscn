@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://cmgqgvkyh4s0f"]
+
+[ext_resource type="Script" uid="uid://3iwcvi1hti1u" path="res://scripts/ui/debug_panel.gd" id="1_iihrd"]
+
+[node name="DebugPanel" type="CanvasLayer" unique_id=1113174080]
+script = ExtResource("1_iihrd")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=348624806]
+process_mode = 3
+offset_left = 551.0
+offset_top = 273.0
+offset_right = 591.0
+offset_bottom = 313.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1348720775]
+layout_mode = 2
+
+[node name="Btn_9mm" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1016850587]
+layout_mode = 2
+text = "获得9mm子弹"
+
+[node name="Btn_762" type="Button" parent="PanelContainer/VBoxContainer" unique_id=262109620]
+layout_mode = 2
+text = "获得762"
+
+[node name="Btn_Medkit" type="Button" parent="PanelContainer/VBoxContainer" unique_id=715776076]
+layout_mode = 2
+text = "获得医疗物品"
+
+[node name="Btn_Pistol" type="Button" parent="PanelContainer/VBoxContainer" unique_id=2134655515]
+layout_mode = 2
+text = "获得手枪"
+
+[node name="Btn_Rifle" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1306196616]
+layout_mode = 2
+text = "获得步枪"
+
+[node name="Btn_Close" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1677480454]
+layout_mode = 2
+text = "关闭"

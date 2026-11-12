@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://0ou8gmjl7mc5"]
+
+[ext_resource type="Script" uid="uid://0jqacgrufq15" path="res://scripts/entities/impact.gd" id="1_32ckd"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_rmao8"]
+emission_shape = 1
+emission_sphere_radius = 0.05
+direction = Vector3(1, 1, 0)
+spread = 180.0
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+scale_min = 0.5
+color = Color(1, 0.8666667, 0.53333336, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rmao8"]
+size = Vector3(0.03, 0.03, 0.03)
+
+[node name="Impact" type="Node3D" unique_id=340687220]
+script = ExtResource("1_32ckd")
+
+[node name="Particles" type="GPUParticles3D" parent="." unique_id=453720588]
+emitting = false
+amount_ratio = 0.4
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_rmao8")
+draw_pass_1 = SubResource("BoxMesh_rmao8")

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MusicTrackData" format=3 uid="uid://df128ofl6cgsg"]
+
+[ext_resource type="Script" uid="uid://c3xevvxxupdh6" path="res://scripts/data/music_track_data.gd" id="1_2vbcl"]
+[ext_resource type="AudioStream" uid="uid://blfeyxfaf7c0l" path="res://audio/music/moonlight3loop_battle.wav" id="1_olxpv"]
+[ext_resource type="AudioStream" uid="uid://b6dcfyohq6cm0" path="res://audio/music/moonlight3loop.wav" id="3_nxix1"]
+
+[resource]
+script = ExtResource("1_2vbcl")
+id = "MoonlightIII"
+display_name = "月光奏鸣曲第三乐章"
+scene_group = 1
+priority = 10
+stream = ExtResource("3_nxix1")
+volume_db = -7.0
+fade_in = 0.5
+fade_out = 1.5
+combat_stream = ExtResource("1_olxpv")
+combat_volume_db = -7.0
+combat_fade_in = 0.5
+metadata/_custom_type_script = "uid://c3xevvxxupdh6"

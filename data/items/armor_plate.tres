@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/gear_data.gd" id="1_gear"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "armor_plate"
+display_name = "轻型防弹衣"
+description = "拾荒者常用的钢板背心，能挡住一些手枪弹。"
+volume = 6.0
+weight = 3.0
+max_stack = 1
+base_value = 350
+item_type = 5
+gear_slot = "armor"
+armor_value = 20.0

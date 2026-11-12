@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://ddyy2uh0nmr7t"]
+
+[ext_resource type="Script" uid="uid://bwgil7mx0ldj5" path="res://scripts/data/skill_data.gd" id="1_i8xkl"]
+
+[resource]
+script = ExtResource("1_i8xkl")
+id = "reloading"
+display_name = "换弹"
+base_exp = 150.0
+metadata/_custom_type_script = "uid://bwgil7mx0ldj5"

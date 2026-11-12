@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AmmoData" format=3 uid="uid://b2y6tgxaxatnp"]
+
+[ext_resource type="Script" uid="uid://cr57ka3lqt1ek" path="res://scripts/data/ammo_data.gd" id="1_4cvyy"]
+[ext_resource type="AudioStream" path="res://audio/sfx/bullet_whiz.mp3" id="2_whiz"]
+
+[resource]
+script = ExtResource("1_4cvyy")
+id = "ammo_9mm"
+display_name = "9mm 手枪弹"
+volume = 0.02
+weight = 0.01
+max_stack = 60
+item_type = 1
+caliber = "9mm"
+whiz_sound = ExtResource("2_whiz")
+metadata/_custom_type_script = "uid://muq6sskpekny"

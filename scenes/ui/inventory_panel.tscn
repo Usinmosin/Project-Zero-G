@@ -1,0 +1,156 @@
+[gd_scene format=3 uid="uid://yi4ghlritu3r"]
+
+[ext_resource type="Script" uid="uid://4oww2gfbaa86" path="res://scripts/ui/inventory_panel.gd" id="1_7ck5g"]
+[ext_resource type="Script" path="res://scripts/ui/inventory_item_list.gd" id="2_itemlist"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inv"]
+bg_color = Color(0.055, 0.065, 0.085, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.24, 0.3, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="InventoryPanel" type="CanvasLayer" unique_id=34160411]
+script = ExtResource("1_7ck5g")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.65)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(1000, 600)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inv")
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "装备与背包"
+
+[node name="Spacer" type="Control" parent="Center/Panel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Hint" type="Label" parent="Center/Panel/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Tab 关闭 · 双击武器装备 · 右键：装备/使用/查看/丢弃"
+modulate = Color(1, 1, 1, 0.55)
+
+[node name="HSeparator" type="HSeparator" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="EquipmentRow" type="HBoxContainer" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="WeaponsVBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/EquipmentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+
+[node name="WeaponsLabel" type="Label" parent="Center/Panel/Margin/VBox/EquipmentRow/WeaponsVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "武器"
+
+[node name="WeaponSlots" type="HBoxContainer" parent="Center/Panel/Margin/VBox/EquipmentRow/WeaponsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GearVBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/EquipmentRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.0
+
+[node name="GearLabel" type="Label" parent="Center/Panel/Margin/VBox/EquipmentRow/GearVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "服装 / 护甲"
+
+[node name="GearSlots" type="HBoxContainer" parent="Center/Panel/Margin/VBox/EquipmentRow/GearVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HSeparator2" type="HSeparator" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="BackpackHeader" type="HBoxContainer" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="BackpackTitle" type="Label" parent="Center/Panel/Margin/VBox/BackpackHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "背包"
+
+[node name="BackpackSpacer" type="Control" parent="Center/Panel/Margin/VBox/BackpackHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CapacityLabel" type="Label" parent="Center/Panel/Margin/VBox/BackpackHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "容积 0 / 20    负重 0 / 30"
+
+[node name="BackpackScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BackpackList" type="ItemList" parent="Center/Panel/Margin/VBox/BackpackScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+script = ExtResource("2_itemlist")
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Btn_Unequip" type="Button" parent="Center/Panel/Margin/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "卸下当前手持到背包"
+
+[node name="Btn_Close" type="Button" parent="Center/Panel/Margin/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "关闭"
+
+[connection signal="item_activated" from="Center/Panel/Margin/VBox/BackpackScroll/BackpackList" to="." method="_on_backpack_list_item_activated"]
