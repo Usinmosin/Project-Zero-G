@@ -7,6 +7,7 @@ class_name WeaponData
 enum WeaponClass {
 	LONG = 0,   # 长枪（主武器）
 	SHORT = 1,  # 短枪（副武器）
+	MELEE = 2,  # 近战武器
 }
 
 @export var weapon_class: WeaponClass = WeaponClass.LONG
@@ -24,6 +25,11 @@ enum WeaponClass {
 # 霰弹枪专用（默认单发就填 1 和 0）
 @export var pellets_per_shot: int = 1      # 一次射击射出几发子弹
 @export var spread_angle: float = 0.0      # 散布角度（0表示绝对精准，霰弹枪可填 5.0 ~ 10.0）
+
+@export_group("近战")
+@export var melee_damage: float = 25.0     # 近战基础伤害（技能会加成）
+@export var melee_range: float = 2.2       # 近战距离（米）
+@export_range(10.0, 180.0, 1.0) var melee_arc_deg: float = 90.0  # 近战扇形角度
 
 # 资源引用
 @export var projectile_scene: PackedScene
@@ -57,6 +63,26 @@ enum WeaponClass {
 # 武器基础标签；改装获得的标签由 AttachmentService 按 WeaponState 计算
 func get_base_tags() -> Array[String]:
 	return tags
+
+
+# 手枪槽判定：标签里带 pistol / 手枪
+func is_pistol() -> bool:
+	return tags.has("pistol") or tags.has("手枪")
+
+
+# 近战槽判定：标签里带 melee / 近战，或 weapon_class = MELEE
+func is_melee() -> bool:
+	return weapon_class == WeaponClass.MELEE or tags.has("melee") or tags.has("近战")
+
+
+func get_class_label() -> String:
+	if is_melee():
+		return "近战"
+	if is_pistol():
+		return "手枪"
+	if weapon_class == WeaponClass.LONG:
+		return "长枪"
+	return "短枪"
 
 
 func is_modding_available() -> bool:

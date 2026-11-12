@@ -116,10 +116,10 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 	var p := Profile.new()
 	p.version = int(d.get("version", Profile.VERSION))
 	p.stash = _deserialize_stacks(d.get("stash", []), false)
-	p.equipped_weapons = _deserialize_stacks(d.get("equipped_weapons", [null, null, null]), true)
+	p.equipped_weapons = _deserialize_stacks(d.get("equipped_weapons", [null, null, null, null]), true)
 
-	# 保证 3 槽位
-	while p.equipped_weapons.size() < 3:
+	# 保证 4 槽位（0/1 长枪，2 手枪，3 近战）
+	while p.equipped_weapons.size() < 4:
 		p.equipped_weapons.append(null)
 
 	p.backpack = _deserialize_stacks(d.get("backpack", []), false)

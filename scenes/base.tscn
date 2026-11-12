@@ -180,6 +180,7 @@ modulate = Color(1, 1, 1, 0.55)
 [node name="LoadoutPanel" type="PanelContainer" parent="Margin/Layout/MainRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.4
 size_flags_stretch_ratio = 1.0
 
 [node name="LoadoutMargin" type="MarginContainer" parent="Margin/Layout/MainRow/LoadoutPanel"]
@@ -219,6 +220,13 @@ unique_name_in_owner = true
 layout_mode = 2
 slot_index = 2
 accepts_long = false
+accepts_pistol = true
+[node name="Slot3" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox/SlotsRow" instance=ExtResource("4_slot")]
+unique_name_in_owner = true
+layout_mode = 2
+slot_index = 3
+accepts_long = false
+accepts_melee = true
 
 [node name="EquipHint" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
 layout_mode = 2

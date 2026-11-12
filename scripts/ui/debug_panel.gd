@@ -13,6 +13,12 @@ func _ready() -> void:
 	$PanelContainer/VBoxContainer/Btn_Rifle.pressed.connect(func(): _give_item("rifle_ak", 1))
 	$PanelContainer/VBoxContainer/Btn_Close.pressed.connect(close)
 
+	var melee_button := Button.new()
+	melee_button.text = "给近战测试武器"
+	melee_button.pressed.connect(func(): _give_item("melee_test_blade", 1))
+	$PanelContainer/VBoxContainer.add_child(melee_button)
+	$PanelContainer/VBoxContainer.move_child(melee_button, $PanelContainer/VBoxContainer/Btn_Close.get_index())
+
 	var refresh_button := Button.new()
 	refresh_button.text = "刷新敌人（F1 测试）"
 	refresh_button.pressed.connect(_refresh_enemies)

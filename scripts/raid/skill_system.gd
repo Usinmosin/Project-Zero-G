@@ -16,7 +16,7 @@ func _ready() -> void:
 	for data in all_skills:
 		_register_skill(data)
 
-	# 权威来源：ContentRegistry 扫描 data/skills/，含 3 个基础技能 + 12 个武器标签技能
+	# 权威来源：ContentRegistry 扫描 data/skills/，含基础技能 + 武器标签技能
 	for data in ContentRegistry.all_skills():
 		_register_skill(data)
 
@@ -78,14 +78,26 @@ func export_skills() -> Dictionary:
 
 # 【新增】命中敌人加经验
 func _on_enemy_hit() -> void:
-	# 假设每次命中加 2 点经验
-	_on_skill_exp_gained("shooting", 2.0)
+	if _is_melee_equipped():
+		_on_skill_exp_gained("melee", 2.0)
+	else:
+		_on_skill_exp_gained("shooting", 2.0)
 
 
 # 【新增】击杀敌人加大量经验
 func _on_enemy_killed() -> void:
-	# 击杀给 25 点经验
-	_on_skill_exp_gained("shooting", 25.0)
+	if _is_melee_equipped():
+		_on_skill_exp_gained("melee", 25.0)
+	else:
+		_on_skill_exp_gained("shooting", 25.0)
+
+
+func _is_melee_equipped() -> bool:
+	var wc = get_tree().get_first_node_in_group("weapon_controller")
+	if wc == null or not wc.has_method("get_current_weapon"):
+		return false
+	var weapon: WeaponData = wc.get_current_weapon()
+	return weapon != null and weapon.is_melee()
 
 
 # 获取单个技能的当前等级

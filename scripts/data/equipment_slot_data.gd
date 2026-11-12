@@ -27,7 +27,7 @@ func accepts(item: ItemData) -> bool:
 			return wd != null and wd.weapon_class == WeaponData.WeaponClass.LONG
 		Kind.WEAPON_SIDEARM:
 			var wd2 := item as WeaponData
-			return wd2 != null and wd2.weapon_class == WeaponData.WeaponClass.SHORT
+			return wd2 != null and wd2.is_pistol()
 		Kind.GEAR:
 			var gd := item as GearData
 			if gd == null:

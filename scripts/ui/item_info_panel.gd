@@ -61,9 +61,15 @@ func show_item(stack: ItemStack) -> void:
 
 
 func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
-	_add_stat("武器类型", "长枪" if wd.weapon_class == WeaponData.WeaponClass.LONG else "短枪")
+	_add_stat("武器类型", wd.get_class_label())
 	_add_stat("口径", wd.caliber if wd.caliber != "" else "—")
 	_add_stat("弹匣容量", str(wd.max_ammo))
+	if wd.is_melee():
+		_add_stat("近战伤害", "%.0f" % wd.melee_damage)
+		_add_stat("近战范围", "%.1f 米" % wd.melee_range)
+		_add_stat("攻击角度", "%.0f°" % wd.melee_arc_deg)
+		_add_stat("攻击间隔", "%.2f 秒" % wd.fire_rate)
+		return
 	if stack.weapon_state != null:
 		_add_stat("当前弹匣", "%d / %d" % [stack.weapon_state.magazine_ammo, wd.max_ammo])
 		_add_stat("耐久", "%.0f / %.0f" % [stack.weapon_state.current_durability, wd.max_durability])

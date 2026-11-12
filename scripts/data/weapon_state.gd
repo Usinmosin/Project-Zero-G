@@ -5,6 +5,7 @@ class_name WeaponState
 @export var magazine_ammo: int = 0
 @export var current_durability: float = 100.0
 @export var loaded_ammo_id: String = "" # 记录当前弹匣里装的是什么子弹（为未来切换子弹做准备）
+@export var hotkey: int = -1             # 武器快捷键：0~9，-1 未绑定（10 键里的 0 用 0 表示）
 @export var reload_stage: int = 0        # 两段式换弹：0 无 / 1 第一段 / 2 第二段
 @export var reload_stage_remaining: float = 0.0  # 当前段剩余时间（切枪后保留）
 @export var installed_attachments: Array[String] = []  # 已安装配件 id（每把枪独立）
@@ -15,6 +16,7 @@ func to_dict() -> Dictionary:
 		"magazine_ammo": magazine_ammo,
 		"loaded_ammo_id": loaded_ammo_id,
 		"current_durability": current_durability,
+		"hotkey": hotkey,
 		"reload_stage": reload_stage,
 		"reload_stage_remaining": reload_stage_remaining,
 		"installed_attachments": installed_attachments.duplicate(),
@@ -25,6 +27,7 @@ func from_dict(d: Dictionary) -> void:
 	magazine_ammo = int(d.get("magazine_ammo", 0))
 	loaded_ammo_id = str(d.get("loaded_ammo_id", ""))
 	current_durability = float(d.get("current_durability", 100.0))
+	hotkey = int(d.get("hotkey", -1))
 	reload_stage = int(d.get("reload_stage", 0))
 	reload_stage_remaining = float(d.get("reload_stage_remaining", 0.0))
 	installed_attachments = _to_string_array(d.get("installed_attachments", []))

@@ -3,7 +3,7 @@ extends Control
 # ==================== 基地界面 ====================
 # 基地是纯 UI 场景：持久数据都在 GameState.profile 里，本脚本只负责“展示 + 修改 + 存盘”。
 #   profile.stash            仓库（无容量限制）
-#   profile.equipped_weapons 3 个武器槽（0/1 长枪，2 短枪）
+#   profile.equipped_weapons 4 个武器槽（0/1 长枪，2 手枪，3 近战）
 #   profile.backpack         背包（有容积/负重限制，复用 Inventory 节点做校验）
 # 任何改动都会先标记为“未保存”，只在出击 / 退出 / 手动保存时写盘。
 # 这样“读取某个栏位”不会被自动存档悄悄覆盖，手动多栏位才有意义。
@@ -63,8 +63,8 @@ func _ready() -> void:
 	# 从 Raid 返回时沿用同一个存档栏位
 	_active_slot = GameState.active_save_slot
 
-	# 三个武器槽
-	var slot_nodes: Array = [%Slot0, %Slot1, %Slot2]
+	# 四个武器槽：0/1 长枪，2 手枪，3 近战
+	var slot_nodes: Array = [%Slot0, %Slot1, %Slot2, %Slot3]
 	_slots.assign(slot_nodes)
 	for slot in _slots:
 		slot.clicked.connect(_on_slot_clicked)
@@ -391,10 +391,16 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 	if source == "slot" or source.begins_with("gear:"):
 		actions = ["unequip", "view", "drop"]
 		if stack.item is WeaponData:
-			actions = ["unequip", "unload", "reload", "view", "drop"]
+			var wd_slot := stack.item as WeaponData
+			if not wd_slot.is_melee():
+				actions = ["unequip", "unload", "reload", "view", "drop"]
 	else:
 		if stack.item is WeaponData:
-			actions = ["equip", "unload", "reload", "view", "drop"]
+			var wd := stack.item as WeaponData
+			if wd.is_melee():
+				actions = ["equip", "view", "drop"]
+			else:
+				actions = ["equip", "unload", "reload", "view", "drop"]
 		elif stack.item is GearData:
 			actions = ["equip", "view", "drop"]
 		else:
@@ -641,13 +647,17 @@ func _equip_from_stash(stash_index: int) -> void:
 
 
 func _find_slot_for(wd: WeaponData) -> int:
+	if wd.is_melee():
+		return 3
+	if wd.is_pistol():
+		return 2
 	if wd.weapon_class == WeaponData.WeaponClass.LONG:
 		if GameState.profile.equipped_weapons[0] == null:
 			return 0
 		if GameState.profile.equipped_weapons[1] == null:
 			return 1
 		return 0
-	return 2
+	return -1
 
 
 func _place_in_slot(slot_index: int, stack: ItemStack) -> void:
@@ -684,9 +694,13 @@ func _slot_accepts(slot_index: int, item: ItemData) -> bool:
 	var wd := item as WeaponData
 	if wd == null:
 		return false
-	var wants_long := slot_index in [0, 1]
-	var is_long := wd.weapon_class == WeaponData.WeaponClass.LONG
-	return wants_long == is_long
+	if slot_index in [0, 1]:
+		return wd.weapon_class == WeaponData.WeaponClass.LONG
+	if slot_index == 2:
+		return wd.is_pistol()
+	if slot_index == 3:
+		return wd.is_melee()
+	return false
 
 
 # ==================== 拖拽落点 ====================

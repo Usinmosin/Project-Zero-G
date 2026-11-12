@@ -97,6 +97,12 @@ func _process(_delta: float) -> void:
 
 # ==================== 武器 / 血量 ====================
 func _on_ammo_changed(current: int, maximum: int) -> void:
+	if _weapon_controller != null:
+		var weapon: WeaponData = _weapon_controller.get_current_weapon()
+		if weapon != null and weapon.is_melee():
+			_ammo_label.text = "近战"
+			_update_weapon_visual()
+			return
 	_ammo_label.text = "%d / %d" % [current, maximum]
 	_update_weapon_visual()
 
@@ -114,7 +120,10 @@ func _update_weapon_visual() -> void:
 		return
 	var weapon: WeaponData = _weapon_controller.get_current_weapon()
 	_weapon_icon.texture = weapon.icon if weapon != null else null
-	_reserve_ammo_label.text = "备弹 %d" % _weapon_controller.get_current_reserve_ammo()
+	if weapon != null and weapon.is_melee():
+		_reserve_ammo_label.text = "近战武器"
+	else:
+		_reserve_ammo_label.text = "备弹 %d" % _weapon_controller.get_current_reserve_ammo()
 
 
 func _on_health_changed(current: float, maximum: float) -> void:

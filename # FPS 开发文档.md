@@ -1,4 +1,4 @@
-撤离射击游戏 · 开发文档 v1.27
+撤离射击游戏 · 开发文档 v1.28
 用途：本文档是项目的唯一权威参考。新对话或新开发者接手时，只需阅读本文档即可了解项目现状、架构决策、远期规划和后续路线，无需回溯历史对话。
 
 项目定位：Godot 4.x 开发的 3D 第一人称搜打撤（Extraction Shooter）游戏。玩法闭环：基地准备 → 进入地图战斗与搜刮 → 到达撤离点带出战利品 → 死亡则按配置丢失携带物。
@@ -18,7 +18,19 @@
 ============================================================
 变更摘要（接手必读）
 ============================================================
-v1.27 地图制作指南合并（本次）：
+v1.28 武器快捷键 / 近战槽 / 近战技能（本次）：
+- 武器槽扩展为 4 个：0/1 长枪，2 手枪（标签 pistol/手枪），3 近战
+- 删除 weapon_1/2/3 输入动作；1~0 改为 WeaponState.hotkey 可配置快捷键
+- Tab 武器槽新增「快捷键 x」按钮，可选 1~0 或清除；同一键互斥
+- 快捷键跟武器实例走，随 WeaponState 存档
+- 新增近战测试武器 data/weapons/melee_test_blade.tres
+- 新游戏默认装备到近战槽；旧档可用 F1「给近战测试武器」
+- WeaponData 新增 MELEE、is_pistol()/is_melee()、melee_damage/range/arc
+- 近战攻击：相机前扇形、World 射线遮挡、伤害随近战等级成长
+- 新增 data/skills/melee.tres；命中/击杀给近战经验
+- 测试：集成 82、手感 27、敌人 27、P9 21、NPC 28、物品 28、标签 23、换弹 23、界面 16、恢复 7、音乐 16、拖拽 10、武器 UI 18、近战 18 全部通过（344）
+
+v1.27 地图制作指南合并：
 - 合并旧《GridMap 地图制作指南》+《地图模板与场景复用》为 docs/地图制作指南.md
 - 删除旧两份文档，所有引用改到新文档
 - 内容更新到 v1.26：主菜单二级页、地图解锁只看 min_level、F1 刷怪、导出 all_resources/.remap、HUD 武器贴图等
@@ -162,7 +174,7 @@ v1.12 NPC 商人 / 好感度 / 立绘 / 医疗物品：
 - 测试：集成 70、手感 16、敌人 24、P9 21、NPC 28 全部通过
 
 v1.11 Tab 装备背包 / P9 AI / 经济 / 护甲：
-- Tab 面板合并：3 个武器槽 + 服装/护甲槽 + 背包列表 + 容量/负重；双击背包装备武器
+- Tab 面板合并：3 个武器槽（v1.28 扩展为 4 个）+ 服装/护甲槽 + 背包列表 + 容量/负重；双击背包装备武器
 - AI 感知：视锥角度 + 世界遮挡 + 听觉（枪声半径 35 / 脚步半径 8）；EnemyData 新增视锥/听觉/搜索字段
 - AI 行为：idle → patrol（enemy_patrol 点）→ chase → search（最后已知位置）→ attack；丢失目标会去查看
 - 寻路：NavigationAgent3D + NavigationRegion3D 运行时矩形导航网格（模板/灰盒已带）
@@ -231,7 +243,7 @@ v1.6 / P8 基地场景：
 输入 | 键鼠（WASD + 鼠标）
 目标平台 | PC
 启动场景 | res://scenes/ui/main_menu.tscn（主菜单）
-当前阶段 | P8 + v1.7 手感 + v1.8（GridMap / 装备栏 / 敌人 AI）+ v1.9（动画 / 刷怪 / 掉落表）+ v1.10（主菜单 / BGM / 场景复用 / 地图模板）+ v1.11（Tab 装备背包 / AI 感知巡逻 / 经济 / 护甲）+ v1.12（NPC 商人 / 好感度 / 立绘）+ v1.13（ContentRegistry / 命名空间）+ v1.14（P10-B 内容注册）+ v1.15（物品右键 / 详情 / 医疗）+ v1.16（武器数据 / 改装接口 / 敌人枪声）+ v1.17（音效替换 / 子弹呼啸）+ v1.18（武器标签 / 标签技能 / 多套换弹）+ v1.19（阶段 A 架构清理）+ v1.20（阶段 B 改装配件）+ v1.21（局内界面开关统一）+ v1.22（空库存出击 / 敌人掉落调整）+ v1.23（搜刮修复 / 音乐播放器 / 战斗音乐）+ v1.24（音乐分组 / 物品拖拽 / F1 刷怪 / 地图等级）+ v1.25（主菜单二级页 / 新游戏选档 / 导出地图修复）+ v1.26（HUD 武器贴图 / 备弹 / 弹匣管理）+ v1.27（地图制作指南合并）已完成，等待验收
+当前阶段 | P8 + v1.7 手感 + v1.8（GridMap / 装备栏 / 敌人 AI）+ v1.9（动画 / 刷怪 / 掉落表）+ v1.10（主菜单 / BGM / 场景复用 / 地图模板）+ v1.11（Tab 装备背包 / AI 感知巡逻 / 经济 / 护甲）+ v1.12（NPC 商人 / 好感度 / 立绘）+ v1.13（ContentRegistry / 命名空间）+ v1.14（P10-B 内容注册）+ v1.15（物品右键 / 详情 / 医疗）+ v1.16（武器数据 / 改装接口 / 敌人枪声）+ v1.17（音效替换 / 子弹呼啸）+ v1.18（武器标签 / 标签技能 / 多套换弹）+ v1.19（阶段 A 架构清理）+ v1.20（阶段 B 改装配件）+ v1.21（局内界面开关统一）+ v1.22（空库存出击 / 敌人掉落调整）+ v1.23（搜刮修复 / 音乐播放器 / 战斗音乐）+ v1.24（音乐分组 / 物品拖拽 / F1 刷怪 / 地图等级）+ v1.25（主菜单二级页 / 新游戏选档 / 导出地图修复）+ v1.26（HUD 武器贴图 / 备弹 / 弹匣管理）+ v1.27（地图制作指南合并）+ v1.28（武器快捷键 / 近战槽 / 近战技能）已完成，等待验收
 
 玩法核心循环：
 基地（纯 UI）→ 整备装备/背包 → 选择地图 → 出击（进入 Raid）→ 战斗/搜刮/管理背包 →
@@ -326,6 +338,8 @@ HUD 武器贴图 (v1.26) | ✅ | WeaponIcon + 备弹 + 掉落物共用 icon
 弹匣管理 (v1.26) | ✅ | 仓库/背包右键退出/装填 + 拖拽装填
 武器文档 (v1.26) | ✅ | docs/武器贴图与弹匣管理.md
 下一步建议 (v1.26) | ✅ | docs/下一步建议.md
+武器快捷键/近战 (v1.28) | ✅ | 1~0 可配置 + 近战槽/临时武器/近战技能
+武器快捷键文档 (v1.28) | ✅ | docs/武器快捷键与近战.md
 地图制作指南合并 (v1.27) | ✅ | docs/地图制作指南.md（唯一地图指南）
 
 ============================================================
@@ -350,6 +364,7 @@ res://
 │   ├── 主菜单与存档.md
 │   ├── 导出地图与资源.md
 │   ├── 武器贴图与弹匣管理.md
+│   ├── 武器快捷键与近战.md
 │   ├── 下一步建议.md
 │   ├── 音效来源与许可.md
 │   └── Mod 支持规划.md
@@ -513,7 +528,7 @@ WeaponState 存 magazine_ammo / loaded_ammo_id / current_durability / reload_sta
 9 Economy（价格/撤离津贴，读取 data/economy/economy.tres）
 10 ItemUI（右键菜单 + 物品详情，v1.15）
 11 UiState（Raid 界面栈 / Esc·Tab·F1 开关 / 暂停与鼠标，v1.21）
-（LootService / GunfireService / AttachmentService 是 class_name 静态服务，不是 Autoload；测试副本会额外挂 TestRunner/FeelRunner/EnemyRunner/P9Runner/NpcRunner/ItemRunner/TagRunner/ReloadRunner/UiRunner/RecoveryRunner/MusicRunner/DragRunner/WeaponAmmoRunner）
+（LootService / GunfireService / AttachmentService 是 class_name 静态服务，不是 Autoload；测试副本会额外挂 TestRunner/FeelRunner/EnemyRunner/P9Runner/NpcRunner/ItemRunner/TagRunner/ReloadRunner/UiRunner/RecoveryRunner/MusicRunner/DragRunner/WeaponAmmoRunner/MeleeRunner）
 
 4.7 基地数据流
 profile.stash（仓库，无上限）  ⇄  profile.equipped_weapons[0..2]（武器槽）
@@ -681,7 +696,7 @@ GridMap 是 Godot 内置节点；项目装了本地编辑器插件 addons/gridma
   武器仍在 WeaponController 的 3 个槽位（Profile.equipped_weapons），装备栏 UI 同时展示两者
   Profile.equipment 随存档保存；GameState.sync_from_world() 把局内装备栏写回
   护甲值由 HealthComponent 读取并参与减伤（见 5.22）
-基地 UI：3 个武器槽 + “服装 / 护甲”三个数据驱动槽（scenes/ui/gear_slot.tscn）
+基地 UI：4 个武器槽（0/1 长枪、2 手枪、3 近战）+ “服装 / 护甲”三个数据驱动槽（scenes/ui/gear_slot.tscn）
 敌人：enemy.tscn 自带 EquipmentComponent；EnemyData 用 primary_weapon/sidearm/armor_item/helmet_item/rig_item 配置；
 	  死亡后装备栏保留，搜刮 UI 可逐件拿走
 新增装备：data/items 新建 GearData .tres 填 gear_slot；新槽位在布局 .tres 加 EquipmentSlotData；不用改代码
@@ -849,7 +864,7 @@ NPC 商人（基地顶栏“商人”）：
 
 5.23 Tab 装备 + 背包（v1.11）
 scenes/ui/inventory_panel.tscn / scripts/ui/inventory_panel.gd：
-  - 上半部分：3 个武器槽（WeaponSlot）+ 服装/护甲槽（GearSlotView，按玩家 EquipmentLayoutData 动态生成）
+  - 上半部分：4 个武器槽（0/1 长枪、2 手枪、3 近战）+ 服装/护甲槽（GearSlotView，按玩家 EquipmentLayoutData 动态生成）
   - 下半部分：背包 ItemList + 容积/负重
   - 双击背包里的武器：调用 WeaponController.equip_from_backpack()，然后从背包移除
   - 打开时暂停游戏、显示鼠标；Tab 关闭、恢复捕获
@@ -1245,6 +1260,41 @@ ItemData 已有 @export var icon: Texture2D；所有物品子类继承，不需�
   - GridMap/复杂地图：移除脚本，在 NavigationRegion3D 里 Bake NavigationMesh
   - 刷怪点离玩家 < min_spawn_distance 会被过滤；标记不足会限制实际刷怪数
 
+5.46 武器快捷键 / 4 槽（v1.28）
+槽位：
+  0/1 长枪（weapon_class = LONG）
+  2 手枪（WeaponData.is_pistol()：tags 含 pistol 或 手枪）
+  3 近战（WeaponData.is_melee()：class MELEE 或 tags 含 melee/近战）
+快捷键：
+  - 存在 WeaponState.hotkey，-1 未绑定，0~9 表示 1~0
+  - 默认按槽位分配 1/2/3/4，占用时找下一个空键
+  - Tab 武器槽下方「快捷键 x」按钮 -> 1~0 菜单 / 清除
+  - 同一快捷键会从其他武器移除
+  - 已删除 weapon_1/2/3 输入动作；WeaponController._unhandled_input 直接处理数字键
+  - hotkey 随武器存档
+Profile / SaveSystem：
+  - equipped_weapons 4 槽；旧档自动补齐
+  - WeaponState.to_dict/from_dict 带 hotkey
+详细说明见 docs/武器快捷键与近战.md。
+
+5.47 近战槽 / 临时近战武器 / 近战技能（v1.28）
+数据：
+  data/weapons/melee_test_blade.tres
+    weapon_class=MELEE, tags=["melee"], melee_damage=30, range=2.4, arc=90, max_ammo=0
+  新游戏默认装到槽 3；旧档 F1 DebugPanel ->「给近战测试武器」
+攻击：
+  - 相机前方扇形，距离/角度判定 + World 层射线遮挡
+  - 每次攻击有 fire_rate 冷却，不消耗子弹
+  - 伤害 = melee_damage * (1 + 0.10 * (melee 等级 - 1))
+技能：
+  data/skills/melee.tres（id=melee，10 级）
+  - 近战挥砍：武器标签 melee +0.5 经验
+  - 命中 +2、击杀 +25（SkillSystem 按当前武器是否为近战分流）
+  - 远程命中/击杀仍加 shooting
+HUD：
+  - 近战武器 ammo 显示「近战」，备弹显示「近战武器」
+详细说明见 docs/武器快捷键与近战.md。
+
 ============================================================
 6. 核心数据类规范
 ============================================================
@@ -1254,9 +1304,10 @@ WeaponData (extends ItemData)：weapon_class, fire_rate, max_ammo, reload_time, 
   projectile_scene, sprite_frames, shoot_sound, reload_sound, bolt_sound, bolt_action, tint_color,
   recoil_pitch, recoil_yaw, recoil_max_pitch, recoil_recovery, recoil_view_kick,
   ergonomics, modding_enabled, mod_slots, tags,
-  mod_tag_exp_multiplier, skill_exp_per_shot, two_stage_reload, reload_stage_split
+  mod_tag_exp_multiplier, skill_exp_per_shot, two_stage_reload, reload_stage_split,
+  melee_damage, melee_range, melee_arc_deg
 WeaponModSlotData：id, display_name, enabled, allowed_tags: Array[String], description
-WeaponState：magazine_ammo, current_durability, loaded_ammo_id,
+WeaponState：magazine_ammo, current_durability, loaded_ammo_id, hotkey,
   reload_stage, reload_stage_remaining, installed_attachments: Array[String]
 AttachmentData (extends ItemData)：slot_id, granted_tags, weapon_overlay,
   ergonomics_delta, recoil_pitch_mult, recoil_yaw_mult, recoil_recovery_mult,
@@ -1455,6 +1506,8 @@ P10 Mod 支持（详见 docs/Mod 支持规划.md）
 - 当前所有物品 `.tres` 都还没填 `icon`，HUD 武器图标为空、地面掉落物仍用灰盒；填入后自动生效。
 - 基地的退出弹匣/装填是即时操作，没有换弹动画/音效。
 - 弹匣管理只支持同口径弹药，没有独立“弹匣物品”。
+- 近战测试武器没有正式贴图/动画/音效；目前是相机前扇形判定，后续替换美术。
+- 近战伤害公式是线性的 10%/级，尚未做技能树/曲线配置。
 - 主菜单「开始游戏」进入二级页：新游戏（选栏位，覆盖需确认）/ 继续游戏（最近存档）/ 载入游戏。
 - 地图模板里的玩家出生点是直接移动 Player 节点，还没做 player_spawn Marker 系统。
 
@@ -1586,6 +1639,7 @@ P10 Mod 支持（详见 docs/Mod 支持规划.md）
 - 主菜单/存档：docs/主菜单与存档.md（二级页、新游戏选档、覆盖确认）
 - 导出地图：docs/导出地图与资源.md（all_resources + .remap 扫描）
 - 武器贴图/弹匣：docs/武器贴图与弹匣管理.md（icon、HUD、退出/装填）
+- 武器快捷键/近战：docs/武器快捷键与近战.md（1~0、4 槽、近战技能）
 - 下一步建议：docs/下一步建议.md
 - 地图制作/场景复用：docs/地图制作指南.md
 - 经济/商店：docs/经济与商店.md（data/economy/economy.tres 调撤离津贴）
@@ -1615,8 +1669,7 @@ move_forward / back / left / right | W/S/A/D | 移动
 jump | Space | 跳跃
 fire | 鼠标左键 | 开火
 reload | R | 换弹
-weapon_1 / weapon_2 | 1 / 2 | 切长枪
-weapon_3 | 3 | 切短枪
+1 / 2 / 3 / 4 / 5 / 6 / 7 / 8 / 9 / 0 | 数字键 1~0 | 切换绑定了该快捷键的武器（Tab 里设置）
 drop_weapon | G | 丢弃当前武器
 interact | E | 拾取物品/搜刮尸体
 inventory | Tab | 打开背包面板
@@ -1624,6 +1677,6 @@ debug_menu | F1 | 打开开发者测试面板（仅 Raid 场景）
 ui_cancel | Esc | Raid：暂停菜单；基地：关闭当前面板
 
 ============================================================
-文档版本：v1.27
-最后更新：2026-11-11，完成 v1.27（合并 GridMap 地图制作指南 + 地图模板与场景复用为 docs/地图制作指南.md，更新到 v1.26 流程/解锁/导出/HUD 内容）；P8 / v1.7~v1.26 内容保持有效。
-下一阶段：按 docs/地图制作指南.md 做新地图，并优先补物品/武器 icons 和第一人称图。
+文档版本：v1.28
+最后更新：2026-11-13，完成 v1.28（4 武器槽、1~0 可配置快捷键、手枪标签判定、近战槽/临时近战武器、近战技能与伤害成长）；P8 / v1.7~v1.27 内容保持有效。
+下一阶段：补近战正式美术/动画，继续武器手感与库存体验，见 docs/下一步建议.md。

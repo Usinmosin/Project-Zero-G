@@ -171,7 +171,7 @@ core -> 依赖链（拓扑排序） -> 其余按 manifest 声明 -> 未声明按
 
 - `WeaponData` + `SpriteFrames(idle/fire/reload)` + 音效 + 子弹场景
 - 校验：
-  - `weapon_class` 合法（LONG/SHORT）
+  - `weapon_class` 合法（LONG/SHORT/MELEE）
   - `caliber` 有对应 AmmoData
   - `projectile_scene` 存在；缺失时回退到核心 `projectile.tscn` 并警告
   - `max_stack == 1`

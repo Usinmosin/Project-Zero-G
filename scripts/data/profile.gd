@@ -8,7 +8,7 @@ const VERSION := 3
 
 @export var version: int = VERSION
 @export var stash: Array[ItemStack] = []
-@export var equipped_weapons: Array[ItemStack] = [null, null, null]
+@export var equipped_weapons: Array[ItemStack] = [null, null, null, null]
 @export var backpack: Array[ItemStack] = []
 @export var equipment: Dictionary = {}       # 槽位 id -> ItemStack（服装/头盔/防弹衣/弹挂）
 @export var skills: Dictionary = {}          # {"shooting": {"level": 1, "exp": 0}}

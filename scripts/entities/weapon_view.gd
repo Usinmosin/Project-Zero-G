@@ -39,15 +39,21 @@ func set_attachment_overlay(texture: Texture2D) -> void:
 
 
 # 由 WeaponController 在切换武器时调用
-# frames 为 null 时保留原 SpriteFrames，不会消失
-func set_weapon_frames(frames: SpriteFrames, tint: Color) -> void:
+# frames 为 null 时默认保留原 SpriteFrames；clear_if_null=true 用于近战空手视图
+func set_weapon_frames(frames: SpriteFrames, tint: Color, clear_if_null: bool = false) -> void:
 	if frames != null:
 		_sprite.sprite_frames = frames
+		_sprite.visible = true
+	elif clear_if_null:
+		_sprite.sprite_frames = null
+		_sprite.visible = false
 	_sprite.modulate = tint
 	play_idle()
 
 
 func play_idle() -> void:
+	if _sprite.sprite_frames == null:
+		return
 	_sprite.speed_scale = 1.0
 	if _sprite.animation != &"idle":
 		_sprite.play(&"idle")
@@ -67,6 +73,8 @@ func set_handling(ergonomics: float) -> void:
 
 # 开火动画：不管上一枪播到哪一帧，都从第 0 帧重新播放
 func play_fire() -> void:
+	if _sprite.sprite_frames == null:
+		return
 	_sprite.speed_scale = 1.0
 	_sprite.stop()
 	_sprite.frame = 0

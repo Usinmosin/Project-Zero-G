@@ -166,8 +166,8 @@ func _count_carried() -> Vector2i:
 # ==================== 默认档案 ====================
 
 func _ensure_profile_sane() -> void:
-	# 旧档可能不足 3 个武器槽，补齐
-	while profile.equipped_weapons.size() < 3:
+	# 旧档可能不足 4 个武器槽，补齐（0/1 长枪，2 手枪，3 近战）
+	while profile.equipped_weapons.size() < 4:
 		profile.equipped_weapons.append(null)
 	if profile.unlocked_maps.is_empty():
 		var maps: Array[String] = ["map_graybox"]
@@ -201,10 +201,14 @@ func _create_default_profile() -> Profile:
 	var maps: Array[String] = ["map_graybox"]
 	p.unlocked_maps = maps
 
-	# 起始装备：手枪放进短枪槽（2），背包一盒 9mm，仓库里再放备弹和医疗包
+	# 起始装备：手枪放进短枪槽（2），近战测试武器放进近战槽（3）
 	var pistol := _make_weapon_stack("pistol_m9")
 	if pistol != null:
 		p.equipped_weapons[2] = pistol
+
+	var melee := _make_weapon_stack("melee_test_blade")
+	if melee != null:
+		p.equipped_weapons[3] = melee
 
 	var ammo := _make_item_stack("ammo_9mm", 60)
 	if ammo != null:

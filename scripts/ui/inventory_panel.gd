@@ -22,6 +22,8 @@ var _weapon_slots: Array = []
 var _gear_views: Dictionary = {}
 var _mod_panel: WeaponModPanel = null
 var _drag_catcher: ItemDragCatcher = null
+var _hotkey_menu: PopupMenu = null
+var _hotkey_slot: int = -1
 
 
 func _ready() -> void:
@@ -58,6 +60,13 @@ func _open() -> void:
 		move_child(_drag_catcher, 1)
 		_drag_catcher.dropped.connect(_on_drag_catcher_dropped)
 	_drag_catcher.panel_rect = _panel.get_global_rect()
+	if _hotkey_menu == null:
+		_hotkey_menu = PopupMenu.new()
+		_hotkey_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_hotkey_menu)
+		_hotkey_menu.id_pressed.connect(_on_hotkey_selected)
+	if not _wc.hotkeys_changed.is_connected(_on_hotkeys_changed):
+		_wc.hotkeys_changed.connect(_on_hotkeys_changed)
 	UiState.push(self)
 
 	_build_slots()
@@ -74,24 +83,30 @@ func _open() -> void:
 func _close() -> void:
 	if _mod_panel != null:
 		_mod_panel.close()
+	if _hotkey_menu != null:
+		_hotkey_menu.hide()
 	ItemUI.close_all()
 	hide()
 	UiState.remove(self)
 
 
 func _build_slots() -> void:
-	# 武器槽（3 个）
+	# 武器槽（4 个）：0/1 长枪，2 手枪，3 近战
 	for child in _weapon_slots_row.get_children():
 		_weapon_slots_row.remove_child(child)
 		child.queue_free()
 	_weapon_slots.clear()
-	for i in range(3):
+	for i in range(4):
 		var slot = WEAPON_SLOT_SCENE.instantiate()
 		slot.slot_index = i
 		slot.accepts_long = i in [0, 1]
+		slot.accepts_pistol = i == 2
+		slot.accepts_melee = i == 3
+		slot.hotkey_editable = true
 		_weapon_slots_row.add_child(slot)
 		slot.context_requested.connect(_on_weapon_slot_context)
 		slot.drop_received.connect(_on_weapon_slot_dropped)
+		slot.hotkey_requested.connect(_on_hotkey_requested)
 		_weapon_slots.append(slot)
 
 	# 服装/护甲槽（按玩家装备栏布局生成）
@@ -122,6 +137,7 @@ func _refresh_equipment() -> void:
 			if i < _wc._slots.size():
 				stack = _wc._slots[i]
 			_weapon_slots[i].set_stack(stack)
+			_weapon_slots[i].set_hotkey(_wc.get_slot_hotkey(i))
 
 	if _equipment != null:
 		for slot_id in _gear_views:
@@ -184,7 +200,11 @@ func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index
 
 	var actions: Array = []
 	if stack.item is WeaponData:
-		actions = ["equip", "unload", "reload", "view", "drop"]
+		var wd := stack.item as WeaponData
+		if wd.is_melee():
+			actions = ["equip", "view", "drop"]
+		else:
+			actions = ["equip", "unload", "reload", "view", "drop"]
 	elif stack.item is GearData:
 		actions = ["equip", "view", "drop"]
 	elif stack.item is ConsumableData:
@@ -201,7 +221,37 @@ func _on_weapon_slot_context(slot_index: int) -> void:
 	var stack: ItemStack = _wc._slots[slot_index]
 	if stack == null:
 		return
-	ItemUI.open_context(stack, ["unequip", "unload", "reload", "mod", "view", "drop"], _on_context_action.bind("weapon", slot_index))
+	var wd := stack.item as WeaponData
+	var actions: Array = ["unequip", "mod", "view", "drop"]
+	if wd != null and not wd.is_melee():
+		actions = ["unequip", "unload", "reload", "mod", "view", "drop"]
+	ItemUI.open_context(stack, actions, _on_context_action.bind("weapon", slot_index))
+
+
+func _on_hotkey_requested(slot_index: int) -> void:
+	_hotkey_slot = slot_index
+	_hotkey_menu.clear()
+	for i in range(10):
+		var key := (i + 1) % 10
+		_hotkey_menu.add_item("快捷键 %d" % key, i)
+		_hotkey_menu.set_item_metadata(i, key)
+	_hotkey_menu.add_separator()
+	_hotkey_menu.add_item("清除快捷键", 10)
+	_hotkey_menu.set_item_metadata(10, -1)
+	_hotkey_menu.popup(Rect2i(get_viewport().get_mouse_position(), Vector2i(160, 12 * 28)))
+
+
+func _on_hotkey_selected(id: int) -> void:
+	if _hotkey_slot < 0 or _wc == null:
+		return
+	var key := int(_hotkey_menu.get_item_metadata(id))
+	_wc.set_slot_hotkey(_hotkey_slot, key)
+	_refresh_equipment()
+	_status("快捷键已设置：%s" % ("未绑定" if key < 0 else str(key)))
+
+
+func _on_hotkeys_changed() -> void:
+	_refresh_equipment()
 
 
 func _on_gear_slot_context(slot_id: String) -> void:
@@ -529,8 +579,11 @@ func _equip_weapon_at_slot(index: int, slot_index: int) -> void:
 	if slot_index in [0, 1] and wd.weapon_class != WeaponData.WeaponClass.LONG:
 		_status("这个槽位只能放长枪。")
 		return
-	if slot_index == 2 and wd.weapon_class != WeaponData.WeaponClass.SHORT:
-		_status("这个槽位只能放短枪。")
+	if slot_index == 2 and not wd.is_pistol():
+		_status("这个槽位只能放带手枪标签的武器。")
+		return
+	if slot_index == 3 and not wd.is_melee():
+		_status("这个槽位只能放近战武器。")
 		return
 	if _wc._slots[slot_index] != null:
 		_status("目标武器槽已被占用。")
@@ -567,7 +620,9 @@ func _swap_weapon_slots(from_slot: int, to_slot: int) -> void:
 		return
 	if to_slot in [0, 1] and (from_stack.item as WeaponData).weapon_class != WeaponData.WeaponClass.LONG:
 		return
-	if to_slot == 2 and (from_stack.item as WeaponData).weapon_class != WeaponData.WeaponClass.SHORT:
+	if to_slot == 2 and not (from_stack.item as WeaponData).is_pistol():
+		return
+	if to_slot == 3 and not (from_stack.item as WeaponData).is_melee():
 		return
 	_wc._slots[from_slot] = to_stack
 	_wc._slots[to_slot] = from_stack
