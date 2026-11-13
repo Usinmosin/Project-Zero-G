@@ -484,14 +484,18 @@ func on_attachments_changed() -> void:
 
 
 func _refresh_attachment_overlay() -> void:
-	if _weapon_view == null or not _weapon_view.has_method("set_attachment_overlay"):
+	if _weapon_view == null or _current_data == null:
 		return
-	var overlay: Texture2D = null
+	var visuals: Array[AttachmentVisualData] = []
 	for att in AttachmentService.get_installed(_current_state):
-		if att.weapon_overlay != null:
-			overlay = att.weapon_overlay
-			break
-	_weapon_view.set_attachment_overlay(overlay)
+		var visual := att.get_visual_for_weapon(_current_data.id)
+		if visual != null:
+			visuals.append(visual)
+	if _weapon_view.has_method("set_attachment_visuals"):
+		_weapon_view.set_attachment_visuals(visuals)
+	elif _weapon_view.has_method("set_attachment_overlay"):
+		# 兼容旧 WeaponView：只显示第一张静态图
+		_weapon_view.set_attachment_overlay(visuals[0].texture if not visuals.is_empty() else null)
 
 
 func _play_reload_sound() -> void:

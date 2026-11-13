@@ -1,4 +1,4 @@
-Project: Zero-G · 开发文档 v1.30
+Project: Zero-G · 开发文档 v1.31
 用途：本文档是项目的唯一权威参考。新对话或新开发者接手时，只需阅读本文档即可了解项目现状、架构决策、远期规划和后续路线，无需回溯历史对话。
 
 项目定位：Godot 4.x 开发的 3D 第一人称搜打撤（Extraction Shooter）游戏。玩法闭环：基地准备 → 进入地图战斗与搜刮 → 到达撤离点带出战利品 → 死亡则按配置丢失携带物。
@@ -18,7 +18,17 @@ Project: Zero-G · 开发文档 v1.30
 ============================================================
 变更摘要（接手必读）
 ============================================================
-v1.30 互动提示 / 多物体选择 / 正式更名（本次）：
+v1.31 配件 2D 图层（本次）：
+- 新增 AttachmentVisualData：按武器配置 frames/texture/offset/scale/z/behind/hide_on_animations
+- AttachmentData 新增 visuals 数组；旧 weapon_overlay 保留兼容
+- WeaponView 支持多个配件层：AnimatedSprite2D 或 Sprite2D
+- 配件层跟随底枪 animation/frame 同步；没有 frames/texture 的配件不显示
+- WeaponController._refresh_attachment_overlay 收集所有有美术的配件并重建图层
+- 不再需要为配件组合画整套枪；3 个配件只是 3 层
+- 新增 AttachmentVisualRunner 9 项测试
+- 测试：集成 82、手感 27、敌人 27、P9 21、NPC 28、物品 28、标签 23、换弹 23、界面 16、恢复 7、音乐 17、拖拽 10、武器 UI 18、近战 18、互动 11、配件图层 9 全部通过（365）
+
+v1.30 互动提示 / 多物体选择 / 正式更名：
 - 准星看向尸体/掉落物显示「按 E 互动：...」
 - 多个可互动物体叠在一起时显示列表，滚轮切换，E 与选中项互动
 - Player 改为球形查询收集多个目标 + World 射线遮挡；保留最近距离排序
@@ -263,7 +273,7 @@ v1.6 / P8 基地场景：
 输入 | 键鼠（WASD + 鼠标）
 目标平台 | PC
 启动场景 | res://scenes/ui/main_menu.tscn（主菜单）
-当前阶段 | P8 + v1.7 手感 + v1.8（GridMap / 装备栏 / 敌人 AI）+ v1.9（动画 / 刷怪 / 掉落表）+ v1.10（主菜单 / BGM / 场景复用 / 地图模板）+ v1.11（Tab 装备背包 / AI 感知巡逻 / 经济 / 护甲）+ v1.12（NPC 商人 / 好感度 / 立绘）+ v1.13（ContentRegistry / 命名空间）+ v1.14（P10-B 内容注册）+ v1.15（物品右键 / 详情 / 医疗）+ v1.16（武器数据 / 改装接口 / 敌人枪声）+ v1.17（音效替换 / 子弹呼啸）+ v1.18（武器标签 / 标签技能 / 多套换弹）+ v1.19（阶段 A 架构清理）+ v1.20（阶段 B 改装配件）+ v1.21（局内界面开关统一）+ v1.22（空库存出击 / 敌人掉落调整）+ v1.23（搜刮修复 / 音乐播放器 / 战斗音乐）+ v1.24（音乐分组 / 物品拖拽 / F1 刷怪 / 地图等级）+ v1.25（主菜单二级页 / 新游戏选档 / 导出地图修复）+ v1.26（HUD 武器贴图 / 备弹 / 弹匣管理）+ v1.27（地图制作指南合并）+ v1.28（武器快捷键 / 近战槽 / 近战技能）+ v1.29（音乐循环修复）+ v1.30（互动提示 / 多物体选择 / 更名 Project: Zero-G）已完成，等待验收
+当前阶段 | P8 + v1.7 手感 + v1.8（GridMap / 装备栏 / 敌人 AI）+ v1.9（动画 / 刷怪 / 掉落表）+ v1.10（主菜单 / BGM / 场景复用 / 地图模板）+ v1.11（Tab 装备背包 / AI 感知巡逻 / 经济 / 护甲）+ v1.12（NPC 商人 / 好感度 / 立绘）+ v1.13（ContentRegistry / 命名空间）+ v1.14（P10-B 内容注册）+ v1.15（物品右键 / 详情 / 医疗）+ v1.16（武器数据 / 改装接口 / 敌人枪声）+ v1.17（音效替换 / 子弹呼啸）+ v1.18（武器标签 / 标签技能 / 多套换弹）+ v1.19（阶段 A 架构清理）+ v1.20（阶段 B 改装配件）+ v1.21（局内界面开关统一）+ v1.22（空库存出击 / 敌人掉落调整）+ v1.23（搜刮修复 / 音乐播放器 / 战斗音乐）+ v1.24（音乐分组 / 物品拖拽 / F1 刷怪 / 地图等级）+ v1.25（主菜单二级页 / 新游戏选档 / 导出地图修复）+ v1.26（HUD 武器贴图 / 备弹 / 弹匣管理）+ v1.27（地图制作指南合并）+ v1.28（武器快捷键 / 近战槽 / 近战技能）+ v1.29（音乐循环修复）+ v1.30（互动提示 / 多物体选择 / 更名 Project: Zero-G）+ v1.31（配件 2D 图层）已完成，等待验收
 
 玩法核心循环：
 基地（纯 UI）→ 整备装备/背包 → 选择地图 → 出击（进入 Raid）→ 战斗/搜刮/管理背包 →
@@ -364,6 +374,8 @@ HUD 武器贴图 (v1.26) | ✅ | WeaponIcon + 备弹 + 掉落物共用 icon
 互动提示/多选 (v1.30) | ✅ | E 提示 + 滚轮选择菜单
 正式更名 (v1.30) | ✅ | Project: Zero-G / 零重力计划
 互动文档 (v1.30) | ✅ | docs/互动提示与多物体选择.md
+配件 2D 图层 (v1.31) | ✅ | 多层 frames/texture，无美术不显示
+配件图层文档 (v1.31) | ✅ | docs/配件2D图层.md
 地图制作指南合并 (v1.27) | ✅ | docs/地图制作指南.md（唯一地图指南）
 
 ============================================================
@@ -390,6 +402,7 @@ res://
 │   ├── 武器贴图与弹匣管理.md
 │   ├── 武器快捷键与近战.md
 │   ├── 互动提示与多物体选择.md
+│   ├── 配件2D图层.md
 │   ├── 下一步建议.md
 │   ├── 音效来源与许可.md
 │   └── Mod 支持规划.md
@@ -553,7 +566,7 @@ WeaponState 存 magazine_ammo / loaded_ammo_id / current_durability / reload_sta
 9 Economy（价格/撤离津贴，读取 data/economy/economy.tres）
 10 ItemUI（右键菜单 + 物品详情，v1.15）
 11 UiState（Raid 界面栈 / Esc·Tab·F1 开关 / 暂停与鼠标，v1.21）
-（LootService / GunfireService / AttachmentService 是 class_name 静态服务，不是 Autoload；测试副本会额外挂 TestRunner/FeelRunner/EnemyRunner/P9Runner/NpcRunner/ItemRunner/TagRunner/ReloadRunner/UiRunner/RecoveryRunner/MusicRunner/DragRunner/WeaponAmmoRunner/MeleeRunner/InteractionRunner）
+（LootService / GunfireService / AttachmentService 是 class_name 静态服务，不是 Autoload；测试副本会额外挂 TestRunner/FeelRunner/EnemyRunner/P9Runner/NpcRunner/ItemRunner/TagRunner/ReloadRunner/UiRunner/RecoveryRunner/MusicRunner/DragRunner/WeaponAmmoRunner/MeleeRunner/InteractionRunner/AttachmentVisualRunner）
 
 4.7 基地数据流
 profile.stash（仓库，无上限）  ⇄  profile.equipped_weapons[0..2]（武器槽）
@@ -1374,6 +1387,33 @@ GitHub：
   - 改名后旧 user data 目录只是备份，不再使用
   - 测试副本仍用 doomlike_devtest，不会碰正式存档
 
+5.51 配件 2D 图层（v1.31）
+目标：改造后在武器 Sprite 上显示配件，但素材不足时不显示、不报错。
+数据：
+  AttachmentVisualData:
+    weapon_id（空=通用）、frames: SpriteFrames、texture: Texture2D、
+    offset、scale、rotation、z_index、behind、hide_on_animations
+  AttachmentData.visuals: Array[AttachmentVisualData]
+    - 先匹配 weapon_id，再匹配通用
+    - frames 优先于 texture
+    - 两者都空 -> 无美术 -> 不创建图层
+    - 旧 weapon_overlay 仍兼容，自动转静态层
+WeaponView:
+  set_attachment_visuals(visuals)
+    - frames -> AnimatedSprite2D
+    - texture -> Sprite2D
+    - 清空旧层、设置 offset/scale/z/behind
+  _sync_attachment_layers:
+    - 跟随底枪 animation/frame
+    - 缺动画回退 idle/第一个
+    - hide_on_animations 控制显隐
+WeaponController._refresh_attachment_overlay:
+  遍历 installed_attachments，收集所有有美术的 visual，重建图层。
+成本：
+  - 3 个配件 = 3 层，不需要为组合画完整枪
+  - 静态配件可只画 1 张；逐帧配件才需要帧
+详细说明见 docs/配件2D图层.md。
+
 ============================================================
 6. 核心数据类规范
 ============================================================
@@ -1388,9 +1428,11 @@ WeaponData (extends ItemData)：weapon_class, fire_rate, max_ammo, reload_time, 
 WeaponModSlotData：id, display_name, enabled, allowed_tags: Array[String], description
 WeaponState：magazine_ammo, current_durability, loaded_ammo_id, hotkey,
   reload_stage, reload_stage_remaining, installed_attachments: Array[String]
-AttachmentData (extends ItemData)：slot_id, granted_tags, weapon_overlay,
+AttachmentData (extends ItemData)：slot_id, granted_tags, weapon_overlay, visuals,
   ergonomics_delta, recoil_pitch_mult, recoil_yaw_mult, recoil_recovery_mult,
   weight_delta, magazine_ammo_bonus, fire_rate_mult
+AttachmentVisualData：weapon_id, frames, texture, offset, scale, rotation, z_index,
+  behind, hide_on_animations
 AmmoData (extends ItemData)：damage, projectile_speed, gravity, whiz_sound（口径来自基类 caliber）
 GearData (extends ItemData)：gear_slot, armor_value, extra_capacity
 ConsumableData (extends ItemData)：heal_amount, use_time, use_text
@@ -1756,6 +1798,6 @@ debug_menu | F1 | 打开开发者测试面板（仅 Raid 场景）
 ui_cancel | Esc | Raid：暂停菜单；基地：关闭当前面板
 
 ============================================================
-文档版本：v1.30
-最后更新：2026-11-13，完成 v1.30（E 互动提示、多物体滚轮选择、正式更名 Project: Zero-G / 零重力计划、文件夹与 GitHub 目标名、存档迁移）；P8 / v1.7~v1.29 内容保持有效。
-下一阶段：补互动音效/高亮、近战正式美术，继续地图与库存体验。
+文档版本：v1.31
+最后更新：2026-11-13，完成 v1.31（配件 2D 多层贴图：frames/texture、动画同步、无美术默认不显示）；P8 / v1.7~v1.30 内容保持有效。
+下一阶段：补配件美术与近战正式美术，继续地图与库存体验。

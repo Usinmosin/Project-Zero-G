@@ -1,35 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b40xph13o5p0a"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_floor"]
 albedo_color = Color(0.22, 0.24, 0.28, 1)
 roughness = 0.9
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
-albedo_color = Color(0.38, 0.4, 0.44, 1)
-roughness = 0.85
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_metal"]
-albedo_color = Color(0.32, 0.35, 0.4, 1)
-metallic = 0.6
-roughness = 0.55
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crate"]
-albedo_color = Color(0.46, 0.3, 0.16, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ceiling"]
-albedo_color = Color(0.14, 0.15, 0.18, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamp"]
-albedo_color = Color(0.9, 0.85, 0.6, 1)
-emission_enabled = true
-emission = Color(1, 0.86, 0.55, 1)
-emission_energy_multiplier = 2.0
-
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 material = SubResource("StandardMaterial3D_floor")
 size = Vector3(2, 0.2, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wall"]
+albedo_color = Color(0.38, 0.4, 0.44, 1)
+roughness = 0.85
 
 [sub_resource type="BoxMesh" id="BoxMesh_wall"]
 material = SubResource("StandardMaterial3D_wall")
@@ -39,41 +20,70 @@ size = Vector3(2, 2, 0.2)
 material = SubResource("StandardMaterial3D_wall")
 size = Vector3(2, 1, 0.2)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_metal"]
+albedo_color = Color(0.32, 0.35, 0.4, 1)
+metallic = 0.6
+roughness = 0.55
+
 [sub_resource type="BoxMesh" id="BoxMesh_pillar"]
 material = SubResource("StandardMaterial3D_metal")
 size = Vector3(0.4, 2, 0.4)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crate"]
+albedo_color = Color(0.46, 0.3, 0.16, 1)
+roughness = 0.95
+
 [sub_resource type="BoxMesh" id="BoxMesh_crate"]
 material = SubResource("StandardMaterial3D_crate")
-size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ceiling"]
+albedo_color = Color(0.14, 0.15, 0.18, 1)
+roughness = 0.95
 
 [sub_resource type="BoxMesh" id="BoxMesh_ceiling"]
 material = SubResource("StandardMaterial3D_ceiling")
-size = Vector3(2, 0.2, 2)
+size = Vector3(6, 0.2, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamp"]
+albedo_color = Color(0.9, 0.85, 0.6, 1)
+emission_enabled = true
+emission = Color(1, 0.86, 0.55, 1)
+emission_energy_multiplier = 2.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_lamp"]
 material = SubResource("StandardMaterial3D_lamp")
 size = Vector3(0.6, 0.1, 0.6)
 
-[node name="SpaceStationPalette" type="Node3D"]
+[node name="SpaceStationPalette" type="Node3D" unique_id=1168999693]
 
-[node name="floor" type="MeshInstance3D" parent="."]
+[node name="floor" type="MeshInstance3D" parent="." unique_id=1621857999]
+layers = 4
 mesh = SubResource("BoxMesh_floor")
 
-[node name="wall" type="MeshInstance3D" parent="."]
+[node name="wall" type="MeshInstance3D" parent="." unique_id=575364975]
+layers = 4
 mesh = SubResource("BoxMesh_wall")
 
-[node name="wall_low" type="MeshInstance3D" parent="."]
+[node name="wall_low" type="MeshInstance3D" parent="." unique_id=1878447689]
+layers = 4
 mesh = SubResource("BoxMesh_wall_low")
 
-[node name="pillar" type="MeshInstance3D" parent="."]
+[node name="pillar" type="MeshInstance3D" parent="." unique_id=599930129]
+layers = 4
 mesh = SubResource("BoxMesh_pillar")
 
-[node name="crate" type="MeshInstance3D" parent="."]
+[node name="crate" type="MeshInstance3D" parent="." unique_id=792316377]
+layers = 4
 mesh = SubResource("BoxMesh_crate")
 
-[node name="ceiling" type="MeshInstance3D" parent="."]
+[node name="ceiling" type="MeshInstance3D" parent="." unique_id=1900386507]
+layers = 4
 mesh = SubResource("BoxMesh_ceiling")
 
-[node name="lamp" type="MeshInstance3D" parent="."]
+[node name="lamp" type="MeshInstance3D" parent="." unique_id=1349699576]
+layers = 4
 mesh = SubResource("BoxMesh_lamp")
+
+[node name="ceiling3x3" type="MeshInstance3D" parent="." unique_id=2111362110]
+layers = 4
+mesh = SubResource("BoxMesh_ceiling")

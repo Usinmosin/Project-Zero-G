@@ -5,12 +5,14 @@ class_name AttachmentData
 # - slot_id 决定装到哪个改装接口（muzzle/optic/grip/magazine/stock/fire_control）
 # - granted_tags：装上去后给武器加的标签（可同时获得对应技能经验）
 # - 属性修正是“修正值/倍率”，由 AttachmentService 叠加到武器上
-# - icon：背包/UI 图标；weapon_overlay：装在武器上的 2D 美术（可选）
+# - icon：背包/UI 图标；weapon_overlay：旧版单张静态 overlay（兼容）
+# - visuals：按武器配置的 2D 图层（frames 可跟随底枪动画；没有美术则不显示）
 
 @export_group("改装")
 @export var slot_id: String = ""                 # 装到哪个接口
 @export var granted_tags: Array[String] = []     # 装上去后给武器加的标签
-@export var weapon_overlay: Texture2D            # 装在武器上的美术（可选）
+@export var weapon_overlay: Texture2D            # 旧版单张静态 overlay（兼容）
+@export var visuals: Array[AttachmentVisualData] = []  # 新：多武器/逐帧图层
 
 @export_group("属性修正")
 @export var ergonomics_delta: float = 0.0        # 人机功效增减
@@ -24,3 +26,24 @@ class_name AttachmentData
 
 func fits_slot(target_slot_id: String) -> bool:
 	return slot_id != "" and slot_id == target_slot_id
+
+
+# 找这把武器对应的美术层；没有配置/没有贴图时返回 null（不显示）
+func get_visual_for_weapon(weapon_id: String) -> AttachmentVisualData:
+	var wildcard: AttachmentVisualData = null
+	for visual in visuals:
+		if visual == null or not visual.has_art():
+			continue
+		if visual.weapon_id == weapon_id:
+			return visual
+		if visual.weapon_id == "" and wildcard == null:
+			wildcard = visual
+	if wildcard != null:
+		return wildcard
+
+	# 兼容旧字段：一张静态图，任意武器通用
+	if weapon_overlay != null:
+		var legacy := AttachmentVisualData.new()
+		legacy.texture = weapon_overlay
+		return legacy
+	return null
