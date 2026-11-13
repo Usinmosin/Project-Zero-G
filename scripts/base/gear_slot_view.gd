@@ -14,6 +14,7 @@ var slot_data: EquipmentSlotData = null
 @onready var _item_label: Label = %ItemLabel
 
 var _stack: ItemStack = null
+var _blocked: bool = false
 
 
 func _ready() -> void:
@@ -32,8 +33,19 @@ func set_stack(stack: ItemStack) -> void:
 		_refresh()
 
 
+func set_blocked(blocked: bool) -> void:
+	_blocked = blocked
+	if is_node_ready():
+		_refresh()
+
+
 func _refresh() -> void:
 	if _stack == null or _stack.item == null:
+		if _blocked:
+			_item_label.text = "被身体装备覆盖"
+			modulate = Color(1, 0.6, 0.5, 0.7)
+			tooltip_text = "身体装备覆盖了这个部位，不能穿装备。"
+			return
 		_item_label.text = "空"
 		modulate = Color(1, 1, 1, 0.5)
 		tooltip_text = ""
@@ -48,6 +60,8 @@ func _refresh() -> void:
 	var gear := _stack.item as GearData
 	if gear != null and gear.armor_value > 0.0:
 		lines.append("护甲值 %.0f" % gear.armor_value)
+	if _blocked:
+		lines.append("注意：该部位已被身体装备覆盖。")
 	lines.append("单击卸下；右键：卸下/查看/丢弃；也可以拖回仓库")
 	tooltip_text = "\n".join(lines)
 
@@ -56,6 +70,9 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
+			if _blocked and _stack == null:
+				accept_event()
+				return
 			clicked.emit(slot_data.id if slot_data != null else "")
 			accept_event()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
@@ -76,6 +93,8 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	if _blocked:
+		return false
 	if typeof(data) != TYPE_DICTIONARY or slot_data == null:
 		return false
 	var source := str(data.get("source", ""))

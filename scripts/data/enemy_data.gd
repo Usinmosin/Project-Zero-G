@@ -41,6 +41,8 @@ enum Behavior {
 @export var sidearm: WeaponData
 @export var armor_item: ItemData
 @export var helmet_item: ItemData
+@export var hands_item: ItemData
+@export var legs_item: ItemData
 @export var rig_item: ItemData
 
 @export_group("掉落")

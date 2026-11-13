@@ -60,10 +60,28 @@ func get_equipped_stacks() -> Array[ItemStack]:
 
 
 func can_accept(slot_id: String, stack: ItemStack) -> bool:
-	var slot := get_slot_data(slot_id)
-	if slot == null or stack == null or stack.item == null:
-		return false
-	return slot.accepts(stack.item)
+	return EquipmentRules.can_accept(slots, layout, slot_id, stack)
+
+
+func is_slot_blocked(slot_id: String) -> bool:
+	return EquipmentRules.is_slot_blocked(slots, slot_id)
+
+
+func get_covering_slot(slot_id: String) -> String:
+	return EquipmentRules.get_covering_slot(slots, slot_id)
+
+
+# 按部位护甲值：由 GearData 的部位覆盖计算
+func get_armor_for_part(part_id: String) -> float:
+	var total := 0.0
+	for slot in get_slots():
+		var stack := get_slot_stack(slot.id)
+		if stack == null or stack.item == null:
+			continue
+		var gear := stack.item as GearData
+		if gear != null:
+			total += gear.get_armor_for_part(part_id)
+	return total
 
 
 # 装备一件物品，返回被替换下来的旧物品（没有则 null）

@@ -192,6 +192,7 @@ func _refresh_gear() -> void:
 		var view: GearSlotView = _gear_views[slot_id]
 		var stack = equipment.get(slot_id)
 		view.set_stack(stack as ItemStack)
+		view.set_blocked(EquipmentRules.is_slot_blocked(equipment, slot_id))
 
 
 func _on_gear_clicked(slot_id: String) -> void:
@@ -220,6 +221,10 @@ func _on_gear_dropped(slot_id: String, data: Dictionary) -> void:
 		return
 	if not slot.accepts(stack.item):
 		_set_status("%s 不能放进这个槽位。" % stack.item.display_name)
+		return
+	if not EquipmentRules.can_accept(GameState.profile.equipment, _gear_layout, slot_id, stack):
+		var reason := EquipmentRules.blocked_reason(GameState.profile.equipment, slot_id)
+		_set_status(reason if reason != "" else "这件装备无法放入该槽位。")
 		return
 
 	var source := str(data.get("source", ""))

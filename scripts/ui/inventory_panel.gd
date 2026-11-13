@@ -143,6 +143,7 @@ func _refresh_equipment() -> void:
 		for slot_id in _gear_views:
 			var view: GearSlotView = _gear_views[slot_id]
 			view.set_stack(_equipment.get_slot_stack(slot_id))
+			view.set_blocked(_equipment.is_slot_blocked(slot_id))
 
 
 func _refresh_list() -> void:
@@ -549,11 +550,16 @@ func _on_gear_slot_dropped(slot_id: String, data: Dictionary) -> void:
 	if slot == null or not slot.accepts(stack.item):
 		_status("这个物品不能放进该装备槽。")
 		return
+	if not _equipment.can_accept(slot_id, stack):
+		_status("该部位已被身体装备覆盖，不能穿装备。")
+		return
 	_player.inventory.items.remove_at(index)
 	_player.inventory.inventory_changed.emit()
-	_equipment.equip(slot_id, stack)
+	var old := _equipment.equip(slot_id, stack)
 	_refresh_all()
 	_status("已装备 %s。" % stack.item.display_name)
+	if old != null and _player.inventory.add(old.item, old.count, old.weapon_state) != 0:
+		_status("换下的装备无法放回背包，已丢失。")
 
 
 func _on_drag_catcher_dropped(data: Dictionary) -> void:

@@ -109,39 +109,39 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "退出游戏"
 
-[node name="GameSubmenu" type="VBoxContainer" parent="Center/Panel/Margin/VBox"]
+[node name="GameSubmenu" type="VBoxContainer" parent="Center/Panel/Margin/VBox" unique_id=159720511]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="SubmenuTitle" type="Label" parent="Center/Panel/Margin/VBox/GameSubmenu"]
+[node name="SubmenuTitle" type="Label" parent="Center/Panel/Margin/VBox/GameSubmenu" unique_id=1439956227]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "选择开始方式"
 horizontal_alignment = 1
 
-[node name="BackButton" type="Button" parent="Center/Panel/Margin/VBox/GameSubmenu"]
+[node name="BackButton" type="Button" parent="Center/Panel/Margin/VBox/GameSubmenu" unique_id=814383801]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 text = "返回"
 
-[node name="NewGameButton" type="Button" parent="Center/Panel/Margin/VBox/GameSubmenu"]
+[node name="NewGameButton" type="Button" parent="Center/Panel/Margin/VBox/GameSubmenu" unique_id=1612904085]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "新游戏"
 
-[node name="ContinueButton" type="Button" parent="Center/Panel/Margin/VBox/GameSubmenu"]
+[node name="ContinueButton" type="Button" parent="Center/Panel/Margin/VBox/GameSubmenu" unique_id=1963749188]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
 text = "继续游戏"
 
-[node name="LoadGameButton" type="Button" parent="Center/Panel/Margin/VBox/GameSubmenu"]
+[node name="LoadGameButton" type="Button" parent="Center/Panel/Margin/VBox/GameSubmenu" unique_id=103335255]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2

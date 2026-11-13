@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/gear_data.gd" id="1_gear"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "gloves_scav"
+display_name = "拾荒者手套"
+description = "薄钢板手套，能挡一点破片。"
+volume = 1.0
+weight = 0.3
+max_stack = 1
+base_value = 90
+item_type = 5
+gear_slot = "hands"
+armor_value = 4.0

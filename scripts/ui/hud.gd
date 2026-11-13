@@ -32,11 +32,14 @@ var _weapon_controller: Node = null
 var _interact_prompt: Label = null
 var _interact_panel: PanelContainer = null
 var _interact_list: VBoxContainer = null
+var _health_parts_grid: GridContainer = null
+var _health_part_labels: Array[Label] = []
 
 
 func _ready() -> void:
 	add_to_group("hud")
 	_build_interact_ui()
+	_build_health_parts_ui()
 	# 等一帧，确保场景里所有节点都已经 ready
 	await get_tree().process_frame
 
@@ -161,6 +164,45 @@ func hide_interact() -> void:
 		_interact_panel.visible = false
 
 
+func _build_health_parts_ui() -> void:
+	_health_parts_grid = GridContainer.new()
+	_health_parts_grid.name = "HealthParts"
+	_health_parts_grid.columns = 2
+	_health_parts_grid.position = Vector2(20, 58)
+	_health_parts_grid.add_theme_constant_override("h_separation", 10)
+	_health_parts_grid.add_theme_constant_override("v_separation", 1)
+	_health_parts_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_health_parts_grid)
+	for i in range(7):
+		var label := Label.new()
+		label.add_theme_font_size_override("font_size", 12)
+		label.custom_minimum_size = Vector2(145, 0)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_health_parts_grid.add_child(label)
+		_health_part_labels.append(label)
+
+
+func _update_health_parts() -> void:
+	if _health_part_labels.is_empty():
+		return
+	var player := get_tree().get_first_node_in_group("player")
+	var health: HealthComponent = null
+	if player != null:
+		health = player.get_node_or_null("HealthComponent") as HealthComponent
+	if health == null:
+		return
+	var snapshot := health.get_parts_snapshot()
+	for i in range(mini(snapshot.size(), _health_part_labels.size())):
+		var p: Dictionary = snapshot[i]
+		var label := _health_part_labels[i]
+		if bool(p["blacked"]):
+			label.text = "%s  黑肢" % String(p["name"])
+			label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.3))
+		else:
+			label.text = "%s  %d/%d" % [String(p["name"]), int(ceil(float(p["current"]))), int(ceil(float(p["max"])))]
+			label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.92))
+
+
 # ==================== 每帧：Raid 倒计时 / 撤离进度 ====================
 func _process(_delta: float) -> void:
 	var session = get_tree().get_first_node_in_group("raid_session")
@@ -215,6 +257,7 @@ func _on_health_changed(current: float, maximum: float) -> void:
 	_health_bar.max_value = maximum
 	_health_bar.value = current
 	_health_label.text = "%d / %d" % [int(current), int(maximum)]
+	_update_health_parts()
 
 
 func _on_health_changed_sound(current: float, _maximum: float) -> void:

@@ -6,8 +6,9 @@ class_name EquipmentSlotData
 
 enum Kind {
 	WEAPON_LONG = 0,     # 长枪（0/1 主武器槽）
-	WEAPON_SIDEARM = 1,  # 短枪（副武器槽）
-	GEAR = 2,            # 服装 / 头盔 / 防弹衣 / 弹挂
+	WEAPON_SIDEARM = 1,  # 手枪（标签判定）
+	GEAR = 2,            # 头 / 身体 / 手 / 腿 / 弹挂
+	CYBERWARE = 3,       # 未来义体/器官：独立槽，不与身体装备共用部位
 }
 
 @export var id: String = ""
@@ -33,6 +34,9 @@ func accepts(item: ItemData) -> bool:
 			if gd == null:
 				return false
 			return gear_slot == "" or gd.gear_slot == gear_slot
+		Kind.CYBERWARE:
+			var cd := item as GearData
+			return cd != null and gear_slot != "" and cd.gear_slot == gear_slot
 
 	return false
 

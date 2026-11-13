@@ -1,15 +1,12 @@
-[gd_resource type="Resource" script_class="MusicTrackData" format=3]
+[gd_resource type="Resource" script_class="MusicTrackData" format=3 uid="uid://8cbxmeivtcj7"]
 
-[ext_resource type="Script" path="res://scripts/data/music_track_data.gd" id="1_track"]
-[ext_resource type="AudioStream" path="res://audio/music/base_theme.wav" id="2_audio"]
+[ext_resource type="Script" uid="uid://c3xevvxxupdh6" path="res://scripts/data/music_track_data.gd" id="1_track"]
+[ext_resource type="AudioStream" uid="uid://d0s5ikqb0hlyk" path="res://audio/music/Holst_-_Neptune.ogg" id="2_iehyl"]
 
 [resource]
 script = ExtResource("1_track")
 id = "base"
 display_name = "基地"
-stream = ExtResource("2_audio")
-volume_db = -10.0
-fade_in = 2.0
+stream = ExtResource("2_iehyl")
+volume_db = -5.0
 fade_out = 1.5
-loop = true
-bus = &"Music"

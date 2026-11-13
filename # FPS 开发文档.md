@@ -1,4 +1,4 @@
-Project: Zero-G · 开发文档 v1.31
+Project: Zero-G · 开发文档 v1.32
 用途：本文档是项目的唯一权威参考。新对话或新开发者接手时，只需阅读本文档即可了解项目现状、架构决策、远期规划和后续路线，无需回溯历史对话。
 
 项目定位：Godot 4.x 开发的 3D 第一人称搜打撤（Extraction Shooter）游戏。玩法闭环：基地准备 → 进入地图战斗与搜刮 → 到达撤离点带出战利品 → 死亡则按配置丢失携带物。
@@ -18,7 +18,20 @@ Project: Zero-G · 开发文档 v1.31
 ============================================================
 变更摘要（接手必读）
 ============================================================
-v1.31 配件 2D 图层（本次）：
+v1.32 塔科夫式部位生命 / 装备覆盖（本次）：
+- HealthComponent 重写为 7 部位：头/胸/腹/左右手/左右腿
+- 头/胸归零死亡；其他部位归零黑肢；黑肢继续受伤按比例转到胸
+- 护甲按部位生效：头盔→头、身体→胸腹、手套→手、护腿→腿
+- 人形敌人全部挂 HealthComponent，Enemy.take_damage 走部位系统
+- 装备槽新增 hands / legs；保留 helmet / armor / rig（兼容存档和测试）
+- 身体装备（armor）新增 covered_slots，可覆盖 head/hands/legs 并锁定这些槽
+- 手/腿等非身体装备的 covered_slots 被忽略，不能覆盖其他部位
+- 基地/局内装备 UI 显示被覆盖槽，拖入/装备会被拒绝
+- 新增 BodyModifierData、EquipmentSlotData.Kind.CYBERWARE，为器官/义体/变异预留
+- 新增 HealthEquipmentRunner 28 项测试
+- 测试：集成 82、手感 27、敌人 27、P9 21、NPC 28、物品 28、标签 23、换弹 23、界面 16、恢复 7、音乐 17、拖拽 10、武器 UI 18、近战 18、互动 11、配件图层 9、生命装备 28 全部通过（393）
+
+v1.31 配件 2D 图层：
 - 新增 AttachmentVisualData：按武器配置 frames/texture/offset/scale/z/behind/hide_on_animations
 - AttachmentData 新增 visuals 数组；旧 weapon_overlay 保留兼容
 - WeaponView 支持多个配件层：AnimatedSprite2D 或 Sprite2D
@@ -273,7 +286,7 @@ v1.6 / P8 基地场景：
 输入 | 键鼠（WASD + 鼠标）
 目标平台 | PC
 启动场景 | res://scenes/ui/main_menu.tscn（主菜单）
-当前阶段 | P8 + v1.7 手感 + v1.8（GridMap / 装备栏 / 敌人 AI）+ v1.9（动画 / 刷怪 / 掉落表）+ v1.10（主菜单 / BGM / 场景复用 / 地图模板）+ v1.11（Tab 装备背包 / AI 感知巡逻 / 经济 / 护甲）+ v1.12（NPC 商人 / 好感度 / 立绘）+ v1.13（ContentRegistry / 命名空间）+ v1.14（P10-B 内容注册）+ v1.15（物品右键 / 详情 / 医疗）+ v1.16（武器数据 / 改装接口 / 敌人枪声）+ v1.17（音效替换 / 子弹呼啸）+ v1.18（武器标签 / 标签技能 / 多套换弹）+ v1.19（阶段 A 架构清理）+ v1.20（阶段 B 改装配件）+ v1.21（局内界面开关统一）+ v1.22（空库存出击 / 敌人掉落调整）+ v1.23（搜刮修复 / 音乐播放器 / 战斗音乐）+ v1.24（音乐分组 / 物品拖拽 / F1 刷怪 / 地图等级）+ v1.25（主菜单二级页 / 新游戏选档 / 导出地图修复）+ v1.26（HUD 武器贴图 / 备弹 / 弹匣管理）+ v1.27（地图制作指南合并）+ v1.28（武器快捷键 / 近战槽 / 近战技能）+ v1.29（音乐循环修复）+ v1.30（互动提示 / 多物体选择 / 更名 Project: Zero-G）+ v1.31（配件 2D 图层）已完成，等待验收
+当前阶段 | P8 + v1.7 手感 + v1.8（GridMap / 装备栏 / 敌人 AI）+ v1.9（动画 / 刷怪 / 掉落表）+ v1.10（主菜单 / BGM / 场景复用 / 地图模板）+ v1.11（Tab 装备背包 / AI 感知巡逻 / 经济 / 护甲）+ v1.12（NPC 商人 / 好感度 / 立绘）+ v1.13（ContentRegistry / 命名空间）+ v1.14（P10-B 内容注册）+ v1.15（物品右键 / 详情 / 医疗）+ v1.16（武器数据 / 改装接口 / 敌人枪声）+ v1.17（音效替换 / 子弹呼啸）+ v1.18（武器标签 / 标签技能 / 多套换弹）+ v1.19（阶段 A 架构清理）+ v1.20（阶段 B 改装配件）+ v1.21（局内界面开关统一）+ v1.22（空库存出击 / 敌人掉落调整）+ v1.23（搜刮修复 / 音乐播放器 / 战斗音乐）+ v1.24（音乐分组 / 物品拖拽 / F1 刷怪 / 地图等级）+ v1.25（主菜单二级页 / 新游戏选档 / 导出地图修复）+ v1.26（HUD 武器贴图 / 备弹 / 弹匣管理）+ v1.27（地图制作指南合并）+ v1.28（武器快捷键 / 近战槽 / 近战技能）+ v1.29（音乐循环修复）+ v1.30（互动提示 / 多物体选择 / 更名 Project: Zero-G）+ v1.31（配件 2D 图层）+ v1.32（塔科夫式部位生命 / 头身手脚装备 / body 覆盖）已完成，等待验收
 
 玩法核心循环：
 基地（纯 UI）→ 整备装备/背包 → 选择地图 → 出击（进入 Raid）→ 战斗/搜刮/管理背包 →
@@ -376,6 +389,8 @@ HUD 武器贴图 (v1.26) | ✅ | WeaponIcon + 备弹 + 掉落物共用 icon
 互动文档 (v1.30) | ✅ | docs/互动提示与多物体选择.md
 配件 2D 图层 (v1.31) | ✅ | 多层 frames/texture，无美术不显示
 配件图层文档 (v1.31) | ✅ | docs/配件2D图层.md
+部位生命/装备覆盖 (v1.32) | ✅ | 7 部位 + 头身手脚 + body 覆盖
+生命装备文档 (v1.32) | ✅ | docs/部位生命与装备覆盖.md
 地图制作指南合并 (v1.27) | ✅ | docs/地图制作指南.md（唯一地图指南）
 
 ============================================================
@@ -403,6 +418,7 @@ res://
 │   ├── 武器快捷键与近战.md
 │   ├── 互动提示与多物体选择.md
 │   ├── 配件2D图层.md
+│   ├── 部位生命与装备覆盖.md
 │   ├── 下一步建议.md
 │   ├── 音效来源与许可.md
 │   └── Mod 支持规划.md
@@ -566,7 +582,7 @@ WeaponState 存 magazine_ammo / loaded_ammo_id / current_durability / reload_sta
 9 Economy（价格/撤离津贴，读取 data/economy/economy.tres）
 10 ItemUI（右键菜单 + 物品详情，v1.15）
 11 UiState（Raid 界面栈 / Esc·Tab·F1 开关 / 暂停与鼠标，v1.21）
-（LootService / GunfireService / AttachmentService 是 class_name 静态服务，不是 Autoload；测试副本会额外挂 TestRunner/FeelRunner/EnemyRunner/P9Runner/NpcRunner/ItemRunner/TagRunner/ReloadRunner/UiRunner/RecoveryRunner/MusicRunner/DragRunner/WeaponAmmoRunner/MeleeRunner/InteractionRunner/AttachmentVisualRunner）
+（LootService / GunfireService / AttachmentService 是 class_name 静态服务，不是 Autoload；测试副本会额外挂 TestRunner/FeelRunner/EnemyRunner/P9Runner/NpcRunner/ItemRunner/TagRunner/ReloadRunner/UiRunner/RecoveryRunner/MusicRunner/DragRunner/WeaponAmmoRunner/MeleeRunner/InteractionRunner/AttachmentVisualRunner/HealthEquipmentRunner）
 
 4.7 基地数据流
 profile.stash（仓库，无上限）  ⇄  profile.equipped_weapons[0..2]（武器槽）
@@ -722,21 +738,24 @@ GridMap 是 Godot 内置节点；项目装了本地编辑器插件 addons/gridma
 5.12 装备栏系统（v1.8）
 目标：数据驱动装备栏，当前放武器/护甲/头盔/弹挂，未来加服装只加数据；玩家和人形敌人共用。
 数据层：
-  EquipmentSlotData：id / display_name / kind（WEAPON_LONG / WEAPON_SIDEARM / GEAR）/ gear_slot / order
+  EquipmentSlotData：id / display_name / kind（WEAPON_LONG / WEAPON_SIDEARM / GEAR / CYBERWARE）/ gear_slot / order
   EquipmentLayoutData：槽位列表（player_layout.tres / humanoid_layout.tres）
-  GearData：gear_slot / armor_value / extra_capacity（armor_value 已用于减伤；extra_capacity 仍预留）
+  GearData：gear_slot / armor_value / armor_profile / covered_slots / extra_capacity
+  EquipmentRules：基地字典与 EquipmentComponent 共用的槽位/覆盖规则
 组件：EquipmentComponent（scripts/raid/equipment_component.gd）
   slots: {slot_id: ItemStack}；equip / unequip / can_accept / find_empty_slot_for /
-  get_weapon_stack / get_slot_stack / to_dict / load_from_dict；信号 slot_changed / equipment_changed
+  get_weapon_stack / get_slot_stack / get_armor_for_part / is_slot_blocked /
+  to_dict / load_from_dict；信号 slot_changed / equipment_changed
   load_from_profile=true 时从 GameState.profile.equipment 载入（玩家）
 玩家：
-  Player/EquipmentComponent 使用 player_layout.tres，管理服装/护甲
-  武器仍在 WeaponController 的 3 个槽位（Profile.equipped_weapons），装备栏 UI 同时展示两者
+  Player/EquipmentComponent 使用 player_layout.tres，管理头/身体/手/腿/弹挂
+  武器仍在 WeaponController 的 4 个槽位（Profile.equipped_weapons），装备栏 UI 同时展示两者
   Profile.equipment 随存档保存；GameState.sync_from_world() 把局内装备栏写回
-  护甲值由 HealthComponent 读取并参与减伤（见 5.22）
-基地 UI：4 个武器槽（0/1 长枪、2 手枪、3 近战）+ “服装 / 护甲”三个数据驱动槽（scenes/ui/gear_slot.tscn）
-敌人：enemy.tscn 自带 EquipmentComponent；EnemyData 用 primary_weapon/sidearm/armor_item/helmet_item/rig_item 配置；
-	  死亡后装备栏保留，搜刮 UI 可逐件拿走
+  护甲值由 HealthComponent 按部位读取（见 5.22 / 5.52）
+基地 UI：4 个武器槽（0/1 长枪、2 手枪、3 近战）+ 五个数据驱动槽（头/身体/手/腿/弹挂）
+敌人：enemy.tscn 自带 EquipmentComponent + HealthComponent；EnemyData 用
+  primary_weapon/sidearm/armor_item/helmet_item/hands_item/legs_item/rig_item 配置；
+  死亡后装备栏保留，搜刮 UI 可逐件拿走
 新增装备：data/items 新建 GearData .tres 填 gear_slot；新槽位在布局 .tres 加 EquipmentSlotData；不用改代码
 
 5.13 敌人类型与状态机（v1.8，v1.11 扩展）
@@ -887,18 +906,13 @@ NPC 商人（基地顶栏“商人”）：
   - data/npcs/*.tres + data/npcs/entries/*.tres（NPC 货架与价格）
 详细说明见 docs/经济与商店.md、docs/NPC商人与好感度.md。
 
-5.22 生命 / 护甲 / 部位（v1.11）
-玩家血量改由 HealthComponent（scripts/entities/health_component.gd）管理：
-  - current_health / max_health、health_changed、died
-  - Player.take_damage() 委托给组件；Player.health_changed 继续转发给 HUD，旧接口不变
-护甲：
-  - 护甲值 = 玩家 EquipmentComponent 里所有 GearData.armor_value 之和
-  - 减伤 = armor / (armor + 50)，上限 75%
-  - 例：防弹衣 20 → 20/70 ≈ 28.6%，100 伤害变 71.4
-部位（简化版）：
-  - 命中点局部 y ≥ 1.5 → 头 2.0×；≤ 0.55 → 腿 0.75×；其余 1.0×
-  - 近战伤害传玩家胸口位置，不会误判成腿
-  - 敌人暂时没有护甲减伤（敌人护甲仍是搜刮物）；后续可给敌人也挂 HealthComponent
+5.22 生命 / 护甲 / 部位（v1.11，v1.32 已被完整版替代）
+v1.11 的简化版：
+  - HealthComponent 管 current_health / max_health；Player.take_damage 委托
+  - 护甲值 = 全部 GearData.armor_value 之和；减伤 armor/(armor+50)，上限 75%
+  - 命中点 y 判定头 2.0× / 腿 0.75×
+v1.32 已升级为 7 部位塔科夫式生命 + 按部位护甲 + 身体装备覆盖；
+完整说明见 5.52 与 docs/部位生命与装备覆盖.md。敌人也已挂 HealthComponent。
 
 5.23 Tab 装备 + 背包（v1.11）
 scenes/ui/inventory_panel.tscn / scripts/ui/inventory_panel.gd：
@@ -1414,6 +1428,35 @@ WeaponController._refresh_attachment_overlay:
   - 静态配件可只画 1 张；逐帧配件才需要帧
 详细说明见 docs/配件2D图层.md。
 
+5.52 塔科夫式部位生命 / 装备覆盖（v1.32）
+部位：
+  - HealthComponent 7 部位：head/thorax/stomach/left_arm/right_arm/left_leg/right_leg
+  - 默认占比 20/35/15/7.5/7.5/7.5/7.5，按 max_health 缩放
+  - 头或胸归零 = 死亡；其他部位归零 = 黑肢
+  - 黑肢继续受伤 *0.5 转移到胸
+  - 医疗品 heal() 优先补胸/头/腹/四肢；黑肢需要未来手术
+命中：
+  - 按相对角色局部坐标：头/腿/手/腹/胸
+  - head_height / leg_height / stomach_height / arm_width 可调
+护甲：
+  - EquipmentComponent.get_armor_for_part(part_id)
+  - 头盔→头；身体→胸腹；手套→左右手；护腿→左右腿
+  - GearData.armor_profile 可按部位覆盖不同护甲值
+  - 减伤仍为 armor/(armor+50)，上限 75%
+装备槽：
+  - 保留 armor/helmet/rig（存档/测试兼容），新增 hands/legs
+  - UI 显示：身体护甲/头部/手部/腿部/弹挂
+  - body 装备 covered_slots 可覆盖 head/hands/legs，锁定对应槽
+  - 非 body 装备的 covered_slots 忽略，不能覆盖其他部位
+  - 基地/局内装备 UI 显示“被身体装备覆盖”，拖入会被拒绝
+敌人：
+  - enemy.tscn 挂 HealthComponent；Enemy.take_damage 走部位系统
+  - EnemyData 新增 hands_item / legs_item
+未来扩展：
+  - BodyModifierData + HealthComponent.body_modifiers：变异/器官/义体生命修正
+  - EquipmentSlotData.Kind.CYBERWARE：独立义体槽，不与身体装备共用部位
+详细说明见 docs/部位生命与装备覆盖.md。
+
 ============================================================
 6. 核心数据类规范
 ============================================================
@@ -1499,9 +1542,9 @@ Profile：version, stash, equipped_weapons（固定 3 格，可含 null）, back
 7.2 硬核健康系统与身体改造（塔科夫式）
 当前预留：take_damage(amount, hit_position, hit_direction) 三参数接口绝不能删。
 未来重构：单一 _health 抽离为 HealthComponent（组件节点）。
-致死规则：头/胸归零进入濒死，再次受击即死；四肢归零产生移速/瞄准 Debuff。
-植入物：特殊的被动物品，修改 HealthComponent 参数。
-护甲减伤：GearData.armor_value 已存数据，等 HealthComponent 接入。
+致死规则：头/胸归零死亡；四肢归零变黑肢（移速/瞄准 Debuff 待接）；黑肢继续受伤转到胸。
+植入物/义体：BodyModifierData 已预留生命修正接口；EquipmentSlotData.Kind.CYBERWARE 预留独立槽。
+护甲减伤：GearData.armor_value / armor_profile 已接入 HealthComponent 按部位减伤。
 
 7.3 其它预留
 货币与商人（Profile.currency 已有，暂无来源/去处）
@@ -1798,6 +1841,6 @@ debug_menu | F1 | 打开开发者测试面板（仅 Raid 场景）
 ui_cancel | Esc | Raid：暂停菜单；基地：关闭当前面板
 
 ============================================================
-文档版本：v1.31
-最后更新：2026-11-13，完成 v1.31（配件 2D 多层贴图：frames/texture、动画同步、无美术默认不显示）；P8 / v1.7~v1.30 内容保持有效。
-下一阶段：补配件美术与近战正式美术，继续地图与库存体验。
+文档版本：v1.32
+最后更新：2026-11-14，完成 v1.32（7 部位塔科夫式生命、人形敌人共用、头/身体/手/腿装备、body 覆盖锁定、器官/义体扩展接口）；P8 / v1.7~v1.31 内容保持有效。
+下一阶段：补黑肢手术/器官义体数据、装备耐久与更细的护甲命中表现。

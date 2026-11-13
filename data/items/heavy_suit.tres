@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GearData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/gear_data.gd" id="1_gear"]
+
+[resource]
+script = ExtResource("1_gear")
+id = "heavy_suit"
+display_name = "重型防护服"
+description = "覆盖头、手、腿的测试用重型防护服；穿上后这些槽位会被锁定。"
+volume = 10.0
+weight = 8.0
+max_stack = 1
+base_value = 900
+item_type = 5
+gear_slot = "armor"
+armor_value = 35.0
+covered_slots = Array[String](["head", "hands", "legs"])

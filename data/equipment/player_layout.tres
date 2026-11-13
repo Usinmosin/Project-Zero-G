@@ -6,25 +6,39 @@
 [sub_resource type="Resource" id="Resource_armor"]
 script = ExtResource("2_slot")
 id = "armor"
-display_name = "防弹衣"
+display_name = "身体护甲"
 gear_slot = "armor"
 
 [sub_resource type="Resource" id="Resource_helmet"]
 script = ExtResource("2_slot")
 id = "helmet"
-display_name = "头盔"
+display_name = "头部"
 gear_slot = "helmet"
 order = 1
+
+[sub_resource type="Resource" id="Resource_hands"]
+script = ExtResource("2_slot")
+id = "hands"
+display_name = "手部"
+gear_slot = "hands"
+order = 2
+
+[sub_resource type="Resource" id="Resource_legs"]
+script = ExtResource("2_slot")
+id = "legs"
+display_name = "腿部"
+gear_slot = "legs"
+order = 3
 
 [sub_resource type="Resource" id="Resource_rig"]
 script = ExtResource("2_slot")
 id = "rig"
 display_name = "弹挂"
 gear_slot = "rig"
-order = 2
+order = 4
 
 [resource]
 script = ExtResource("1_layout")
 id = "player_gear"
 display_name = "玩家装备栏"
-slots = Array[ExtResource("2_slot")]([SubResource("Resource_armor"), SubResource("Resource_helmet"), SubResource("Resource_rig")])
+slots = Array[ExtResource("2_slot")]([SubResource("Resource_armor"), SubResource("Resource_helmet"), SubResource("Resource_hands"), SubResource("Resource_legs"), SubResource("Resource_rig")])

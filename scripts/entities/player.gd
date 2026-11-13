@@ -40,14 +40,14 @@ func _ready() -> void:
 	add_to_group("player")
 
 	if health_component != null:
-		health_component.max_health = max_health
+		health_component.configure_max_health(max_health)
 		health_component.health_changed.connect(_on_health_changed)
 		health_component.died.connect(_on_health_died)
 		_health = health_component.current_health
 	else:
 		_health = max_health
 
-	health_changed.emit(_health, max_health)
+	health_changed.emit(_health, health_component.max_health if health_component != null else max_health)
 
 	mouse_sensitivity = Settings.get_mouse_sensitivity()
 	if not Settings.mouse_sensitivity_changed.is_connected(_on_sensitivity_changed):

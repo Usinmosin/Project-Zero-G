@@ -11,6 +11,7 @@ class_name Enemy
 @onready var _label: Label3D = $Label3D
 @onready var _state_machine: EnemyStateMachine = $StateMachine
 @onready var _equipment: EquipmentComponent = $EquipmentComponent
+@onready var _health_component: HealthComponent = $HealthComponent
 @onready var _perception: EnemyPerception = $Perception
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _shoot_player: AudioStreamPlayer3D = $ShootSound
@@ -48,8 +49,13 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
 func _ready() -> void:
-	_health = _data_health()
 	add_to_group("enemy")
+	_health_component.configure_max_health(_data_health())
+	_health = _health_component.current_health
+	if not _health_component.health_changed.is_connected(_on_health_changed):
+		_health_component.health_changed.connect(_on_health_changed)
+	if not _health_component.died.is_connected(_on_health_died):
+		_health_component.died.connect(_on_health_died)
 	_player = get_tree().get_first_node_in_group("player")
 	_setup_visuals()
 	_build_carried_items()
@@ -108,6 +114,8 @@ func _setup_equipment() -> void:
 	_equip_from_data(enemy_data.sidearm)
 	_equip_from_data(enemy_data.armor_item)
 	_equip_from_data(enemy_data.helmet_item)
+	_equip_from_data(enemy_data.hands_item)
+	_equip_from_data(enemy_data.legs_item)
 	_equip_from_data(enemy_data.rig_item)
 
 
@@ -461,16 +469,21 @@ func _spawn_enemy_projectile(wd: WeaponData, ws: WeaponState) -> void:
 
 
 # ==================== 受伤 / 死亡 ====================
-func take_damage(amount: float, _hit_position: Vector3 = Vector3.ZERO, _hit_direction: Vector3 = Vector3.ZERO) -> void:
+func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
 	if _is_dead:
 		return
-
-	_health -= amount
-	if _health <= 0.0:
-		_die()
-	else:
+	var applied := _health_component.take_damage(amount, hit_position, hit_direction)
+	if applied > 0.0 and not _is_dead:
 		EventBus.enemy_hit.emit()
 		_flash()
+
+
+func _on_health_changed(current: float, _maximum: float) -> void:
+	_health = current
+
+
+func _on_health_died() -> void:
+	_die()
 
 
 func _die() -> void:

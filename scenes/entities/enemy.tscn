@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/entities/enemy_state_machine.gd" id="2_sm"]
 [ext_resource type="Script" path="res://scripts/raid/equipment_component.gd" id="3_eq"]
 [ext_resource type="Script" path="res://scripts/entities/enemy_perception.gd" id="4_perception"]
+[ext_resource type="Script" path="res://scripts/entities/health_component.gd" id="5_health"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_muem4"]
 radius = 0.4
@@ -59,3 +60,8 @@ attenuation_model = 1
 
 [node name="EquipmentComponent" type="Node" parent="."]
 script = ExtResource("3_eq")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("5_health")
+max_health = 35.0
+armor_provider_path = NodePath("../EquipmentComponent")
