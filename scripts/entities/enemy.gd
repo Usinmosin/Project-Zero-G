@@ -553,6 +553,20 @@ func open_loot() -> void:
 		ui.open_loot(self)
 
 
+# 交互提示用：活着的敌人不提供 E 互动，尸体显示“搜刮”
+func get_interact_label() -> String:
+	if not _is_dead:
+		return ""
+	var enemy_name := "尸体"
+	if enemy_data != null and enemy_data.display_name != "":
+		enemy_name = enemy_data.display_name
+	return "搜刮 " + enemy_name
+
+
+func get_interact_position() -> Vector3:
+	return global_position + Vector3.UP * 1.0
+
+
 func get_loot_items() -> Array[ItemStack]:
 	return carried_items
 

@@ -17,6 +17,14 @@ var _footstep_timer: float = 0.0
 @export var acceleration: float = 12.0
 @export var jump_velocity: float = 4.5
 
+# 互动检测：在准星前方用球形查询收集所有可互动物体（尸体/掉落物叠在一起时也能选）
+@export var interact_range: float = 3.6
+@export var interact_radius: float = 0.45
+
+var _interact_candidates: Array[Node] = []
+var _interact_index: int = 0
+var _interact_signature: String = ""
+
 var mouse_sensitivity: float = 0.002
 
 @onready var head: Node3D = $Head
@@ -60,6 +68,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+	# 多个可互动物体叠在一起时，滚轮切换选中项
+	if event is InputEventMouseButton and event.pressed and _interact_candidates.size() > 1:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_cycle_interact(-1)
+			get_viewport().set_input_as_handled()
+			return
+		if mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_cycle_interact(1)
+			get_viewport().set_input_as_handled()
+			return
+
 	if event.is_action_pressed("drop_weapon"):
 		var wc := get_tree().get_first_node_in_group("weapon_controller")
 		if wc:
@@ -72,39 +92,161 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _handle_interact() -> void:
-	var ray: RayCast3D = $Head/Camera3D/InteractRay
-	if not ray.is_colliding():
+	_update_interaction_targets()
+	if _interact_candidates.is_empty():
 		return
 
-	var collider = ray.get_collider()
-	if collider != null and collider.has_method("open_loot"):
-		collider.open_loot()
+	_interact_index = clampi(_interact_index, 0, _interact_candidates.size() - 1)
+	var target := _interact_candidates[_interact_index]
+	if target == null or not is_instance_valid(target):
+		return
+	if target is PickupItem:
+		_collect_pickup(target)
+		return
+	if target.has_method("open_loot"):
+		target.open_loot()
 		# 防止同一个 E 事件又被搜刮窗口当成“关闭”
 		get_viewport().set_input_as_handled()
-		return
-	if collider is PickupItem:
-		var item_stack: ItemStack = collider.item_stack
-		if item_stack == null:
-			return
+		_clear_interact_hud()
 
-		if item_stack.item is WeaponData:
-			var wc := get_tree().get_first_node_in_group("weapon_controller") as Node3D
-			if wc:
-				var success: bool = wc.try_pickup_weapon(item_stack)
-				if success:
-					collider.queue_free()
-				else:
-					if inventory.add(item_stack.item, item_stack.count, item_stack.weapon_state) == 0:
-						print("武器槽已满，武器放入背包：", item_stack.item.display_name)
-						collider.queue_free()
-					else:
-						print("武器槽和背包都满了！")
-		else:
-			if inventory.add(item_stack.item, item_stack.count, item_stack.weapon_state) == 0:
-				print("物品放入背包：", item_stack.item.display_name)
-				collider.queue_free()
+
+func _collect_pickup(pickup: PickupItem) -> void:
+	var item_stack: ItemStack = pickup.item_stack
+	if item_stack == null:
+		return
+
+	if item_stack.item is WeaponData:
+		var wc := get_tree().get_first_node_in_group("weapon_controller") as Node3D
+		if wc:
+			var success: bool = wc.try_pickup_weapon(item_stack)
+			if success:
+				pickup.queue_free()
+				_clear_interact_hud()
 			else:
-				print("背包满了，无法放入！")
+				if inventory.add(item_stack.item, item_stack.count, item_stack.weapon_state) == 0:
+					print("武器槽已满，武器放入背包：", item_stack.item.display_name)
+					pickup.queue_free()
+					_clear_interact_hud()
+				else:
+					print("武器槽和背包都满了！")
+	else:
+		if inventory.add(item_stack.item, item_stack.count, item_stack.weapon_state) == 0:
+			print("物品放入背包：", item_stack.item.display_name)
+			pickup.queue_free()
+			_clear_interact_hud()
+		else:
+			print("背包满了，无法放入！")
+
+
+func _update_interaction_targets() -> void:
+	if _is_dead or get_tree().paused:
+		_clear_interact_hud()
+		return
+
+	var camera := $Head/Camera3D as Camera3D
+	if camera == null:
+		_clear_interact_hud()
+		return
+
+	var previous: Node = null
+	if _interact_index >= 0 and _interact_index < _interact_candidates.size():
+		previous = _interact_candidates[_interact_index]
+
+	var space := get_world_3d().direct_space_state
+	var forward := -camera.global_transform.basis.z
+	var seen: Dictionary = {}
+	var found: Array[Node] = []
+	var sphere := SphereShape3D.new()
+	sphere.radius = interact_radius
+
+	for step in [0.8, 1.4, 2.0, 2.6, 3.2]:
+		var params := PhysicsShapeQueryParameters3D.new()
+		params.shape = sphere
+		params.transform = Transform3D(Basis(), camera.global_position + forward * minf(step, interact_range))
+		params.collision_mask = 22 # Enemy(2) + World(4) + Interactable(16)
+		params.collide_with_areas = true
+		params.collide_with_bodies = true
+		params.exclude = [get_rid()]
+
+		for hit in space.intersect_shape(params, 32):
+			var collider = hit.get("collider")
+			if collider == null or not is_instance_valid(collider) or collider == self:
+				continue
+			var key: int = int(collider.get_instance_id())
+			if seen.has(key):
+				continue
+			seen[key] = true
+			if not collider.has_method("get_interact_label"):
+				continue
+			var label := str(collider.get_interact_label())
+			if label == "":
+				continue
+			if camera.global_position.distance_to(collider.global_position) > interact_range + 0.6:
+				continue
+			if not _has_interact_line_of_sight(camera, collider):
+				continue
+			found.append(collider)
+
+	found.sort_custom(func(a: Node, b: Node) -> bool:
+		return camera.global_position.distance_to(a.global_position) < camera.global_position.distance_to(b.global_position)
+	)
+	_interact_candidates = found
+
+	if _interact_candidates.is_empty():
+		_interact_index = 0
+		_clear_interact_hud()
+		return
+
+	_interact_index = 0
+	if previous != null:
+		for i in range(_interact_candidates.size()):
+			if _interact_candidates[i] == previous:
+				_interact_index = i
+				break
+	_refresh_interact_hud()
+
+
+func _has_interact_line_of_sight(camera: Camera3D, target: Node) -> bool:
+	if not (target is Node3D):
+		return false
+	var target_position: Vector3 = (target as Node3D).global_position + Vector3.UP * 0.8
+	if target.has_method("get_interact_position"):
+		target_position = target.get_interact_position()
+	var query := PhysicsRayQueryParameters3D.create(camera.global_position, target_position, 4)
+	query.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _refresh_interact_hud(force: bool = false) -> void:
+	var labels: Array[String] = []
+	for candidate in _interact_candidates:
+		if candidate != null and is_instance_valid(candidate) and candidate.has_method("get_interact_label"):
+			var label := str(candidate.get_interact_label())
+			if label != "":
+				labels.append(label)
+	var signature := "%d|%d|%s" % [_interact_candidates.size(), _interact_index, "|".join(labels)]
+	if not force and signature == _interact_signature:
+		return
+	_interact_signature = signature
+	var hud = get_tree().get_first_node_in_group("hud")
+	if hud != null and hud.has_method("show_interact"):
+		hud.show_interact(labels, _interact_index)
+
+
+func _clear_interact_hud() -> void:
+	_interact_candidates.clear()
+	_interact_index = 0
+	_interact_signature = ""
+	var hud = get_tree().get_first_node_in_group("hud")
+	if hud != null and hud.has_method("hide_interact"):
+		hud.hide_interact()
+
+
+func _cycle_interact(direction: int) -> void:
+	if _interact_candidates.size() <= 1:
+		return
+	_interact_index = posmod(_interact_index + direction, _interact_candidates.size())
+	_refresh_interact_hud(true)
 
 
 func _physics_process(delta: float) -> void:
@@ -129,6 +271,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	_emit_footstep_noise(delta)
+	_update_interaction_targets()
 
 
 # 跑动时周期性发出脚步声，供敌人听觉使用

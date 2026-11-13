@@ -29,9 +29,14 @@ extends CanvasLayer
 var _crosshair_tween: Tween
 var _last_health: float = 0.0
 var _weapon_controller: Node = null
+var _interact_prompt: Label = null
+var _interact_panel: PanelContainer = null
+var _interact_list: VBoxContainer = null
 
 
 func _ready() -> void:
+	add_to_group("hud")
+	_build_interact_ui()
 	# 等一帧，确保场景里所有节点都已经 ready
 	await get_tree().process_frame
 
@@ -74,6 +79,86 @@ func _ready() -> void:
 		EventBus.enemy_hit.connect(_on_enemy_hit)
 	if not EventBus.enemy_killed.is_connected(_on_enemy_killed):
 		EventBus.enemy_killed.connect(_on_enemy_killed)
+
+
+func _build_interact_ui() -> void:
+	_interact_prompt = Label.new()
+	_interact_prompt.name = "InteractPrompt"
+	_interact_prompt.set_anchors_preset(Control.PRESET_CENTER)
+	_interact_prompt.offset_left = -240
+	_interact_prompt.offset_top = 28
+	_interact_prompt.offset_right = 240
+	_interact_prompt.offset_bottom = 56
+	_interact_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_interact_prompt.add_theme_font_size_override("font_size", 16)
+	_interact_prompt.add_theme_color_override("font_color", Color(1, 1, 1, 0.96))
+	_interact_prompt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	_interact_prompt.add_theme_constant_override("outline_size", 4)
+	_interact_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_interact_prompt.visible = false
+	add_child(_interact_prompt)
+
+	_interact_panel = PanelContainer.new()
+	_interact_panel.name = "InteractMenu"
+	_interact_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_interact_panel.offset_left = -190
+	_interact_panel.offset_top = 64
+	_interact_panel.offset_right = 190
+	_interact_panel.offset_bottom = 64
+	_interact_panel.grow_vertical = Control.GROW_DIRECTION_END
+	_interact_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.05, 0.07, 0.88)
+	style.border_color = Color(0.3, 0.45, 0.6, 0.8)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	_interact_panel.add_theme_stylebox_override("panel", style)
+	add_child(_interact_panel)
+
+	_interact_list = VBoxContainer.new()
+	_interact_list.add_theme_constant_override("separation", 3)
+	_interact_list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_interact_panel.add_child(_interact_list)
+	_interact_panel.visible = false
+
+
+func show_interact(labels: Array, selected: int) -> void:
+	if labels.is_empty():
+		hide_interact()
+		return
+	_interact_prompt.visible = true
+	if labels.size() == 1:
+		_interact_prompt.text = "按 E 互动：%s" % str(labels[0])
+		_interact_panel.visible = false
+		return
+
+	_interact_prompt.text = "滚轮选择 · 按 E 互动"
+	_interact_panel.visible = true
+	for child in _interact_list.get_children():
+		_interact_list.remove_child(child)
+		child.queue_free()
+	for i in range(labels.size()):
+		var label := Label.new()
+		label.text = ("▶  " if i == selected else "    ") + str(labels[i])
+		label.add_theme_font_size_override("font_size", 15)
+		label.add_theme_color_override(
+			"font_color",
+			Color(1.0, 0.86, 0.42) if i == selected else Color(0.82, 0.86, 0.9)
+		)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_interact_list.add_child(label)
+	_interact_panel.offset_bottom = _interact_panel.offset_top + 44 + labels.size() * 22
+
+
+func hide_interact() -> void:
+	if _interact_prompt != null:
+		_interact_prompt.visible = false
+	if _interact_panel != null:
+		_interact_panel.visible = false
 
 
 # ==================== 每帧：Raid 倒计时 / 撤离进度 ====================

@@ -4,6 +4,22 @@ class_name PickupItem
 # 存放在地上的物品堆
 var item_stack: ItemStack
 
+
+func _ready() -> void:
+	add_to_group("interactable")
+
+
+# 交互提示用
+func get_interact_label() -> String:
+	if item_stack == null or item_stack.item == null:
+		return ""
+	var count_text := "" if item_stack.count <= 1 else " ×%d" % item_stack.count
+	return "拾取 %s%s" % [item_stack.item.display_name, count_text]
+
+
+func get_interact_position() -> Vector3:
+	return global_position + Vector3.UP * 0.3
+
 # 在生成时调用，设置它是什么物品
 func setup(stack: ItemStack) -> void:
 	item_stack = stack
