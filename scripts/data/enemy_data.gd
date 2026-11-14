@@ -19,6 +19,8 @@ enum Behavior {
 
 @export_group("行为")
 @export var behavior: Behavior = Behavior.MELEE
+@export var squad_id: String = ""                 # 同 id 的敌人共享战术角色
+@export var tactics: EnemyTacticsData             # 可选：掩体/侧翼/小队战术
 @export var sight_range: float = 28.0
 @export var attack_range: float = 1.5
 @export var attack_interval: float = 1.0

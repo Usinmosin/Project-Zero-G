@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/equipment/humanoid_layout.tres" id="2_layout"]
+[ext_resource type="Resource" path="res://data/weapons/rifle.tres" id="3_rifle"]
+[ext_resource type="Resource" path="res://data/items/armor_plate.tres" id="4_armor"]
+[ext_resource type="Resource" path="res://data/items/helmet_scav.tres" id="5_helmet"]
+[ext_resource type="Resource" path="res://data/items/rig_small.tres" id="6_rig"]
+[ext_resource type="Resource" path="res://data/loot/loot_scav_rifle.tres" id="7_loot"]
+[ext_resource type="Resource" path="res://data/tactics/scav_squad.tres" id="8_tactics"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "ranged_scav_rifle_tactical"
+display_name = "黄壳小队枪手"
+max_health = 45.0
+move_speed = 2.6
+tint_color = Color(1, 0.82, 0.18, 1)
+behavior = 1
+squad_id = "scav_rifle_squad"
+tactics = ExtResource("8_tactics")
+sight_range = 38.0
+sight_angle_deg = 110.0
+hearing_range = 28.0
+search_duration = 6.0
+patrol_wait = 2.5
+attack_range = 1.7
+attack_interval = 1.2
+attack_damage = 8.0
+preferred_range = 9.0
+retreat_range = 4.0
+fire_interval = 1.15
+accuracy_spread_deg = 4.0
+aim_height = 1.1
+equipment_layout = ExtResource("2_layout")
+primary_weapon = ExtResource("3_rifle")
+armor_item = ExtResource("4_armor")
+helmet_item = ExtResource("5_helmet")
+rig_item = ExtResource("6_rig")
+loot_table = ExtResource("7_loot")
+ammo_drop_count = 12

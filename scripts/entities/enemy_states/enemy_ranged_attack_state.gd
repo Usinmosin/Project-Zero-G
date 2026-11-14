@@ -22,7 +22,10 @@ func update(_delta: float) -> void:
 		machine.change_state("chase")
 		return
 
-	if dist < retreat:
+	var tactical: Vector3 = enemy.get_tactical_move_target(Vector3.ZERO)
+	if tactical != Vector3.ZERO:
+		enemy.move_to_position(tactical)
+	elif dist < retreat:
 		enemy.move_away_from_player()
 	else:
 		enemy.stop_moving()

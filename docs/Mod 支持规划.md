@@ -1,7 +1,7 @@
 # Mod 支持规划
 
 > 状态：**P10-A / P10-B 已实现（ContentRegistry 覆盖物品/敌人/地图/NPC/掉落/装备布局；基地地图列表与刷怪池走注册表）；ModLoader/内容包尚未实现**。
-> 当前版本的“加内容”方式见 `docs/如何添加武器和物品.md`，注册表规则见 `docs/ContentRegistry 与命名空间.md`。
+> 当前版本的“加内容”方式见 `docs/物品与武器TRES.md`，注册表规则见 `docs/ContentRegistry 与命名空间.md`。
 
 ---
 
@@ -189,7 +189,7 @@ core -> 依赖链（拓扑排序） -> 其余按 manifest 声明 -> 未声明按
 
 ### 6.4 物品 / 装备 / 掉落
 
-- 与 `docs/如何添加武器和物品.md` 完全一致
+- 与 `docs/物品与武器TRES.md` 完全一致
 - Mod 物品 id 自动加前缀；UI 显示原名
 - 掉落表条目引用 Mod 物品时写完整 id（或同 Mod 短 id）
 
@@ -261,6 +261,6 @@ Godot 的 `.pck` 可以包含 GDScript，加载即执行，**没有可靠沙箱*
 
 ## 12. 相关文档
 
-- `docs/如何添加武器和物品.md`：当前加内容流程
+- `docs/物品与武器TRES.md`：当前加内容流程
 - `docs/地图制作指南.md`：地图制作
 - `# FPS 开发文档.md`：整体架构与路线

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyTacticsData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_tactics_data.gd" id="1_tactics"]
+
+[resource]
+script = ExtResource("1_tactics")
+enabled = true
+squad_radius = 30.0
+update_interval = 0.6
+cover_search_radius = 9.0
+cover_candidates = 12
+flank_distance = 4.0
+prefer_cover_roles = true

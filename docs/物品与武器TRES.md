@@ -1,4 +1,9 @@
-# 如何添加武器和物品
+# 物品与武器 TRES 制作
+
+> 本文合并旧《如何添加武器和物品》与《武器数据与改装接口》。
+> 新增物品/武器/装备/工具/配方时先看这里；配件另见《配件与2D图层》。
+
+# 物品与武器 TRES 制作
 
 本文档只讲“加内容”的操作流程。项目整体架构见 `# FPS 开发文档.md`，地图制作见 `docs/地图制作指南.md`。
 
@@ -92,7 +97,7 @@ res://data/weapons/   -> WeaponData（以及 data/weapons/frames 下的 SpriteFr
 ### 4.1 新建 WeaponData
 
 > 推荐：复制 `data/templates/weapon_template.tres` 到 `data/weapons/` 再改，模板已包含后坐力/人机功效/改装接口字段。
-> 完整说明见 `docs/武器数据与改装接口.md`。
+> 完整说明见 `docs/物品与武器TRES.md`。
 
 1. 新建资源 → `WeaponData`，保存到 `data/weapons/`（如 `smg.tres`）
 2. 基础字段：
@@ -149,7 +154,7 @@ res://data/weapons/   -> WeaponData（以及 data/weapons/frames 下的 SpriteFr
 | `mod_slots` | 数组 | 每个 `WeaponModSlotData` 有 `enabled` 开关 |
 
 > 手枪当前开放枪口/枪托/连发组件；AK 开放枪口/瞄具/握把；弹匣、枪托等可逐个锁定。
-> 配件（AttachmentData）放 `data/attachments/`，安装/卸载见 `docs/配件系统与改装.md`。
+> 配件（AttachmentData）放 `data/attachments/`，安装/卸载见 `docs/配件与2D图层.md`。
 > 标签、标签技能、空仓/战术/两段式换弹动画详见 `docs/武器标签、技能与换弹动画.md`。
 
 > 伤害不在武器上，而在**弹药**的 `damage` 里。换弹种 = 换伤害/弹速/下坠。
@@ -241,3 +246,159 @@ res://data/weapons/   -> WeaponData（以及 data/weapons/frames 下的 SpriteFr
 - 新增物品/武器/敌人/地图都是“新建 .tres + 放在标准目录”
 - Mod 支持（规划中）会把这套流程扩展到 `user://mods/` 的内容包，并加 id 命名空间、加载顺序、校验。
   详见 `docs/Mod 支持规划.md`。
+
+---
+
+## 附录：武器数据与改装接口
+
+本文档讲武器静态数据（后坐力 / 重量 / 人机功效）、带开关的改装接口、以及敌人与玩家共用枪声。
+
+---
+
+## 1. 武器数据模板
+
+复制 `data/templates/weapon_template.tres` 到 `data/weapons/`，改 id / 名字 / 模型 / 音效即可。
+模板不在 ContentRegistry 的扫描目录里，不会变成游戏物品。
+
+`WeaponData`（extends ItemData）字段：
+
+| 字段 | 说明 |
+|---|---|
+| `id` / `display_name` / `description` | 物品基础 |
+| `volume` / `weight` / `base_value` | 背包体积 / 重量 / 价值 |
+| `weapon_class` | 0 长枪 / 1 短枪 / 2 近战 |
+| `fire_rate` | 两发间隔（秒） |
+| `max_ammo` / `reload_time` | 弹匣 / 换弹 |
+| `auto_fire` | 全自动 |
+| `pellets_per_shot` / `spread_angle` | 弹丸数 / 散布 |
+| `projectile_scene` / `sprite_frames` / `shoot_sound` | 子弹 / 动画 / 枪声 |
+| `reload_sound` / `bolt_sound` / `bolt_action` | 换弹声 / 拉栓声 / 是否栓动 |
+| `max_durability` / `durability_loss_per_shot` | 耐久 |
+| `recoil_pitch` / `recoil_yaw` / `recoil_max_pitch` | 后坐力 |
+| `recoil_recovery` / `recoil_view_kick` | 回正 / 视觉后坐 |
+| `ergonomics` | 人机功效 0~100 |
+| `tags` | 武器基础标签（改装标签来自配件，见 `docs/配件与2D图层.md`） |
+| `mod_tag_exp_multiplier` / `skill_exp_per_shot` | 改装标签经验系数 / 每发基础经验 |
+| `modding_enabled` | 整把武器是否开放改装 |
+| `mod_slots` | 改装接口数组（见下） |
+| `two_stage_reload` / `reload_stage_split` | 两段式换弹 / 第一段时长比例 |
+
+---
+
+## 2. 人机功效 / 重量 / 后坐力
+
+参考塔科夫的三项：
+
+- **后坐力**：`recoil_*`，相机后坐由 `RecoilComponent` 应用
+- **重量**：继承 `ItemData.weight`，影响背包负重（未来可影响移速）
+- **人机功效**：`ergonomics` 0~100，越高：
+  - 后坐力上下抬更小（`RecoilComponent` 里 `handling` 系数）
+  - 后坐回正更快
+  - 2D 武器 move bob / look sway 更小（`WeaponSway.set_ergonomics`）
+- 当前数值：
+  - 手枪：ergonomics 78
+  - AK-47：ergonomics 45
+
+> 重量目前只参与背包负重和详情展示，还没有直接降低移动速度。
+
+---
+
+## 3. 改装接口
+
+每个武器都有 `mod_slots`，但每个接口有独立的 `enabled` 布尔值：
+
+```gdscript
+class_name WeaponModSlotData
+@export var id: String                 # muzzle / optic / grip / magazine / stock
+@export var display_name: String
+@export var enabled: bool = false      # 这个接口是否开放
+@export var allowed_tags: Array[String]
+@export_multiline var description: String
+```
+
+两层开关：
+
+1. `WeaponData.modding_enabled`：整把武器是否允许改装
+2. `WeaponModSlotData.enabled`：具体接口是否开放
+
+只有 `modding_enabled = true` 且 `slot.enabled = true`，接口才算可用。
+`WeaponData` 提供：
+
+- `is_modding_available()`
+- `get_enabled_mod_slots()`
+- `has_mod_slot(slot_id)`
+
+当前配置：
+
+| 武器 | 开放接口 | 锁定接口 |
+|---|---|---|
+| 手枪 | 枪口、枪托、连发组件 | 弹匣、瞄具 |
+| AK-47 | 枪口、瞄具、握把 | 弹匣、枪托 |
+
+### 怎么改
+
+打开 `data/weapons/pistol.tres` / `rifle.tres`：
+
+- `modding_enabled = false` → 整把枪关闭改装
+- 每个 `mod_slots` 子资源的 `enabled` 控制单个接口
+- `allowed_tags` 留给未来附件筛选（例如消音器 `suppressor`）
+- 新接口：加一个 `WeaponModSlotData` 子资源，填 id/名字/标签
+
+> 这一版只做**数据接口 + 详情展示**，还没有“附件物品、安装/拆卸 UI、属性加成”。后续做改装系统时直接读这些字段即可。
+
+---
+
+## 4. 敌人与玩家共用枪声
+
+玩家开火：`WeaponController/ShootPlayer`（AudioStreamPlayer，2D）
+敌人开火：`Enemy/ShootSound`（AudioStreamPlayer3D，空间音源）
+
+两者都读同一个 `WeaponData.shoot_sound`：
+
+```gdscript
+_shoot_player.stream = wd.shoot_sound
+_shoot_player.play()
+```
+
+所以远程敌人拿 AK 时和玩家拿 AK 的枪声是同一个音频文件，只是敌人是 3D 定位、有距离衰减。
+
+---
+
+## 5. 加一把新武器
+
+1. 复制 `data/templates/weapon_template.tres` → `data/weapons/my_gun.tres`
+2. 填 id、显示名、重量、口径、弹匣、射速、换弹、后坐力、人机功效
+3. 拖 `SpriteFrames`（idle/fire/reload）、`shoot_sound`、`projectile_scene`
+4. 决定 `modding_enabled` 和每个 `mod_slots.enabled`
+5. 让玩家拿到：NPC 货架 / 掉落表 / 初始装备
+6. 重启游戏，在物品详情里检查数值和改装接口
+
+---
+
+## 6. 相关文件
+
+- `scripts/data/weapon_data.gd`
+- `scripts/data/weapon_mod_slot_data.gd`
+- `data/templates/weapon_template.tres`
+- `scripts/entities/recoil_component.gd`
+- `scripts/entities/weapon_sway.gd`
+- `scripts/entities/enemy.gd`（`_play_shoot_sound`）
+- `scenes/entities/enemy.tscn`（ShootSound 3D 音源）
+
+---
+
+## 7. 已验证
+
+- 手枪人机功效 78、只开放枪口
+- AK-47 人机功效 45、开放枪口/瞄具/握把，弹匣/枪托锁定
+- 远程敌人开火时 `ShootSound.stream == WeaponData.shoot_sound`
+- 后坐力/摆动测试仍然通过（ergonomics 已参与计算）
+
+---
+
+## 8. 已知限制
+
+- 改装只有数据/展示，没有附件物品、安装 UI、属性加成
+- 重量还没有影响移速
+- 人机功效只作用于后坐回正和 2D 摆动，不影响开镜（没有 ADS）
+- 枪声是同一个音频文件；未来可以按武器换不同枪声，填 `shoot_sound` 即可

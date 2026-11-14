@@ -13,6 +13,7 @@ class_name Enemy
 @onready var _equipment: EquipmentComponent = $EquipmentComponent
 @onready var _health_component: HealthComponent = $HealthComponent
 @onready var _perception: EnemyPerception = $Perception
+@onready var _tactics: EnemyTacticsComponent = $Tactics
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _shoot_player: AudioStreamPlayer3D = $ShootSound
 
@@ -60,6 +61,7 @@ func _ready() -> void:
 	_setup_visuals()
 	_build_carried_items()
 	_setup_equipment()
+	_setup_tactics()
 	_setup_patrol_points()
 	_setup_state_machine()
 	if not EventBus.noise_emitted.is_connected(_on_noise):
@@ -164,6 +166,13 @@ func _setup_state_machine() -> void:
 	_state_machine.change_state("idle")
 
 
+func _setup_tactics() -> void:
+	if _tactics == null:
+		return
+	var data: EnemyTacticsData = enemy_data.tactics if enemy_data != null else null
+	_tactics.setup(data)
+
+
 func _setup_patrol_points() -> void:
 	_patrol_points.clear()
 	for marker in get_tree().get_nodes_in_group("enemy_patrol"):
@@ -256,8 +265,18 @@ func get_distance_to_player() -> float:
 
 
 func move_towards_player() -> void:
-	if _player != null:
-		move_to_position(_player.global_position)
+	if _player == null:
+		return
+	var target := _player.global_position
+	if _tactics != null:
+		target = _tactics.get_move_target(target)
+	move_to_position(target)
+
+
+func get_tactical_move_target(default_target: Vector3) -> Vector3:
+	if _tactics == null:
+		return default_target
+	return _tactics.get_move_target(default_target)
 
 
 func move_away_from_player() -> void:

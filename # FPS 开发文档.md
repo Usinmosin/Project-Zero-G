@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.39（精简版）
+# Project: Zero-G · 开发文档 v1.40（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-23 个套件，490 项，全部通过。详见第 8 节。
+24 个套件，494 项，全部通过。详见第 8 节。
 
 ---
 
@@ -82,7 +82,7 @@
 | 装备覆盖 | ✅ | 头/身体/手/腿/弹挂；body 可覆盖并锁定其他槽 |
 | 身体改造 | ✅ | 数据、存档、生命修正、医疗终端安装/卸下、技能限制 |
 | 制造/改枪 | ✅ | 基地制造台、基地改枪台、工作台限制布尔值；通用配方数据 |
-| 敌人 | ✅ | 近战/手枪/步枪 AI，感知、巡逻、搜索、装备、掉落 |
+| 敌人 | ✅ | 近战/手枪/步枪 AI，感知、巡逻、搜索、装备、掉落、战术角色 |
 | 搜刮/互动 | ✅ | E 提示、多目标滚轮选择、尸体/掉落物 |
 | 基地 | ✅ | 仓库/背包/装备/商人/改枪/地图/存档 |
 | 角色档案 | ✅ | 基地等级+技能+身体改造；局内只看身体改造 |
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 23 套件，490 项 |
+| 自动化测试 | ✅ | 24 套件，494 项 |
 
 ---
 
@@ -515,6 +515,43 @@ ItemStack.durability = -1（未初始化）
 - 详情/装备槽 tooltip 显示耐久
 - 耐久随装备存档
 
+### 5.15 敌人战术组件（v1.40）
+
+模块化设计，不改状态机核心：
+
+```text
+EnemyTacticsData（Resource）
+  enabled / squad_radius / update_interval
+  cover_search_radius / cover_candidates
+  flank_distance / prefer_cover_roles
+
+EnemyTacticsComponent（Node，enemy.tscn 的 Tactics）
+  Role: POINT / FLANK / SUPPORT
+  get_move_target(default)
+  get_role_name()
+  has_cover() / get_cover_position()
+```
+
+规则：
+
+- `EnemyData.squad_id` 相同、且在 `squad_radius` 内的敌人组成小队
+- 按实例 id 排序分配角色：point / flank / support
+- FLANK：玩家侧翼目标
+- SUPPORT：向玩家方向做射线找遮挡点，站掩体
+- `Enemy.move_towards_player()` 和远程攻击状态通过 `get_tactical_move_target()` 使用
+- 没有 `EnemyData.tactics` 的旧敌人行为不变
+
+示例：
+
+```text
+data/tactics/scav_squad.tres
+data/enemies/ranged_scav_rifle_tactical.tres
+```
+
+`ranged_scav_rifle_tactical` 已加入灰盒地图敌人池。
+
+未来扩展：AI 导演、压制/撤退/包抄角色只需扩展组件和角色，不改 Enemy 核心。
+
 ---
 
 ## 6. 核心数据类
@@ -534,7 +571,7 @@ ItemStack.durability = -1（未初始化）
 | `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL） |
 | `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
-| `EnemyData` | id, display_name, max_health, behavior, 感知/攻击/巡逻, 装备, 掉落 |
+| `EnemyData` | id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落 |
 | `MapData` | id, display_name, scene, min_level, enemy_roster, music |
 | `SkillData` | id, display_name, max_level, base_exp, exp_multiplier |
 
@@ -552,7 +589,8 @@ ItemStack.durability = -1（未初始化）
 | 工具 | `data/items/*.tres` | `ToolData`，tool_type |
 | 装备 | `data/items/*.tres` | `GearData`，`gear_slot` 对应布局 |
 | 技能 | `data/skills/*.tres` | `SkillData`，id 与武器标签同名 |
-| 敌人 | `data/enemies/*.tres` | `EnemyData` + 装备 + 掉落表 |
+| 敌人 | `data/enemies/*.tres` | `EnemyData` + 装备 + 掉落表；可选 `tactics` |
+| 战术 | `data/tactics/*.tres` | `EnemyTacticsData`，小队/掩体/侧翼 |
 | 掉落表 | `data/loot/*.tres` | `LootTableData` / `LootEntryData` |
 | 地图 | `data/maps/*.tres` + 场景 | `MapData`，刷怪点/撤离点/导航 |
 | 装备布局 | `data/equipment/*.tres` | `EquipmentSlotData` 列表 |
@@ -569,7 +607,7 @@ ItemStack.durability = -1（未初始化）
 
 ## 8. 测试与验收
 
-### 8.1 套件（23 个，490 项）
+### 8.1 套件（24 个，494 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -596,6 +634,7 @@ ItemStack.durability = -1（未初始化）
 | 制造/工作台 | 18 |
 | 武器改名/详情 | 11 |
 | 护甲耐久/连发覆盖 | 10 |
+| 敌人战术 | 4 |
 
 ### 8.2 运行方式
 
@@ -693,9 +732,9 @@ _testbed/project.godot
 | 武器改名/详情 | `docs/武器改名与详情.md` |
 | 护甲耐久/连发覆盖 | `docs/护甲耐久与连发覆盖.md` |
 | 角色档案 | `docs/角色档案.md` |
-| 武器改装/接口 | `docs/武器数据与改装接口.md` |
-| 配件系统 | `docs/配件系统与改装.md` |
-| 配件 2D 图层 | `docs/配件2D图层.md` |
+| 物品/武器/TRES制作 | `docs/物品与武器TRES.md` |
+| 配件/2D图层 | `docs/配件与2D图层.md` |
+| 敌人战术 | `docs/敌人AI战术.md` |
 | 武器标签/技能/换弹 | `docs/武器标签、技能与换弹动画.md` |
 | 武器快捷键/近战 | `docs/武器快捷键与近战.md` |
 | 物品/拖拽/医疗 | `docs/物品右键菜单与消耗品.md`、`docs/物品拖拽.md` |
@@ -709,5 +748,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.39  
-最后更新：2026-11-14，完成连发改件覆盖、护甲耐久/修理、改名/详情、工作台工具与基地设施菜单。
+文档版本：v1.40  
+最后更新：2026-11-14，完成模块化敌人战术（小队/侧翼/掩体）、TRES 文档合并、护甲耐久与工作台工具。
