@@ -24,6 +24,7 @@ var _mod_panel: WeaponModPanel = null
 var _drag_catcher: ItemDragCatcher = null
 var _hotkey_menu: PopupMenu = null
 var _hotkey_slot: int = -1
+var _character_panel: CharacterPanel = null
 
 
 func _ready() -> void:
@@ -33,6 +34,15 @@ func _ready() -> void:
 	_btn_unequip.pressed.connect(_on_unequip_pressed)
 	_btn_close.pressed.connect(_close)
 	_list.item_clicked.connect(_on_list_item_clicked)
+
+	_character_panel = CharacterPanel.new()
+	add_child(_character_panel)
+	var header := get_node("Center/Panel/Margin/VBox/Header") as HBoxContainer
+	var character_button := Button.new()
+	character_button.text = "角色"
+	character_button.pressed.connect(_open_character)
+	header.add_child(character_button)
+	header.move_child(character_button, maxi(header.get_child_count() - 2, 0))
 
 
 func open() -> void:
@@ -81,6 +91,8 @@ func _open() -> void:
 
 
 func _close() -> void:
+	if _character_panel != null:
+		_character_panel.close()
 	if _mod_panel != null:
 		_mod_panel.close()
 	if _hotkey_menu != null:
@@ -88,6 +100,11 @@ func _close() -> void:
 	ItemUI.close_all()
 	hide()
 	UiState.remove(self)
+
+
+func _open_character() -> void:
+	if _character_panel != null:
+		_character_panel.open()
 
 
 func _build_slots() -> void:

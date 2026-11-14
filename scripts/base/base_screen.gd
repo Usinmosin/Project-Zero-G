@@ -42,6 +42,7 @@ var _selected_map: MapData = null
 var _active_slot: int = 0
 var _dirty: bool = false
 var _music_panel: MusicPlayerPanel = null
+var _character_panel: CharacterPanel = null
 
 
 func _ready() -> void:
@@ -59,6 +60,14 @@ func _ready() -> void:
 	music_button.pressed.connect(_music_panel.open)
 	top_hbox.add_child(music_button)
 	top_hbox.move_child(music_button, %MerchantButton.get_index())
+
+	_character_panel = CharacterPanel.new()
+	add_child(_character_panel)
+	var character_button := Button.new()
+	character_button.text = "角色"
+	character_button.pressed.connect(_character_panel.open)
+	top_hbox.add_child(character_button)
+	top_hbox.move_child(character_button, music_button.get_index())
 
 	# 从 Raid 返回时沿用同一个存档栏位
 	_active_slot = GameState.active_save_slot

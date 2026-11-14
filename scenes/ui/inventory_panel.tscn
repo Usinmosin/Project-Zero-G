@@ -64,7 +64,7 @@ size_flags_horizontal = 3
 [node name="Hint" type="Label" parent="Center/Panel/Margin/VBox/Header"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Tab 关闭 · 双击武器装备 · 右键：装备/使用/查看/丢弃"
+text = "Tab 关闭 · 角色：等级/技能/改造 · 双击武器装备 · 右键：装备/使用/查看/丢弃"
 modulate = Color(1, 1, 1, 0.55)
 
 [node name="HSeparator" type="HSeparator" parent="Center/Panel/Margin/VBox"]
