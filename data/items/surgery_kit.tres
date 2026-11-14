@@ -16,12 +16,22 @@ script = ExtResource("3_ing")
 item_id = "stim_pack"
 count = 1
 
+[sub_resource type="Resource" id="Disassemble_bandage"]
+script = ExtResource("3_ing")
+item_id = "bandage"
+count = 1
+
 [sub_resource type="Resource" id="Recipe_surgery"]
 script = ExtResource("2_recipe")
 required_skill_id = "medical"
 required_skill_level = 2
 requires_known_recipe = false
 ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_bandage"), SubResource("Ingredient_stim")])
+station_tier = 1
+required_qualities = Array[String](["cutting:1"])
+craft_time = 1.5
+batch_max = 3
+disassemble_yield = Array[ExtResource("3_ing")]([SubResource("Disassemble_bandage")])
 
 [resource]
 script = ExtResource("1_item")

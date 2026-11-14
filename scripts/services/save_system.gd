@@ -69,8 +69,10 @@ func _serialize_profile(p: Profile) -> Dictionary:
 		"equipment": _serialize_equipment(p.equipment),
 		"skills": p.skills.duplicate(true),
 		"body_modifications": p.body_modifications.duplicate(),
+		"blacked_parts": p.blacked_parts.duplicate(),
 		"known_recipes": p.known_recipes.duplicate(),
 		"workbench_tools": p.workbench_tools.duplicate(true),
+		"workbench_tier": p.workbench_tier,
 		"medical_tool": p.medical_tool,
 		"npc_affinity": p.npc_affinity.duplicate(true),
 		"unlocked_maps": p.unlocked_maps.duplicate(),
@@ -140,6 +142,11 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 		body_mods.append(str(id))
 	p.body_modifications = body_mods
 
+	var blacked: Array[String] = []
+	for id in d.get("blacked_parts", []):
+		blacked.append(str(id))
+	p.blacked_parts = blacked
+
 	var known: Array[String] = []
 	for id in d.get("known_recipes", []):
 		known.append(str(id))
@@ -149,6 +156,7 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 	if typeof(tools) == TYPE_DICTIONARY:
 		p.workbench_tools = tools.duplicate(true)
 	p.medical_tool = str(d.get("medical_tool", ""))
+	p.workbench_tier = clampi(int(d.get("workbench_tier", 1)), 1, 3)
 
 	var affinity = d.get("npc_affinity", {})
 	if typeof(affinity) == TYPE_DICTIONARY:

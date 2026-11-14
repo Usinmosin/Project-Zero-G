@@ -10,4 +10,9 @@ class_name CraftRecipeData
 @export var required_skill_level: int = 1
 @export var requires_known_recipe: bool = false
 @export var ingredients: Array[CraftIngredientData] = []
+@export var station_tier: int = 1
+@export var required_qualities: Array[String] = []  # ["cutting:1"]
+@export var craft_time: float = 0.0
+@export var batch_max: int = 1
+@export var disassemble_yield: Array[CraftIngredientData] = []
 @export_multiline var note: String = ""

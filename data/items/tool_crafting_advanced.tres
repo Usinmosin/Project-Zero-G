@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+
+[resource]
+script = ExtResource("1_tool")
+id = "tool_crafting_advanced"
+display_name = "高级制造工具"
+description = "车床、焊台和精密夹具。提供切割 2 / 缝纫 2，可制造更复杂物品。"
+volume = 6.0
+weight = 5.0
+max_stack = 1
+base_value = 1800
+item_type = 8
+tool_type = 0
+qualities = Array[String](["cutting:2", "sewing:2", "welding:1"])

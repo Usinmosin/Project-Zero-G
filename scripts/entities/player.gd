@@ -48,6 +48,8 @@ func _ready() -> void:
 					mods.append(mod)
 		health_component.body_modifiers = mods
 		health_component.configure_max_health(max_health)
+		if GameFeatures.DISABILITY_ENABLED and GameState.profile != null:
+			health_component.apply_blacked_parts(GameState.profile.blacked_parts)
 		health_component.health_changed.connect(_on_health_changed)
 		health_component.died.connect(_on_health_died)
 		_health = health_component.current_health

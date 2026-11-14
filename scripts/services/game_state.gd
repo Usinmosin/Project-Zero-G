@@ -285,10 +285,14 @@ func _deep_copy(src: Profile) -> Profile:
 	var body_mods: Array[String] = []
 	body_mods.assign(src.body_modifications)
 	dst.body_modifications = body_mods
+	var blacked: Array[String] = []
+	blacked.assign(src.blacked_parts)
+	dst.blacked_parts = blacked
 	var known: Array[String] = []
 	known.assign(src.known_recipes)
 	dst.known_recipes = known
 	dst.workbench_tools = src.workbench_tools.duplicate(true)
+	dst.workbench_tier = src.workbench_tier
 	dst.medical_tool = src.medical_tool
 
 	# 类型化数组 Array[String] 用 assign 转换

@@ -13,3 +13,4 @@ max_stack = 1
 base_value = 500
 item_type = 8
 tool_type = 0
+qualities = Array[String](["cutting:1", "sewing:1"])

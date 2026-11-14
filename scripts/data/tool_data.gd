@@ -11,6 +11,7 @@ enum ToolType {
 }
 
 @export var tool_type: ToolType = ToolType.CRAFTING
+@export var qualities: Array[String] = []  # ["cutting:2", "sewing:1"]
 
 
 func _init() -> void:
@@ -35,3 +36,17 @@ func type_name() -> String:
 			return "医疗工具"
 		_:
 			return "制造工具"
+
+
+func quality_level(quality_id: String) -> int:
+	for entry in qualities:
+		var parts := entry.split(":")
+		if parts.size() == 2 and parts[0] == quality_id:
+			return int(parts[1])
+	return 0
+
+
+func qualities_text() -> String:
+	if qualities.is_empty():
+		return "无品质"
+	return "、".join(qualities)

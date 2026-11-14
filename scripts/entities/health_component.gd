@@ -130,6 +130,27 @@ func reset() -> void:
 
 
 # 安装/卸下身体改造后重算部位上限，尽量保持当前血量比例和黑肢状态
+func export_blacked_parts() -> Array[String]:
+	var out: Array[String] = []
+	for i in range(parts.size()):
+		if bool(parts[i]["blacked"]):
+			out.append(PART_IDS[i])
+	return out
+
+
+func apply_blacked_parts(part_ids: Array[String]) -> void:
+	if is_dead:
+		return
+	for id in part_ids:
+		var index := PART_IDS.find(id)
+		if index < 0 or not parts.has(index):
+			continue
+		parts[index]["health"] = 0.0
+		parts[index]["blacked"] = true
+	current_health = get_total_health()
+	_emit_all()
+
+
 func apply_body_modifiers(mods: Array[BodyModifierData]) -> void:
 	if is_dead:
 		return

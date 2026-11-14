@@ -18,6 +18,8 @@ var _tab_buttons: Array[Button] = []
 var _crafting_picker: OptionButton = null
 var _gunsmith_picker: OptionButton = null
 var _weapon_picker: OptionButton = null
+var _tier_label: Label = null
+var _crafting_busy: bool = false
 
 
 func _init(base: Node) -> void:
@@ -100,6 +102,17 @@ func _build_ui() -> void:
 	hint.modulate = Color(1, 1, 1, 0.55)
 	header.add_child(hint)
 
+	var tier_row := HBoxContainer.new()
+	tier_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(tier_row)
+	_tier_label = _label("工作台等级：1", 12, Color(0.75, 0.85, 0.95))
+	_tier_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tier_row.add_child(_tier_label)
+	var upgrade := Button.new()
+	upgrade.text = "升级工作台"
+	upgrade.pressed.connect(_upgrade_workbench)
+	tier_row.add_child(upgrade)
+
 	var tool_row := HBoxContainer.new()
 	tool_row.add_theme_constant_override("separation", 8)
 	vbox.add_child(tool_row)
@@ -166,6 +179,8 @@ func _refresh() -> void:
 		_status.text = ""
 	for i in range(_tab_buttons.size()):
 		_tab_buttons[i].modulate = Color(1, 0.82, 0.35) if i == _tab else Color.WHITE
+	if _tier_label != null:
+		_tier_label.text = "工作台等级：%d / 3" % _workbench_tier()
 	_refresh_tool_pickers()
 	_refresh_weapon_picker()
 	_weapon_picker.visible = _tab == TAB_MOD
@@ -200,6 +215,8 @@ func _build_craft_tab() -> void:
 	if tool == "":
 		_content.add_child(_label("未安装制造工具，无法制造。", 14, Color(1, 0.5, 0.4)))
 		return
+	if _crafting_busy:
+		_content.add_child(_label("制造进行中，请等待完成。", 13, Color(1, 0.8, 0.35)))
 	var count := 0
 	for full_id in ContentRegistry.all_ids():
 		var item := ContentRegistry.get_item(full_id)
@@ -245,6 +262,11 @@ func _build_recipe_card(item: ItemData) -> void:
 	var recipe := item.craft_recipe
 	var skill_level := _skill_level(recipe.required_skill_id)
 	var skill_name := ContentRegistry.skill_display_name(recipe.required_skill_id) if recipe.required_skill_id != "" else "无"
+	var tier_ok := CraftingService.station_ok(GameState.profile, recipe)
+	var quality_ok := CraftingService.has_qualities(GameState.profile, recipe.required_qualities)
+	var known_ok := not recipe.requires_known_recipe or (GameState.profile != null and GameState.profile.known_recipes.has(item.id))
+	var can_base := CraftingService.can_craft(GameState.profile, item, skill_level)
+	var batch_max := maxi(recipe.batch_max, 1)
 	var card := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.07, 0.085, 0.11, 1.0)
@@ -270,11 +292,18 @@ func _build_recipe_card(item: ItemData) -> void:
 	info.add_child(_label("技能：%s %d/%d" % [skill_name, skill_level, recipe.required_skill_level], 12,
 		Color(0.7, 0.85, 0.9) if skill_level >= recipe.required_skill_level else Color(1, 0.5, 0.4)))
 	if recipe.requires_known_recipe:
-		var known := GameState.profile != null and GameState.profile.known_recipes.has(item.id)
-		info.add_child(_label("配方：%s" % ("已学会" if known else "未学会"), 12,
-			Color(0.7, 0.85, 0.9) if known else Color(1, 0.5, 0.4)))
+		info.add_child(_label("配方：%s" % ("已学会" if known_ok else "未学会"), 12,
+			Color(0.7, 0.85, 0.9) if known_ok else Color(1, 0.5, 0.4)))
 	else:
 		info.add_child(_label("配方：技能达到后自动学会", 12, Color(0.65, 0.8, 0.9)))
+	var tier_text := "工作台：T%d / 需要 T%d" % [_workbench_tier(), recipe.station_tier]
+	info.add_child(_label(tier_text, 12, Color(0.7, 0.85, 0.9) if tier_ok else Color(1, 0.5, 0.4)))
+	if not recipe.required_qualities.is_empty():
+		var quality_names := "、".join(recipe.required_qualities)
+		info.add_child(_label("工具品质：%s%s" % [quality_names, "" if quality_ok else "（不足）"], 12,
+			Color(0.7, 0.9, 0.75) if quality_ok else Color(1, 0.5, 0.4)))
+	if recipe.craft_time > 0.0:
+		info.add_child(_label("制造时间：%.1f 秒/件 · 批量上限 %d" % [recipe.craft_time, batch_max], 12, Color(0.65, 0.8, 0.9)))
 	for ing in recipe.ingredients:
 		if ing == null or ing.item_id == "":
 			continue
@@ -283,32 +312,118 @@ func _build_recipe_card(item: ItemData) -> void:
 		var have := _count_item(ing.item_id)
 		info.add_child(_label("材料：%s %d/%d" % [nm, have, ing.count], 12,
 			Color(0.7, 0.85, 0.9) if have >= ing.count else Color(1, 0.5, 0.4)))
+	var actions := VBoxContainer.new()
+	actions.add_theme_constant_override("separation", 4)
+	row.add_child(actions)
+	var batch_row := HBoxContainer.new()
+	batch_row.add_theme_constant_override("separation", 4)
+	actions.add_child(batch_row)
+	batch_row.add_child(_label("数量", 11, Color(1, 1, 1, 0.6)))
+	var batch := SpinBox.new()
+	batch.min_value = 1
+	batch.max_value = batch_max
+	batch.step = 1
+	batch.value = 1
+	batch.custom_minimum_size = Vector2(70, 30)
+	batch_row.add_child(batch)
 	var craft := Button.new()
 	craft.text = "制造"
 	craft.custom_minimum_size = Vector2(100, 34)
-	craft.disabled = not CraftingService.can_craft(GameState.profile, item, skill_level)
-	craft.pressed.connect(_craft.bind(item))
-	row.add_child(craft)
+	craft.disabled = not (can_base and tier_ok and quality_ok) or _crafting_busy
+	craft.pressed.connect(func(): _craft(item, int(batch.value)))
+	actions.add_child(craft)
+	if not recipe.disassemble_yield.is_empty():
+		var disassemble := Button.new()
+		disassemble.text = "拆解"
+		disassemble.custom_minimum_size = Vector2(100, 30)
+		disassemble.disabled = _count_item(item.id) < 1
+		disassemble.pressed.connect(func(): _disassemble(item))
+		actions.add_child(disassemble)
 
 
-func _craft(item: ItemData) -> void:
-	if item == null or item.craft_recipe == null:
+func _craft(item: ItemData, batch: int = 1) -> void:
+	if item == null or item.craft_recipe == null or _crafting_busy:
 		return
 	var recipe := item.craft_recipe
-	if not CraftingService.can_craft(GameState.profile, item, _skill_level(recipe.required_skill_id)):
-		_status.text = "无法制造：检查技能、配方或材料。"
+	batch = clampi(batch, 1, maxi(recipe.batch_max, 1))
+	var skill_level := _skill_level(recipe.required_skill_id)
+	if not CraftingService.can_craft(GameState.profile, item, skill_level) \
+		or not CraftingService.station_ok(GameState.profile, recipe) \
+		or not CraftingService.has_qualities(GameState.profile, recipe.required_qualities) \
+		or not _has_batch_ingredients(recipe, batch):
+		_status.text = "无法制造：检查技能、工作台等级、工具品质或材料。"
 		return
 	for ing in recipe.ingredients:
 		if ing != null and ing.item_id != "":
-			_consume_item(ing.item_id, ing.count)
-	var stack := ItemStack.new()
-	stack.item = item
-	stack.count = 1
-	GameState.profile.stash.append(stack)
+			_consume_item(ing.item_id, ing.count * batch)
+	_crafting_busy = true
+	var total_time := maxf(recipe.craft_time, 0.0) * batch
+	_status.text = "制造中：%s ×%d（%.1f 秒）" % [item.display_name, batch, total_time]
+	if total_time > 0.0:
+		await get_tree().create_timer(total_time).timeout
+	for i in range(batch):
+		var stack := ItemStack.new()
+		stack.item = item
+		stack.count = 1
+		GameState.profile.stash.append(stack)
+	_crafting_busy = false
 	if _base != null and _base.has_method("_persist"):
 		_base._persist()
 	_refresh()
-	_status.text = "已制造 %s。" % item.display_name
+	_status.text = "已制造 %s ×%d。" % [item.display_name, batch]
+
+
+func _has_batch_ingredients(recipe: CraftRecipeData, batch: int) -> bool:
+	for ing in recipe.ingredients:
+		if ing != null and ing.item_id != "" and _count_item(ing.item_id) < ing.count * batch:
+			return false
+	return true
+
+
+func _disassemble(item: ItemData) -> void:
+	if item == null or item.craft_recipe == null or _crafting_busy:
+		return
+	var recipe := item.craft_recipe
+	if _count_item(item.id) < 1:
+		_status.text = "没有可拆解的 " + item.display_name
+		return
+	_consume_item(item.id, 1)
+	for ing in recipe.disassemble_yield:
+		if ing == null or ing.item_id == "":
+			continue
+		var data := ContentRegistry.get_item(ing.item_id)
+		if data == null:
+			continue
+		var stack := ItemStack.new()
+		stack.item = data
+		stack.count = ing.count
+		GameState.profile.stash.append(stack)
+	if _base != null and _base.has_method("_persist"):
+		_base._persist()
+	_refresh()
+	_status.text = "已拆解 %s。" % item.display_name
+
+
+func _workbench_tier() -> int:
+	return GameState.profile.workbench_tier if GameState.profile != null else 1
+
+
+func _upgrade_workbench() -> void:
+	if GameState.profile == null:
+		return
+	if GameState.profile.workbench_tier >= 3:
+		_status.text = "工作台已是最高等级。"
+		return
+	var cost := 750 * GameState.profile.workbench_tier
+	if GameState.profile.currency < cost:
+		_status.text = "升级工作台需要 ¥%d。" % cost
+		return
+	GameState.profile.currency -= cost
+	GameState.profile.workbench_tier += 1
+	if _base != null and _base.has_method("_persist"):
+		_base._persist()
+	_refresh()
+	_status.text = "工作台升级到 T%d。" % GameState.profile.workbench_tier
 
 
 # ==================== 工具 ====================

@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.43（精简版）
+# Project: Zero-G · 开发文档 v1.44（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-27 个套件，526 项，全部通过。详见第 8 节。
+27 个套件，532 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 27 套件，526 项 |
+| 自动化测试 | ✅ | 27 套件，532 项 |
 
 ---
 
@@ -660,6 +660,48 @@ Projectile → EnemyHitbox/Player
 - 9mm：生物 1.0 / 机械 0.65 / 护甲 0.8
 - 7.62：生物 1.15 / 机械 1.0 / 护甲 1.25
 
+### 5.19 制造深度 / 残废占位（v1.44）
+
+制造：
+
+```text
+ToolData.qualities = ["cutting:1", "sewing:1"]
+CraftRecipeData:
+  station_tier
+  required_qualities
+  craft_time
+  batch_max
+  disassemble_yield
+Profile.workbench_tier
+```
+
+- 工作台 T1~T3，花资金升级
+- 工具品质不足时配方不可制造
+- 制造有耗时，可批量
+- 可拆解成品返还材料
+- 示例：
+  - 手术包：T1 / cutting:1 / 1.5 秒 / 批量3
+  - 医疗包：T2 / cutting:2 / 2 秒 / 批量2
+  - 高级制造工具：cutting:2 / sewing:2 / welding:1
+
+残废：
+
+```gdscript
+GameFeatures.DISABILITY_ENABLED = false
+```
+
+- `Profile.blacked_parts`、`HealthComponent.apply_blacked_parts()` 已预留
+- 默认仍用手术包恢复黑肢
+- 机械肢体资源保留，等残废系统启用
+
+变异：
+
+```gdscript
+GameFeatures.MUTATIONS_ENABLED = false
+```
+
+- 只留占位，不新增独立变异系统
+
 ---
 
 ## 6. 核心数据类
@@ -677,9 +719,9 @@ Projectile → EnemyHitbox/Player
 | `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
 | `AmmoData` | damage, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, projectile_speed, gravity, whiz_sound |
 | `CraftIngredientData` | item_id, count |
-| `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients |
-| `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL） |
-| `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
+| `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, disassemble_yield |
+| `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL）, qualities |
+| `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, workbench_tier, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
 | `EnemyData` | id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落 |
 | `EnemyTacticsData` | enabled, squad_radius, cover_search_radius, flank_distance, use_cover_markers |
@@ -698,8 +740,8 @@ Projectile → EnemyHitbox/Player
 | 身体改造 | `data/body_modifications/*.tres` | `BodyModifierData`，也是物品；category/part_id/医疗等级/材料 |
 | 机械肢体 | `data/body_modifications/*.tres` | `replace_limb=true`、`limb_type=MECHANICAL` |
 | 弹药 | `data/items/ammo_*.tres` | `AmmoData`，生物/机械/护甲伤害系数 |
-| 制造配方 | 物品 `.tres` 的 `craft_recipe` | `CraftRecipeData`，技能/配方/材料 |
-| 工具 | `data/items/*.tres` | `ToolData`，tool_type |
+| 制造配方 | 物品 `.tres` 的 `craft_recipe` | `CraftRecipeData`，技能/配方/材料/工作台等级/品质/时间/批量/拆解 |
+| 工具 | `data/items/*.tres` | `ToolData`，tool_type + qualities |
 | 装备 | `data/items/*.tres` | `GearData`，`gear_slot` 对应布局 |
 | 技能 | `data/skills/*.tres` | `SkillData`，id 与武器标签同名 |
 | 敌人 | `data/enemies/*.tres` | `EnemyData` + 装备 + 掉落表；可选 `tactics` |
@@ -721,7 +763,7 @@ Projectile → EnemyHitbox/Player
 
 ## 8. 测试与验收
 
-### 8.1 套件（27 个，526 项）
+### 8.1 套件（27 个，532 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -745,13 +787,13 @@ Projectile → EnemyHitbox/Player
 | 角色档案 | 23 |
 | 医疗终端 | 24 |
 | 黑肢/手术 | 11 |
-| 制造/工作台 | 18 |
+| 制造/工作台 | 22 |
 | 武器改名/详情 | 11 |
 | 护甲耐久/连发覆盖 | 10 |
 | 敌人战术 | 4 |
 | AI 导演/测试场 | 7 |
 | 敌人命中盒 | 8 |
-| 难度/肢体/弹药类型 | 17 |
+| 难度/肢体/弹药类型 | 19 |
 
 ### 8.2 运行方式
 
@@ -859,6 +901,7 @@ _testbed/project.godot
 | AI 导演/测试场 | `docs/AI导演与战术测试场.md` |
 | 敌人命中盒 | `docs/敌人命中盒.md` |
 | 难度/机械肢体/弹药类型 | `docs/难度与肢体弹药.md` |
+| 残废/变异占位 | `docs/残废与变异占位.md` |
 | 设计讨论：制造/改造/变异 | `docs/设计讨论-制造改造变异.md` |
 | AI 美术工具 | `docs/AI美术工具清单.md` |
 | 武器标签/技能/换弹 | `docs/武器标签、技能与换弹动画.md` |
@@ -874,5 +917,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.43  
-最后更新：2026-11-14，完成新存档难度、机械肢体替换、弹药生物/机械/护甲系数，以及命中盒与设计文档。
+文档版本：v1.44  
+最后更新：2026-11-14，完成制造品质/工作台等级/耗时/批量/拆解，残废与变异占位默认关闭。
