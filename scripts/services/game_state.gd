@@ -184,8 +184,10 @@ func _ensure_profile_sane() -> void:
 
 
 # 新游戏：生成默认档案并覆盖指定栏位
-func create_new_profile(slot: int) -> Profile:
+func create_new_profile(slot: int, difficulty: DifficultySettings = null) -> Profile:
 	profile = _create_default_profile()
+	if difficulty != null:
+		profile.difficulty = difficulty.copy()
 	_ensure_profile_sane()
 	active_save_slot = slot
 	_raid_slot = slot
@@ -198,6 +200,7 @@ func create_new_profile(slot: int) -> Profile:
 
 func _create_default_profile() -> Profile:
 	var p := Profile.new()
+	p.difficulty = DifficultySettings.new()
 	var maps: Array[String] = ["map_graybox"]
 	p.unlocked_maps = maps
 
@@ -295,6 +298,7 @@ func _deep_copy(src: Profile) -> Profile:
 
 	dst.currency = src.currency
 	dst.death_drop_mode = src.death_drop_mode
+	dst.difficulty = src.get_difficulty().copy()
 	dst.stats = src.stats.duplicate(true)
 	dst.equipment = _copy_equipment(src.equipment)
 	return dst

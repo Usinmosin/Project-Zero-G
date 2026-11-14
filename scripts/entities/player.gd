@@ -318,6 +318,13 @@ func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, hit_direct
 		health_component.take_damage(amount, hit_position, hit_direction)
 
 
+func take_damage_typed(amount: float, damage_profile: Dictionary, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
+	if _is_dead:
+		return
+	if health_component != null:
+		health_component.take_damage(amount, hit_position, hit_direction, "", damage_profile)
+
+
 func _on_health_changed(current: float, maximum: float) -> void:
 	_health = current
 	health_changed.emit(_health, maximum)

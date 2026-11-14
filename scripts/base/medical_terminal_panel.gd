@@ -243,6 +243,13 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 	if not skill_ok:
 		req += "（不足）"
 	info.add_child(_label(req, 12, Color(0.65, 0.9, 0.7) if skill_ok else Color(1, 0.45, 0.4)))
+	if mod.replace_limb:
+		info.add_child(_label(
+			"肢体替换：%s → %s" % [mod.part_id, "机械" if mod.limb_type == BodyModifierData.LimbType.MECHANICAL else "生物"],
+			12, Color(0.55, 0.85, 1.0)
+		))
+	if mod.install_risk > 0.0:
+		info.add_child(_label("基础安装风险：%.0f%%（受难度影响）" % (mod.install_risk * 100.0), 12, Color(1, 0.7, 0.4)))
 
 	var organ_have := _count_item(mod.id)
 	var organ_line := "器官/变异本体：%d / 1" % organ_have
@@ -303,9 +310,23 @@ func _install(mod: BodyModifierData) -> void:
 	for ing in mod.required_items:
 		if ing != null and ing.item_id != "":
 			_consume_item(ing.item_id, ing.count)
+
+	var chance := _failure_chance(mod)
+	if chance > 0.0 and randf() < chance:
+		GameState.profile.stats["mod_failures"] = int(GameState.profile.stats.get("mod_failures", 0)) + 1
+		_after_change()
+		_status.text = "改造失败：本体与材料已损失（风险 %.0f%%）。" % (chance * 100.0)
+		return
+
 	GameState.profile.body_modifications.append(mod.id)
 	_after_change()
 	_status.text = "已安装 %s。" % mod.display_name
+
+
+func _failure_chance(mod: BodyModifierData) -> float:
+	if mod == null or GameState.profile == null:
+		return 0.0
+	return clampf(mod.install_risk * GameState.profile.get_difficulty().modification_failure_multiplier, 0.0, 0.95)
 
 
 func _uninstall(mod: BodyModifierData) -> void:

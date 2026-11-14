@@ -57,6 +57,7 @@ const DEFAULT_RATIOS: Array[float] = [0.20, 0.35, 0.15, 0.075, 0.075, 0.075, 0.0
 @export var body_modifiers: Array[BodyModifierData] = [] # 器官/义体/变异接口
 
 var parts: Dictionary = {} # BodyPart -> {health, max, blacked}
+var part_types: Dictionary = {} # BodyPart -> "biological"/"mechanical"
 var current_health: float = 0.0
 var is_dead: bool = false
 var _death_emitted: bool = false
@@ -88,6 +89,7 @@ func _rebuild_parts() -> void:
 		var part_max := maxf(base_max + bonus, 1.0)
 		parts[i] = {"health": part_max, "max": part_max, "blacked": false}
 		total_max += part_max
+	_apply_part_types()
 	max_health = total_max
 	current_health = total_max
 	is_dead = false
@@ -100,6 +102,26 @@ func configure_max_health(total: float) -> void:
 	max_health = _base_max_health
 	_rebuild_parts()
 	_emit_all()
+
+
+func _apply_part_types() -> void:
+	part_types.clear()
+	for i in range(PART_IDS.size()):
+		part_types[i] = "biological"
+	for mod in body_modifiers:
+		if mod == null or not mod.replace_limb or mod.part_id == "":
+			continue
+		var index := PART_IDS.find(mod.part_id)
+		if index >= 0:
+			part_types[index] = "mechanical" if mod.limb_type == BodyModifierData.LimbType.MECHANICAL else "biological"
+
+
+func get_part_type(part: int) -> String:
+	return str(part_types.get(part, "biological"))
+
+
+func is_part_mechanical(part: int) -> bool:
+	return get_part_type(part) == "mechanical"
 
 
 func reset() -> void:
@@ -138,21 +160,24 @@ func set_current_health(value: float) -> void:
 	_emit_all()
 
 
-func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, _hit_direction: Vector3 = Vector3.ZERO, part_id: String = "") -> float:
+func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, _hit_direction: Vector3 = Vector3.ZERO, part_id: String = "", damage_profile: Dictionary = {}) -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
 
 	var before := get_total_health()
 	var part := _part_from_id(part_id) if part_id != "" else _hit_part(hit_position)
 	var zone_mult: float = _part_multiplier(part)
+	var type_key := "mechanical" if is_part_mechanical(part) else "biological"
+	var type_mult := float(damage_profile.get(type_key, 1.0))
+	var armor_damage_mult := float(damage_profile.get("armor", 1.0))
 	var armor := get_armor_value(part)
 	var reduction := 0.0
 	if armor > 0.0:
 		reduction = minf(armor / (armor + maxf(armor_softness, 1.0)), max_armor_reduction)
-	var applied := amount * zone_mult * (1.0 - reduction)
+	var applied := amount * zone_mult * type_mult * (1.0 - reduction)
 	_damage_part(part, applied)
 	if armor > 0.0 and _armor_provider != null and _armor_provider.has_method("damage_armor_for_part"):
-		_armor_provider.damage_armor_for_part(PART_IDS[part], amount)
+		_armor_provider.damage_armor_for_part(PART_IDS[part], amount * armor_damage_mult)
 
 	current_health = get_total_health()
 	damaged.emit(amount, before - current_health)
@@ -292,6 +317,11 @@ func get_limb_penalties() -> Dictionary:
 		spread = 1.8
 		reload = 1.6
 		recoil = 1.35
+
+	for mod in body_modifiers:
+		if mod != null and mod.replace_limb:
+			move *= mod.limb_speed_multiplier
+			jump *= mod.limb_jump_multiplier
 
 	return {
 		"move_speed": move,

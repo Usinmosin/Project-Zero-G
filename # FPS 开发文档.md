@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.42（精简版）
+# Project: Zero-G · 开发文档 v1.43（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-26 个套件，509 项，全部通过。详见第 8 节。
+27 个套件，526 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 26 套件，509 项 |
+| 自动化测试 | ✅ | 27 套件，526 项 |
 
 ---
 
@@ -597,6 +597,69 @@ Head / Thorax / Stomach / LeftArm / RightArm / LeftLeg / RightLeg
 
 详见 `docs/敌人命中盒.md`。
 
+### 5.18 难度 / 机械肢体 / 弹药类型（v1.43）
+
+#### 难度
+
+`DifficultySettings`：
+
+```gdscript
+preset: EASY / NORMAL / HARD / CUSTOM
+loot_multiplier
+enemy_accuracy_multiplier
+enemy_aim_time_multiplier
+modification_failure_multiplier
+permanent_loss_recovery_multiplier
+```
+
+- 新游戏选完栏位后打开 `DifficultyPanel`
+- 5 个选项独立选择；简单/标准/困难只负责填值
+- `Profile.difficulty` 随存档保存
+- 物资倍率作用于 `LootService`
+- 精准倍率缩放敌人散布；瞄准时间倍率缩放射击间隔
+- 改造失败率 = `BodyModifierData.install_risk × 难度倍率`
+- 失败会损失本体+材料，但不会安装
+- 永久损失找回成本倍率已预留，后续接入找回系统
+
+#### 机械肢体
+
+`BodyModifierData`：
+
+```gdscript
+replace_limb
+limb_type: BIOLOGICAL / MECHANICAL
+limb_speed_multiplier / limb_jump_multiplier
+install_risk
+```
+
+- 医疗终端安装后，`HealthComponent.part_types` 把该部位改成机械
+- 机械部位吃 `AmmoData.damage_vs_mechanical`，不吃生物系数
+- 示例：机械左腿、机械右臂
+- 假肢仍然走器官槽/医疗终端/材料/技能，不新增独立系统
+
+#### 弹药类型
+
+`AmmoData`：
+
+```gdscript
+damage_vs_biological
+damage_vs_mechanical
+damage_vs_armor
+```
+
+伤害链：
+
+```text
+Projectile → EnemyHitbox/Player
+  → Enemy.take_damage_part_typed / Player.take_damage_typed
+  → HealthComponent.take_damage(..., part_id, damage_profile)
+```
+
+- 生物/机械按部位类型取系数
+- 护甲系数乘到护甲耐久损失
+- 9mm：生物 1.0 / 机械 0.65 / 护甲 0.8
+- 7.62：生物 1.15 / 机械 1.0 / 护甲 1.25
+
 ---
 
 ## 6. 核心数据类
@@ -610,7 +673,9 @@ Head / Thorax / Stomach / LeftArm / RightArm / LeftLeg / RightLeg
 | `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, covered_slots, extra_capacity |
 | `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, fire_mode_override, 属性修正, requires_workbench, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
-| `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, requires_medical_terminal, required_skill_id/level, required_items |
+| `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, requires_medical_terminal, required_skill_id/level, required_items |
+| `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
+| `AmmoData` | damage, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, projectile_speed, gravity, whiz_sound |
 | `CraftIngredientData` | item_id, count |
 | `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients |
 | `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL） |
@@ -631,6 +696,8 @@ Head / Thorax / Stomach / LeftArm / RightArm / LeftLeg / RightLeg
 | 武器 | `data/weapons/*.tres` | `WeaponData`，弹道/音效/动画/后坐力 |
 | 配件 | `data/attachments/*.tres` | `AttachmentData`，`slot_id` 对应武器接口 |
 | 身体改造 | `data/body_modifications/*.tres` | `BodyModifierData`，也是物品；category/part_id/医疗等级/材料 |
+| 机械肢体 | `data/body_modifications/*.tres` | `replace_limb=true`、`limb_type=MECHANICAL` |
+| 弹药 | `data/items/ammo_*.tres` | `AmmoData`，生物/机械/护甲伤害系数 |
 | 制造配方 | 物品 `.tres` 的 `craft_recipe` | `CraftRecipeData`，技能/配方/材料 |
 | 工具 | `data/items/*.tres` | `ToolData`，tool_type |
 | 装备 | `data/items/*.tres` | `GearData`，`gear_slot` 对应布局 |
@@ -654,7 +721,7 @@ Head / Thorax / Stomach / LeftArm / RightArm / LeftLeg / RightLeg
 
 ## 8. 测试与验收
 
-### 8.1 套件（26 个，509 项）
+### 8.1 套件（27 个，526 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -684,6 +751,7 @@ Head / Thorax / Stomach / LeftArm / RightArm / LeftLeg / RightLeg
 | 敌人战术 | 4 |
 | AI 导演/测试场 | 7 |
 | 敌人命中盒 | 8 |
+| 难度/肢体/弹药类型 | 17 |
 
 ### 8.2 运行方式
 
@@ -790,6 +858,7 @@ _testbed/project.godot
 | 敌人战术 | `docs/敌人AI战术.md` |
 | AI 导演/测试场 | `docs/AI导演与战术测试场.md` |
 | 敌人命中盒 | `docs/敌人命中盒.md` |
+| 难度/机械肢体/弹药类型 | `docs/难度与肢体弹药.md` |
 | 设计讨论：制造/改造/变异 | `docs/设计讨论-制造改造变异.md` |
 | AI 美术工具 | `docs/AI美术工具清单.md` |
 | 武器标签/技能/换弹 | `docs/武器标签、技能与换弹动画.md` |
@@ -805,5 +874,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.42  
-最后更新：2026-11-14，完成敌人 7 部位命中盒、AI 导演/测试场、CDDA 设计讨论与 AI 美术工具清单。
+文档版本：v1.43  
+最后更新：2026-11-14，完成新存档难度、机械肢体替换、弹药生物/机械/护甲系数，以及命中盒与设计文档。

@@ -20,6 +20,10 @@ static func roll(table: LootTableData) -> Array[ItemStack]:
 	var min_rolls: int = maxi(table.min_rolls, 0)
 	var max_rolls: int = maxi(table.max_rolls, min_rolls)
 	var rolls := randi_range(min_rolls, max_rolls)
+	var mult := 1.0
+	if GameState.profile != null:
+		mult = GameState.profile.get_difficulty().loot_multiplier
+	rolls = maxi(roundi(float(rolls) * mult), 0)
 	for i in range(rolls):
 		var entry := _pick_weighted(table.entries)
 		if entry != null:

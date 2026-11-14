@@ -22,6 +22,11 @@ func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, hit_direct
 		_enemy.take_damage_part(amount, body_part, hit_position, hit_direction)
 
 
+func take_damage_typed(amount: float, damage_profile: Dictionary, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
+	if _enemy != null:
+		_enemy.take_damage_part_typed(amount, body_part, damage_profile, hit_position, hit_direction)
+
+
 func get_interact_label() -> String:
 	return _enemy.get_interact_label() if _enemy != null else ""
 

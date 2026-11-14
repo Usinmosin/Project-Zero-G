@@ -13,6 +13,7 @@ var _direction: Vector3 = Vector3.FORWARD
 
 # 子弹造成的伤害（由 setup 注入，解决之前的 Identifier 报错）
 var damage: float = 10.0
+var _damage_profile: Dictionary = {"biological": 1.0, "mechanical": 1.0, "armor": 1.0}
 
 # 子弹最长存活时间（秒），超时自动销毁，防止无限飞
 @export var lifetime: float = 3.0
@@ -41,7 +42,7 @@ func _ready() -> void:
 # ==================== 外部注入接口 ====================
 # 发射方（WeaponController）在 add_child 之后立刻调用这个方法
 # p_extra_velocity：叠加给子弹的外部速度（目前用于补偿玩家移动，y 分量会被忽略）
-func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_gravity: float = 9.8, p_extra_velocity: Vector3 = Vector3.ZERO, p_whiz_sound: AudioStream = null, p_whiz_for_player: bool = false) -> void:
+func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_gravity: float = 9.8, p_extra_velocity: Vector3 = Vector3.ZERO, p_whiz_sound: AudioStream = null, p_whiz_for_player: bool = false, p_damage_profile: Dictionary = {}) -> void:
 	# 防止零向量导致 look_at 报错
 	if direction.length() < 0.001:
 		return
@@ -52,6 +53,7 @@ func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_
 	# 注入伤害、重力、速度
 	damage = p_damage
 	gravity = p_gravity
+	_damage_profile = p_damage_profile if not p_damage_profile.is_empty() else _damage_profile
 	_velocity = _direction * p_speed
 	_whiz_sound = p_whiz_sound
 	_whiz_for_player = p_whiz_for_player
@@ -97,8 +99,10 @@ func _on_hit(collision: KinematicCollision3D) -> void:
 	# 取出被撞到的物体
 	var collider := collision.get_collider()
 
-	# 如果对方实现了 take_damage 接口（比如敌人、木箱），就调用它
-	if collider and collider.has_method("take_damage"):
+	# 如果对方实现了 take_damage_typed 接口，就带上子弹类型系数
+	if collider and collider.has_method("take_damage_typed"):
+		collider.take_damage_typed(damage, _damage_profile, collision.get_position(), _direction)
+	elif collider and collider.has_method("take_damage"):
 		collider.take_damage(damage, collision.get_position(), _direction)
 
 	# 生成命中粒子特效

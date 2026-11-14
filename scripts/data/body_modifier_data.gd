@@ -16,11 +16,23 @@ enum Category {
 	CYBERWARE = 2,  # 未来义体
 }
 
+enum LimbType {
+	BIOLOGICAL = 0,
+	MECHANICAL = 1,
+}
+
 @export var category: Category = Category.MUTATION
 @export var part_id: String = ""             # head/thorax/...；空 = 全部
 @export var health_bonus: float = 0.0        # 该部位最大生命增加
 @export var damage_multiplier: float = 1.0   # 该部位受到伤害倍率
 @export var tags: Array[String] = []
+@export var install_risk: float = 0.0        # 基础安装失败率（受难度倍率影响）
+
+@export_group("肢体替换")
+@export var replace_limb: bool = false       # true：把 part_id 替换成义体/移植肢体
+@export var limb_type: LimbType = LimbType.BIOLOGICAL
+@export var limb_speed_multiplier: float = 1.0
+@export var limb_jump_multiplier: float = 1.0
 
 @export_group("安装限制")
 @export var requires_medical_terminal: bool = true  # true：必须基地医疗终端；false：允许未来战地安装
@@ -52,6 +64,10 @@ func effect_text() -> String:
 		lines.append("受伤倍率 %.2f" % damage_multiplier)
 	if part_id != "":
 		lines.append("部位：%s" % part_id)
+	if replace_limb:
+		lines.append("替换为%s肢体" % ("机械" if limb_type == LimbType.MECHANICAL else "生物"))
+	if install_risk > 0.0:
+		lines.append("安装风险 %.0f%%" % (install_risk * 100.0))
 	if lines.is_empty():
 		lines.append("无直接生命修正")
 	return " · ".join(lines)

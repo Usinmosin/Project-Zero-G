@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BodyModifierData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="2_ing"]
+[ext_resource type="Resource" path="res://data/items/surgery_kit.tres" id="3_surgery"]
+[ext_resource type="Resource" path="res://data/items/stim_pack.tres" id="4_stim"]
+
+[sub_resource type="Resource" id="Ingredient_surgery"]
+script = ExtResource("2_ing")
+item_id = "surgery_kit"
+count = 1
+
+[sub_resource type="Resource" id="Ingredient_stim"]
+script = ExtResource("2_ing")
+item_id = "stim_pack"
+count = 3
+
+[resource]
+script = ExtResource("1_mod")
+id = "prosthetic_right_arm"
+display_name = "机械右臂"
+description = "替换右臂。稳定射击，但机械部位吃穿甲弹伤害。"
+volume = 2.5
+weight = 3.0
+max_stack = 1
+base_value = 1000
+item_type = 7
+category = 2
+part_id = "right_arm"
+health_bonus = 4.0
+damage_multiplier = 0.8
+tags = Array[String](["cyberware", "mechanical"])
+install_risk = 0.12
+replace_limb = true
+limb_type = 1
+limb_speed_multiplier = 1.0
+required_skill_id = "medical"
+required_skill_level = 3
+required_items = Array[ExtResource("2_ing")]([SubResource("Ingredient_surgery"), SubResource("Ingredient_stim")])

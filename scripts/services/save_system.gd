@@ -76,6 +76,7 @@ func _serialize_profile(p: Profile) -> Dictionary:
 		"unlocked_maps": p.unlocked_maps.duplicate(),
 		"currency": p.currency,
 		"death_drop_mode": p.death_drop_mode,
+		"difficulty": p.get_difficulty().to_dict(),
 		"stats": p.stats.duplicate(true),
 	}
 
@@ -162,6 +163,10 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 
 	p.currency = int(d.get("currency", 0))
 	p.death_drop_mode = int(d.get("death_drop_mode", 0))
+	var diff = d.get("difficulty", {})
+	p.difficulty = DifficultySettings.new()
+	if typeof(diff) == TYPE_DICTIONARY:
+		p.difficulty.from_dict(diff)
 
 	var stats = d.get("stats", {})
 	if typeof(stats) != TYPE_DICTIONARY:

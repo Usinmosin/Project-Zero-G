@@ -10,6 +10,7 @@ extends Control
 @onready var _hint: Label = $Center/Panel/Margin/VBox/Hint
 
 var _music_panel: MusicPlayerPanel = null
+var _difficulty_panel: DifficultyPanel = null
 var _main_buttons: Array[Button] = []
 var _confirm: ConfirmationDialog = null
 var _pending_slot: int = -1
@@ -24,6 +25,9 @@ func _ready() -> void:
 
 	_music_panel = MusicPlayerPanel.new()
 	add_child(_music_panel)
+	_difficulty_panel = DifficultyPanel.new()
+	add_child(_difficulty_panel)
+	_difficulty_panel.confirmed.connect(_on_difficulty_confirmed)
 
 	%StartButton.pressed.connect(_on_start_pressed)
 	%SettingsButton.pressed.connect(_on_settings_pressed)
@@ -125,7 +129,7 @@ func _on_new_game_requested(slot: int) -> void:
 		_confirm.dialog_text = "栏位 %d 已有存档，新游戏会覆盖它。\n确定要覆盖并开始吗？" % (slot + 1)
 		_confirm.popup_centered()
 		return
-	_start_new_game(slot)
+	_open_difficulty(slot)
 
 
 func _on_confirm_overwrite() -> void:
@@ -133,11 +137,24 @@ func _on_confirm_overwrite() -> void:
 		return
 	var slot := _pending_slot
 	_pending_slot = -1
-	_start_new_game(slot)
+	_open_difficulty(slot)
 
 
-func _start_new_game(slot: int) -> void:
-	GameState.create_new_profile(slot)
+func _open_difficulty(slot: int) -> void:
+	_pending_slot = slot
+	_difficulty_panel.open()
+
+
+func _on_difficulty_confirmed(settings: DifficultySettings) -> void:
+	var slot := _pending_slot
+	_pending_slot = -1
+	if slot < 0:
+		return
+	_start_new_game(slot, settings)
+
+
+func _start_new_game(slot: int, difficulty: DifficultySettings = null) -> void:
+	GameState.create_new_profile(slot, difficulty)
 	_enter_base()
 
 

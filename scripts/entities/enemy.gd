@@ -490,18 +490,26 @@ func _spawn_enemy_projectile(wd: WeaponData, ws: WeaponState) -> void:
 
 # ==================== 受伤 / 死亡 ====================
 func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
-	_apply_damage(amount, hit_position, hit_direction, "")
+	_apply_damage(amount, hit_position, hit_direction, "", {})
+
+
+func take_damage_typed(amount: float, damage_profile: Dictionary, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
+	_apply_damage(amount, hit_position, hit_direction, "", damage_profile)
 
 
 # 命中盒传入明确部位（head/thorax/stomach/left_arm...）
 func take_damage_part(amount: float, part_id: String, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
-	_apply_damage(amount, hit_position, hit_direction, part_id)
+	_apply_damage(amount, hit_position, hit_direction, part_id, {})
 
 
-func _apply_damage(amount: float, hit_position: Vector3, hit_direction: Vector3, part_id: String) -> void:
+func take_damage_part_typed(amount: float, part_id: String, damage_profile: Dictionary, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
+	_apply_damage(amount, hit_position, hit_direction, part_id, damage_profile)
+
+
+func _apply_damage(amount: float, hit_position: Vector3, hit_direction: Vector3, part_id: String, damage_profile: Dictionary) -> void:
 	if _is_dead:
 		return
-	var applied := _health_component.take_damage(amount, hit_position, hit_direction, part_id)
+	var applied := _health_component.take_damage(amount, hit_position, hit_direction, part_id, damage_profile)
 	if applied > 0.0 and not _is_dead:
 		EventBus.enemy_hit.emit()
 		_flash()
@@ -722,11 +730,19 @@ func _data_attack_damage() -> float:
 
 
 func _data_fire_interval() -> float:
-	return enemy_data.fire_interval if enemy_data != null else 1.1
+	var base := enemy_data.fire_interval if enemy_data != null else 1.1
+	return maxf(base * _difficulty().enemy_aim_time_multiplier, 0.15)
 
 
 func _data_accuracy() -> float:
-	return enemy_data.accuracy_spread_deg if enemy_data != null else 3.0
+	var base := enemy_data.accuracy_spread_deg if enemy_data != null else 3.0
+	return maxf(base / maxf(_difficulty().enemy_accuracy_multiplier, 0.2), 0.1)
+
+
+func _difficulty() -> DifficultySettings:
+	if GameState.profile == null:
+		return DifficultySettings.new()
+	return GameState.profile.get_difficulty()
 
 
 func _limb_penalties() -> Dictionary:
