@@ -10,3 +10,4 @@ class_name EnemyTacticsData
 @export var cover_candidates: int = 10
 @export var flank_distance: float = 4.0
 @export var prefer_cover_roles: bool = true
+@export var use_cover_markers: bool = true

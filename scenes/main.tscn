@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://rpl3kethm3nb" path="res://scripts/raid/raid_session.gd" id="4_session"]
 [ext_resource type="Script" uid="uid://bmu6vv4vb4pjx" path="res://scripts/map/nav_region.gd" id="5_nav"]
 [ext_resource type="Script" uid="uid://bjqwiwyd5wrr0" path="res://scripts/raid/ground_loot_spawner.gd" id="6_ground"]
+[ext_resource type="Script" path="res://scripts/raid/enemy_director.gd" id="7_director"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sgp6g"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -30,6 +31,12 @@ size = Vector3(6, 3, 0.3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_o5qli"]
 size = Vector3(6, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cover"]
+size = Vector3(2, 1.8, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cover"]
+size = Vector3(2, 1.8, 0.6)
 
 [node name="Main" type="Node3D" unique_id=1528218427]
 
@@ -85,6 +92,65 @@ mesh = SubResource("BoxMesh_o5qli")
 [node name="Player" parent="." unique_id=2036528264 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 
+[node name="TacticalArena" type="Node3D" parent="Map" unique_id=180001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34, 0, 0)
+
+[node name="Cover1" type="StaticBody3D" parent="Map/TacticalArena" unique_id=180002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 2)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/TacticalArena/Cover1" unique_id=180003]
+shape = SubResource("BoxShape3D_cover")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/TacticalArena/Cover1" unique_id=180004]
+mesh = SubResource("BoxMesh_cover")
+
+[node name="CoverMarker1" type="Marker3D" parent="Map/TacticalArena/Cover1" unique_id=180005 groups=["enemy_cover"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
+
+[node name="Cover2" type="StaticBody3D" parent="Map/TacticalArena" unique_id=180006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.9, -3)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/TacticalArena/Cover2" unique_id=180007]
+shape = SubResource("BoxShape3D_cover")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/TacticalArena/Cover2" unique_id=180008]
+mesh = SubResource("BoxMesh_cover")
+
+[node name="CoverMarker2" type="Marker3D" parent="Map/TacticalArena/Cover2" unique_id=180009 groups=["enemy_cover"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
+
+[node name="Cover3" type="StaticBody3D" parent="Map/TacticalArena" unique_id=180010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.9, 3)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/TacticalArena/Cover3" unique_id=180011]
+shape = SubResource("BoxShape3D_cover")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/TacticalArena/Cover3" unique_id=180012]
+mesh = SubResource("BoxMesh_cover")
+
+[node name="CoverMarker3" type="Marker3D" parent="Map/TacticalArena/Cover3" unique_id=180013 groups=["enemy_cover"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
+
+[node name="Cover4" type="StaticBody3D" parent="Map/TacticalArena" unique_id=180014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.9, -2)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/TacticalArena/Cover4" unique_id=180015]
+shape = SubResource("BoxShape3D_cover")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/TacticalArena/Cover4" unique_id=180016]
+mesh = SubResource("BoxMesh_cover")
+
+[node name="CoverMarker4" type="Marker3D" parent="Map/TacticalArena/Cover4" unique_id=180017 groups=["enemy_cover"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
+
 [node name="GroundLoot" type="Node3D" parent="." unique_id=1859517421]
 script = ExtResource("6_ground")
 spawn_all_items = true
@@ -124,6 +190,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 0)
 
 [node name="RaidSession" type="Node" parent="." unique_id=1131559694]
 script = ExtResource("4_session")
+
+[node name="EnemyDirector" type="Node" parent="." unique_id=2077114221]
+script = ExtResource("7_director")
+min_alive = 2
+max_alive = 6
+wave_size = 2
+reinforcement_interval = 12.0
 
 [node name="ExtractionZone" parent="." unique_id=2032959586 instance=ExtResource("3_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 0)

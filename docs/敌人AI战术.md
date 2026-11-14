@@ -93,12 +93,18 @@ get_tactical_move_target(...)  # 远程攻击状态使用
 
 ## 5. 模块化扩展
 
+已增加：
+
+- 掩体标记：`enemy_cover` 组 Marker3D
+- AI 导演：`EnemyDirector` 在存活敌人不足时补人
+- 测试场：`main.tscn` 的 `Map/TacticalArena`
+
 以后增加：
 
 - 压制角色
 - 撤退/换弹掩护
-- AI 导演（遭遇节奏/波次）
-- 掩体标记点
+- 更复杂的 AI 导演（波次/压力曲线）
+- 更多掩体标记
 
 只需要：
 
@@ -106,7 +112,7 @@ get_tactical_move_target(...)  # 远程攻击状态使用
 2. 在 `EnemyTacticsData` 加参数
 3. 状态机或 AI 导演读取组件
 
-不需要改 Enemy 的移动/开火核心。
+不需要改 Enemy 的移动/开火核心。详见 `docs/AI导演与战术测试场.md`。
 
 ---
 

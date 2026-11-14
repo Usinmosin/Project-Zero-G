@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.40（精简版）
+# Project: Zero-G · 开发文档 v1.41（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-24 个套件，494 项，全部通过。详见第 8 节。
+25 个套件，501 项，全部通过。详见第 8 节。
 
 ---
 
@@ -82,7 +82,7 @@
 | 装备覆盖 | ✅ | 头/身体/手/腿/弹挂；body 可覆盖并锁定其他槽 |
 | 身体改造 | ✅ | 数据、存档、生命修正、医疗终端安装/卸下、技能限制 |
 | 制造/改枪 | ✅ | 基地制造台、基地改枪台、工作台限制布尔值；通用配方数据 |
-| 敌人 | ✅ | 近战/手枪/步枪 AI，感知、巡逻、搜索、装备、掉落、战术角色 |
+| 敌人 | ✅ | 近战/手枪/步枪 AI，感知、巡逻、搜索、装备、掉落、战术角色、AI 导演补人 |
 | 搜刮/互动 | ✅ | E 提示、多目标滚轮选择、尸体/掉落物 |
 | 基地 | ✅ | 仓库/背包/装备/商人/改枪/地图/存档 |
 | 角色档案 | ✅ | 基地等级+技能+身体改造；局内只看身体改造 |
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 24 套件，494 项 |
+| 自动化测试 | ✅ | 25 套件，501 项 |
 
 ---
 
@@ -550,7 +550,36 @@ data/enemies/ranged_scav_rifle_tactical.tres
 
 `ranged_scav_rifle_tactical` 已加入灰盒地图敌人池。
 
-未来扩展：AI 导演、压制/撤退/包抄角色只需扩展组件和角色，不改 Enemy 核心。
+未来扩展：压制/撤退/包抄角色只需扩展组件和角色，不改 Enemy 核心。
+
+### 5.16 AI 导演 / 战术测试场（v1.41）
+
+新增 `EnemyDirector`（独立 Node，挂在 main.tscn）：
+
+```gdscript
+min_alive = 2
+max_alive = 6
+wave_size = 2
+reinforcement_interval = 12
+```
+
+- 统计存活敌人
+- 低于 min_alive 且冷却结束 → 从 `enemy_spawn` 补人
+- 不超过 max_alive
+- 阵容来自 `MapData.enemy_roster_ids` / `enemy_scene`
+- 只负责补人，不控制单个敌人状态机
+
+测试场 `scenes/main.tscn` 新增 `Map/TacticalArena`：
+
+- 4 组掩体 StaticBody3D
+- 每组一个 `enemy_cover` Marker3D
+- 位置在 x≈34~40，避开物品区和普通敌人测试点
+- 保留 9 个刷怪点与全物品展示
+
+掩体查找优先级：
+
+1. 地图作者摆放的 `enemy_cover`
+2. 没有标记时才做射线采样
 
 ---
 
@@ -572,6 +601,7 @@ data/enemies/ranged_scav_rifle_tactical.tres
 | `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
 | `EnemyData` | id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落 |
+| `EnemyTacticsData` | enabled, squad_radius, cover_search_radius, flank_distance, use_cover_markers |
 | `MapData` | id, display_name, scene, min_level, enemy_roster, music |
 | `SkillData` | id, display_name, max_level, base_exp, exp_multiplier |
 
@@ -591,6 +621,7 @@ data/enemies/ranged_scav_rifle_tactical.tres
 | 技能 | `data/skills/*.tres` | `SkillData`，id 与武器标签同名 |
 | 敌人 | `data/enemies/*.tres` | `EnemyData` + 装备 + 掉落表；可选 `tactics` |
 | 战术 | `data/tactics/*.tres` | `EnemyTacticsData`，小队/掩体/侧翼 |
+| 掩体点 | 场景 Marker3D | 加入 `enemy_cover` 组，优先级高于程序采样 |
 | 掉落表 | `data/loot/*.tres` | `LootTableData` / `LootEntryData` |
 | 地图 | `data/maps/*.tres` + 场景 | `MapData`，刷怪点/撤离点/导航 |
 | 装备布局 | `data/equipment/*.tres` | `EquipmentSlotData` 列表 |
@@ -607,7 +638,7 @@ data/enemies/ranged_scav_rifle_tactical.tres
 
 ## 8. 测试与验收
 
-### 8.1 套件（24 个，494 项）
+### 8.1 套件（25 个，501 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -635,6 +666,7 @@ data/enemies/ranged_scav_rifle_tactical.tres
 | 武器改名/详情 | 11 |
 | 护甲耐久/连发覆盖 | 10 |
 | 敌人战术 | 4 |
+| AI 导演/测试场 | 7 |
 
 ### 8.2 运行方式
 
@@ -691,9 +723,12 @@ _testbed/project.godot
 25. **改名只写 `WeaponState.custom_name`**，不改 `WeaponData.display_name`；统一用 `ItemStack.get_display_name()`。
 26. **连发改件用 `fire_mode_override`**，不要直接改 `WeaponData.auto_fire`。
 27. **护甲耐久在 `ItemStack.durability`**，有效护甲按 current/max 缩放；基地“修理装备”恢复。
-28. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
-29. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
-30. **生产前冷导入 + 导出启动**，不要只跑编辑器。
+28. **敌人战术用 `EnemyTacticsComponent`**，状态机只读移动目标；不要往 Enemy 里继续堆 if/else。
+29. **掩体优先用 `enemy_cover` 组 Marker3D**，程序射线只作为兜底。
+30. **AI 导演 `EnemyDirector` 只补人/控节奏**，不直接控制单个敌人。
+31. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
+32. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
+33. **生产前冷导入 + 导出启动**，不要只跑编辑器。
 
 ---
 
@@ -701,9 +736,10 @@ _testbed/project.godot
 
 ### 建议优先做
 
-1. **敌人 AI（下一步）**
-   - 掩体、包抄、小队、AI 导演
-   - 与黑肢/受伤状态联动
+1. **敌人 AI 深化（下一步）**
+   - 已有：小队角色、侧翼、掩体标记、AI 导演补人
+   - 继续：压制、撤退、换弹掩护、掩体导航可达性
+   - 与黑肢/受伤状态、听觉联动
 
 2. **内容与地图**
    - 更多房间、撤离点、事件
@@ -735,6 +771,7 @@ _testbed/project.godot
 | 物品/武器/TRES制作 | `docs/物品与武器TRES.md` |
 | 配件/2D图层 | `docs/配件与2D图层.md` |
 | 敌人战术 | `docs/敌人AI战术.md` |
+| AI 导演/测试场 | `docs/AI导演与战术测试场.md` |
 | 武器标签/技能/换弹 | `docs/武器标签、技能与换弹动画.md` |
 | 武器快捷键/近战 | `docs/武器快捷键与近战.md` |
 | 物品/拖拽/医疗 | `docs/物品右键菜单与消耗品.md`、`docs/物品拖拽.md` |
@@ -748,5 +785,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.40  
-最后更新：2026-11-14，完成模块化敌人战术（小队/侧翼/掩体）、TRES 文档合并、护甲耐久与工作台工具。
+文档版本：v1.41  
+最后更新：2026-11-14，完成 AI 导演、掩体标记、战术测试场、模块化敌人战术与 TRES 文档合并。

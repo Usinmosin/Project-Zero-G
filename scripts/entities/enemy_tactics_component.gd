@@ -112,6 +112,25 @@ func _rebuild() -> void:
 
 
 func _find_cover(player: Node3D) -> void:
+	# 优先用地图作者摆放的 enemy_cover 掩体点；没有时才做射线采样
+	if tactics.use_cover_markers:
+		var best_marker: Node3D = null
+		var best_dist := INF
+		for marker in get_tree().get_nodes_in_group("enemy_cover"):
+			if not (marker is Node3D):
+				continue
+			var m := marker as Node3D
+			var d := _enemy.global_position.distance_to(m.global_position)
+			if d > tactics.cover_search_radius * 1.6 or d >= best_dist:
+				continue
+			if _marker_blocks_player(m, player):
+				best_dist = d
+				best_marker = m
+		if best_marker != null:
+			_cover_position = best_marker.global_position
+			_has_cover = true
+			return
+
 	var space := _enemy.get_world_3d().direct_space_state
 	if space == null:
 		return
@@ -132,3 +151,15 @@ func _find_cover(player: Node3D) -> void:
 		_cover_position = cover
 		_has_cover = true
 		return
+
+
+func _marker_blocks_player(marker: Node3D, player: Node3D) -> bool:
+	var space := _enemy.get_world_3d().direct_space_state
+	if space == null:
+		return false
+	var from := player.global_position + Vector3.UP * eye_height
+	var to := marker.global_position + Vector3.UP * 0.6
+	var query := PhysicsRayQueryParameters3D.create(from, to, 4)
+	query.exclude = [_enemy.get_rid()]
+	var hit := space.intersect_ray(query)
+	return not hit.is_empty()
