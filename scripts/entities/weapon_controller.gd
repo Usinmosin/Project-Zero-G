@@ -281,7 +281,7 @@ func _switch_to(index: int) -> void:
 		_current_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
 
 	# 通知 HUD 更新名字和弹药（现在的弹药数从 weapon_state 里读）
-	weapon_changed.emit(_current_data.display_name)
+	weapon_changed.emit(get_current_display_name())
 	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
 
 	# 通知视觉层更换动画
@@ -312,6 +312,14 @@ func get_current_weapon() -> WeaponData:
 
 func get_current_weapon_state() -> WeaponState:
 	return _current_state
+
+
+func get_current_display_name() -> String:
+	if _current_data == null:
+		return "空手"
+	if _current_state != null and _current_state.custom_name.strip_edges() != "":
+		return _current_state.custom_name.strip_edges()
+	return _current_data.display_name
 
 
 # 当前武器口径的备弹总数（不含弹匣内）
@@ -893,7 +901,7 @@ func take_slot(index: int) -> ItemStack:
 				_switch_to(i)
 				break
 	else:
-		weapon_changed.emit(_current_data.display_name if _current_data != null else "空手")
+		weapon_changed.emit(get_current_display_name())
 	_ensure_default_hotkeys()
 
 	return stack

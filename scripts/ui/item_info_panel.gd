@@ -32,7 +32,7 @@ func show_item(stack: ItemStack) -> void:
 		return
 	var item := stack.item
 
-	_title.text = item.display_name
+	_title.text = stack.get_display_name()
 	if stack.count > 1:
 		_title.text += "  ×%d" % stack.count
 	_type_label.text = _type_name(item)
@@ -62,6 +62,7 @@ func show_item(stack: ItemStack) -> void:
 
 func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
 	_add_stat("武器类型", wd.get_class_label())
+	_add_stat("原名", wd.display_name)
 	_add_stat("口径", wd.caliber if wd.caliber != "" else "—")
 	_add_stat("弹匣容量", str(wd.max_ammo))
 	if wd.is_melee():
@@ -110,6 +111,12 @@ func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
 			installed_names.append(att.display_name)
 		_add_stat("已装配件", "、".join(installed_names))
 
+	var enabled_slots := wd.get_enabled_mod_slots()
+	if not enabled_slots.is_empty():
+		for mod_slot in enabled_slots:
+			var att := AttachmentService.get_installed_in_slot(stack.weapon_state, mod_slot.id)
+			_add_stat("插槽·" + mod_slot.display_name, att.display_name if att != null else "空")
+
 	if stack.weapon_state != null:
 		var eff_ergo := AttachmentService.get_effective_ergonomics(wd, stack.weapon_state)
 		if not is_equal_approx(eff_ergo, wd.ergonomics):
@@ -121,12 +128,12 @@ func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
 		if eff_cap != wd.max_ammo:
 			_add_stat("改装后弹匣", str(eff_cap))
 
-	var enabled_slots := wd.get_enabled_mod_slots()
-	if enabled_slots.is_empty():
+	var all_enabled := wd.get_enabled_mod_slots()
+	if all_enabled.is_empty():
 		_add_stat("改装接口", "未开放")
 	else:
 		var names: PackedStringArray = PackedStringArray()
-		for mod_slot in enabled_slots:
+		for mod_slot in all_enabled:
 			names.append(mod_slot.display_name)
 		_add_stat("改装接口", "、".join(names))
 

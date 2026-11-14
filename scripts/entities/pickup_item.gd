@@ -62,7 +62,7 @@ func setup(stack: ItemStack) -> void:
 		label.outline_size = 8
 		label.modulate = Color(1, 1, 1, 0.9)
 	var count_text := "" if stack.count <= 1 else " ×%d" % stack.count
-	label.text = stack.item.display_name + count_text
+	label.text = stack.get_display_name() + count_text
 
 	# 给一点随机旋转，让掉在地上的东西看起来更自然
 	rotation.x = randf_range(-PI / 8.0, PI / 8.0)

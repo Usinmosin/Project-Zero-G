@@ -171,7 +171,7 @@ func _refresh_list() -> void:
 	for stack in inv.items:
 		if stack == null or stack.item == null:
 			continue
-		var line := stack.item.display_name
+		var line := stack.get_display_name()
 		if stack.count > 1:
 			line += "  ×%d" % stack.count
 		if stack.item is WeaponData:
@@ -220,9 +220,9 @@ func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index
 	if stack.item is WeaponData:
 		var wd := stack.item as WeaponData
 		if wd.is_melee():
-			actions = ["equip", "view", "drop"]
+			actions = ["equip", "rename", "view", "drop"]
 		else:
-			actions = ["equip", "unload", "reload", "view", "drop"]
+			actions = ["equip", "unload", "reload", "rename", "view", "drop"]
 	elif stack.item is GearData:
 		actions = ["equip", "view", "drop"]
 	elif stack.item is ConsumableData:
@@ -246,9 +246,9 @@ func _on_weapon_slot_context(slot_index: int) -> void:
 	if stack == null:
 		return
 	var wd := stack.item as WeaponData
-	var actions: Array = ["unequip", "mod", "view", "drop"]
+	var actions: Array = ["unequip", "mod", "rename", "view", "drop"]
 	if wd != null and not wd.is_melee():
-		actions = ["unequip", "unload", "reload", "mod", "view", "drop"]
+		actions = ["unequip", "unload", "reload", "mod", "rename", "view", "drop"]
 	ItemUI.open_context(stack, actions, _on_context_action.bind("weapon", slot_index))
 
 
@@ -304,6 +304,8 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 		"install_body":
 			if source == "backpack":
 				_install_body_mod(index)
+		"rename_done":
+			_refresh_all()
 		"unload":
 			if source == "backpack":
 				_unload_backpack_weapon(index)

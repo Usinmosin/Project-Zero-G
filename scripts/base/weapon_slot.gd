@@ -67,7 +67,7 @@ func _update_visual() -> void:
 		return
 
 	modulate = Color.WHITE
-	_name_label.text = _stack.item.display_name
+	_name_label.text = _stack.get_display_name()
 	tooltip_text = "单击卸下；右键：卸下/查看/丢弃"
 	var wd := _stack.item as WeaponData
 	if wd == null:
@@ -98,7 +98,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 	if _stack == null or _stack.item == null:
 		return null
 	var preview := Label.new()
-	preview.text = "  %s  " % _stack.item.display_name
+	preview.text = "  %s  " % _stack.get_display_name()
 	preview.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 	set_drag_preview(preview)
 	return {"source": "slot%d" % slot_index, "index": slot_index, "stack": _stack}

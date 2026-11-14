@@ -10,6 +10,7 @@ var _base: Node
 var _content: VBoxContainer = null
 var _status: Label = null
 var _title: Label = null
+var _tool_picker: OptionButton = null
 
 
 func _init(base: Node) -> void:
@@ -121,14 +122,84 @@ func _refresh() -> void:
 	var med_level := _skill_level("medical")
 	_content.add_child(_label("医疗等级：%d" % med_level, 16, Color(0.55, 0.85, 0.8)))
 	_content.add_child(_label("安装会消耗器官/变异本身与需求物品；卸下会退回仓库。", 13, Color(1, 1, 1, 0.55)))
+	_build_tool_row()
+	if _current_tool() == "":
+		_content.add_child(_label("未安装医疗工具，无法进行器官改造。", 13, Color(1, 0.5, 0.4)))
 
 	for mod in ContentRegistry.all_body_mods():
 		_build_mod_card(mod, med_level)
 
 
+func _build_tool_row() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(_label("医疗工具", 12, Color(0.7, 0.8, 0.9)))
+	_tool_picker = OptionButton.new()
+	_tool_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var ids: Array[String] = [""]
+	_tool_picker.add_item("（空）")
+	var current := _current_tool()
+	for stack in _all_stacks():
+		if stack == null or not (stack.item is ToolData):
+			continue
+		var tool := stack.item as ToolData
+		if tool.type_id() != "medical":
+			continue
+		_tool_picker.add_item(tool.display_name)
+		ids.append(tool.id)
+	if current != "" and not ids.has(current):
+		var data := ContentRegistry.get_item(current)
+		_tool_picker.add_item((data.display_name if data != null else current) + "（已装）")
+		ids.append(current)
+	var selected := 0
+	for i in range(ids.size()):
+		if ids[i] == current:
+			selected = i
+	_tool_picker.select(selected)
+	_tool_picker.item_selected.connect(_on_tool_selected.bind(ids))
+	row.add_child(_tool_picker)
+	_content.add_child(row)
+
+
+func _on_tool_selected(index: int, ids: Array[String]) -> void:
+	var current := _current_tool()
+	var target := ids[index] if index >= 0 and index < ids.size() else ""
+	if target == current:
+		return
+	if current != "":
+		var old_data := ContentRegistry.get_item(current)
+		if old_data != null:
+			var old_stack := ItemStack.new()
+			old_stack.item = old_data
+			old_stack.count = 1
+			GameState.profile.stash.append(old_stack)
+	if target != "":
+		_consume_item(target, 1)
+		GameState.profile.medical_tool = target
+	else:
+		GameState.profile.medical_tool = ""
+	if _base != null and _base.has_method("_persist"):
+		_base._persist()
+	_refresh()
+
+
+func _current_tool() -> String:
+	return GameState.profile.medical_tool if GameState.profile != null else ""
+
+
+func _all_stacks() -> Array:
+	var out: Array = []
+	if GameState.profile == null:
+		return out
+	out.append_array(GameState.profile.stash)
+	out.append_array(GameState.profile.backpack)
+	return out
+
+
 func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 	var installed := _is_installed(mod.id)
 	var skill_ok := med_level >= mod.required_skill_level
+	var tool_ok := _current_tool() != ""
 	var organ_count := _count_item(mod.id)
 	var ingredient_ok := true
 	for ing in mod.required_items:
@@ -196,8 +267,10 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 		action.pressed.connect(_uninstall.bind(mod))
 	else:
 		action.text = "安装"
-		action.disabled = not (skill_ok and organ_count >= 1 and ingredient_ok)
-		if not skill_ok:
+		action.disabled = not (skill_ok and organ_count >= 1 and ingredient_ok and tool_ok)
+		if not tool_ok:
+			action.tooltip_text = "需要安装医疗工具"
+		elif not skill_ok:
 			action.tooltip_text = "医疗等级不足"
 		elif organ_count < 1:
 			action.tooltip_text = "没有这个器官/变异"
@@ -211,6 +284,9 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 
 func _install(mod: BodyModifierData) -> void:
 	if mod == null or _is_installed(mod.id):
+		return
+	if _current_tool() == "":
+		_status.text = "需要先在医疗终端安装医疗工具。"
 		return
 	if mod.install_station != "" and mod.install_station != "medical_terminal":
 		_status.text = "该改造需要其他终端：" + mod.install_station

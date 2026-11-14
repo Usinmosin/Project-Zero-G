@@ -44,8 +44,7 @@ var _dirty: bool = false
 var _music_panel: MusicPlayerPanel = null
 var _character_panel: CharacterPanel = null
 var _medical_terminal: MedicalTerminalPanel = null
-var _crafting_terminal: CraftingTerminalPanel = null
-var _workbench: WorkbenchPanel = null
+var _workstation: WorkstationPanel = null
 
 
 func _ready() -> void:
@@ -57,44 +56,28 @@ func _ready() -> void:
 
 	_music_panel = MusicPlayerPanel.new()
 	add_child(_music_panel)
-	var top_hbox := $Margin/Layout/TopBar/TopMargin/TopHBox
-	var music_button := Button.new()
-	music_button.text = "音乐"
-	music_button.pressed.connect(_music_panel.open)
-	top_hbox.add_child(music_button)
-	top_hbox.move_child(music_button, %MerchantButton.get_index())
-
 	_character_panel = CharacterPanel.new()
 	add_child(_character_panel)
-	var character_button := Button.new()
-	character_button.text = "角色"
-	character_button.pressed.connect(_character_panel.open)
-	top_hbox.add_child(character_button)
-	top_hbox.move_child(character_button, music_button.get_index())
-
 	_medical_terminal = MedicalTerminalPanel.new(self)
 	add_child(_medical_terminal)
-	var medical_button := Button.new()
-	medical_button.text = "医疗终端"
-	medical_button.pressed.connect(_medical_terminal.open)
-	top_hbox.add_child(medical_button)
-	top_hbox.move_child(medical_button, character_button.get_index())
+	_workstation = WorkstationPanel.new(self)
+	add_child(_workstation)
 
-	_crafting_terminal = CraftingTerminalPanel.new(self)
-	add_child(_crafting_terminal)
-	var crafting_button := Button.new()
-	crafting_button.text = "制造台"
-	crafting_button.pressed.connect(_crafting_terminal.open)
-	top_hbox.add_child(crafting_button)
-	top_hbox.move_child(crafting_button, medical_button.get_index())
-
-	_workbench = WorkbenchPanel.new(self)
-	add_child(_workbench)
-	var workbench_button := Button.new()
-	workbench_button.text = "改枪台"
-	workbench_button.pressed.connect(_workbench.open)
-	top_hbox.add_child(workbench_button)
-	top_hbox.move_child(workbench_button, crafting_button.get_index())
+	# 顶栏设施菜单，避免按钮把顶栏挤出屏幕
+	var top_hbox := $Margin/Layout/TopBar/TopMargin/TopHBox
+	var facility := MenuButton.new()
+	facility.text = "设施"
+	facility.custom_minimum_size = Vector2(0, 36)
+	var popup := facility.get_popup()
+	popup.add_item("角色", 0)
+	popup.add_item("医疗终端", 1)
+	popup.add_item("工作台", 2)
+	popup.add_item("商人", 3)
+	popup.add_item("音乐", 4)
+	popup.id_pressed.connect(_on_facility_selected)
+	top_hbox.add_child(facility)
+	top_hbox.move_child(facility, %MerchantButton.get_index())
+	%MerchantButton.visible = false
 
 	# 从 Raid 返回时沿用同一个存档栏位
 	_active_slot = GameState.active_save_slot
@@ -434,14 +417,16 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 		if stack.item is WeaponData:
 			var wd_slot := stack.item as WeaponData
 			if not wd_slot.is_melee():
-				actions = ["unequip", "unload", "reload", "view", "drop"]
+				actions = ["unequip", "unload", "reload", "rename", "view", "drop"]
+			else:
+				actions = ["unequip", "rename", "view", "drop"]
 	else:
 		if stack.item is WeaponData:
 			var wd := stack.item as WeaponData
 			if wd.is_melee():
-				actions = ["equip", "view", "drop"]
+				actions = ["equip", "rename", "view", "drop"]
 			else:
-				actions = ["equip", "unload", "reload", "view", "drop"]
+				actions = ["equip", "unload", "reload", "rename", "view", "drop"]
 		elif stack.item is GearData:
 			actions = ["equip", "view", "drop"]
 		else:
@@ -458,6 +443,9 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 			_context_unequip(source, index)
 		"unload":
 			_context_unload(source, index)
+		"rename_done":
+			_persist()
+			_refresh_all()
 		"reload":
 			_context_reload(source, index)
 		"drop":
@@ -991,6 +979,20 @@ func _has_equipped_weapon() -> bool:
 
 
 # ==================== 商人 ====================
+func _on_facility_selected(id: int) -> void:
+	match id:
+		0:
+			_character_panel.open()
+		1:
+			_medical_terminal.open()
+		2:
+			_workstation.open()
+		3:
+			_on_merchant_pressed()
+		4:
+			_music_panel.open()
+
+
 func _on_merchant_pressed() -> void:
 	_merchant_panel.open()
 

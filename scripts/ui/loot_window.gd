@@ -90,7 +90,7 @@ func _add_equipment_button(entry: Dictionary) -> void:
 	if stack == null or stack.item == null:
 		return
 	var btn := Button.new()
-	btn.text = "[%s]  %s" % [entry.get("slot_name", "装备"), stack.item.display_name]
+	btn.text = "[%s]  %s" % [entry.get("slot_name", "装备"), stack.get_display_name()]
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.pressed.connect(_on_equipment_pressed.bind(str(entry.get("slot_id", ""))))
 	btn.gui_input.connect(_on_item_button_gui_input.bind(stack))
@@ -128,7 +128,7 @@ func _on_equipment_pressed(slot_id: String) -> void:
 func _add_item_button(parent: VBoxContainer, stack: ItemStack, from_corpse: bool, index: int) -> void:
 	if stack == null or stack.item == null: return
 	var btn := Button.new()
-	btn.text = "%s  x%d" % [stack.item.display_name, stack.count]
+	btn.text = "%s  x%d" % [stack.get_display_name(), stack.count]
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.pressed.connect(_on_item_pressed.bind(from_corpse, index))
 	btn.gui_input.connect(_on_item_button_gui_input.bind(stack))

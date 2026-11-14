@@ -55,7 +55,7 @@ func _ready() -> void:
 			weapon_controller.weapon_changed.connect(_on_weapon_changed)
 		_on_ammo_changed(weapon_controller.get_current_ammo(), weapon_controller.get_current_max_ammo())
 		if weapon_controller._current_data != null:
-			_on_weapon_changed(weapon_controller._current_data.display_name)
+			_on_weapon_changed(weapon_controller.get_current_display_name())
 		_update_weapon_visual()
 
 	# ---------- 玩家订阅（血量 UI + 受伤音效）----------

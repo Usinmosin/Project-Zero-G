@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+
+[resource]
+script = ExtResource("1_tool")
+id = "tool_medical_basic"
+display_name = "基础医疗工具"
+description = "手术器械与无菌包。安装到医疗终端后可以进行器官改造。"
+volume = 3.0
+weight = 1.5
+max_stack = 1
+base_value = 550
+item_type = 8
+tool_type = 2

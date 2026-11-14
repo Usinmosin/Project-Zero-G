@@ -30,7 +30,7 @@ func setup(p_source: String, p_index: int, p_stack: ItemStack) -> void:
 func _line_text() -> String:
 	if stack == null or stack.item == null:
 		return ""
-	var line := stack.item.display_name
+	var line := stack.get_display_name()
 	if stack.count > 1:
 		line += "  ×%d" % stack.count
 	if stack.item is WeaponData:
@@ -46,7 +46,7 @@ func _build_tooltip() -> String:
 	if stack == null or stack.item == null:
 		return ""
 	var item := stack.item
-	var lines: PackedStringArray = PackedStringArray([item.display_name])
+	var lines: PackedStringArray = PackedStringArray([stack.get_display_name()])
 	if item.description != "":
 		lines.append(item.description)
 	lines.append("体积 %.2f · 重量 %.2f · 价值 ¥%d" % [item.volume, item.weight, item.base_value])

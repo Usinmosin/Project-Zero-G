@@ -236,6 +236,10 @@ func _create_default_profile() -> Profile:
 	var surgery := _make_item_stack("surgery_kit", 1)
 	if surgery != null:
 		p.stash.append(surgery)
+	for tool_id in ["tool_crafting_basic", "tool_gunsmithing_basic", "tool_medical_basic"]:
+		var tool := _make_item_stack(tool_id, 1)
+		if tool != null:
+			p.stash.append(tool)
 
 	return p
 
@@ -281,6 +285,8 @@ func _deep_copy(src: Profile) -> Profile:
 	var known: Array[String] = []
 	known.assign(src.known_recipes)
 	dst.known_recipes = known
+	dst.workbench_tools = src.workbench_tools.duplicate(true)
+	dst.medical_tool = src.medical_tool
 
 	# 类型化数组 Array[String] 用 assign 转换
 	var maps: Array[String] = []

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+
+[resource]
+script = ExtResource("1_tool")
+id = "tool_gunsmithing_basic"
+display_name = "基础改枪工具"
+description = "枪械拆装工具组。安装到工作台后可以改装武器。"
+volume = 4.0
+weight = 2.2
+max_stack = 1
+base_value = 600
+item_type = 8
+tool_type = 1

@@ -9,6 +9,7 @@ class_name WeaponState
 @export var reload_stage: int = 0        # 两段式换弹：0 无 / 1 第一段 / 2 第二段
 @export var reload_stage_remaining: float = 0.0  # 当前段剩余时间（切枪后保留）
 @export var installed_attachments: Array[String] = []  # 已安装配件 id（每把枪独立）
+@export var custom_name: String = ""                   # 玩家自定义名；非空时优先显示
 
 
 func to_dict() -> Dictionary:
@@ -20,6 +21,7 @@ func to_dict() -> Dictionary:
 		"reload_stage": reload_stage,
 		"reload_stage_remaining": reload_stage_remaining,
 		"installed_attachments": installed_attachments.duplicate(),
+		"custom_name": custom_name,
 	}
 
 
@@ -31,6 +33,7 @@ func from_dict(d: Dictionary) -> void:
 	reload_stage = int(d.get("reload_stage", 0))
 	reload_stage_remaining = float(d.get("reload_stage_remaining", 0.0))
 	installed_attachments = _to_string_array(d.get("installed_attachments", []))
+	custom_name = str(d.get("custom_name", ""))
 
 
 func copy() -> WeaponState:

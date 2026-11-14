@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.37（精简版）
+# Project: Zero-G · 开发文档 v1.38（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-21 个套件，467 项，全部通过。详见第 8 节。
+22 个套件，480 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 21 套件，467 项 |
+| 自动化测试 | ✅ | 22 套件，480 项 |
 
 ---
 
@@ -359,30 +359,69 @@ required_items: Array[CraftIngredientData]
 - WAV 循环用 `get_length() * mix_rate` 计算真实帧数
 - 音效：枪声、换弹、拉栓、弹壳、脚步、子弹呼啸、受伤
 
-### 5.11 医疗终端 / 制造台 / 改枪台
+### 5.11 基地设施 / 工作台 / 工具
 
-医疗终端（基地顶栏“医疗终端”）：
+基地顶栏避免溢出，改为：
 
-- 检查 `install_station == "medical_terminal"`
-- 检查 `required_skill_id` / `required_skill_level`
-- 检查本体 1 个 + `required_items`
-- 安装/卸下，写 `Profile.body_modifications`
-- 卸下本体回仓库
-- 医疗等级来自 `Profile.skills["medical"]`（局内为 `SkillSystem`）
-- 角色档案身体改造页有“打开医疗终端”快捷按钮
+```text
+标题 | 等级/统计/资金 | 设施 | 存档 | 设置 | 主菜单
+```
 
-制造台（基地顶栏“制造台”）：
+“设施”菜单：
+
+- 角色
+- 医疗终端
+- 工作台
+- 商人
+- 音乐
+
+旧商人按钮隐藏。
+
+#### 工作台
+
+制造台 + 改枪台合并为“工作台”，两个分支：
+
+- 改装
+- 制造
+
+工具：
+
+```gdscript
+ToolData.tool_type = CRAFTING / GUNSMITHING / MEDICAL
+```
+
+- 工作台有两个工具槽：制造工具、改枪工具
+- 医疗终端有一个医疗工具槽
+- 工具不消耗，安装后保留；卸下退回仓库
+- 没有工具时对应分支不可用
+
+Profile：
+
+```gdscript
+workbench_tools = {"crafting": tool_id, "gunsmithing": tool_id}
+medical_tool = tool_id
+```
+
+制造：
 
 - 读取 `ItemData.craft_recipe`
 - 技能等级 / 配方是否学会 / 材料检查
-- 制造消耗材料，产物进仓库
+- 消耗材料，产物进仓库
 - 示例：手术包 = 医疗2 + 绷带2 + 急救针1
 
-改枪台（基地顶栏“改枪台”）：
+改装：
 
 - 选择装备槽/仓库/背包武器
 - 按接口安装/卸下配件
 - 可处理 `requires_workbench=true`
+
+医疗终端：
+
+- 需要医疗工具
+- 检查医疗等级 / 本体 / 材料
+- 安装/卸下，写 `Profile.body_modifications`
+- `requires_medical_terminal=false` 可在战局背包右键安装
+- 角色档案身体改造页有“打开医疗终端”快捷按钮
 
 武器配件：
 
@@ -390,7 +429,7 @@ required_items: Array[CraftIngredientData]
 AttachmentData.requires_workbench: bool
 ```
 
-- true：只能基地改枪台装卸，战局内拒绝
+- true：只能基地工作台装卸，战局内拒绝
 - false：战局内可装卸
 - 当前枪托/连发组件为 true，消音器/红点/前握把为 false
 
@@ -426,6 +465,28 @@ spawn_all_items = true
 新增物品会自动出现，不需要改场景。  
 旧的单武器/单弹药模式仍可用 `spawn_all_items = false` 恢复。
 
+### 5.13 武器改名 / 改装详情
+
+`WeaponState.custom_name`：
+
+- 非空时优先显示
+- `WeaponData.display_name` 永不修改
+- 留空恢复原名
+- 随武器实例保存/掉落/交易
+
+`ItemStack.get_display_name()` 统一给 HUD、武器槽、背包行、详情、掉落物、搜刮、工作台提供名字。
+
+右键武器 → “武器改名”：
+- 基地仓库/背包/武器槽
+- 局内 Tab 背包/武器槽
+- 最多 24 字符，留空恢复原名
+
+武器详情：
+- 显示原名
+- 逐槽显示：枪口/瞄具/握把/弹匣/枪托/连发组件及已装部件
+- 已装配件、改装后人机/上抬/弹匣
+这样能看出哪把枪改过、装了什么。
+
 ---
 
 ## 6. 核心数据类
@@ -434,14 +495,15 @@ spawn_all_items = true
 |---|---|
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
 | `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
-| `WeaponState` | magazine_ammo, loaded_ammo_id, current_durability, reload_stage, installed_attachments, hotkey |
+| `WeaponState` | magazine_ammo, loaded_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
 | `GearData` | gear_slot, armor_value, armor_profile, covered_slots, extra_capacity |
 | `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, 属性修正, requires_workbench, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, requires_medical_terminal, required_skill_id/level, required_items |
 | `CraftIngredientData` | item_id, count |
 | `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients |
-| `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
+| `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL） |
+| `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
 | `EnemyData` | id, display_name, max_health, behavior, 感知/攻击/巡逻, 装备, 掉落 |
 | `MapData` | id, display_name, scene, min_level, enemy_roster, music |
@@ -458,6 +520,7 @@ spawn_all_items = true
 | 配件 | `data/attachments/*.tres` | `AttachmentData`，`slot_id` 对应武器接口 |
 | 身体改造 | `data/body_modifications/*.tres` | `BodyModifierData`，也是物品；category/part_id/医疗等级/材料 |
 | 制造配方 | 物品 `.tres` 的 `craft_recipe` | `CraftRecipeData`，技能/配方/材料 |
+| 工具 | `data/items/*.tres` | `ToolData`，tool_type |
 | 装备 | `data/items/*.tres` | `GearData`，`gear_slot` 对应布局 |
 | 技能 | `data/skills/*.tres` | `SkillData`，id 与武器标签同名 |
 | 敌人 | `data/enemies/*.tres` | `EnemyData` + 装备 + 掉落表 |
@@ -477,7 +540,7 @@ spawn_all_items = true
 
 ## 8. 测试与验收
 
-### 8.1 套件（21 个，467 项）
+### 8.1 套件（22 个，480 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -501,7 +564,8 @@ spawn_all_items = true
 | 角色档案 | 23 |
 | 医疗终端 | 24 |
 | 黑肢/手术 | 11 |
-| 制造/改枪 | 16 |
+| 制造/工作台 | 18 |
+| 武器改名/详情 | 11 |
 
 ### 8.2 运行方式
 
@@ -551,11 +615,14 @@ _testbed/project.godot
 18. **黑肢惩罚**在 `HealthComponent.get_limb_penalties()`；玩家/敌人都读它，不要在各自脚本硬编码不同数值。
 19. **手术包**用 `ConsumableData.restore_blacked_parts`；腹部/四肢可手术，头/胸不可手术。
 20. **main 全物品**靠 `GroundLoot.spawn_all_items` 动态生成；新增物品自动出现，不要手写场景节点。
-21. **武器配件 `requires_workbench=true`** 只能在基地改枪台装卸；战局 `WeaponModPanel` 会拒绝。
-22. **器官 `requires_medical_terminal=true`** 只能在基地医疗终端安装；角色档案有跳转按钮。
-23. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
-24. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
-25. **生产前冷导入 + 导出启动**，不要只跑编辑器。
+21. **武器配件 `requires_workbench=true`** 只能在基地工作台装卸；战局 `WeaponModPanel` 会拒绝。
+22. **器官 `requires_medical_terminal=true`** 只能在基地医疗终端安装；false 可战局右键安装。
+23. **工作台/医疗终端需要工具**：制造工具、改枪工具、医疗工具安装后不消耗；没有工具分支不可用。
+24. **基地顶栏使用“设施”菜单**，不要继续往 TopHBox 塞独立按钮，否则会溢出屏幕。
+25. **改名只写 `WeaponState.custom_name`**，不改 `WeaponData.display_name`；统一用 `ItemStack.get_display_name()`。
+26. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
+27. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
+28. **生产前冷导入 + 导出启动**，不要只跑编辑器。
 
 ---
 
@@ -595,6 +662,7 @@ _testbed/project.godot
 | 黑肢后果/手术 | `docs/黑肢后果与手术.md` |
 | 身体改造与医疗终端 | `docs/身体改造与医疗终端.md` |
 | 制造台/改枪台 | `docs/制造台与改枪台.md` |
+| 武器改名/详情 | `docs/武器改名与详情.md` |
 | 角色档案 | `docs/角色档案.md` |
 | 武器改装/接口 | `docs/武器数据与改装接口.md` |
 | 配件系统 | `docs/配件系统与改装.md` |
@@ -612,5 +680,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.37  
-最后更新：2026-11-14，完成制造台、基地改枪台、配件工作台限制、腹部黑肢手术修复。
+文档版本：v1.38  
+最后更新：2026-11-14，完成基地 UI 设施菜单、工作台合并/工具、武器改名与改装详情。

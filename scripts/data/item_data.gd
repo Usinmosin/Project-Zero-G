@@ -13,6 +13,7 @@ enum ItemType {
 	GEAR = 5,       # 可穿戴装备（服装/头盔/防弹衣/弹挂）
 	ATTACHMENT = 6, # 武器配件（改装配件）
 	BODY_MOD = 7,   # 身体变异 / 器官改造
+	TOOL = 8,       # 工作台 / 医疗终端工具
 }
 
 @export var id: String = ""

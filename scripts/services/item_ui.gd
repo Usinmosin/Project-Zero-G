@@ -17,12 +17,16 @@ const LABELS := {
 	"mod": "改装",
 	"unload": "退出弹匣",
 	"reload": "装填",
+	"rename": "武器改名",
 }
 
 var _menu: PopupMenu
 var _info = null
 var _stack: ItemStack = null
 var _callback: Callable
+var _rename_dialog: ConfirmationDialog = null
+var _rename_edit: LineEdit = null
+var _rename_stack: ItemStack = null
 
 
 func _ready() -> void:
@@ -37,6 +41,21 @@ func _ready() -> void:
 	_info = INFO_SCENE.instantiate()
 	add_child(_info)
 	_info.hide()
+
+	_rename_dialog = ConfirmationDialog.new()
+	_rename_dialog.title = "武器改名"
+	_rename_dialog.ok_button_text = "保存"
+	_rename_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	var box := VBoxContainer.new()
+	box.custom_minimum_size = Vector2(300, 0)
+	_rename_dialog.add_child(box)
+	_rename_edit = LineEdit.new()
+	_rename_edit.max_length = 24
+	_rename_edit.placeholder_text = "留空则恢复原武器名"
+	box.add_child(_rename_edit)
+	_rename_dialog.confirmed.connect(_on_rename_confirmed)
+	_rename_dialog.canceled.connect(_rename_dialog.hide)
+	add_child(_rename_dialog)
 
 
 func open_context(stack: ItemStack, actions: Array, callback: Callable = Callable()) -> void:
@@ -73,10 +92,32 @@ func show_info(stack: ItemStack) -> void:
 
 func close_all() -> void:
 	_menu.hide()
+	if _rename_dialog != null:
+		_rename_dialog.hide()
 	if _info.has_method("close"):
 		_info.close()
 	else:
 		_info.hide()
+
+
+func prompt_rename(stack: ItemStack) -> void:
+	if stack == null or not (stack.item is WeaponData) or _rename_dialog == null:
+		return
+	_rename_stack = stack
+	if stack.weapon_state == null:
+		stack.weapon_state = WeaponState.new()
+	_rename_edit.text = stack.weapon_state.custom_name
+	_rename_dialog.popup_centered(Vector2i(340, 120))
+	_rename_edit.grab_focus()
+
+
+func _on_rename_confirmed() -> void:
+	if _rename_stack == null or _rename_stack.weapon_state == null:
+		return
+	_rename_stack.weapon_state.custom_name = _rename_edit.text.strip_edges()
+	_rename_dialog.hide()
+	if _callback.is_valid():
+		_callback.call("rename_done", _rename_stack)
 
 
 func _on_menu_id_pressed(id: int) -> void:
@@ -84,6 +125,9 @@ func _on_menu_id_pressed(id: int) -> void:
 	_menu.hide()
 	if action == "view":
 		show_info(_stack)
+		return
+	if action == "rename":
+		prompt_rename(_stack)
 		return
 	if _callback.is_valid():
 		_callback.call(action, _stack)
