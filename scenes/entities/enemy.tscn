@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/entities/enemy_perception.gd" id="4_perception"]
 [ext_resource type="Script" path="res://scripts/entities/health_component.gd" id="5_health"]
 [ext_resource type="Script" path="res://scripts/entities/enemy_tactics_component.gd" id="6_tactics"]
+[ext_resource type="Script" path="res://scripts/entities/enemy_hitbox.gd" id="7_hitbox"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_muem4"]
 radius = 0.4
@@ -18,8 +19,23 @@ height = 1.8
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dp3eg"]
 albedo_color = Color(0.62, 0.18, 0.72, 1)
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_head"]
+radius = 0.24
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_thorax"]
+size = Vector3(0.55, 0.48, 0.34)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stomach"]
+size = Vector3(0.48, 0.3, 0.32)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_arm"]
+size = Vector3(0.15, 0.48, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leg"]
+size = Vector3(0.19, 0.62, 0.22)
+
 [node name="Enemy" type="CharacterBody3D" unique_id=910011557]
-collision_layer = 2
+collision_layer = 0
 collision_mask = 5
 script = ExtResource("1_enemy")
 
@@ -47,6 +63,78 @@ script = ExtResource("4_perception")
 
 [node name="Tactics" type="Node" parent="."]
 script = ExtResource("6_tactics")
+
+[node name="Hitboxes" type="Node3D" parent="."]
+
+[node name="Head" type="StaticBody3D" parent="Hitboxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_hitbox")
+body_part = "head"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitboxes/Head"]
+shape = SubResource("SphereShape3D_head")
+
+[node name="Thorax" type="StaticBody3D" parent="Hitboxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_hitbox")
+body_part = "thorax"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitboxes/Thorax"]
+shape = SubResource("BoxShape3D_thorax")
+
+[node name="Stomach" type="StaticBody3D" parent="Hitboxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_hitbox")
+body_part = "stomach"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitboxes/Stomach"]
+shape = SubResource("BoxShape3D_stomach")
+
+[node name="LeftArm" type="StaticBody3D" parent="Hitboxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.36, 1.08, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_hitbox")
+body_part = "left_arm"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitboxes/LeftArm"]
+shape = SubResource("BoxShape3D_arm")
+
+[node name="RightArm" type="StaticBody3D" parent="Hitboxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 1.08, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_hitbox")
+body_part = "right_arm"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitboxes/RightArm"]
+shape = SubResource("BoxShape3D_arm")
+
+[node name="LeftLeg" type="StaticBody3D" parent="Hitboxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.38, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_hitbox")
+body_part = "left_leg"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitboxes/LeftLeg"]
+shape = SubResource("BoxShape3D_leg")
+
+[node name="RightLeg" type="StaticBody3D" parent="Hitboxes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.38, 0)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_hitbox")
+body_part = "right_leg"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hitboxes/RightLeg"]
+shape = SubResource("BoxShape3D_leg")
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
 path_desired_distance = 0.5

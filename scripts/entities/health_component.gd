@@ -138,12 +138,12 @@ func set_current_health(value: float) -> void:
 	_emit_all()
 
 
-func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, _hit_direction: Vector3 = Vector3.ZERO) -> float:
+func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, _hit_direction: Vector3 = Vector3.ZERO, part_id: String = "") -> float:
 	if is_dead or amount <= 0.0:
 		return 0.0
 
 	var before := get_total_health()
-	var part := _hit_part(hit_position)
+	var part := _part_from_id(part_id) if part_id != "" else _hit_part(hit_position)
 	var zone_mult: float = _part_multiplier(part)
 	var armor := get_armor_value(part)
 	var reduction := 0.0
@@ -160,6 +160,11 @@ func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, _hit_direc
 	if is_dead or current_health <= 0.0:
 		_die()
 	return before - current_health
+
+
+func _part_from_id(part_id: String) -> int:
+	var index := PART_IDS.find(part_id)
+	return index if index >= 0 else BodyPart.THORAX
 
 
 func _damage_part(part: int, amount: float, allow_transfer: bool = true) -> void:

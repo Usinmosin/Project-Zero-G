@@ -14,6 +14,7 @@ class_name Enemy
 @onready var _health_component: HealthComponent = $HealthComponent
 @onready var _perception: EnemyPerception = $Perception
 @onready var _tactics: EnemyTacticsComponent = $Tactics
+@onready var _hitboxes: Node3D = $Hitboxes
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _shoot_player: AudioStreamPlayer3D = $ShootSound
 
@@ -489,9 +490,18 @@ func _spawn_enemy_projectile(wd: WeaponData, ws: WeaponState) -> void:
 
 # ==================== 受伤 / 死亡 ====================
 func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
+	_apply_damage(amount, hit_position, hit_direction, "")
+
+
+# 命中盒传入明确部位（head/thorax/stomach/left_arm...）
+func take_damage_part(amount: float, part_id: String, hit_position: Vector3 = Vector3.ZERO, hit_direction: Vector3 = Vector3.ZERO) -> void:
+	_apply_damage(amount, hit_position, hit_direction, part_id)
+
+
+func _apply_damage(amount: float, hit_position: Vector3, hit_direction: Vector3, part_id: String) -> void:
 	if _is_dead:
 		return
-	var applied := _health_component.take_damage(amount, hit_position, hit_direction)
+	var applied := _health_component.take_damage(amount, hit_position, hit_direction, part_id)
 	if applied > 0.0 and not _is_dead:
 		EventBus.enemy_hit.emit()
 		_flash()
@@ -562,6 +572,10 @@ func _stop_and_drop_corpse() -> void:
 	set_collision_layer_value(5, true)
 	set_collision_mask_value(1, false)
 	set_collision_mask_value(3, true)
+	if _hitboxes != null:
+		for hitbox in _hitboxes.get_children():
+			if hitbox is EnemyHitbox:
+				(hitbox as EnemyHitbox).collision_layer = 0
 
 	add_to_group("lootable")
 	remove_from_group("enemy")
