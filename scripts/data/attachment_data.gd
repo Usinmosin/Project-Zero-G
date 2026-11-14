@@ -15,6 +15,7 @@ class_name AttachmentData
 @export var visuals: Array[AttachmentVisualData] = []  # 新：多武器/逐帧图层
 
 @export_group("安装限制（未来改枪台）")
+@export var requires_workbench: bool = false          # true：只能在基地改枪台装卸，战局内不能
 @export var required_skill_id: String = ""             # 例如 gunsmithing
 @export var required_skill_level: int = 0
 @export var required_items: Array[CraftIngredientData] = []

@@ -278,7 +278,7 @@ func get_limb_penalties() -> Dictionary:
 func restore_blacked_part(ratio: float = 0.35) -> bool:
 	if is_dead:
 		return false
-	for part in [BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG]:
+	for part in [BodyPart.STOMACH, BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG]:
 		if not is_part_blacked(part):
 			continue
 		var p: Dictionary = parts[part]

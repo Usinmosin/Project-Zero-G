@@ -23,7 +23,8 @@ enum Category {
 @export var tags: Array[String] = []
 
 @export_group("安装限制")
-@export var install_station: String = "medical_terminal"
+@export var requires_medical_terminal: bool = true  # true：必须基地医疗终端；false：允许未来战地安装
+@export var install_station: String = "medical_terminal"  # 兼容旧字段
 @export var required_skill_id: String = "medical"
 @export var required_skill_level: int = 1
 @export var required_items: Array[CraftIngredientData] = []

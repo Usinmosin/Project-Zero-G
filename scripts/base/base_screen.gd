@@ -44,6 +44,8 @@ var _dirty: bool = false
 var _music_panel: MusicPlayerPanel = null
 var _character_panel: CharacterPanel = null
 var _medical_terminal: MedicalTerminalPanel = null
+var _crafting_terminal: CraftingTerminalPanel = null
+var _workbench: WorkbenchPanel = null
 
 
 func _ready() -> void:
@@ -77,6 +79,22 @@ func _ready() -> void:
 	medical_button.pressed.connect(_medical_terminal.open)
 	top_hbox.add_child(medical_button)
 	top_hbox.move_child(medical_button, character_button.get_index())
+
+	_crafting_terminal = CraftingTerminalPanel.new(self)
+	add_child(_crafting_terminal)
+	var crafting_button := Button.new()
+	crafting_button.text = "制造台"
+	crafting_button.pressed.connect(_crafting_terminal.open)
+	top_hbox.add_child(crafting_button)
+	top_hbox.move_child(crafting_button, medical_button.get_index())
+
+	_workbench = WorkbenchPanel.new(self)
+	add_child(_workbench)
+	var workbench_button := Button.new()
+	workbench_button.text = "改枪台"
+	workbench_button.pressed.connect(_workbench.open)
+	top_hbox.add_child(workbench_button)
+	top_hbox.move_child(workbench_button, crafting_button.get_index())
 
 	# 从 Raid 返回时沿用同一个存档栏位
 	_active_slot = GameState.active_save_slot

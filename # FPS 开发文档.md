@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.36（精简版）
+# Project: Zero-G · 开发文档 v1.37（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-20 个套件，446 项，全部通过。详见第 8 节。
+21 个套件，465 项，全部通过。详见第 8 节。
 
 ---
 
@@ -81,7 +81,7 @@
 | 生命系统 | ✅ | 7 部位、黑肢惩罚、手术包、头/胸致死、按部位护甲 |
 | 装备覆盖 | ✅ | 头/身体/手/腿/弹挂；body 可覆盖并锁定其他槽 |
 | 身体改造 | ✅ | 数据、存档、生命修正、医疗终端安装/卸下、技能限制 |
-| 制造/改枪需求 | ✅/预留 | CraftRecipeData / CraftIngredientData / CraftingService；制造台 UI 未做 |
+| 制造/改枪 | ✅ | 基地制造台、基地改枪台、工作台限制布尔值；通用配方数据 |
 | 敌人 | ✅ | 近战/手枪/步枪 AI，感知、巡逻、搜索、装备、掉落 |
 | 搜刮/互动 | ✅ | E 提示、多目标滚轮选择、尸体/掉落物 |
 | 基地 | ✅ | 仓库/背包/装备/商人/改枪/地图/存档 |
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 20 套件，446 项 |
+| 自动化测试 | ✅ | 21 套件，465 项 |
 
 ---
 
@@ -294,6 +294,7 @@ category: MUTATION / ORGAN / CYBERWARE
 part_id / health_bonus / damage_multiplier / tags
 
 install_station = "medical_terminal"
+requires_medical_terminal = true
 required_skill_id = "medical"
 required_skill_level
 required_items: Array[CraftIngredientData]
@@ -310,7 +311,7 @@ required_items: Array[CraftIngredientData]
 - 示例：`mut_iron_skin`（医疗1、绷带2）、`organ_second_heart`（医疗3、急救针2）
 - 医疗经验来源：局内使用医疗品（每次 20）
 
-安装/卸下流程已实现；制造台 UI 尚未实现。
+安装/卸下、制造台、改枪台均已实现；`requires_medical_terminal=false` 的战地安装 UI 仍未做。
 
 ### 5.6 互动 / 搜刮
 
@@ -356,7 +357,7 @@ required_items: Array[CraftIngredientData]
 - WAV 循环用 `get_length() * mix_rate` 计算真实帧数
 - 音效：枪声、换弹、拉栓、弹壳、脚步、子弹呼啸、受伤
 
-### 5.11 医疗终端 / 制造需求预留
+### 5.11 医疗终端 / 制造台 / 改枪台
 
 医疗终端（基地顶栏“医疗终端”）：
 
@@ -366,6 +367,30 @@ required_items: Array[CraftIngredientData]
 - 安装/卸下，写 `Profile.body_modifications`
 - 卸下本体回仓库
 - 医疗等级来自 `Profile.skills["medical"]`（局内为 `SkillSystem`）
+- 角色档案身体改造页有“打开医疗终端”快捷按钮
+
+制造台（基地顶栏“制造台”）：
+
+- 读取 `ItemData.craft_recipe`
+- 技能等级 / 配方是否学会 / 材料检查
+- 制造消耗材料，产物进仓库
+- 示例：手术包 = 医疗2 + 绷带2 + 急救针1
+
+改枪台（基地顶栏“改枪台”）：
+
+- 选择装备槽/仓库/背包武器
+- 按接口安装/卸下配件
+- 可处理 `requires_workbench=true`
+
+武器配件：
+
+```gdscript
+AttachmentData.requires_workbench: bool
+```
+
+- true：只能基地改枪台装卸，战局内拒绝
+- false：战局内可装卸
+- 当前枪托/连发组件为 true，消音器/红点/前握把为 false
 
 制造/改枪通用数据：
 
@@ -380,7 +405,6 @@ CraftRecipeData：required_skill_id / required_skill_level /
 - `requires_known_recipe=true`：需 `Profile.known_recipes`
 - `CraftingService` 提供 `recipe_unlocked` / `missing_ingredients` / `can_craft`
 - 武器配件已预留 `required_skill_id` / `required_skill_level` / `required_items`
-- 制造台/改枪台 UI 尚未实现
 
 ### 5.12 main 场景全物品测试
 
@@ -410,9 +434,9 @@ spawn_all_items = true
 | `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, current_durability, reload_stage, installed_attachments, hotkey |
 | `GearData` | gear_slot, armor_value, armor_profile, covered_slots, extra_capacity |
-| `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, 属性修正, required_skill_id/level, required_items |
+| `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, 属性修正, requires_workbench, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
-| `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, install_station, required_skill_id/level, required_items |
+| `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, requires_medical_terminal, required_skill_id/level, required_items |
 | `CraftIngredientData` | item_id, count |
 | `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients |
 | `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
@@ -451,7 +475,7 @@ spawn_all_items = true
 
 ## 8. 测试与验收
 
-### 8.1 套件（20 个，446 项）
+### 8.1 套件（21 个，465 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -473,8 +497,9 @@ spawn_all_items = true
 | 配件图层 | 9 |
 | 生命装备 | 28 |
 | 角色档案 | 23 |
-| 医疗终端 | 21 |
-| 黑肢/手术 | 9 |
+| 医疗终端 | 22 |
+| 黑肢/手术 | 11 |
+| 制造/改枪 | 16 |
 
 ### 8.2 运行方式
 
@@ -522,11 +547,13 @@ _testbed/project.godot
 16. **UI 输入**：CharacterPanel / MedicalTerminalPanel 在 `_input` 消费 Tab/Esc，避免和 `UiState` 抢。
 17. **Raid 结算后** UiState 不再响应 Tab/Esc/F1。
 18. **黑肢惩罚**在 `HealthComponent.get_limb_penalties()`；玩家/敌人都读它，不要在各自脚本硬编码不同数值。
-19. **手术包**用 `ConsumableData.restore_blacked_parts`；头/胸不可手术。
+19. **手术包**用 `ConsumableData.restore_blacked_parts`；腹部/四肢可手术，头/胸不可手术。
 20. **main 全物品**靠 `GroundLoot.spawn_all_items` 动态生成；新增物品自动出现，不要手写场景节点。
-21. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
-22. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
-23. **生产前冷导入 + 导出启动**，不要只跑编辑器。
+21. **武器配件 `requires_workbench=true`** 只能在基地改枪台装卸；战局 `WeaponModPanel` 会拒绝。
+22. **器官 `requires_medical_terminal=true`** 只能在基地医疗终端安装；角色档案有跳转按钮。
+23. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
+24. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
+25. **生产前冷导入 + 导出启动**，不要只跑编辑器。
 
 ---
 
@@ -534,15 +561,15 @@ _testbed/project.godot
 
 ### 建议优先做
 
-1. **制造台 / 改枪台 UI（下一步）**
-   - 用 `CraftRecipeData` / `CraftingService`
-   - 技能等级 + 配方是否学会 + 材料检查
-   - 改枪台复用 `AttachmentData.required_skill_* / required_items`
-
-2. **装备/护甲耐久**
+1. **装备/护甲耐久（下一步）**
    - 护甲吸收伤害后耐久下降
    - 耐久影响护甲值/减伤
-   - 基地修理/商人修理
+   - 基地修理、商人修理
+
+2. **身体改造战地安装**
+   - `requires_medical_terminal=false` 的器官/变异
+   - 战局内手术安装，消耗医疗品
+   - 与黑肢/手术系统联动
 
 3. **敌人 AI**
    - 掩体、包抄、小队、AI 导演
@@ -570,6 +597,7 @@ _testbed/project.godot
 | 身体部位/护甲/装备覆盖 | `docs/部位生命与装备覆盖.md` |
 | 黑肢后果/手术 | `docs/黑肢后果与手术.md` |
 | 身体改造与医疗终端 | `docs/身体改造与医疗终端.md` |
+| 制造台/改枪台 | `docs/制造台与改枪台.md` |
 | 角色档案 | `docs/角色档案.md` |
 | 武器改装/接口 | `docs/武器数据与改装接口.md` |
 | 配件系统 | `docs/配件系统与改装.md` |
@@ -587,5 +615,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.36  
-最后更新：2026-11-14，完成黑肢惩罚/手术、main 全物品测试、医疗终端与制造预留数据。
+文档版本：v1.37  
+最后更新：2026-11-14，完成制造台、基地改枪台、配件工作台限制、腹部黑肢手术修复。

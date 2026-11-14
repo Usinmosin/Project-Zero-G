@@ -229,6 +229,14 @@ func _build_body_mods() -> void:
 	var all_mods := ContentRegistry.all_body_mods()
 	_content.add_child(_label("身体变异 / 器官改造", 20, Color(0.55, 0.78, 1.0)))
 	_content.add_child(_label("已安装 %d 个 · 可用 %d 个" % [installed.size(), all_mods.size()], 14, Color(0.9, 0.82, 0.55)))
+	if not _raid_mode:
+		var parent := get_parent()
+		if parent != null and parent.get("_medical_terminal") != null:
+			var open_terminal := Button.new()
+			open_terminal.text = "打开医疗终端"
+			open_terminal.custom_minimum_size = Vector2(160, 32)
+			open_terminal.pressed.connect(_open_medical_terminal)
+			_content.add_child(open_terminal)
 	_content.add_child(HSeparator.new())
 
 	_content.add_child(_label("已安装", 18, Color(0.55, 0.88, 0.68)))
@@ -325,6 +333,16 @@ func _label(text: String, size: int, color: Color) -> Label:
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return label
+
+
+func _open_medical_terminal() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var terminal = parent.get("_medical_terminal")
+	if terminal != null and terminal.has_method("open"):
+		close()
+		terminal.open()
 
 
 func _close_all() -> void:

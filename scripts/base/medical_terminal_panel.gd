@@ -166,6 +166,8 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 	if mod.description != "":
 		info.add_child(_label(mod.description, 12, Color(1, 1, 1, 0.55)))
 	info.add_child(_label(mod.effect_text(), 12, Color(0.78, 0.84, 0.9)))
+	var station_text := "安装限制：医疗终端" if mod.requires_medical_terminal else "安装限制：可战地安装"
+	info.add_child(_label(station_text, 12, Color(0.7, 0.8, 0.9)))
 	var req := "需要医疗 %d 级" % mod.required_skill_level
 	if not skill_ok:
 		req += "（不足）"
@@ -212,9 +214,6 @@ func _install(mod: BodyModifierData) -> void:
 		return
 	if mod.install_station != "" and mod.install_station != "medical_terminal":
 		_status.text = "该改造需要其他终端：" + mod.install_station
-		return
-	if _skill_level(mod.required_skill_id) < mod.required_skill_level:
-		_status.text = "技能不足：%s 需要 %d 级。" % [mod.required_skill_id, mod.required_skill_level]
 		return
 	if _count_item(mod.id) < 1:
 		_status.text = "缺少器官/变异本体。"

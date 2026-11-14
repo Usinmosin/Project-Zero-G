@@ -138,7 +138,8 @@ func _build_slot_row(wd: WeaponData, state: WeaponState, slot: WeaponModSlotData
 	option.add_item("（空）")
 	var selected := 0
 	for att in selectable:
-		option.add_item(att.display_name)
+		var suffix := "（需工作台）" if att.requires_workbench else ""
+		option.add_item(att.display_name + suffix)
 		ids.append(att.id)
 		if current != null and att.id == current.id:
 			selected = ids.size() - 1
@@ -175,21 +176,30 @@ func _on_slot_selected(slot_id: String, ids: Array[String], index: int) -> void:
 	var wd := stack.item as WeaponData
 	var state := stack.weapon_state
 
-	# 先卸载当前配件（退回背包）
 	var current := AttachmentService.get_installed_in_slot(state, slot_id)
+	var target_id: String = ids[index] if index >= 0 and index < ids.size() else ""
+	var target := AttachmentService.get_attachment(target_id) if target_id != "" else null
+	if current != null and current.requires_workbench:
+		_status.text = "%s 需要工作台，战局内不能拆卸。" % current.display_name
+		_rebuild_slots()
+		return
+	if target != null and target.requires_workbench:
+		_status.text = "%s 需要工作台，战局内不能安装。" % target.display_name
+		_rebuild_slots()
+		return
+
+	# 先卸载当前配件（退回背包）
 	if current != null:
 		AttachmentService.uninstall(state, slot_id)
 		if _player != null and _player.inventory != null:
 			_player.inventory.add(current, 1)
 
 	# 再安装新选择的配件（从背包消耗）
-	var att_id: String = ids[index] if index >= 0 and index < ids.size() else ""
-	if att_id != "":
-		var att := AttachmentService.get_attachment(att_id)
-		if AttachmentService.install(wd, state, att):
+	if target != null:
+		if AttachmentService.install(wd, state, target):
 			if _player != null and _player.inventory != null:
-				_player.inventory.remove_item(att.id, 1)
-			_status.text = "已安装 %s。" % att.display_name
+				_player.inventory.remove_item(target.id, 1)
+			_status.text = "已安装 %s。" % target.display_name
 		else:
 			_status.text = "安装失败：接口不兼容或已占用。"
 	else:
