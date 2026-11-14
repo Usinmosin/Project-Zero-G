@@ -200,6 +200,7 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 	var installed := _is_installed(mod.id)
 	var skill_ok := med_level >= mod.required_skill_level
 	var tool_ok := _current_tool() != ""
+	var feature_locked := mod.replace_limb and not GameFeatures.DISABILITY_ENABLED
 	var organ_count := _count_item(mod.id)
 	var ingredient_ok := true
 	for ing in mod.required_items:
@@ -274,8 +275,10 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 		action.pressed.connect(_uninstall.bind(mod))
 	else:
 		action.text = "安装"
-		action.disabled = not (skill_ok and organ_count >= 1 and ingredient_ok and tool_ok)
-		if not tool_ok:
+		action.disabled = not (skill_ok and organ_count >= 1 and ingredient_ok and tool_ok) or feature_locked
+		if feature_locked:
+			action.tooltip_text = "残废/假肢系统尚未启用（占位）"
+		elif not tool_ok:
 			action.tooltip_text = "需要安装医疗工具"
 		elif not skill_ok:
 			action.tooltip_text = "医疗等级不足"
@@ -291,6 +294,9 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 
 func _install(mod: BodyModifierData) -> void:
 	if mod == null or _is_installed(mod.id):
+		return
+	if mod.replace_limb and not GameFeatures.DISABILITY_ENABLED:
+		_status.text = "残废/假肢系统尚未启用（占位）。"
 		return
 	if _current_tool() == "":
 		_status.text = "需要先在医疗终端安装医疗工具。"
