@@ -264,6 +264,9 @@ func _deep_copy(src: Profile) -> Profile:
 	dst.equipped_weapons = _copy_stacks(src.equipped_weapons, true)
 	dst.backpack = _copy_stacks(src.backpack, false)
 	dst.skills = src.skills.duplicate(true)
+	var body_mods: Array[String] = []
+	body_mods.assign(src.body_modifications)
+	dst.body_modifications = body_mods
 
 	# 类型化数组 Array[String] 用 assign 转换
 	var maps: Array[String] = []

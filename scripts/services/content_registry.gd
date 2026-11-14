@@ -17,6 +17,7 @@ const NPC_DIR := "res://data/npcs/"
 const LOOT_DIR := "res://data/loot/"
 const EQUIPMENT_DIR := "res://data/equipment/"
 const SKILL_DIR := "res://data/skills/"
+const BODY_MOD_DIR := "res://data/body_modifications/"
 
 var _items: Dictionary = {}        # full_id -> ItemData
 var _aliases: Dictionary = {}      # base_id -> full_id（唯一时）
@@ -31,10 +32,11 @@ var _content: Dictionary = {
 	"loot": {},
 	"equipment": {},
 	"skills": {},
+	"body_mods": {},
 }
-var _content_aliases: Dictionary = {"enemies": {}, "maps": {}, "npcs": {}, "loot": {}, "equipment": {}, "skills": {}}
-var _content_ids: Dictionary = {"enemies": {}, "maps": {}, "npcs": {}, "loot": {}, "equipment": {}, "skills": {}}
-var _content_ambiguous: Dictionary = {"enemies": [], "maps": [], "npcs": [], "loot": [], "equipment": [], "skills": []}
+var _content_aliases: Dictionary = {"enemies": {}, "maps": {}, "npcs": {}, "loot": {}, "equipment": {}, "skills": {}, "body_mods": {}}
+var _content_ids: Dictionary = {"enemies": {}, "maps": {}, "npcs": {}, "loot": {}, "equipment": {}, "skills": {}, "body_mods": {}}
+var _content_ambiguous: Dictionary = {"enemies": [], "maps": [], "npcs": [], "loot": [], "equipment": [], "skills": [], "body_mods": []}
 
 
 func _ready() -> void:
@@ -46,7 +48,8 @@ func _ready() -> void:
 	_scan_content_dir(LOOT_DIR, "loot")
 	_scan_content_dir(EQUIPMENT_DIR, "equipment")
 	_scan_content_dir(SKILL_DIR, "skills")
-	print("[ContentRegistry] 物品 %d / 敌人 %d / 地图 %d / NPC %d / 掉落表 %d / 装备布局 %d / 技能 %d" % [
+	_scan_content_dir(BODY_MOD_DIR, "body_mods")
+	print("[ContentRegistry] 物品 %d / 敌人 %d / 地图 %d / NPC %d / 掉落表 %d / 装备布局 %d / 技能 %d / 身体改造 %d" % [
 		_items.size(),
 		_content["enemies"].size(),
 		_content["maps"].size(),
@@ -54,6 +57,7 @@ func _ready() -> void:
 		_content["loot"].size(),
 		_content["equipment"].size(),
 		_content["skills"].size(),
+		_content["body_mods"].size(),
 	])
 
 
@@ -359,6 +363,19 @@ func all_skills() -> Array[SkillData]:
 	return out
 
 
+func get_body_mod(id: String) -> BodyModifierData:
+	return get_content("body_mods", id) as BodyModifierData
+
+
+func all_body_mods() -> Array[BodyModifierData]:
+	var out: Array[BodyModifierData] = []
+	for res in all_content("body_mods"):
+		if res is BodyModifierData:
+			out.append(res)
+	out.sort_custom(func(a: BodyModifierData, b: BodyModifierData): return a.id < b.id)
+	return out
+
+
 func skill_display_name(id: String) -> String:
 	var skill := get_skill(id)
 	return skill.display_name if skill != null else id
@@ -451,4 +468,7 @@ func _register_content_path(full_path: String, kind: String) -> void:
 				register_content(kind, res, res.id)
 		"skills":
 			if res is SkillData:
+				register_content(kind, res, res.id)
+		"body_mods":
+			if res is BodyModifierData:
 				register_content(kind, res, res.id)

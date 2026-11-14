@@ -40,6 +40,13 @@ func _ready() -> void:
 	add_to_group("player")
 
 	if health_component != null:
+		var mods: Array[BodyModifierData] = []
+		if GameState.profile != null:
+			for mod_id in GameState.profile.body_modifications:
+				var mod := ContentRegistry.get_body_mod(mod_id)
+				if mod != null:
+					mods.append(mod)
+		health_component.body_modifiers = mods
 		health_component.configure_max_health(max_health)
 		health_component.health_changed.connect(_on_health_changed)
 		health_component.died.connect(_on_health_died)

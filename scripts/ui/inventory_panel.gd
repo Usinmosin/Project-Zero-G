@@ -39,7 +39,7 @@ func _ready() -> void:
 	add_child(_character_panel)
 	var header := get_node("Center/Panel/Margin/VBox/Header") as HBoxContainer
 	var character_button := Button.new()
-	character_button.text = "角色"
+	character_button.text = "身体改造"
 	character_button.pressed.connect(_open_character)
 	header.add_child(character_button)
 	header.move_child(character_button, maxi(header.get_child_count() - 2, 0))

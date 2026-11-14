@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BodyModifierData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+id = "organ_second_heart"
+display_name = "副心脏"
+description = "额外的一颗辅助心脏，显著提高胸腔生命。"
+category = 1
+part_id = "thorax"
+health_bonus = 20.0
+tags = Array[String](["organ"])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BodyModifierData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
+
+[resource]
+script = ExtResource("1_mod")
+id = "mut_iron_skin"
+display_name = "铁皮变异"
+description = "皮肤角质化，胸腔更耐打。"
+category = 0
+part_id = "thorax"
+health_bonus = 15.0
+damage_multiplier = 0.9
+tags = Array[String](["mutation"])

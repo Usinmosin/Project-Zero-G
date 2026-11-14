@@ -1,18 +1,19 @@
 class_name CharacterPanel
 extends CanvasLayer
 
-# 角色档案：等级 / 技能 / 已安装改造。
-# 基地和局内 Tab 面板共用一个类，按钮由场景脚本动态创建。
+# 角色档案：基地查看等级/技能/身体改造；局内 Tab 只能查看身体改造。
 # 操作：
-#   Tab  —— 非总览页返回总览；总览页关闭角色档案，回到上一级（仓库/Tab 面板）
-#   Esc  —— 关闭角色档案；局内同时关闭 Tab 面板，回到游戏
+#   Tab  —— 基地：子页→总览，总览→关闭；局内：关闭角色，回到 Tab 面板
+#   Esc  —— 关闭角色；局内同时关闭 Tab 面板
 
 const PAGE_OVERVIEW := 0
 const PAGE_SKILLS := 1
-const PAGE_MODS := 2
-const PAGE_NAMES := ["总览", "技能", "改造"]
+const PAGE_BODY := 2
+const BASE_PAGE_NAMES := ["总览", "技能", "身体改造"]
 
 var _page: int = PAGE_OVERVIEW
+var _raid_mode: bool = false
+var _nav: HBoxContainer = null
 var _nav_buttons: Array[Button] = []
 var _content: VBoxContainer = null
 var _title: Label = null
@@ -27,7 +28,17 @@ func _ready() -> void:
 
 
 func open() -> void:
-	_page = PAGE_OVERVIEW
+	_raid_mode = UiState.is_raid()
+	if _raid_mode:
+		_page = PAGE_BODY
+		_title.text = "身体改造"
+		_hint.text = "Tab 返回背包 · Esc 关闭"
+		_nav.visible = false
+	else:
+		_page = PAGE_OVERVIEW
+		_title.text = "角色档案"
+		_hint.text = "Tab 返回上一级 · Esc 关闭"
+		_nav.visible = true
 	_refresh()
 	show()
 
@@ -89,15 +100,15 @@ func _build_ui() -> void:
 
 	vbox.add_child(HSeparator.new())
 
-	var nav := HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 8)
-	vbox.add_child(nav)
-	for i in range(PAGE_NAMES.size()):
+	_nav = HBoxContainer.new()
+	_nav.add_theme_constant_override("separation", 8)
+	vbox.add_child(_nav)
+	for i in range(BASE_PAGE_NAMES.size()):
 		var button := Button.new()
-		button.text = PAGE_NAMES[i]
+		button.text = BASE_PAGE_NAMES[i]
 		button.custom_minimum_size = Vector2(110, 34)
 		button.pressed.connect(_show_page.bind(i))
-		nav.add_child(button)
+		_nav.add_child(button)
 		_nav_buttons.append(button)
 
 	var scroll := ScrollContainer.new()
@@ -119,7 +130,9 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("inventory"):
-		if _page != PAGE_OVERVIEW:
+		if _raid_mode:
+			close()
+		elif _page != PAGE_OVERVIEW:
 			_show_page(PAGE_OVERVIEW)
 		else:
 			close()
@@ -127,7 +140,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _show_page(page: int) -> void:
-	if page < 0 or page >= PAGE_NAMES.size():
+	if page < 0 or page >= BASE_PAGE_NAMES.size():
 		return
 	_page = page
 	_refresh()
@@ -142,23 +155,25 @@ func _refresh() -> void:
 	for child in _content.get_children():
 		child.queue_free()
 
+	if _raid_mode:
+		_build_body_mods()
+		return
 	match _page:
 		PAGE_OVERVIEW:
 			_build_overview()
 		PAGE_SKILLS:
 			_build_skills()
-		PAGE_MODS:
-			_build_mods()
+		PAGE_BODY:
+			_build_body_mods()
 
 
 func _build_overview() -> void:
 	var skills := _skill_entries()
-	var weapons := _collect_weapons()
-	var installed := _count_installed_mods(weapons)
-	var total_level := _total_level(skills)
+	var installed := _installed_body_mods()
+	var available := ContentRegistry.all_body_mods()
+	var total_level := _total_level()
 
-	var level_label := _label("总等级  %d" % total_level, 30, Color(0.95, 0.88, 0.62))
-	_content.add_child(level_label)
+	_content.add_child(_label("总等级  %d" % total_level, 30, Color(0.95, 0.88, 0.62)))
 
 	var stats: Dictionary = GameState.profile.stats if GameState.profile != null else {}
 	_content.add_child(_label(
@@ -170,8 +185,8 @@ func _build_overview() -> void:
 
 	_content.add_child(HSeparator.new())
 	_content.add_child(_label(
-		"技能 %d 项   ·   持有武器 %d 把   ·   已安装改造 %d 个" % [
-			skills.size(), weapons.size(), installed,
+		"技能 %d 项   ·   已安装身体改造 %d 个   ·   可用改造 %d 个" % [
+			skills.size(), installed.size(), available.size(),
 		],
 		16, Color(0.75, 0.86, 0.95)
 	))
@@ -194,7 +209,7 @@ func _build_overview() -> void:
 func _build_skills() -> void:
 	var skills := _skill_entries()
 	_content.add_child(_label("技能（%d）" % skills.size(), 20, Color(0.55, 0.78, 1.0)))
-	_content.add_child(_label("总等级 %d" % _total_level(skills), 14, Color(0.95, 0.88, 0.62)))
+	_content.add_child(_label("总等级 %d" % _total_level(), 14, Color(0.95, 0.88, 0.62)))
 	_content.add_child(HSeparator.new())
 
 	for entry in skills:
@@ -209,46 +224,58 @@ func _build_skills() -> void:
 		_content.add_child(_label(text, 14, color))
 
 
-func _build_mods() -> void:
-	var weapons := _collect_weapons()
-	var held := _collect_held_attachments()
-	_content.add_child(_label("所有武器改造", 20, Color(0.55, 0.78, 1.0)))
-	_content.add_child(_label("已安装 %d 个 · 持有改件 %d 个" % [_count_installed_mods(weapons), int(held["total"])], 14, Color(0.9, 0.82, 0.55)))
+func _build_body_mods() -> void:
+	var installed := _installed_body_mods()
+	var all_mods := ContentRegistry.all_body_mods()
+	_content.add_child(_label("身体变异 / 器官改造", 20, Color(0.55, 0.78, 1.0)))
+	_content.add_child(_label("已安装 %d 个 · 可用 %d 个" % [installed.size(), all_mods.size()], 14, Color(0.9, 0.82, 0.55)))
 	_content.add_child(HSeparator.new())
 
-	var any := false
-	for stack in weapons:
-		var wd := stack.item as WeaponData
-		if wd == null:
-			continue
-		var state := stack.weapon_state
-		var installed: Array[String] = []
-		if state != null:
-			installed = state.installed_attachments
-		_content.add_child(_label("■ %s" % wd.display_name, 17, Color(0.78, 0.88, 1.0)))
-		if installed.is_empty():
-			_content.add_child(_label("    无已安装改造", 13, Color(1, 1, 1, 0.45)))
-			continue
-		any = true
-		for att_id in installed:
-			var att := ContentRegistry.get_item(att_id) as AttachmentData
-			var name: String = att.display_name if att != null else String(att_id)
-			var slot_name: String = _mod_slot_name(wd, att.slot_id if att != null else "")
-			_content.add_child(_label("    %s：%s" % [slot_name, name], 14, Color(0.82, 0.92, 0.85)))
-	if not any:
-		_content.add_child(_label("没有已安装的改造。", 14, Color(1, 1, 1, 0.5)))
-
-	_content.add_child(HSeparator.new())
-	_content.add_child(_label("持有改件", 18, Color(0.55, 0.78, 1.0)))
-	if held["names"].is_empty():
-		_content.add_child(_label("背包 / 仓库里没有改件。", 13, Color(1, 1, 1, 0.45)))
+	_content.add_child(_label("已安装", 18, Color(0.55, 0.88, 0.68)))
+	if installed.is_empty():
+		_content.add_child(_label("尚未安装身体变异或器官改造。", 14, Color(1, 1, 1, 0.5)))
 	else:
-		for name_key in held["names"]:
-			var name: String = str(name_key)
-			_content.add_child(_label("    %s ×%d" % [name, int(held["names"][name])], 14, Color(0.82, 0.88, 0.92)))
+		_build_mod_group(installed, true)
+
+	_content.add_child(HSeparator.new())
+	_content.add_child(_label("可用改造", 18, Color(0.55, 0.78, 1.0)))
+	var installed_ids := {}
+	for mod in installed:
+		installed_ids[mod.id] = true
+	var available: Array[BodyModifierData] = []
+	for mod in all_mods:
+		if not installed_ids.has(mod.id):
+			available.append(mod)
+	if available.is_empty():
+		_content.add_child(_label("没有更多可用改造。", 13, Color(1, 1, 1, 0.45)))
+	else:
+		_build_mod_group(available, false)
+
+
+func _build_mod_group(mods: Array[BodyModifierData], installed: bool) -> void:
+	for mod in mods:
+		var mark := "■" if installed else "·"
+		_content.add_child(_label(
+			"%s %s  [%s]" % [mark, mod.display_name, mod.category_name()],
+			16, Color(0.82, 0.92, 0.85) if installed else Color(0.82, 0.88, 0.92)
+		))
+		if mod.description != "":
+			_content.add_child(_label("    " + mod.description, 13, Color(1, 1, 1, 0.6)))
+		_content.add_child(_label("    " + mod.effect_text(), 13, Color(0.78, 0.82, 0.88)))
 
 
 # ==================== 数据 ====================
+
+func _installed_body_mods() -> Array[BodyModifierData]:
+	var out: Array[BodyModifierData] = []
+	if GameState.profile == null:
+		return out
+	for mod_id in GameState.profile.body_modifications:
+		var mod := ContentRegistry.get_body_mod(mod_id)
+		if mod != null and not out.has(mod):
+			out.append(mod)
+	return out
+
 
 func _skill_entries() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -272,7 +299,7 @@ func _skill_entries() -> Array[Dictionary]:
 	return out
 
 
-func _total_level(skills: Array[Dictionary]) -> int:
+func _total_level() -> int:
 	var skill_system = get_tree().get_first_node_in_group("skill_system")
 	if skill_system != null and skill_system.has_method("get_total_level"):
 		return maxi(int(skill_system.get_total_level()), 1)
@@ -288,78 +315,6 @@ func _total_level(skills: Array[Dictionary]) -> int:
 
 func _required_exp(data: SkillData, level: int) -> float:
 	return data.base_exp * pow(data.exp_multiplier, maxi(level - 1, 0))
-
-
-func _collect_weapons() -> Array[ItemStack]:
-	var out: Array[ItemStack] = []
-	var seen := {}
-	var player = get_tree().get_first_node_in_group("player")
-	var wc = get_tree().get_first_node_in_group("weapon_controller")
-	if wc != null:
-		var wc_slots = wc.get("_slots")
-		if wc_slots is Array:
-			for stack in wc_slots:
-				_add_weapon(out, seen, stack)
-	if player != null and player.inventory != null:
-		for stack in player.inventory.items:
-			_add_weapon(out, seen, stack)
-	if GameState.profile != null:
-		for stack in GameState.profile.equipped_weapons:
-			_add_weapon(out, seen, stack)
-		for stack in GameState.profile.stash:
-			_add_weapon(out, seen, stack)
-		for stack in GameState.profile.backpack:
-			_add_weapon(out, seen, stack)
-	return out
-
-
-func _add_weapon(out: Array[ItemStack], seen: Dictionary, stack: ItemStack) -> void:
-	if stack == null or not (stack.item is WeaponData):
-		return
-	var key := int(stack.get_instance_id())
-	if seen.has(key):
-		return
-	seen[key] = true
-	out.append(stack)
-
-
-func _count_installed_mods(weapons: Array[ItemStack]) -> int:
-	var total := 0
-	for stack in weapons:
-		if stack.weapon_state != null:
-			total += stack.weapon_state.installed_attachments.size()
-	return total
-
-
-func _collect_held_attachments() -> Dictionary:
-	var names := {}
-	var total := 0
-	var seen := {}
-	var player = get_tree().get_first_node_in_group("player")
-	var stacks: Array = []
-	if player != null and player.inventory != null:
-		stacks.append_array(player.inventory.items)
-	if GameState.profile != null:
-		stacks.append_array(GameState.profile.stash)
-		stacks.append_array(GameState.profile.backpack)
-	for stack in stacks:
-		if stack == null or not (stack.item is AttachmentData):
-			continue
-		var key := int(stack.get_instance_id())
-		if seen.has(key):
-			continue
-		seen[key] = true
-		var name := String(stack.item.display_name)
-		names[name] = int(names.get(name, 0)) + maxi(stack.count, 1)
-		total += maxi(stack.count, 1)
-	return {"names": names, "total": total}
-
-
-func _mod_slot_name(wd: WeaponData, slot_id: String) -> String:
-	for slot in wd.mod_slots:
-		if slot != null and slot.id == slot_id:
-			return slot.display_name
-	return slot_id if slot_id != "" else "接口"
 
 
 func _label(text: String, size: int, color: Color) -> Label:

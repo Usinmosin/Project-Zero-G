@@ -1,4 +1,4 @@
-Project: Zero-G · 开发文档 v1.33
+Project: Zero-G · 开发文档 v1.34
 用途：本文档是项目的唯一权威参考。新对话或新开发者接手时，只需阅读本文档即可了解项目现状、架构决策、远期规划和后续路线，无需回溯历史对话。
 
 项目定位：Godot 4.x 开发的 3D 第一人称搜打撤（Extraction Shooter）游戏。玩法闭环：基地准备 → 进入地图战斗与搜刮 → 到达撤离点带出战利品 → 死亡则按配置丢失携带物。
@@ -18,18 +18,19 @@ Project: Zero-G · 开发文档 v1.33
 ============================================================
 变更摘要（接手必读）
 ============================================================
-v1.33 角色档案 UI（本次）：
-- 新增 CharacterPanel：总览 / 技能 / 改造三页
-- 基地顶栏“角色”按钮；局内 Tab 面板标题栏“角色”按钮
-- 总览显示总等级、行动/撤离/击杀、技能/武器/改造数量
-- 技能页显示全部技能等级、经验、满级
-- 改造页显示所有持有武器的已安装改造 + 背包/仓库未安装改件
-- Tab：子页→总览；总览→关闭角色回上一级
-- Esc：关闭角色；局内同时关闭整个 Tab 面板
-- 新增 CharacterRunner 20 项测试
-- 测试：集成 82、手感 27、敌人 27、P9 21、NPC 28、物品 28、标签 23、换弹 23、界面 16、恢复 7、音乐 17、拖拽 10、武器 UI 18、近战 18、互动 11、配件图层 9、生命装备 28、角色档案 20 全部通过（413）
+v1.34 修正角色档案的“改造”定义（本次）：
+- 角色档案的“改造”改为身体变异 / 器官改造，不再显示武器改件
+- 新增 BodyModifierData 分类（MUTATION / ORGAN / CYBERWARE）和 description/effect_text
+- 新增 data/body_modifications/ 内容注册；Profile.body_modifications 存档
+- Player 把已安装变异/器官写入 HealthComponent.body_modifiers
+- 局内 Tab 的按钮改为“身体改造”；只显示身体改造页
+- 局内隐藏总览/技能/等级：不能查看技能、等级
+- 基地仍保留总览 / 技能 / 身体改造三页
+- 新增示例：mut_iron_skin、organ_second_heart
+- CharacterRunner 改为 23 项（身体改造、局内限制）
+- 测试：集成 82、手感 27、敌人 27、P9 21、NPC 28、物品 28、标签 23、换弹 23、界面 16、恢复 7、音乐 17、拖拽 10、武器 UI 18、近战 18、互动 11、配件图层 9、生命装备 28、角色档案 23 全部通过（416）
 
-v1.32 塔科夫式部位生命 / 装备覆盖：
+v1.33 角色档案 UI：
 - HealthComponent 重写为 7 部位：头/胸/腹/左右手/左右腿
 - 头/胸归零死亡；其他部位归零黑肢；黑肢继续受伤按比例转到胸
 - 护甲按部位生效：头盔→头、身体→胸腹、手套→手、护腿→腿
@@ -297,7 +298,7 @@ v1.6 / P8 基地场景：
 输入 | 键鼠（WASD + 鼠标）
 目标平台 | PC
 启动场景 | res://scenes/ui/main_menu.tscn（主菜单）
-当前阶段 | P8 + v1.7 手感 + v1.8（GridMap / 装备栏 / 敌人 AI）+ v1.9（动画 / 刷怪 / 掉落表）+ v1.10（主菜单 / BGM / 场景复用 / 地图模板）+ v1.11（Tab 装备背包 / AI 感知巡逻 / 经济 / 护甲）+ v1.12（NPC 商人 / 好感度 / 立绘）+ v1.13（ContentRegistry / 命名空间）+ v1.14（P10-B 内容注册）+ v1.15（物品右键 / 详情 / 医疗）+ v1.16（武器数据 / 改装接口 / 敌人枪声）+ v1.17（音效替换 / 子弹呼啸）+ v1.18（武器标签 / 标签技能 / 多套换弹）+ v1.19（阶段 A 架构清理）+ v1.20（阶段 B 改装配件）+ v1.21（局内界面开关统一）+ v1.22（空库存出击 / 敌人掉落调整）+ v1.23（搜刮修复 / 音乐播放器 / 战斗音乐）+ v1.24（音乐分组 / 物品拖拽 / F1 刷怪 / 地图等级）+ v1.25（主菜单二级页 / 新游戏选档 / 导出地图修复）+ v1.26（HUD 武器贴图 / 备弹 / 弹匣管理）+ v1.27（地图制作指南合并）+ v1.28（武器快捷键 / 近战槽 / 近战技能）+ v1.29（音乐循环修复）+ v1.30（互动提示 / 多物体选择 / 更名 Project: Zero-G）+ v1.31（配件 2D 图层）+ v1.32（塔科夫式部位生命 / 头身手脚装备 / body 覆盖）+ v1.33（角色档案：等级/技能/改造）已完成，等待验收
+当前阶段 | P8 + v1.7 手感 + v1.8（GridMap / 装备栏 / 敌人 AI）+ v1.9（动画 / 刷怪 / 掉落表）+ v1.10（主菜单 / BGM / 场景复用 / 地图模板）+ v1.11（Tab 装备背包 / AI 感知巡逻 / 经济 / 护甲）+ v1.12（NPC 商人 / 好感度 / 立绘）+ v1.13（ContentRegistry / 命名空间）+ v1.14（P10-B 内容注册）+ v1.15（物品右键 / 详情 / 医疗）+ v1.16（武器数据 / 改装接口 / 敌人枪声）+ v1.17（音效替换 / 子弹呼啸）+ v1.18（武器标签 / 标签技能 / 多套换弹）+ v1.19（阶段 A 架构清理）+ v1.20（阶段 B 改装配件）+ v1.21（局内界面开关统一）+ v1.22（空库存出击 / 敌人掉落调整）+ v1.23（搜刮修复 / 音乐播放器 / 战斗音乐）+ v1.24（音乐分组 / 物品拖拽 / F1 刷怪 / 地图等级）+ v1.25（主菜单二级页 / 新游戏选档 / 导出地图修复）+ v1.26（HUD 武器贴图 / 备弹 / 弹匣管理）+ v1.27（地图制作指南合并）+ v1.28（武器快捷键 / 近战槽 / 近战技能）+ v1.29（音乐循环修复）+ v1.30（互动提示 / 多物体选择 / 更名 Project: Zero-G）+ v1.31（配件 2D 图层）+ v1.32（塔科夫式部位生命 / 头身手脚装备 / body 覆盖）+ v1.33（角色档案：等级/技能/改造）+ v1.34（角色改造改为身体变异/器官，局内隐藏等级/技能）已完成，等待验收
 
 玩法核心循环：
 基地（纯 UI）→ 整备装备/背包 → 选择地图 → 出击（进入 Raid）→ 战斗/搜刮/管理背包 →
@@ -402,8 +403,9 @@ HUD 武器贴图 (v1.26) | ✅ | WeaponIcon + 备弹 + 掉落物共用 icon
 配件图层文档 (v1.31) | ✅ | docs/配件2D图层.md
 部位生命/装备覆盖 (v1.32) | ✅ | 7 部位 + 头身手脚 + body 覆盖
 生命装备文档 (v1.32) | ✅ | docs/部位生命与装备覆盖.md
-角色档案 (v1.33) | ✅ | 等级/技能/改造，基地+Tab 入口
+角色档案 (v1.33) | ✅ | 等级/技能/身体改造，基地+Tab 入口
 角色文档 (v1.33) | ✅ | docs/角色档案.md
+角色“改造”修正 (v1.34) | ✅ | 只显示身体变异/器官，局内隐藏等级/技能
 地图制作指南合并 (v1.27) | ✅ | docs/地图制作指南.md（唯一地图指南）
 
 ============================================================
@@ -1471,22 +1473,27 @@ WeaponController._refresh_attachment_overlay:
   - EquipmentSlotData.Kind.CYBERWARE：独立义体槽，不与身体装备共用部位
 详细说明见 docs/部位生命与装备覆盖.md。
 
-5.53 角色档案 UI（v1.33）
+5.53 角色档案 UI（v1.33，v1.34 修正）
 入口：
   - 基地顶栏“角色”按钮
-  - 局内 Tab 面板标题栏“角色”按钮
-页面：
-  - 总览：总等级、行动/撤离/击杀、技能/武器/改造数量、技能概览
+  - 局内 Tab 面板标题栏“身体改造”按钮
+基地页面：
+  - 总览：总等级、行动/撤离/击杀、技能/已安装身体改造/可用改造数量、技能概览
   - 技能：所有技能等级/满级/经验/升级所需；满级金色
-  - 改造：所有持有武器的已安装改造（按武器分组）+ 背包/仓库未安装改件
+  - 身体改造：已安装 + 可用，按身体变异/器官改造/义体分类
+局内限制：
+  - 打开直接进入身体改造页
+  - 隐藏总览/技能页签
+  - 不显示总等级、不显示技能页
 数据：
-  - 局内 SkillSystem；基地 Profile.skills；缺失时默认 1 级
-  - 总等级局内用 SkillSystem.get_total_level()；基地用存档技能等级和
-  - 武器扫描 4 个武器槽、背包、仓库；改件来自 AttachmentData
+  - Profile.skills / SkillSystem（基地技能与等级）
+  - Profile.body_modifications + ContentRegistry.all_body_mods()
+  - BodyModifierData：category / part_id / health_bonus / damage_multiplier
+  - Player 把已安装改造写入 HealthComponent.body_modifiers
 按键：
-  - 技能/改造页按 Tab -> 总览
-  - 总览按 Tab -> 关闭角色，回到基地/Tab 面板
-  - Esc -> 关闭角色；局内同时关闭 Tab 面板；基地保留基地界面
+  - 基地：技能/身体改造页 Tab -> 总览；总览 Tab -> 关闭角色回基地
+  - 局内：Tab -> 关闭身体改造回 Tab 面板；Esc -> 关闭角色 + Tab 面板
+  - 基地 Esc -> 关闭角色，基地保留
   - CharacterPanel._input 消费 Tab/Esc，避免和 UiState 冲突
 详细说明见 docs/角色档案.md。
 
@@ -1535,9 +1542,13 @@ MusicTrackData：id, display_name, scene_group, priority, stream, volume_db, fad
   combat_stream, combat_volume_db, combat_fade_in, combat_fade_out
 EconomyConfig：sell_ratio, buy_ratio, min_price, extraction_base_reward, extraction_bonus_ratio
 HealthComponent（Node）：max_health, current_health, armor_provider_path, armor_softness,
-  max_armor_reduction, use_hit_zones, head_height, leg_height, head_multiplier, leg_multiplier
-Profile：version, stash, equipped_weapons（固定 3 格，可含 null）, backpack,
-		 equipment（槽位 id -> ItemStack）, skills, npc_affinity（{npc_id: int}）, unlocked_maps,
+  max_armor_reduction, use_hit_zones, head_height, leg_height, head_multiplier, leg_multiplier,
+  body_modifiers（BodyModifierData 数组）, part_health_bonus, part_damage_multiplier
+BodyModifierData：id, display_name, description, category（MUTATION/ORGAN/CYBERWARE）,
+  part_id, health_bonus, damage_multiplier, tags
+Profile：version, stash, equipped_weapons（固定 4 格，可含 null）, backpack,
+		 equipment（槽位 id -> ItemStack）, skills, body_modifications,
+		 npc_affinity（{npc_id: int}）, unlocked_maps,
 		 currency, death_drop_mode, stats{raids, extractions, kills}
 
 当前 .tres：
@@ -1545,7 +1556,8 @@ Profile：version, stash, equipped_weapons（固定 3 格，可含 null）, back
   data/items/ammo_762.tres（ammo_762，7.62）
   data/items/medkit.tres（medkit，ConsumableData，回血 50）
   data/items/bandage.tres / stim_pack.tres（ConsumableData，回血 20 / 80）
-  data/items/armor_plate.tres / helmet_scav.tres / rig_small.tres（GearData）
+  data/items/armor_plate.tres / helmet_scav.tres / gloves_scav.tres / pants_scav.tres / heavy_suit.tres（GearData）
+  data/body_modifications/mut_iron_skin.tres（身体变异）/ organ_second_heart.tres（器官改造）
   data/weapons/pistol.tres（pistol_m9，SHORT，9mm，12 发，后坐 2.4/0.55/7/12/9）
   data/weapons/rifle.tres（rifle_ak，LONG，7.62，30 发，后坐 1.5/0.5/14/5/5）
   data/maps/graybox.tres（map_graybox，灰盒空间站，600 秒，撤离 5 秒，3~5 敌人）
@@ -1874,6 +1886,6 @@ debug_menu | F1 | 打开开发者测试面板（仅 Raid 场景）
 ui_cancel | Esc | Raid：暂停菜单；基地：关闭当前面板
 
 ============================================================
-文档版本：v1.33
-最后更新：2026-11-14，完成 v1.33（角色档案：基地/局内入口、等级/技能/全改造、Tab 层级返回、Esc 关闭）；P8 / v1.7~v1.32 内容保持有效。
-下一阶段：补黑肢手术/器官义体数据、装备耐久与更细的护甲命中表现。
+文档版本：v1.34
+最后更新：2026-11-14，完成 v1.34（角色档案“改造”修正为身体变异/器官，局内隐藏等级/技能，body_modifications 存档与生命修正）；P8 / v1.7~v1.33 内容保持有效。
+下一阶段：补身体改造安装/卸下 UI、黑肢手术、装备耐久。
