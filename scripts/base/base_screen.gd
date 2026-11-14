@@ -420,6 +420,8 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 				actions = ["unequip", "unload", "reload", "rename", "view", "drop"]
 			else:
 				actions = ["unequip", "rename", "view", "drop"]
+		elif stack.item is GearData:
+			actions = ["unequip", "repair", "view", "drop"]
 	else:
 		if stack.item is WeaponData:
 			var wd := stack.item as WeaponData
@@ -428,7 +430,7 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 			else:
 				actions = ["equip", "unload", "reload", "rename", "view", "drop"]
 		elif stack.item is GearData:
-			actions = ["equip", "view", "drop"]
+			actions = ["equip", "repair", "view", "drop"]
 		else:
 			actions = ["view", "drop"]
 
@@ -446,6 +448,8 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 		"rename_done":
 			_persist()
 			_refresh_all()
+		"repair":
+			_context_repair(source, index)
 		"reload":
 			_context_reload(source, index)
 		"drop":
@@ -636,6 +640,26 @@ func _consume_ammo(ammo_id: String, amount: int, preferred_source: String) -> in
 					continue
 			i += 1
 	return amount - remaining
+
+
+func _context_repair(source: String, index: int) -> void:
+	var stack := _stack_for_context(source, index)
+	if stack == null or not (stack.item is GearData):
+		return
+	var gear := stack.item as GearData
+	var current := stack.get_gear_durability(gear)
+	if current >= gear.max_durability:
+		_set_status("%s 耐久已满。" % stack.get_display_name())
+		return
+	var cost := int(ceil((gear.max_durability - current) * 2.0))
+	if GameState.profile.currency < cost:
+		_set_status("修理 %s 需要 ¥%d，资金不足。" % [stack.get_display_name(), cost])
+		return
+	GameState.profile.currency -= cost
+	stack.durability = gear.max_durability
+	_set_status("已修理 %s，花费 ¥%d。" % [stack.get_display_name(), cost])
+	_persist()
+	_refresh_all()
 
 
 func _context_drop(source: String, index: int) -> void:

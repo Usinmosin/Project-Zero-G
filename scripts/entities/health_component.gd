@@ -151,6 +151,8 @@ func take_damage(amount: float, hit_position: Vector3 = Vector3.ZERO, _hit_direc
 		reduction = minf(armor / (armor + maxf(armor_softness, 1.0)), max_armor_reduction)
 	var applied := amount * zone_mult * (1.0 - reduction)
 	_damage_part(part, applied)
+	if armor > 0.0 and _armor_provider != null and _armor_provider.has_method("damage_armor_for_part"):
+		_armor_provider.damage_armor_for_part(PART_IDS[part], amount)
 
 	current_health = get_total_health()
 	damaged.emit(amount, before - current_health)

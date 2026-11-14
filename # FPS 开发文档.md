@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.38（精简版）
+# Project: Zero-G · 开发文档 v1.39（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-22 个套件，480 项，全部通过。详见第 8 节。
+23 个套件，490 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 22 套件，480 项 |
+| 自动化测试 | ✅ | 23 套件，490 项 |
 
 ---
 
@@ -487,6 +487,34 @@ spawn_all_items = true
 - 已装配件、改装后人机/上抬/弹匣
 这样能看出哪把枪改过、装了什么。
 
+### 5.14 连发覆盖 / 护甲耐久
+
+连发：
+
+```gdscript
+AttachmentData.fire_mode_override = INHERIT / SEMI / FULL_AUTO
+```
+
+- 改件覆盖武器 `.tres` 的 `auto_fire`
+- `pistol_full_auto` 为 FULL_AUTO
+- `WeaponController` 用 `AttachmentService.get_effective_auto_fire()`
+- 原 `WeaponData.auto_fire` 不被修改
+
+护甲耐久：
+
+```gdscript
+GearData.max_durability = 100
+GearData.durability_loss_mult = 0.25
+ItemStack.durability = -1（未初始化）
+```
+
+- 有效护甲 = `armor_value × current/max`
+- 受伤时按 `伤害 × durability_loss_mult` 掉耐久
+- 耐久 0 后不再减伤
+- 基地右键装备 → “修理装备”，花费 `ceil((max-current)×2)` 资金
+- 详情/装备槽 tooltip 显示耐久
+- 耐久随装备存档
+
 ---
 
 ## 6. 核心数据类
@@ -496,8 +524,9 @@ spawn_all_items = true
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
 | `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
-| `GearData` | gear_slot, armor_value, armor_profile, covered_slots, extra_capacity |
-| `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, 属性修正, requires_workbench, required_skill_id/level, required_items |
+| `ItemStack` | item, count, weapon_state, durability |
+| `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, covered_slots, extra_capacity |
+| `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, fire_mode_override, 属性修正, requires_workbench, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, requires_medical_terminal, required_skill_id/level, required_items |
 | `CraftIngredientData` | item_id, count |
@@ -540,7 +569,7 @@ spawn_all_items = true
 
 ## 8. 测试与验收
 
-### 8.1 套件（22 个，480 项）
+### 8.1 套件（23 个，490 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -566,6 +595,7 @@ spawn_all_items = true
 | 黑肢/手术 | 11 |
 | 制造/工作台 | 18 |
 | 武器改名/详情 | 11 |
+| 护甲耐久/连发覆盖 | 10 |
 
 ### 8.2 运行方式
 
@@ -620,9 +650,11 @@ _testbed/project.godot
 23. **工作台/医疗终端需要工具**：制造工具、改枪工具、医疗工具安装后不消耗；没有工具分支不可用。
 24. **基地顶栏使用“设施”菜单**，不要继续往 TopHBox 塞独立按钮，否则会溢出屏幕。
 25. **改名只写 `WeaponState.custom_name`**，不改 `WeaponData.display_name`；统一用 `ItemStack.get_display_name()`。
-26. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
-27. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
-28. **生产前冷导入 + 导出启动**，不要只跑编辑器。
+26. **连发改件用 `fire_mode_override`**，不要直接改 `WeaponData.auto_fire`。
+27. **护甲耐久在 `ItemStack.durability`**，有效护甲按 current/max 缩放；基地“修理装备”恢复。
+28. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
+29. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
+30. **生产前冷导入 + 导出启动**，不要只跑编辑器。
 
 ---
 
@@ -630,21 +662,17 @@ _testbed/project.godot
 
 ### 建议优先做
 
-1. **装备/护甲耐久（下一步）**
-   - 护甲吸收伤害后耐久下降
-   - 耐久影响护甲值/减伤
-   - 基地修理、商人修理
-
-2. **敌人 AI**
+1. **敌人 AI（下一步）**
    - 掩体、包抄、小队、AI 导演
    - 与黑肢/受伤状态联动
 
-### 之后
+2. **内容与地图**
+   - 更多房间、撤离点、事件
+   - 更多枪/配件/近战正式美术
 
-3. 地图内容：更多房间/撤离点/事件
-4. 武器内容：更多枪/配件/近战正式美术
-5. UI/UX：统一 Theme、物品排序/分类、按键提示、本地化
-6. 音频：脚步/换弹/搜刮细分，声音传播与 AI 联动
+3. **UI/UX 与音频**
+   - 统一 Theme、物品分类/排序、本地化
+   - 脚步/换弹/搜刮细分与 AI 听觉联动
 
 ### 不建议现在做
 
@@ -663,6 +691,7 @@ _testbed/project.godot
 | 身体改造与医疗终端 | `docs/身体改造与医疗终端.md` |
 | 制造台/改枪台 | `docs/制造台与改枪台.md` |
 | 武器改名/详情 | `docs/武器改名与详情.md` |
+| 护甲耐久/连发覆盖 | `docs/护甲耐久与连发覆盖.md` |
 | 角色档案 | `docs/角色档案.md` |
 | 武器改装/接口 | `docs/武器数据与改装接口.md` |
 | 配件系统 | `docs/配件系统与改装.md` |
@@ -680,5 +709,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.38  
-最后更新：2026-11-14，完成基地 UI 设施菜单、工作台合并/工具、武器改名与改装详情。
+文档版本：v1.39  
+最后更新：2026-11-14，完成连发改件覆盖、护甲耐久/修理、改名/详情、工作台工具与基地设施菜单。

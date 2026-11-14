@@ -10,6 +10,8 @@ class_name GearData
 @export var gear_slot: String = ""
 @export var armor_value: float = 0.0        # 基础护甲值（按部位覆盖生效）
 @export var armor_profile: Dictionary = {} # 可选：{"head": 10.0, "thorax": 30.0}
+@export var max_durability: float = 100.0  # 护甲耐久上限
+@export var durability_loss_mult: float = 0.25 # 每点伤害损失的耐久倍率
 @export var covered_slots: Array[String] = [] # 仅 body：["helmet","hands","legs"]
 @export var extra_capacity: float = 0.0     # 预留：弹挂增加的背包容积
 

@@ -113,8 +113,8 @@ func _process(delta: float) -> void:
 	if _current_data == null:
 		return
 
-	# 连发/单发处理
-	if _current_data.auto_fire:
+	# 连发/单发处理（改件可覆盖武器 tres 的 auto_fire）
+	if AttachmentService.get_effective_auto_fire(_current_data, _current_state):
 		if Input.is_action_pressed("fire"):
 			_try_fire()
 	else:

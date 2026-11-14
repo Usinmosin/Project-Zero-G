@@ -97,6 +97,8 @@ func _serialize_stack(s: ItemStack) -> Dictionary:
 	if s == null or s.item == null:
 		return {}
 	var d := {"item_id": ContentRegistry.canonical_id_for_item(s.item), "count": s.count}
+	if s.durability >= 0.0:
+		d["durability"] = s.durability
 	if s.weapon_state != null:
 		d["weapon_state"] = s.weapon_state.to_dict()
 		d["weapon_state"]["loaded_ammo_id"] = ContentRegistry.canonical_id(str(d["weapon_state"]["loaded_ammo_id"]))
@@ -218,6 +220,7 @@ func _deserialize_stack(d: Dictionary) -> ItemStack:
 	var s := ItemStack.new()
 	s.item = item
 	s.count = int(d.get("count", 1))
+	s.durability = float(d.get("durability", -1.0))
 	if d.has("weapon_state") and typeof(d["weapon_state"]) == TYPE_DICTIONARY:
 		var ws := WeaponState.new()
 		ws.from_dict(d["weapon_state"])

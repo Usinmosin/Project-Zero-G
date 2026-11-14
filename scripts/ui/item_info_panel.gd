@@ -48,7 +48,7 @@ func show_item(stack: ItemStack) -> void:
 	elif item is AmmoData:
 		_show_ammo(item as AmmoData)
 	elif item is GearData:
-		_show_gear(item as GearData)
+		_show_gear(item as GearData, stack)
 	elif item is ConsumableData:
 		_show_consumable(item as ConsumableData)
 	elif item is AttachmentData:
@@ -76,7 +76,7 @@ func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
 		_add_stat("耐久", "%.0f / %.0f" % [stack.weapon_state.current_durability, wd.max_durability])
 	_add_stat("射速", "%.1f 发/秒" % (1.0 / maxf(wd.fire_rate, 0.01)))
 	_add_stat("换弹时间", "%.2f 秒" % wd.reload_time)
-	_add_stat("射击模式", "全自动" if wd.auto_fire else "半自动")
+	_add_stat("射击模式", "全自动" if AttachmentService.get_effective_auto_fire(wd, stack.weapon_state) else "半自动")
 	_add_stat("散布", "%.2f°" % wd.spread_angle)
 	_add_stat("弹丸数", str(wd.pellets_per_shot))
 
@@ -152,10 +152,12 @@ func _show_ammo(ammo: AmmoData) -> void:
 	_add_stat("重力", "%.1f" % ammo.gravity)
 
 
-func _show_gear(gear: GearData) -> void:
-	var slot_names := {"armor": "防弹衣", "helmet": "头盔", "rig": "弹挂"}
+func _show_gear(gear: GearData, stack: ItemStack) -> void:
+	var slot_names := {"armor": "防弹衣", "helmet": "头盔", "hands": "手部", "legs": "腿部", "rig": "弹挂"}
 	_add_stat("装备槽", slot_names.get(gear.gear_slot, gear.gear_slot))
 	_add_stat("护甲值", "%.1f" % gear.armor_value)
+	if gear.max_durability > 0.0:
+		_add_stat("耐久", "%.0f / %.0f" % [stack.get_gear_durability(gear), gear.max_durability])
 	if gear.extra_capacity > 0:
 		_add_stat("额外容量", "%.1f" % gear.extra_capacity)
 

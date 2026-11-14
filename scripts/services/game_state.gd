@@ -330,6 +330,7 @@ func _copy_stack(s: ItemStack) -> ItemStack:
 	var dst := ItemStack.new()
 	dst.item = s.item
 	dst.count = s.count
+	dst.durability = s.durability
 	if s.weapon_state != null:
 		dst.weapon_state = s.weapon_state.copy()
 	return dst

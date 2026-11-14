@@ -71,7 +71,7 @@ func get_covering_slot(slot_id: String) -> String:
 	return EquipmentRules.get_covering_slot(slots, slot_id)
 
 
-# 按部位护甲值：由 GearData 的部位覆盖计算
+# 按部位护甲值：由 GearData 的部位覆盖 + 当前耐久计算
 func get_armor_for_part(part_id: String) -> float:
 	var total := 0.0
 	for slot in get_slots():
@@ -79,9 +79,29 @@ func get_armor_for_part(part_id: String) -> float:
 		if stack == null or stack.item == null:
 			continue
 		var gear := stack.item as GearData
-		if gear != null:
-			total += gear.get_armor_for_part(part_id)
+		if gear != null and gear.covers_part(part_id):
+			total += gear.get_armor_for_part(part_id) * stack.get_gear_durability_ratio(gear)
 	return total
+
+
+# 护甲吸收伤害后掉耐久；耐久为 0 后不再提供减伤
+func damage_armor_for_part(part_id: String, incoming_damage: float) -> void:
+	if incoming_damage <= 0.0:
+		return
+	var changed := false
+	for slot in get_slots():
+		var stack := get_slot_stack(slot.id)
+		if stack == null or stack.item == null:
+			continue
+		var gear := stack.item as GearData
+		if gear == null or not gear.covers_part(part_id):
+			continue
+		var current := stack.get_gear_durability(gear)
+		var loss := incoming_damage * gear.durability_loss_mult
+		stack.durability = maxf(current - loss, 0.0)
+		changed = true
+	if changed:
+		equipment_changed.emit()
 
 
 # 装备一件物品，返回被替换下来的旧物品（没有则 null）

@@ -5,6 +5,21 @@ class_name ItemStack
 @export var item: ItemData
 @export var count: int = 1
 @export var weapon_state: WeaponState   # 仅武器有效
+@export var durability: float = -1.0    # 装备耐久；-1 = 未初始化（按 GearData.max_durability）
+
+
+func get_gear_durability(gear: GearData) -> float:
+	if gear == null:
+		return 0.0
+	if durability < 0.0:
+		durability = gear.max_durability
+	return clampf(durability, 0.0, gear.max_durability)
+
+
+func get_gear_durability_ratio(gear: GearData) -> float:
+	if gear == null or gear.max_durability <= 0.0:
+		return 1.0
+	return get_gear_durability(gear) / gear.max_durability
 
 
 # 武器优先显示自定义名；其他物品用原始名字

@@ -14,6 +14,13 @@ class_name AttachmentData
 @export var weapon_overlay: Texture2D            # 旧版单张静态 overlay（兼容）
 @export var visuals: Array[AttachmentVisualData] = []  # 新：多武器/逐帧图层
 
+enum FireModeOverride {
+	INHERIT = 0,
+	SEMI = 1,
+	FULL_AUTO = 2,
+}
+@export var fire_mode_override: FireModeOverride = FireModeOverride.INHERIT  # 改件覆盖武器本身连发
+
 @export_group("安装限制（未来改枪台）")
 @export var requires_workbench: bool = false          # true：只能在基地改枪台装卸，战局内不能
 @export var required_skill_id: String = ""             # 例如 gunsmithing

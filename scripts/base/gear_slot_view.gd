@@ -60,6 +60,8 @@ func _refresh() -> void:
 	var gear := _stack.item as GearData
 	if gear != null and gear.armor_value > 0.0:
 		lines.append("护甲值 %.0f" % gear.armor_value)
+		if gear.max_durability > 0.0:
+			lines.append("耐久 %.0f / %.0f" % [_stack.get_gear_durability(gear), gear.max_durability])
 	if _blocked:
 		lines.append("注意：该部位已被身体装备覆盖。")
 	lines.append("单击卸下；右键：卸下/查看/丢弃；也可以拖回仓库")

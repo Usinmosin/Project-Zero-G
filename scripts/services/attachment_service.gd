@@ -133,6 +133,17 @@ static func get_effective_fire_rate(data: WeaponData, state: WeaponState) -> flo
 	return maxf(rate, 0.01)
 
 
+# 连发权：改件覆盖 > 武器 .tres 的 auto_fire
+static func get_effective_auto_fire(data: WeaponData, state: WeaponState) -> bool:
+	var auto := data.auto_fire if data != null else false
+	for att in get_installed(state):
+		if att.fire_mode_override == AttachmentData.FireModeOverride.FULL_AUTO:
+			auto = true
+		elif att.fire_mode_override == AttachmentData.FireModeOverride.SEMI:
+			auto = false
+	return auto
+
+
 static func get_effective_mag_capacity(data: WeaponData, state: WeaponState) -> int:
 	var cap := data.max_ammo if data != null else 30
 	for att in get_installed(state):
