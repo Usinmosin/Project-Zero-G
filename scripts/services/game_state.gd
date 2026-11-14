@@ -226,6 +226,14 @@ func _create_default_profile() -> Profile:
 	if helmet != null:
 		p.stash.append(helmet)
 
+	# 医疗终端测试内容：一个一级变异 + 两卷绷带
+	var mutation := _make_item_stack("mut_iron_skin", 1)
+	if mutation != null:
+		p.stash.append(mutation)
+	var bandages := _make_item_stack("bandage", 2)
+	if bandages != null:
+		p.stash.append(bandages)
+
 	return p
 
 
@@ -267,6 +275,9 @@ func _deep_copy(src: Profile) -> Profile:
 	var body_mods: Array[String] = []
 	body_mods.assign(src.body_modifications)
 	dst.body_modifications = body_mods
+	var known: Array[String] = []
+	known.assign(src.known_recipes)
+	dst.known_recipes = known
 
 	# 类型化数组 Array[String] 用 assign 转换
 	var maps: Array[String] = []

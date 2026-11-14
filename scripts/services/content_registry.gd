@@ -10,7 +10,7 @@ extends Node
 # 旧代码直接调用 ContentRegistry.get_item()/all_ids() 等；物品/技能/NPC 都在这里。
 
 const CORE_NAMESPACE := "core"
-const ITEM_DIRS := ["res://data/items/", "res://data/weapons/", "res://data/attachments/"]
+const ITEM_DIRS := ["res://data/items/", "res://data/weapons/", "res://data/attachments/", "res://data/body_modifications/"]
 const ENEMY_DIR := "res://data/enemies/"
 const MAP_DIR := "res://data/maps/"
 const NPC_DIR := "res://data/npcs/"

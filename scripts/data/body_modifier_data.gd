@@ -1,9 +1,14 @@
-extends Resource
+extends ItemData
 class_name BodyModifierData
 
 # 身体变异 / 器官改造 / 未来义体。
-# 不占头/身体/手/腿装备槽；由 Profile.body_modifications 记录已安装 id。
-# HealthComponent.body_modifiers 会读取这些数据，叠加部位生命和伤害倍率。
+# 本身是物品（可进仓库/商人/掉落），安装后记录到 Profile.body_modifications。
+# 不占头/身体/手/腿装备槽；由 HealthComponent.body_modifiers 应用生命修正。
+# 安装规则：
+#   - 必须在指定终端（默认 medical_terminal）
+#   - required_skill_id 达到 required_skill_level
+#   - 消耗 1 个自身物品 + required_items
+# 未来制造：ItemData.craft_recipe 可挂 CraftRecipeData。
 
 enum Category {
 	MUTATION = 0,   # 身体变异
@@ -11,14 +16,21 @@ enum Category {
 	CYBERWARE = 2,  # 未来义体
 }
 
-@export var id: String = ""
-@export var display_name: String = ""
-@export var description: String = ""
 @export var category: Category = Category.MUTATION
 @export var part_id: String = ""             # head/thorax/...；空 = 全部
 @export var health_bonus: float = 0.0        # 该部位最大生命增加
 @export var damage_multiplier: float = 1.0   # 该部位受到伤害倍率
 @export var tags: Array[String] = []
+
+@export_group("安装限制")
+@export var install_station: String = "medical_terminal"
+@export var required_skill_id: String = "medical"
+@export var required_skill_level: int = 1
+@export var required_items: Array[CraftIngredientData] = []
+
+
+func _init() -> void:
+	item_type = ItemType.BODY_MOD
 
 
 func category_name() -> String:

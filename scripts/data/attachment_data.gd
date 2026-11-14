@@ -14,6 +14,11 @@ class_name AttachmentData
 @export var weapon_overlay: Texture2D            # 旧版单张静态 overlay（兼容）
 @export var visuals: Array[AttachmentVisualData] = []  # 新：多武器/逐帧图层
 
+@export_group("安装限制（未来改枪台）")
+@export var required_skill_id: String = ""             # 例如 gunsmithing
+@export var required_skill_level: int = 0
+@export var required_items: Array[CraftIngredientData] = []
+
 @export_group("属性修正")
 @export var ergonomics_delta: float = 0.0        # 人机功效增减
 @export var recoil_pitch_mult: float = 1.0       # 后坐上抬倍率

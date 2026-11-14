@@ -69,6 +69,7 @@ func _serialize_profile(p: Profile) -> Dictionary:
 		"equipment": _serialize_equipment(p.equipment),
 		"skills": p.skills.duplicate(true),
 		"body_modifications": p.body_modifications.duplicate(),
+		"known_recipes": p.known_recipes.duplicate(),
 		"npc_affinity": p.npc_affinity.duplicate(true),
 		"unlocked_maps": p.unlocked_maps.duplicate(),
 		"currency": p.currency,
@@ -133,6 +134,11 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 	for id in d.get("body_modifications", []):
 		body_mods.append(str(id))
 	p.body_modifications = body_mods
+
+	var known: Array[String] = []
+	for id in d.get("known_recipes", []):
+		known.append(str(id))
+	p.known_recipes = known
 
 	var affinity = d.get("npc_affinity", {})
 	if typeof(affinity) == TYPE_DICTIONARY:

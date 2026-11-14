@@ -43,6 +43,7 @@ var _active_slot: int = 0
 var _dirty: bool = false
 var _music_panel: MusicPlayerPanel = null
 var _character_panel: CharacterPanel = null
+var _medical_terminal: MedicalTerminalPanel = null
 
 
 func _ready() -> void:
@@ -68,6 +69,14 @@ func _ready() -> void:
 	character_button.pressed.connect(_character_panel.open)
 	top_hbox.add_child(character_button)
 	top_hbox.move_child(character_button, music_button.get_index())
+
+	_medical_terminal = MedicalTerminalPanel.new(self)
+	add_child(_medical_terminal)
+	var medical_button := Button.new()
+	medical_button.text = "医疗终端"
+	medical_button.pressed.connect(_medical_terminal.open)
+	top_hbox.add_child(medical_button)
+	top_hbox.move_child(medical_button, character_button.get_index())
 
 	# 从 Raid 返回时沿用同一个存档栏位
 	_active_slot = GameState.active_save_slot

@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.34（精简版）
+# Project: Zero-G · 开发文档 v1.35（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -29,7 +29,7 @@
 
 ### 1.2 当前可玩闭环
 
-- 基地：仓库、背包、4 武器槽、头/身体/手/腿/弹挂装备、商人、改枪、地图选择、出击
+- 基地：仓库、背包、4 武器槽、头/身体/手/腿/弹挂装备、商人、改枪、医疗终端、地图选择、出击
 - 局内：射击/换弹/近战、敌人 AI、搜刮、尸体/掉落物互动、Tab 装备背包、身体改造查看、撤离
 - 结算：成功撤离写回仓库/装备/技能/资金；死亡按 `death_drop_mode`
 - 存档：3 个栏位，自动备份 `.bak`
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-18 个套件，416 项，全部通过。详见第 8 节。
+19 个套件，437 项，全部通过。详见第 8 节。
 
 ---
 
@@ -80,7 +80,8 @@
 | 武器改装 | ✅ | 接口数据、属性修正、标签、配件 2D 图层 |
 | 生命系统 | ✅ | 7 部位、黑肢、头/胸致死、按部位护甲 |
 | 装备覆盖 | ✅ | 头/身体/手/腿/弹挂；body 可覆盖并锁定其他槽 |
-| 身体改造 | ✅/部分 | 数据、存档、生命修正、查看 UI；安装/卸下流程未做 |
+| 身体改造 | ✅ | 数据、存档、生命修正、医疗终端安装/卸下、技能限制 |
+| 制造/改枪需求 | ✅/预留 | CraftRecipeData / CraftIngredientData / CraftingService；制造台 UI 未做 |
 | 敌人 | ✅ | 近战/手枪/步枪 AI，感知、巡逻、搜索、装备、掉落 |
 | 搜刮/互动 | ✅ | E 提示、多目标滚轮选择、尸体/掉落物 |
 | 基地 | ✅ | 仓库/背包/装备/商人/改枪/地图/存档 |
@@ -89,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 18 套件，416 项 |
+| 自动化测试 | ✅ | 19 套件，437 项 |
 
 ---
 
@@ -273,26 +274,31 @@ head / thorax / stomach / left_arm / right_arm / left_leg / right_leg
 
 ### 5.5 身体变异 / 器官改造
 
-数据：
+数据：`BodyModifierData extends ItemData`
 
 ```text
-BodyModifierData
-- id / display_name / description
-- category: MUTATION / ORGAN / CYBERWARE
-- part_id
-- health_bonus
-- damage_multiplier
-- tags
+id / display_name / description / icon / volume / weight / base_value
+category: MUTATION / ORGAN / CYBERWARE
+part_id / health_bonus / damage_multiplier / tags
+
+install_station = "medical_terminal"
+required_skill_id = "medical"
+required_skill_level
+required_items: Array[CraftIngredientData]
 ```
 
-- 内容目录：`data/body_modifications/`
+- 内容目录：`data/body_modifications/`，同时注册为物品（`item_type = BODY_MOD`）
+- 未安装时是普通仓库物品
+- 安装消耗 1 个本体 + `required_items`
 - 已安装 id：`Profile.body_modifications`
-- 基地角色档案：已安装 + 可用
-- 局内 Tab：仅身体改造，不显示等级/技能
+- 卸下把本体退回仓库
+- 基地“医疗终端”：检查医疗等级/本体/材料，安装/卸下
+- 角色档案：基地看已安装/可用；局内 Tab 只看身体改造，不显示等级/技能
 - Player 进入场景时把已安装数据写入 `HealthComponent.body_modifiers`
-- 示例：`mut_iron_skin`、`organ_second_heart`
+- 示例：`mut_iron_skin`（医疗1、绷带2）、`organ_second_heart`（医疗3、急救针2）
+- 医疗经验来源：局内使用医疗品（每次 20）
 
-当前只做到“查看 + 生命修正”；安装/卸下 UI 未做。
+安装/卸下流程已实现；制造台 UI 尚未实现。
 
 ### 5.6 互动 / 搜刮
 
@@ -338,20 +344,48 @@ BodyModifierData
 - WAV 循环用 `get_length() * mix_rate` 计算真实帧数
 - 音效：枪声、换弹、拉栓、弹壳、脚步、子弹呼啸、受伤
 
+### 5.11 医疗终端 / 制造需求预留
+
+医疗终端（基地顶栏“医疗终端”）：
+
+- 检查 `install_station == "medical_terminal"`
+- 检查 `required_skill_id` / `required_skill_level`
+- 检查本体 1 个 + `required_items`
+- 安装/卸下，写 `Profile.body_modifications`
+- 卸下本体回仓库
+- 医疗等级来自 `Profile.skills["medical"]`（局内为 `SkillSystem`）
+
+制造/改枪通用数据：
+
+```text
+CraftIngredientData：item_id / count
+CraftRecipeData：required_skill_id / required_skill_level /
+  requires_known_recipe / ingredients
+```
+
+- 物品通过 `ItemData.craft_recipe` 挂配方
+- `requires_known_recipe=false`：技能达到自动学会
+- `requires_known_recipe=true`：需 `Profile.known_recipes`
+- `CraftingService` 提供 `recipe_unlocked` / `missing_ingredients` / `can_craft`
+- 武器配件已预留 `required_skill_id` / `required_skill_level` / `required_items`
+- 制造台/改枪台 UI 尚未实现
+
 ---
 
 ## 6. 核心数据类
 
 | 类 | 关键字段 |
 |---|---|
-| `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber |
+| `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
 | `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, current_durability, reload_stage, installed_attachments, hotkey |
 | `GearData` | gear_slot, armor_value, armor_profile, covered_slots, extra_capacity |
-| `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, 属性修正 |
+| `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, 属性修正, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
-| `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags |
-| `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
+| `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, install_station, required_skill_id/level, required_items |
+| `CraftIngredientData` | item_id, count |
+| `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients |
+| `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
 | `EnemyData` | id, display_name, max_health, behavior, 感知/攻击/巡逻, 装备, 掉落 |
 | `MapData` | id, display_name, scene, min_level, enemy_roster, music |
@@ -366,7 +400,8 @@ BodyModifierData
 | 物品 | `data/items/*.tres` | `ItemData`，id 唯一 |
 | 武器 | `data/weapons/*.tres` | `WeaponData`，弹道/音效/动画/后坐力 |
 | 配件 | `data/attachments/*.tres` | `AttachmentData`，`slot_id` 对应武器接口 |
-| 身体改造 | `data/body_modifications/*.tres` | `BodyModifierData`，category/part_id |
+| 身体改造 | `data/body_modifications/*.tres` | `BodyModifierData`，也是物品；category/part_id/医疗等级/材料 |
+| 制造配方 | 物品 `.tres` 的 `craft_recipe` | `CraftRecipeData`，技能/配方/材料 |
 | 装备 | `data/items/*.tres` | `GearData`，`gear_slot` 对应布局 |
 | 技能 | `data/skills/*.tres` | `SkillData`，id 与武器标签同名 |
 | 敌人 | `data/enemies/*.tres` | `EnemyData` + 装备 + 掉落表 |
@@ -377,8 +412,8 @@ BodyModifierData
 
 内容注册：
 
-- 物品/武器/配件：`ContentRegistry.ITEM_DIRS`
-- 身体改造：`BODY_MOD_DIR` → `body_mods`
+- 物品/武器/配件/身体改造：`ContentRegistry.ITEM_DIRS`
+- 身体改造同时注册：`BODY_MOD_DIR` → `body_mods`
 - 技能/敌人/地图/NPC/掉落/装备：各自目录
 - 新内容不需要改注册代码
 
@@ -386,7 +421,7 @@ BodyModifierData
 
 ## 8. 测试与验收
 
-### 8.1 套件（18 个，416 项）
+### 8.1 套件（19 个，437 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -408,6 +443,7 @@ BodyModifierData
 | 配件图层 | 9 |
 | 生命装备 | 28 |
 | 角色档案 | 23 |
+| 医疗终端 | 21 |
 
 ### 8.2 运行方式
 
@@ -443,18 +479,20 @@ _testbed/project.godot
 4. **武器槽 4 个**，旧代码里的“3 个”是过期信息。
 5. **CharacterPanel 的“改造”是身体变异/器官，不是武器配件**；武器改装是独立系统。
 6. **局内角色档案不显示等级/技能**；只有身体改造。
-7. **配件没有 frames/texture 就不显示**，不要做占位图。
-8. **身体装备 covered_slots 只对 `gear_slot == "armor"` 生效**；其他部位填了也会被忽略。
-9. **身体装备覆盖槽已有装备时，拒绝装备 body**；不自动顶掉。
-10. **SpriteFrames 动画名要统一**：`idle/fire/reload/reload_empty/reload_tactical/reload_stage_1/reload_stage_2`。
-11. **WAV 循环**用真实时长，不用压缩后的 `data.size()`。
-12. **导出用 `all_resources`**；动态资源 `.remap` 要处理。
-13. **正式 user 数据目录**：`%APPDATA%\Godot\app_userdata\Project- Zero-G`；测试用 `doomlike_devtest`。
-14. **UI 输入**：CharacterPanel 在 `_input` 消费 Tab/Esc，避免和 `UiState` 抢。
-15. **Raid 结算后** UiState 不再响应 Tab/Esc/F1。
-16. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
-17. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
-18. **生产前冷导入 + 导出启动**，不要只跑编辑器。
+7. **身体改造本体是 ItemData**；安装消耗本体+材料，卸下退回仓库；医疗等级来自 `medical` 技能。
+8. **安装/卸下在基地医疗终端**，角色档案只查看。
+9. **配件没有 frames/texture 就不显示**，不要做占位图。
+10. **身体装备 covered_slots 只对 `gear_slot == "armor"` 生效**；其他部位填了也会被忽略。
+11. **身体装备覆盖槽已有装备时，拒绝装备 body**；不自动顶掉。
+12. **SpriteFrames 动画名要统一**：`idle/fire/reload/reload_empty/reload_tactical/reload_stage_1/reload_stage_2`。
+13. **WAV 循环**用真实时长，不用压缩后的 `data.size()`。
+14. **导出用 `all_resources`**；动态资源 `.remap` 要处理。
+15. **正式 user 数据目录**：`%APPDATA%\Godot\app_userdata\Project- Zero-G`；测试用 `doomlike_devtest`。
+16. **UI 输入**：CharacterPanel / MedicalTerminalPanel 在 `_input` 消费 Tab/Esc，避免和 `UiState` 抢。
+17. **Raid 结算后** UiState 不再响应 Tab/Esc/F1。
+18. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
+19. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
+20. **生产前冷导入 + 导出启动**，不要只跑编辑器。
 
 ---
 
@@ -462,17 +500,16 @@ _testbed/project.godot
 
 ### 建议优先做
 
-1. **身体改造安装/卸下闭环**
-   - 改造作为可获得内容（商人/掉落/基地终端）
-   - 安装/卸下 UI，占用/不占装备槽
-   - 保存后 Player 重新应用 `body_modifiers`
-   - 这是刚做完的查看页的自然下一步
-
-2. **黑肢后果 + 手术**
+1. **黑肢后果 + 手术（下一步）**
    - 腿黑肢：移速/跳跃惩罚
    - 手黑肢：瞄准/换弹/后坐惩罚
    - 医疗品分级：绷带/手术包/器官修复
    - 与 UI 部位颜色/提示联动
+
+2. **制造台 / 改枪台 UI**
+   - 用 `CraftRecipeData` / `CraftingService`
+   - 技能等级 + 配方是否学会 + 材料检查
+   - 改枪台复用 `AttachmentData.required_skill_* / required_items`
 
 3. **装备/护甲耐久**
    - 护甲吸收伤害后耐久下降
@@ -500,6 +537,7 @@ _testbed/project.godot
 | 主题 | 文档 |
 |---|---|
 | 身体部位/护甲/装备覆盖 | `docs/部位生命与装备覆盖.md` |
+| 身体改造与医疗终端 | `docs/身体改造与医疗终端.md` |
 | 角色档案 | `docs/角色档案.md` |
 | 武器改装/接口 | `docs/武器数据与改装接口.md` |
 | 配件系统 | `docs/配件系统与改装.md` |

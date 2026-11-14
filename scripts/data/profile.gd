@@ -13,6 +13,7 @@ const VERSION := 3
 @export var equipment: Dictionary = {}       # 槽位 id -> ItemStack（服装/头盔/防弹衣/弹挂）
 @export var skills: Dictionary = {}          # {"shooting": {"level": 1, "exp": 0}}
 @export var body_modifications: Array[String] = []  # 已安装身体变异/器官改造 id
+@export var known_recipes: Array[String] = []       # 已学会的制造配方 id
 @export var npc_affinity: Dictionary = {}    # {npc_id: int} 每个 NPC 单独好感度
 @export var unlocked_maps: Array[String] = []
 @export var currency: int = 0

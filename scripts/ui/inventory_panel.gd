@@ -717,6 +717,7 @@ func _use_consumable(index: int) -> void:
 		return
 
 	health.heal(consumable.heal_amount)
+	EventBus.skill_exp_gained.emit("medical", 20.0)
 	stack.count -= 1
 	if stack.count <= 0:
 		_player.inventory.items.remove_at(index)
