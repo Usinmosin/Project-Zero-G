@@ -56,6 +56,20 @@ func _ready() -> void:
 
 	health_changed.emit(_health, health_component.max_health if health_component != null else max_health)
 
+
+# 局内安装/卸下身体改造后，重新应用 modifier
+func refresh_body_modifications() -> void:
+	if health_component == null:
+		return
+	var mods: Array[BodyModifierData] = []
+	if GameState.profile != null:
+		for mod_id in GameState.profile.body_modifications:
+			var mod := ContentRegistry.get_body_mod(mod_id)
+			if mod != null:
+				mods.append(mod)
+	health_component.apply_body_modifiers(mods)
+	_health = health_component.current_health
+
 	mouse_sensitivity = Settings.get_mouse_sensitivity()
 	if not Settings.mouse_sensitivity_changed.is_connected(_on_sensitivity_changed):
 		Settings.mouse_sensitivity_changed.connect(_on_sensitivity_changed)

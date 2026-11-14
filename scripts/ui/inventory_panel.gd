@@ -227,6 +227,12 @@ func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index
 		actions = ["equip", "view", "drop"]
 	elif stack.item is ConsumableData:
 		actions = ["use", "view", "drop"]
+	elif stack.item is BodyModifierData:
+		var body_mod := stack.item as BodyModifierData
+		if not body_mod.requires_medical_terminal and not GameState.profile.body_modifications.has(body_mod.id):
+			actions = ["install_body", "view", "drop"]
+		else:
+			actions = ["view", "drop"]
 	else:
 		actions = ["view", "drop"]
 
@@ -295,6 +301,9 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 		"use":
 			if source == "backpack":
 				_use_consumable(index)
+		"install_body":
+			if source == "backpack":
+				_install_body_mod(index)
 		"unload":
 			if source == "backpack":
 				_unload_backpack_weapon(index)
@@ -739,6 +748,49 @@ func _use_consumable(index: int) -> void:
 		_status("使用 %s，修复 %d 个黑肢。" % [consumable.display_name, restored])
 	else:
 		_status("使用 %s，恢复 %.0f 生命。" % [consumable.display_name, consumable.heal_amount])
+
+
+func _install_body_mod(index: int) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or not (stack.item is BodyModifierData):
+		return
+	var mod := stack.item as BodyModifierData
+	if mod.requires_medical_terminal:
+		_status("该改造需要基地医疗终端，战局内不能安装。")
+		return
+	var skill_system = get_tree().get_first_node_in_group("skill_system")
+	var level := 1
+	if skill_system != null and skill_system.has_method("get_skill_level"):
+		level = int(skill_system.get_skill_level(mod.required_skill_id))
+	if level < mod.required_skill_level:
+		_status("医疗技能不足，需要 %d 级。" % mod.required_skill_level)
+		return
+	if GameState.profile.body_modifications.has(mod.id):
+		_status("该改造已经安装。")
+		return
+	for ing in mod.required_items:
+		if ing != null and ing.item_id != "" and _count_inventory(ing.item_id) < ing.count:
+			_status("缺少安装材料：%s。" % ing.item_id)
+			return
+
+	_player.inventory.remove_item(mod.id, 1)
+	for ing in mod.required_items:
+		if ing != null and ing.item_id != "":
+			_player.inventory.remove_item(ing.item_id, ing.count)
+	GameState.profile.body_modifications.append(mod.id)
+	_player.refresh_body_modifications()
+	_refresh_all()
+	_status("已安装 %s（战地手术）。" % mod.display_name)
+
+
+func _count_inventory(item_id: String) -> int:
+	var total := 0
+	for stack in _player.inventory.items:
+		if stack != null and stack.item != null and stack.item.id == item_id:
+			total += stack.count
+	return total
 
 
 func _drop_item(source: String, index: int) -> void:

@@ -60,11 +60,13 @@ var parts: Dictionary = {} # BodyPart -> {health, max, blacked}
 var current_health: float = 0.0
 var is_dead: bool = false
 var _death_emitted: bool = false
+var _base_max_health: float = 100.0
 
 var _armor_provider: EquipmentComponent = null
 
 
 func _ready() -> void:
+	_base_max_health = max_health
 	_rebuild_parts()
 	_armor_provider = get_node_or_null(armor_provider_path) as EquipmentComponent
 	if _armor_provider == null:
@@ -78,7 +80,7 @@ func _rebuild_parts() -> void:
 	parts.clear()
 	var total_max := 0.0
 	for i in range(DEFAULT_RATIOS.size()):
-		var base_max: float = max_health * DEFAULT_RATIOS[i] / maxf(ratio_sum, 0.001)
+		var base_max: float = _base_max_health * DEFAULT_RATIOS[i] / maxf(ratio_sum, 0.001)
 		var bonus := float(part_health_bonus.get(PART_IDS[i], 0.0))
 		for mod in body_modifiers:
 			if mod != null and (mod.part_id == "" or mod.part_id == PART_IDS[i]):
@@ -94,13 +96,32 @@ func _rebuild_parts() -> void:
 
 # 敌人/不同体型用：按总生命重建部位
 func configure_max_health(total: float) -> void:
-	max_health = maxf(total, 1.0)
+	_base_max_health = maxf(total, 1.0)
+	max_health = _base_max_health
 	_rebuild_parts()
 	_emit_all()
 
 
 func reset() -> void:
 	_rebuild_parts()
+	_emit_all()
+
+
+# 安装/卸下身体改造后重算部位上限，尽量保持当前血量比例和黑肢状态
+func apply_body_modifiers(mods: Array[BodyModifierData]) -> void:
+	if is_dead:
+		return
+	var ratio := current_health / maxf(max_health, 0.001)
+	var blacked: Dictionary = {}
+	for i in range(parts.size()):
+		blacked[i] = bool(parts[i]["blacked"])
+	body_modifiers = mods
+	_rebuild_parts()
+	for i in range(parts.size()):
+		var p: Dictionary = parts[i]
+		p["blacked"] = bool(blacked.get(i, false))
+		p["health"] = float(p["max"]) * clampf(ratio, 0.0, 1.0) if not p["blacked"] else 0.0
+	current_health = get_total_health()
 	_emit_all()
 
 
