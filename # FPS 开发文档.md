@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.35（精简版）
+# Project: Zero-G · 开发文档 v1.36（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-19 个套件，437 项，全部通过。详见第 8 节。
+20 个套件，446 项，全部通过。详见第 8 节。
 
 ---
 
@@ -78,7 +78,7 @@
 | 移动/射击/换弹 | ✅ | 摄像机、后坐力、武器摆动、弹道、弹匣/备弹 |
 | 武器槽 | ✅ | 4 槽：0/1 长枪、2 手枪、3 近战；1~0 可配置 |
 | 武器改装 | ✅ | 接口数据、属性修正、标签、配件 2D 图层 |
-| 生命系统 | ✅ | 7 部位、黑肢、头/胸致死、按部位护甲 |
+| 生命系统 | ✅ | 7 部位、黑肢惩罚、手术包、头/胸致死、按部位护甲 |
 | 装备覆盖 | ✅ | 头/身体/手/腿/弹挂；body 可覆盖并锁定其他槽 |
 | 身体改造 | ✅ | 数据、存档、生命修正、医疗终端安装/卸下、技能限制 |
 | 制造/改枪需求 | ✅/预留 | CraftRecipeData / CraftIngredientData / CraftingService；制造台 UI 未做 |
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 19 套件，437 项 |
+| 自动化测试 | ✅ | 20 套件，446 项 |
 
 ---
 
@@ -252,8 +252,20 @@ head / thorax / stomach / left_arm / right_arm / left_leg / right_leg
 - 头 / 胸归零 → 死亡
 - 其他部位归零 → 黑肢
 - 黑肢继续受伤，按比例转到胸
-- 普通医疗品治疗未黑肢部位；黑肢需要未来手术
+- 黑肢会实际惩罚移动/跳跃/散布/换弹/后坐
+- 普通医疗品治疗未黑肢部位；黑肢需要手术包
 - HUD 显示总血条 + 7 部位行
+
+黑肢惩罚：
+
+| 状态 | 移动 | 跳跃 | 散布 | 换弹 | 后坐 |
+|---|---|---|---|---|---|
+| 单腿 | 0.65 | 0.80 | — | — | — |
+| 双腿 | 0.40 | 0.50 | — | — | — |
+| 单手 | — | — | 1.35 | 1.25 | 1.15 |
+| 双手 | — | — | 1.80 | 1.60 | 1.35 |
+
+手术包 `surgery_kit` 使用 `ConsumableData.restore_blacked_parts`，修复一个黑肢到最大生命 35%；头/胸不可手术（归零即死）。
 
 护甲按部位：
 
@@ -370,6 +382,24 @@ CraftRecipeData：required_skill_id / required_skill_level /
 - 武器配件已预留 `required_skill_id` / `required_skill_level` / `required_items`
 - 制造台/改枪台 UI 尚未实现
 
+### 5.12 main 场景全物品测试
+
+`scenes/main.tscn` 的 `GroundLoot`：
+
+```text
+spawn_all_items = true
+```
+
+`GroundLootSpawner` 遍历 `ContentRegistry.all_ids()`，把所有已注册物品按网格摆在出生点左侧：
+
+- 物品 / 弹药 / 医疗 / 装备
+- 武器（带满弹匣/耐久）
+- 武器配件
+- 身体变异 / 器官改造
+
+新增物品会自动出现，不需要改场景。  
+旧的单武器/单弹药模式仍可用 `spawn_all_items = false` 恢复。
+
 ---
 
 ## 6. 核心数据类
@@ -421,7 +451,7 @@ CraftRecipeData：required_skill_id / required_skill_level /
 
 ## 8. 测试与验收
 
-### 8.1 套件（19 个，437 项）
+### 8.1 套件（20 个，446 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -444,6 +474,7 @@ CraftRecipeData：required_skill_id / required_skill_level /
 | 生命装备 | 28 |
 | 角色档案 | 23 |
 | 医疗终端 | 21 |
+| 黑肢/手术 | 9 |
 
 ### 8.2 运行方式
 
@@ -490,9 +521,12 @@ _testbed/project.godot
 15. **正式 user 数据目录**：`%APPDATA%\Godot\app_userdata\Project- Zero-G`；测试用 `doomlike_devtest`。
 16. **UI 输入**：CharacterPanel / MedicalTerminalPanel 在 `_input` 消费 Tab/Esc，避免和 `UiState` 抢。
 17. **Raid 结算后** UiState 不再响应 Tab/Esc/F1。
-18. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
-19. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
-20. **生产前冷导入 + 导出启动**，不要只跑编辑器。
+18. **黑肢惩罚**在 `HealthComponent.get_limb_penalties()`；玩家/敌人都读它，不要在各自脚本硬编码不同数值。
+19. **手术包**用 `ConsumableData.restore_blacked_parts`；头/胸不可手术。
+20. **main 全物品**靠 `GroundLoot.spawn_all_items` 动态生成；新增物品自动出现，不要手写场景节点。
+21. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
+22. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
+23. **生产前冷导入 + 导出启动**，不要只跑编辑器。
 
 ---
 
@@ -500,29 +534,26 @@ _testbed/project.godot
 
 ### 建议优先做
 
-1. **黑肢后果 + 手术（下一步）**
-   - 腿黑肢：移速/跳跃惩罚
-   - 手黑肢：瞄准/换弹/后坐惩罚
-   - 医疗品分级：绷带/手术包/器官修复
-   - 与 UI 部位颜色/提示联动
-
-2. **制造台 / 改枪台 UI**
+1. **制造台 / 改枪台 UI（下一步）**
    - 用 `CraftRecipeData` / `CraftingService`
    - 技能等级 + 配方是否学会 + 材料检查
    - 改枪台复用 `AttachmentData.required_skill_* / required_items`
 
-3. **装备/护甲耐久**
+2. **装备/护甲耐久**
    - 护甲吸收伤害后耐久下降
    - 耐久影响护甲值/减伤
    - 基地修理/商人修理
 
+3. **敌人 AI**
+   - 掩体、包抄、小队、AI 导演
+   - 与黑肢/受伤状态联动
+
 ### 之后
 
-4. 敌人 AI：掩体、包抄、小队、AI 导演
-5. 地图内容：更多房间/撤离点/事件
-6. 武器内容：更多枪/配件/近战正式美术
-7. UI/UX：统一 Theme、物品排序/分类、按键提示、本地化
-8. 音频：脚步/换弹/搜刮细分，声音传播与 AI 联动
+4. 地图内容：更多房间/撤离点/事件
+5. 武器内容：更多枪/配件/近战正式美术
+6. UI/UX：统一 Theme、物品排序/分类、按键提示、本地化
+7. 音频：脚步/换弹/搜刮细分，声音传播与 AI 联动
 
 ### 不建议现在做
 
@@ -537,6 +568,7 @@ _testbed/project.godot
 | 主题 | 文档 |
 |---|---|
 | 身体部位/护甲/装备覆盖 | `docs/部位生命与装备覆盖.md` |
+| 黑肢后果/手术 | `docs/黑肢后果与手术.md` |
 | 身体改造与医疗终端 | `docs/身体改造与医疗终端.md` |
 | 角色档案 | `docs/角色档案.md` |
 | 武器改装/接口 | `docs/武器数据与改装接口.md` |
@@ -552,3 +584,8 @@ _testbed/project.godot
 | 内容注册/Mod | `docs/ContentRegistry 与命名空间.md`、`docs/Mod 支持规划.md` |
 | 互动 | `docs/互动提示与多物体选择.md` |
 | 存档/主菜单 | `docs/主菜单与存档.md` |
+
+---
+
+文档版本：v1.36  
+最后更新：2026-11-14，完成黑肢惩罚/手术、main 全物品测试、医疗终端与制造预留数据。

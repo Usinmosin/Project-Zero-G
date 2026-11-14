@@ -262,7 +262,7 @@ func move_towards_player() -> void:
 
 func move_away_from_player() -> void:
 	var dir := get_flat_dir_to(_player.global_position if _player != null else global_position)
-	var speed := _data_move_speed()
+	var speed := _data_move_speed() * float(_limb_penalties()["move_speed"])
 	velocity.x = -dir.x * speed
 	velocity.z = -dir.z * speed
 
@@ -283,7 +283,7 @@ func move_to_position(target: Vector3) -> void:
 		stop_moving()
 		return
 
-	var speed := _data_move_speed()
+	var speed := _data_move_speed() * float(_limb_penalties()["move_speed"])
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 
@@ -438,7 +438,7 @@ func _play_shoot_sound(wd: WeaponData) -> void:
 
 
 func _start_reload(wd: WeaponData) -> void:
-	_reload_timer = maxf(wd.reload_time, 0.1)
+	_reload_timer = maxf(wd.reload_time * float(_limb_penalties()["reload"]), 0.1)
 
 
 func _finish_reload() -> void:
@@ -458,7 +458,7 @@ func _spawn_enemy_projectile(wd: WeaponData, ws: WeaponState) -> void:
 	var origin := global_position + Vector3.UP * _data_aim_height() - global_transform.basis.z * 0.6
 	var target := _player.global_position + Vector3.UP * 1.0
 	var dir := (target - origin).normalized()
-	dir = GunfireService.apply_spread(dir, _data_accuracy())
+	dir = GunfireService.apply_spread(dir, _data_accuracy() * float(_limb_penalties()["spread"]))
 
 	var container := get_tree().get_first_node_in_group("projectiles")
 	if container == null:
@@ -694,6 +694,12 @@ func _data_fire_interval() -> float:
 
 func _data_accuracy() -> float:
 	return enemy_data.accuracy_spread_deg if enemy_data != null else 3.0
+
+
+func _limb_penalties() -> Dictionary:
+	if _health_component != null and _health_component.has_method("get_limb_penalties"):
+		return _health_component.get_limb_penalties()
+	return {"move_speed": 1.0, "jump": 1.0, "spread": 1.0, "reload": 1.0, "recoil": 1.0}
 
 
 func _data_aim_height() -> float:

@@ -712,9 +712,21 @@ func _use_consumable(index: int) -> void:
 	var health: HealthComponent = _player.get_node_or_null("HealthComponent") as HealthComponent
 	if health == null:
 		return
-	if health.current_health >= health.max_health:
+	if health.current_health >= health.max_health and health.has_blacked_part() == false:
 		_status("生命已满，不需要使用。")
 		return
+
+	var restored := 0
+	if consumable.restore_blacked_parts > 0:
+		if not health.has_blacked_part():
+			_status("没有黑肢，不需要手术。")
+			return
+		for i in range(consumable.restore_blacked_parts):
+			if health.restore_blacked_part(consumable.surgery_restore_ratio):
+				restored += 1
+		if restored <= 0:
+			_status("没有可手术的黑肢。")
+			return
 
 	health.heal(consumable.heal_amount)
 	EventBus.skill_exp_gained.emit("medical", 20.0)
@@ -723,7 +735,10 @@ func _use_consumable(index: int) -> void:
 		_player.inventory.items.remove_at(index)
 	_player.inventory.inventory_changed.emit()
 	_refresh_all()
-	_status("使用 %s，恢复 %.0f 生命。" % [consumable.display_name, consumable.heal_amount])
+	if restored > 0:
+		_status("使用 %s，修复 %d 个黑肢。" % [consumable.display_name, restored])
+	else:
+		_status("使用 %s，恢复 %.0f 生命。" % [consumable.display_name, consumable.heal_amount])
 
 
 func _drop_item(source: String, index: int) -> void:

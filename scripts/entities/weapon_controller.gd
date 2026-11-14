@@ -430,16 +430,33 @@ func _melee_attack() -> void:
 	EventBus.noise_emitted.emit(noise_origin, 8.0, "melee")
 
 
+# 黑肢/受伤惩罚：移动、散布、换弹、后坐
+func _limb_penalties() -> Dictionary:
+	var body := get_parent()
+	if body != null:
+		var health = body.get_node_or_null("HealthComponent")
+		if health != null and health.has_method("get_limb_penalties"):
+			return health.get_limb_penalties()
+	return {"move_speed": 1.0, "jump": 1.0, "spread": 1.0, "reload": 1.0, "recoil": 1.0}
+
+
 # 后坐力：相机（RecoilComponent）与 2D 武器视觉（WeaponView）分开处理
 func _apply_recoil() -> void:
 	if _current_data == null:
 		return
+	var limb := _limb_penalties()
 	if _recoil != null and _recoil.has_method("apply_recoil_stats"):
 		var r := AttachmentService.get_effective_recoil(_current_data, _current_state)
 		var ergo := AttachmentService.get_effective_ergonomics(_current_data, _current_state)
-		_recoil.apply_recoil_stats(r.pitch, r.yaw, _current_data.recoil_max_pitch, r.recovery, ergo)
+		_recoil.apply_recoil_stats(
+			r.pitch * float(limb["recoil"]),
+			r.yaw * float(limb["recoil"]),
+			_current_data.recoil_max_pitch,
+			r.recovery,
+			ergo
+		)
 	if _weapon_view != null and _weapon_view.has_method("kick_recoil"):
-		_weapon_view.kick_recoil(_current_data.recoil_view_kick)
+		_weapon_view.kick_recoil(_current_data.recoil_view_kick * float(limb["recoil"]))
 
 
 func _schedule_shell_drop() -> void:
@@ -543,8 +560,9 @@ func _spawn_projectile() -> void:
 	var stats := GunfireService.resolve_ammo(_current_state.loaded_ammo_id)
 
 	# 循环生成弹丸（普通枪 1 发，霰弹枪多颗）
+	var spread_mult := float(_limb_penalties()["spread"])
 	for i in range(_current_data.pellets_per_shot):
-		var dir := GunfireService.apply_spread(base_dir, _current_data.spread_angle)
+		var dir := GunfireService.apply_spread(base_dir, _current_data.spread_angle * spread_mult)
 		GunfireService.spawn_projectile(
 			_projectiles,
 			_current_data.projectile_scene,
@@ -610,24 +628,25 @@ func _try_reload() -> void:
 		else:
 			_state = State.RELOADING
 			_reload_is_two_stage = false
-			_reload_timer = _current_data.reload_time
+			var reload_time := _current_data.reload_time * float(_limb_penalties()["reload"])
+			_reload_timer = reload_time
 			_current_state.reload_stage = 0
 			_current_state.reload_stage_remaining = 0.0
 			var anim := &"reload_empty" if was_empty else &"reload_tactical"
 			if _weapon_view != null:
-				_weapon_view.play_reload(_current_data.reload_time, anim)
+				_weapon_view.play_reload(reload_time, anim)
 			_play_reload_sound()
 	else:
 		print("扣除子弹失败！")
 
 
 func _stage_one_time() -> float:
-	var total := maxf(_current_data.reload_time, 0.1)
+	var total := maxf(_current_data.reload_time * float(_limb_penalties()["reload"]), 0.1)
 	return maxf(0.05, total * clampf(_current_data.reload_stage_split, 0.1, 0.9))
 
 
 func _stage_two_time() -> float:
-	var total := maxf(_current_data.reload_time, 0.1)
+	var total := maxf(_current_data.reload_time * float(_limb_penalties()["reload"]), 0.1)
 	return maxf(0.05, total - _stage_one_time())
 
 

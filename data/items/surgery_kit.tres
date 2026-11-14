@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/consumable_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "surgery_kit"
+display_name = "手术包"
+description = "野战手术器械，可以修复一个黑肢。不能治疗头/胸。"
+volume = 1.0
+weight = 0.6
+max_stack = 2
+base_value = 220
+item_type = 2
+heal_amount = 0.0
+use_time = 3.0
+use_text = "进行手术，恢复一个黑肢。"
+restore_blacked_parts = 1
+surgery_restore_ratio = 0.35

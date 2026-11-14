@@ -224,6 +224,73 @@ func is_part_blacked(part: int) -> bool:
 	return parts.has(part) and bool(parts[part]["blacked"])
 
 
+func has_blacked_part() -> bool:
+	for i in range(parts.size()):
+		if bool(parts[i]["blacked"]):
+			return true
+	return false
+
+
+# 黑肢惩罚：移动/跳跃/散布/换弹/后坐
+func get_limb_penalties() -> Dictionary:
+	var black_legs := 0
+	var black_arms := 0
+	if is_part_blacked(BodyPart.LEFT_LEG):
+		black_legs += 1
+	if is_part_blacked(BodyPart.RIGHT_LEG):
+		black_legs += 1
+	if is_part_blacked(BodyPart.LEFT_ARM):
+		black_arms += 1
+	if is_part_blacked(BodyPart.RIGHT_ARM):
+		black_arms += 1
+
+	var move := 1.0
+	var jump := 1.0
+	if black_legs == 1:
+		move = 0.65
+		jump = 0.8
+	elif black_legs >= 2:
+		move = 0.4
+		jump = 0.5
+
+	var spread := 1.0
+	var reload := 1.0
+	var recoil := 1.0
+	if black_arms == 1:
+		spread = 1.35
+		reload = 1.25
+		recoil = 1.15
+	elif black_arms >= 2:
+		spread = 1.8
+		reload = 1.6
+		recoil = 1.35
+
+	return {
+		"move_speed": move,
+		"jump": jump,
+		"spread": spread,
+		"reload": reload,
+		"recoil": recoil,
+	}
+
+
+# 手术：恢复一个黑肢到最大生命的 ratio 比例
+func restore_blacked_part(ratio: float = 0.35) -> bool:
+	if is_dead:
+		return false
+	for part in [BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG, BodyPart.RIGHT_LEG]:
+		if not is_part_blacked(part):
+			continue
+		var p: Dictionary = parts[part]
+		p["blacked"] = false
+		p["health"] = float(p["max"]) * clampf(ratio, 0.05, 1.0)
+		current_health = get_total_health()
+		part_changed.emit(part, p["health"], p["max"], false)
+		health_changed.emit(current_health, max_health)
+		return true
+	return false
+
+
 func get_armor_value(part: int = -1) -> float:
 	if _armor_provider == null:
 		_armor_provider = get_node_or_null(armor_provider_path) as EquipmentComponent

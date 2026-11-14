@@ -7,3 +7,5 @@ class_name ConsumableData
 @export var heal_amount: float = 20.0
 @export var use_time: float = 1.0
 @export var use_text: String = ""
+@export var restore_blacked_parts: int = 0       # >0：手术，恢复黑肢
+@export var surgery_restore_ratio: float = 0.35  # 手术后黑肢恢复到最大生命的比例

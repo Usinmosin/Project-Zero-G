@@ -233,6 +233,9 @@ func _create_default_profile() -> Profile:
 	var bandages := _make_item_stack("bandage", 2)
 	if bandages != null:
 		p.stash.append(bandages)
+	var surgery := _make_item_stack("surgery_kit", 1)
+	if surgery != null:
+		p.stash.append(surgery)
 
 	return p
 

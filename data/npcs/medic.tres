@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://data/npcs/entries/medic_stim_pack.tres" id="3_e2"]
 [ext_resource type="Resource" path="res://data/npcs/entries/medic_mut_iron_skin.tres" id="3_e3"]
 [ext_resource type="Resource" path="res://data/npcs/entries/medic_organ_second_heart.tres" id="3_e4"]
+[ext_resource type="Resource" path="res://data/npcs/entries/medic_surgery_kit.tres" id="3_e5"]
 
 [resource]
 script = ExtResource("1_npc")
@@ -21,5 +22,5 @@ sell_ratio = 0.65
 max_affinity = 10
 affinity_per_trade = 1
 affinity_per_extraction = 1
-shop_entries = Array[ExtResource("2_entry_type")]([ExtResource("3_e0"), ExtResource("3_e1"), ExtResource("3_e2"), ExtResource("3_e3"), ExtResource("3_e4")])
+shop_entries = Array[ExtResource("2_entry_type")]([ExtResource("3_e0"), ExtResource("3_e1"), ExtResource("3_e2"), ExtResource("3_e3"), ExtResource("3_e4"), ExtResource("3_e5")])
 buy_types = Array[int]([2])
