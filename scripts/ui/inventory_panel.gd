@@ -337,8 +337,21 @@ func _context_change_ammo(source: String, index: int) -> void:
 	var wd := stack.item as WeaponData
 	if wd.is_melee():
 		return
-	var ids := ContentRegistry.get_ammo_ids_for_caliber(wd.caliber)
+	var ids: Array[String] = []
+	for id in ContentRegistry.get_ammo_ids_for_caliber(wd.caliber):
+		if _inventory_count(id) > 0 or (stack.weapon_state != null and stack.weapon_state.loaded_ammo_id == id):
+			ids.append(id)
 	ItemUI.open_ammo_picker(stack, ids, _apply_ammo_choice.bind(stack))
+
+
+func _inventory_count(item_id: String) -> int:
+	if _player == null or _player.inventory == null:
+		return 0
+	var total := 0
+	for stack in _player.inventory.items:
+		if stack != null and stack.item != null and stack.item.id == item_id:
+			total += stack.count
+	return total
 
 
 func _apply_ammo_choice(ammo_id: String, stack: ItemStack) -> void:
@@ -349,10 +362,41 @@ func _apply_ammo_choice(ammo_id: String, stack: ItemStack) -> void:
 	if _wc != null and _wc.get_current_weapon_state() == stack.weapon_state:
 		_wc.change_ammo_type(ammo_id)
 	else:
-		stack.weapon_state.preferred_ammo_id = ammo_id
-		if stack.weapon_state.magazine_ammo <= 0:
-			stack.weapon_state.loaded_ammo_id = ammo_id
+		_swap_backpack_ammo(stack, ammo_id)
 	_refresh_all()
+
+
+func _swap_backpack_ammo(stack: ItemStack, ammo_id: String) -> void:
+	if _player == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	var ws := _ensure_weapon_state(stack)
+	var ammo := ContentRegistry.get_item(ammo_id) as AmmoData
+	if ammo == null or ammo.caliber != wd.caliber:
+		return
+	if ws.loaded_ammo_id == ammo_id and ws.magazine_ammo > 0:
+		ws.preferred_ammo_id = ammo_id
+		return
+	var available := _inventory_count(ammo_id)
+	if available <= 0:
+		_status("没有 %s 备弹。" % ammo.display_name)
+		return
+	var capacity := AttachmentService.get_effective_mag_capacity(wd, ws)
+	var load_count := mini(available, capacity)
+	var old_id := ws.loaded_ammo_id
+	var old_count := ws.magazine_ammo
+	if old_count > 0 and old_id != "":
+		var old_ammo := ContentRegistry.get_item(old_id) as AmmoData
+		if old_ammo == null or not _player.inventory.can_add(old_ammo, old_count):
+			_status("背包空间不足，无法退出原弹匣。")
+			return
+		_player.inventory.add(old_ammo, old_count)
+	_consume_inventory_ammo(ammo_id, load_count)
+	ws.magazine_ammo = load_count
+	ws.loaded_ammo_id = ammo_id
+	ws.preferred_ammo_id = ammo_id
+	_player.inventory.inventory_changed.emit()
+	_status("已换弹种：%s ×%d。" % [ammo.display_name, load_count])
 
 
 # ==================== 弹匣：退出 / 装填 ====================

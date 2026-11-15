@@ -37,6 +37,8 @@ var _health_part_labels: Array[Label] = []
 var _status_box: VBoxContainer = null
 var _status_controller: DamageController = null
 var _status_timer: float = 0.0
+var _ammo_switch_btn: Button = null
+var _ammo_popup: PopupMenu = null
 
 
 func _ready() -> void:
@@ -44,6 +46,7 @@ func _ready() -> void:
 	_build_interact_ui()
 	_build_health_parts_ui()
 	_build_status_ui()
+	_build_ammo_switch_ui()
 	# 等一帧，确保场景里所有节点都已经 ready
 	await get_tree().process_frame
 
@@ -207,6 +210,75 @@ func _update_status_ui() -> void:
 		_status_box.add_child(label)
 
 
+func _build_ammo_switch_ui() -> void:
+	_ammo_switch_btn = Button.new()
+	_ammo_switch_btn.name = "AmmoSwitchButton"
+	_ammo_switch_btn.position = Vector2(980, 552)
+	_ammo_switch_btn.custom_minimum_size = Vector2(250, 34)
+	_ammo_switch_btn.add_theme_font_size_override("font_size", 12)
+	_ammo_switch_btn.tooltip_text = "X：切换弹种"
+	_ammo_switch_btn.pressed.connect(_open_ammo_selector)
+	_ammo_switch_btn.visible = false
+	add_child(_ammo_switch_btn)
+
+	_ammo_popup = PopupMenu.new()
+	_ammo_popup.name = "AmmoSwitchPopup"
+	_ammo_popup.id_pressed.connect(_on_ammo_switch_selected)
+	_ammo_popup.popup_hide.connect(_restore_mouse_after_ammo_ui)
+	add_child(_ammo_popup)
+
+
+func _refresh_ammo_switch_ui() -> void:
+	if _ammo_switch_btn == null:
+		return
+	if _weapon_controller == null:
+		_ammo_switch_btn.visible = false
+		return
+	var wd: WeaponData = _weapon_controller.get_current_weapon()
+	if wd == null or wd.is_melee():
+		_ammo_switch_btn.visible = false
+		return
+	var ids: Array[String] = _weapon_controller.get_owned_compatible_ammo_ids()
+	_ammo_switch_btn.visible = ids.size() > 1
+	if _ammo_switch_btn.visible:
+		_ammo_switch_btn.text = "X  弹种：%s" % _weapon_controller.get_selected_ammo_name()
+
+
+func _open_ammo_selector() -> void:
+	if _weapon_controller == null or get_tree().paused:
+		return
+	var ids: Array[String] = _weapon_controller.get_owned_compatible_ammo_ids()
+	if ids.size() <= 1:
+		return
+	_ammo_popup.clear()
+	for id in ids:
+		var ammo := ContentRegistry.get_item(id) as AmmoData
+		var name := ammo.display_name if ammo != null else id
+		_ammo_popup.add_item("%s  ×%d" % [name, _weapon_controller.count_inventory_ammo(id)])
+		_ammo_popup.set_item_metadata(_ammo_popup.item_count - 1, id)
+	_ammo_popup.popup_centered()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_ammo_switch_selected(id: int) -> void:
+	var ammo_id := str(_ammo_popup.get_item_metadata(id))
+	_ammo_popup.hide()
+	if _weapon_controller != null:
+		_weapon_controller.change_ammo_type(ammo_id)
+
+
+func _restore_mouse_after_ammo_ui() -> void:
+	if not get_tree().paused and UiState.is_raid():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ammo_switch") and not get_tree().paused:
+		if _ammo_switch_btn != null and _ammo_switch_btn.visible:
+			_open_ammo_selector()
+			get_viewport().set_input_as_handled()
+
+
 func _build_health_parts_ui() -> void:
 	_health_parts_grid = GridContainer.new()
 	_health_parts_grid.name = "HealthParts"
@@ -252,6 +324,7 @@ func _process(_delta: float) -> void:
 	if _status_timer >= 0.2:
 		_status_timer = 0.0
 		_update_status_ui()
+		_refresh_ammo_switch_ui()
 	var session = get_tree().get_first_node_in_group("raid_session")
 	if session != null and session.has_method("get_time_left"):
 		var left: float = session.get_time_left()
@@ -301,6 +374,7 @@ func _update_weapon_visual() -> void:
 		_reserve_ammo_label.text = "备弹 %d" % _weapon_controller.get_current_reserve_ammo()
 		if ammo_name != "":
 			_reserve_ammo_label.text += " · " + ammo_name
+	_refresh_ammo_switch_ui()
 
 
 func _on_health_changed(current: float, maximum: float) -> void:

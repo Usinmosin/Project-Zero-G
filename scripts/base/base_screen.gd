@@ -651,18 +651,89 @@ func _context_change_ammo(source: String, index: int) -> void:
 	var wd := stack.item as WeaponData
 	if wd.is_melee():
 		return
-	var ids := ContentRegistry.get_ammo_ids_for_caliber(wd.caliber)
+	var ids: Array[String] = []
+	var state := stack.weapon_state
+	for id in ContentRegistry.get_ammo_ids_for_caliber(wd.caliber):
+		if _profile_ammo_count(id) > 0 or (state != null and state.loaded_ammo_id == id):
+			ids.append(id)
 	ItemUI.open_ammo_picker(stack, ids, _apply_ammo_choice.bind(stack))
 
 
 func _apply_ammo_choice(ammo_id: String, stack: ItemStack) -> void:
-	if stack == null or stack.weapon_state == null:
+	if stack == null or not (stack.item is WeaponData):
 		return
-	stack.weapon_state.preferred_ammo_id = ammo_id
-	if stack.weapon_state.magazine_ammo <= 0:
-		stack.weapon_state.loaded_ammo_id = ammo_id
+	var wd := stack.item as WeaponData
+	if stack.weapon_state == null:
+		stack.weapon_state = WeaponState.new()
+	var state := stack.weapon_state
+	var ammo := ContentRegistry.get_item(ammo_id) as AmmoData
+	if ammo == null or ammo.caliber != wd.caliber:
+		return
+	if state.loaded_ammo_id == ammo_id and state.magazine_ammo > 0:
+		state.preferred_ammo_id = ammo_id
+		_persist()
+		_refresh_all()
+		return
+	var available := _profile_ammo_count(ammo_id)
+	if available <= 0:
+		_set_status("没有 %s 备弹。" % ammo.display_name)
+		return
+	var capacity := AttachmentService.get_effective_mag_capacity(wd, state)
+	var load_count := mini(available, capacity)
+	var old_id := state.loaded_ammo_id
+	var old_count := state.magazine_ammo
+	if old_count > 0 and old_id != "":
+		_add_profile_ammo(old_id, old_count)
+	_remove_profile_ammo(ammo_id, load_count)
+	state.magazine_ammo = load_count
+	state.loaded_ammo_id = ammo_id
+	state.preferred_ammo_id = ammo_id
+	_set_status("已换弹种：%s ×%d。" % [ammo.display_name, load_count])
 	_persist()
 	_refresh_all()
+
+
+func _profile_ammo_count(ammo_id: String) -> int:
+	if GameState.profile == null:
+		return 0
+	var total := 0
+	for list in [GameState.profile.stash, GameState.profile.backpack]:
+		for stack in list:
+			if stack != null and stack.item != null and stack.item.id == ammo_id:
+				total += stack.count
+	return total
+
+
+func _remove_profile_ammo(ammo_id: String, count: int) -> void:
+	if GameState.profile == null:
+		return
+	var remaining := count
+	for list in [GameState.profile.stash, GameState.profile.backpack]:
+		var i := 0
+		while i < list.size() and remaining > 0:
+			var stack: ItemStack = list[i]
+			if stack == null or stack.item == null or stack.item.id != ammo_id:
+				i += 1
+				continue
+			var take := mini(stack.count, remaining)
+			stack.count -= take
+			remaining -= take
+			if stack.count <= 0:
+				list.remove_at(i)
+				continue
+			i += 1
+
+
+func _add_profile_ammo(ammo_id: String, count: int) -> void:
+	if GameState.profile == null or count <= 0:
+		return
+	var data := ContentRegistry.get_item(ammo_id)
+	if data == null:
+		return
+	var stack := ItemStack.new()
+	stack.item = data
+	stack.count = count
+	GameState.profile.stash.append(stack)
 
 
 func _context_repair(source: String, index: int) -> void:
