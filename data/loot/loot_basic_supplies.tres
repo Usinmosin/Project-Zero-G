@@ -37,7 +37,7 @@ max_count = 1
 
 [resource]
 script = ExtResource("1_table")
-id = "loot_civilian"
+id = "loot_basic_supplies"
 min_rolls = 1
 max_rolls = 2
 entries = Array[ExtResource("2_entry")]([SubResource("Entry_bandage"), SubResource("Entry_scrap"), SubResource("Entry_ammo"), SubResource("Entry_tool")])

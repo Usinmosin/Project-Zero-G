@@ -37,7 +37,7 @@ weight = 0.1
 
 [resource]
 script = ExtResource("1_table")
-id = "loot_armed"
+id = "loot_weapon_supplies"
 min_rolls = 1
 max_rolls = 2
 entries = Array[ExtResource("2_entry")]([SubResource("Entry_ammo"), SubResource("Entry_armor"), SubResource("Entry_helmet"), SubResource("Entry_rig"), SubResource("Entry_tool")])

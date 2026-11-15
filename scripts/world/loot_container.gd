@@ -9,8 +9,24 @@ extends StaticBody3D
 @export var generate_on_ready: bool = true
 @export var collision_layer_value: int = 16
 
+@export_group("实例覆盖（留空/-1 用池子默认）")
+@export var loot_table_override: LootTableData
+@export var valuable_table_override: LootTableData
+@export var valuable_chance_override: float = -1.0
+@export var count_multiplier_override: float = -1.0
+@export var max_total_stacks_override: int = -1
+@export var empty_chance_override: float = -1.0
+
 var loot_items: Array[ItemStack] = []
 var _opened_once: bool = false
+
+
+func _effective_pool() -> LootPoolData:
+	return LootPoolData.effective(
+		pool, loot_table_override, valuable_table_override,
+		valuable_chance_override, count_multiplier_override,
+		max_total_stacks_override, empty_chance_override,
+	)
 
 
 func _ready() -> void:
@@ -19,7 +35,7 @@ func _ready() -> void:
 	collision_layer = collision_layer_value
 	collision_mask = 0
 	if generate_on_ready:
-		loot_items = LootService.roll_pool(pool)
+		loot_items = LootService.roll_pool(_effective_pool())
 	_apply_visual_state()
 
 

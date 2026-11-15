@@ -12,7 +12,23 @@ const PICKUP_SCENE := preload("res://scenes/entities/pickup_item.tscn")
 @export var spawn_on_ready: bool = true
 @export var marker_color: Color = Color(0.25, 0.65, 0.9, 0.5)
 
+@export_group("实例覆盖（留空/-1 用池子默认）")
+@export var loot_table_override: LootTableData
+@export var valuable_table_override: LootTableData
+@export var valuable_chance_override: float = -1.0
+@export var count_multiplier_override: float = -1.0
+@export var max_total_stacks_override: int = -1
+@export var empty_chance_override: float = -1.0
+
 var spawned_stacks: Array[ItemStack] = []
+
+
+func _effective_pool() -> LootPoolData:
+	return LootPoolData.effective(
+		pool, loot_table_override, valuable_table_override,
+		valuable_chance_override, count_multiplier_override,
+		max_total_stacks_override, empty_chance_override,
+	)
 
 
 func _ready() -> void:
@@ -22,9 +38,10 @@ func _ready() -> void:
 
 
 func spawn_loot() -> void:
-	if pool == null:
+	var effective := _effective_pool()
+	if effective.loot_table == null:
 		return
-	for stack in LootService.roll_pool(pool):
+	for stack in LootService.roll_pool(effective):
 		if stack == null or stack.item == null:
 			continue
 		spawned_stacks.append(stack)

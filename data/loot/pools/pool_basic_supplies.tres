@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="LootPoolData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/loot_pool_data.gd" id="1_pool"]
-[ext_resource type="Resource" path="res://data/loot/loot_civilian.tres" id="2_table"]
+[ext_resource type="Resource" path="res://data/loot/loot_basic_supplies.tres" id="2_table"]
 [ext_resource type="Resource" path="res://data/loot/loot_valuable.tres" id="3_valuable"]
 
 [resource]
 script = ExtResource("1_pool")
-id = "pool_civilian"
-display_name = "生活区物资"
+id = "pool_basic_supplies"
+display_name = "基础物资"
 description = "基础材料、绷带、少量弹药；低概率高级工具。"
 loot_table = ExtResource("2_table")
 valuable_table = ExtResource("3_valuable")
