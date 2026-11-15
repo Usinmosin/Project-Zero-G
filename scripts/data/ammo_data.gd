@@ -17,3 +17,9 @@ class_name AmmoData
 @export_range(0.0, 1.0, 0.05) var burn_chance: float = 0.0
 @export var burn_damage: float = 2.0
 @export var burn_duration: float = 4.0
+@export_range(0.0, 1.0, 0.05) var poison_chance: float = 0.0
+@export var poison_damage: float = 1.0
+@export var poison_duration: float = 6.0
+@export_range(0.0, 1.0, 0.05) var emp_chance: float = 0.0
+@export var emp_damage: float = 2.0
+@export var emp_duration: float = 3.0

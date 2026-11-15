@@ -34,12 +34,16 @@ var _interact_panel: PanelContainer = null
 var _interact_list: VBoxContainer = null
 var _health_parts_grid: GridContainer = null
 var _health_part_labels: Array[Label] = []
+var _status_box: VBoxContainer = null
+var _status_controller: DamageController = null
+var _status_timer: float = 0.0
 
 
 func _ready() -> void:
 	add_to_group("hud")
 	_build_interact_ui()
 	_build_health_parts_ui()
+	_build_status_ui()
 	# 等一帧，确保场景里所有节点都已经 ready
 	await get_tree().process_frame
 
@@ -76,6 +80,11 @@ func _ready() -> void:
 			_on_inventory_changed()
 		else:
 			push_warning("HUD: 玩家身上没找到 inventory")
+		_status_controller = player.get_node_or_null("DamageController") as DamageController
+		if _status_controller != null:
+			if not _status_controller.effects_changed.is_connected(_update_status_ui):
+				_status_controller.effects_changed.connect(_update_status_ui)
+			_update_status_ui()
 
 	# ---------- EventBus 命中/击杀订阅（只连一次）----------
 	if not EventBus.enemy_hit.is_connected(_on_enemy_hit):
@@ -164,6 +173,40 @@ func hide_interact() -> void:
 		_interact_panel.visible = false
 
 
+func _build_status_ui() -> void:
+	_status_box = VBoxContainer.new()
+	_status_box.name = "StatusEffects"
+	_status_box.position = Vector2(20, 190)
+	_status_box.custom_minimum_size = Vector2(300, 0)
+	_status_box.add_theme_constant_override("separation", 2)
+	_status_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_status_box)
+
+
+func _update_status_ui() -> void:
+	if _status_box == null:
+		return
+	for child in _status_box.get_children():
+		child.queue_free()
+	if _status_controller == null:
+		return
+	var names := {"bleed": "流血", "burn": "燃烧", "poison": "中毒", "emp": "EMP 干扰"}
+	var colors := {
+		"bleed": Color(1.0, 0.35, 0.35),
+		"burn": Color(1.0, 0.65, 0.2),
+		"poison": Color(0.55, 1.0, 0.4),
+		"emp": Color(0.45, 0.8, 1.0),
+	}
+	for effect in _status_controller.get_effects_snapshot():
+		var id := str(effect["id"])
+		var label := Label.new()
+		label.text = "%s %.1fs" % [names.get(id, id), float(effect["remaining"])]
+		label.add_theme_font_size_override("font_size", 14)
+		label.add_theme_color_override("font_color", colors.get(id, Color.WHITE))
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_status_box.add_child(label)
+
+
 func _build_health_parts_ui() -> void:
 	_health_parts_grid = GridContainer.new()
 	_health_parts_grid.name = "HealthParts"
@@ -205,6 +248,10 @@ func _update_health_parts() -> void:
 
 # ==================== 每帧：Raid 倒计时 / 撤离进度 ====================
 func _process(_delta: float) -> void:
+	_status_timer += _delta
+	if _status_timer >= 0.2:
+		_status_timer = 0.0
+		_update_status_ui()
 	var session = get_tree().get_first_node_in_group("raid_session")
 	if session != null and session.has_method("get_time_left"):
 		var left: float = session.get_time_left()

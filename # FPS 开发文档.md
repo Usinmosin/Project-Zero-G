@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.46（精简版）
+# Project: Zero-G · 开发文档 v1.47（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-28 个套件，555 项，全部通过。详见第 8 节。
+28 个套件，563 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 28 套件，555 项 |
+| 自动化测试 | ✅ | 28 套件，563 项 |
 
 ---
 
@@ -785,6 +785,49 @@ AmmoData 生物/机械/护甲系数
   + DamageController 持续效果
 ```
 
+### 5.22 状态效果 UI / 毒 / EMP / 治疗道具（v1.47）
+
+DamageController 扩展：
+
+```text
+bleed  生物
+poison 生物
+burn   生物/机械
+emp    机械
+```
+
+`get_effects_snapshot()` 提供给 HUD。
+
+HUD 左下显示：
+
+```text
+流血 3.2s
+燃烧 1.5s
+中毒 5.0s
+EMP 干扰 2.1s
+```
+
+新增弹种：
+
+```text
+9mm 毒素弹：中毒
+7.62 EMP 弹：EMP
+```
+
+新增治疗道具：
+
+```text
+止血带：解除流血
+烧伤药膏：解除燃烧
+解毒剂：解除中毒
+```
+
+使用规则：
+
+- 生命已满但身上有对应状态时，仍可使用
+- 治疗道具只解除状态，不恢复生命
+- 道具配方进入 T1/T2 制造
+
 ---
 
 ## 6. 核心数据类
@@ -800,7 +843,8 @@ AmmoData 生物/机械/护甲系数
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, requires_medical_terminal, required_skill_id/level, required_items |
 | `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
-| `AmmoData` | damage, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, bleed_chance/damage/duration, burn_chance/damage/duration, projectile_speed, gravity, whiz_sound |
+| `AmmoData` | damage, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, bleed/burn/poison/emp 效果, projectile_speed, gravity, whiz_sound |
+| `ConsumableData` | heal_amount, use_time, restore_blacked_parts, cure_bleed/burn/poison/emp |
 | `CraftIngredientData` | item_id, count |
 | `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, output_count, disassemble_yield |
 | `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL）, qualities |
@@ -846,7 +890,7 @@ AmmoData 生物/机械/护甲系数
 
 ## 8. 测试与验收
 
-### 8.1 套件（28 个，555 项）
+### 8.1 套件（28 个，563 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -877,7 +921,7 @@ AmmoData 生物/机械/护甲系数
 | AI 导演/测试场 | 7 |
 | 敌人命中盒 | 8 |
 | 难度/肢体/弹药类型 | 19 |
-| 伤害控制器/武器耐久 | 13 |
+| 伤害控制器/武器耐久 | 21 |
 
 ### 8.2 运行方式
 
@@ -1004,5 +1048,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.46  
-最后更新：2026-11-15，完成武器耐久精度/维修、伤害控制器（流血/燃烧）、空尖/燃烧弹。
+文档版本：v1.47  
+最后更新：2026-11-15，完成状态效果 HUD、毒/EMP、止血/灭火/解毒道具与对应弹种。

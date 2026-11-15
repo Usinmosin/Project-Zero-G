@@ -9,3 +9,9 @@ class_name ConsumableData
 @export var use_text: String = ""
 @export var restore_blacked_parts: int = 0       # >0：手术，恢复黑肢
 @export var surgery_restore_ratio: float = 0.35  # 手术后黑肢恢复到最大生命的比例
+
+@export_group("状态治疗")
+@export var cure_bleed: bool = false
+@export var cure_burn: bool = false
+@export var cure_poison: bool = false
+@export var cure_emp: bool = false

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ConsumableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/consumable_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="4_bandage"]
+[ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="5_scrap"]
+
+[sub_resource type="Resource" id="Ingredient_bandage"]
+script = ExtResource("3_ing")
+item_id = "bandage"
+count = 1
+
+[sub_resource type="Resource" id="Ingredient_scrap"]
+script = ExtResource("3_ing")
+item_id = "scrap_metal"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_tourniquet"]
+script = ExtResource("2_recipe")
+required_skill_id = "medical"
+required_skill_level = 1
+ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_bandage"), SubResource("Ingredient_scrap")])
+station_tier = 1
+required_qualities = Array[String](["sewing:1"])
+craft_time = 1.0
+batch_max = 3
+
+[resource]
+script = ExtResource("1_item")
+heal_amount = 0.0
+use_time = 1.0
+use_text = "使用止血带，解除流血。"
+cure_bleed = true
+id = "tourniquet"
+display_name = "止血带"
+description = "简易止血带，能立刻停止流血，但不恢复生命。"
+volume = 0.3
+weight = 0.1
+max_stack = 5
+base_value = 30
+item_type = 2
+craft_recipe = SubResource("Recipe_tourniquet")

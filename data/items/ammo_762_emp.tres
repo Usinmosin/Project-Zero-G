@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="AmmoData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ammo_data.gd" id="1_ammo"]
+[ext_resource type="Texture2D" path="res://sprites/items/7.62.png" id="2_icon"]
+[ext_resource type="AudioStream" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="4_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="5_ing"]
+[ext_resource type="Resource" path="res://data/items/ammo_762.tres" id="6_standard"]
+[ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="7_scrap"]
+
+[sub_resource type="Resource" id="Ingredient_standard"]
+script = ExtResource("5_ing")
+item_id = "ammo_762"
+count = 10
+
+[sub_resource type="Resource" id="Ingredient_scrap"]
+script = ExtResource("5_ing")
+item_id = "scrap_metal"
+count = 2
+
+[sub_resource type="Resource" id="Recipe_emp762"]
+script = ExtResource("4_recipe")
+required_skill_id = ""
+required_skill_level = 1
+ingredients = Array[ExtResource("5_ing")]([SubResource("Ingredient_standard"), SubResource("Ingredient_scrap")])
+station_tier = 3
+required_qualities = Array[String](["cutting:2"])
+craft_time = 2.5
+batch_max = 3
+output_count = 10
+
+[resource]
+script = ExtResource("1_ammo")
+damage = 14.0
+damage_vs_biological = 0.5
+damage_vs_mechanical = 1.4
+damage_vs_armor = 1.0
+projectile_speed = 70.0
+gravity = 5.0
+emp_chance = 0.6
+emp_damage = 2.0
+emp_duration = 3.0
+whiz_sound = ExtResource("3_whiz")
+id = "ammo_762_emp"
+display_name = "7.62 EMP 弹"
+description = "EMP 弹：对机械部位造成持续电击，对生物目标效果差。"
+icon = ExtResource("2_icon")
+volume = 0.03
+weight = 0.016
+max_stack = 60
+base_value = 50
+item_type = 1
+caliber = "7.62"
+craft_recipe = SubResource("Recipe_emp762")

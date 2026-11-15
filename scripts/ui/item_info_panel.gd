@@ -171,6 +171,14 @@ func _show_gear(gear: GearData, stack: ItemStack) -> void:
 
 func _show_consumable(consumable: ConsumableData) -> void:
 	_add_stat("使用效果", "恢复 %.0f 生命" % consumable.heal_amount)
+	if consumable.cure_bleed:
+		_add_stat("治疗", "解除流血")
+	if consumable.cure_burn:
+		_add_stat("治疗", "解除燃烧")
+	if consumable.cure_poison:
+		_add_stat("治疗", "解除中毒")
+	if consumable.cure_emp:
+		_add_stat("治疗", "解除 EMP")
 	_add_stat("使用时间", "%.2f 秒" % consumable.use_time)
 	if consumable.use_text != "":
 		_add_stat("使用说明", consumable.use_text)

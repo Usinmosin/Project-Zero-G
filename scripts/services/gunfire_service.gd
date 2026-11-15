@@ -18,6 +18,8 @@ static func resolve_ammo(loaded_ammo_id: String) -> Dictionary:
 			"effects": {
 				"bleed": {"chance": ammo.bleed_chance, "damage": ammo.bleed_damage, "duration": ammo.bleed_duration},
 				"burn": {"chance": ammo.burn_chance, "damage": ammo.burn_damage, "duration": ammo.burn_duration},
+				"poison": {"chance": ammo.poison_chance, "damage": ammo.poison_damage, "duration": ammo.poison_duration},
+				"emp": {"chance": ammo.emp_chance, "damage": ammo.emp_damage, "duration": ammo.emp_duration},
 			},
 		}
 	return {"damage": 10.0, "speed": 60.0, "gravity": 9.8, "whiz": null,
