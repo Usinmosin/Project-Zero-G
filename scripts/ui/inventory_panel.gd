@@ -395,7 +395,7 @@ func _refresh_list() -> void:
 	]
 
 
-func _refresh_health() -> void:
+func _refresh_health(_current: float = 0.0, _maximum: float = 0.0) -> void:
 	if _health_box == null or _player == null:
 		return
 	for child in _health_box.get_children():

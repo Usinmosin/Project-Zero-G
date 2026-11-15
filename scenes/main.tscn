@@ -12,17 +12,15 @@
 [ext_resource type="Resource" path="res://data/loot/pools/pool_basic_supplies.tres" id="10_basic"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_medical_supplies.tres" id="11_medical"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_weapon_supplies.tres" id="12_weapon"]
-
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sgp6g"]
-sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-
-[sub_resource type="Sky" id="Sky_o5qli"]
-sky_material = SubResource("ProceduralSkyMaterial_sgp6g")
+[ext_resource type="Sky" path="res://data/sky/space_sky.tres" id="13_sky"]
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 2
-sky = SubResource("Sky_o5qli")
+sky = ExtResource("13_sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.5, 0.68, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 2
 glow_enabled = true
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wxsdv"]

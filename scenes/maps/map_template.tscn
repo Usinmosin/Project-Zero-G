@@ -5,17 +5,15 @@
 [ext_resource type="PackedScene" uid="uid://b8oeuour6us4s" path="res://scenes/entities/extraction_zone.tscn" id="3_zone"]
 [ext_resource type="Script" uid="uid://rpl3kethm3nb" path="res://scripts/raid/raid_session.gd" id="4_session"]
 [ext_resource type="Script" path="res://scripts/map/nav_region.gd" id="5_nav"]
-
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tpl"]
-sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
-
-[sub_resource type="Sky" id="Sky_tpl"]
-sky_material = SubResource("ProceduralSkyMaterial_tpl")
+[ext_resource type="Sky" path="res://data/sky/space_sky.tres" id="6_sky"]
 
 [sub_resource type="Environment" id="Environment_tpl"]
 background_mode = 2
-sky = SubResource("Sky_tpl")
+sky = ExtResource("6_sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.5, 0.68, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 2
 glow_enabled = true
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]

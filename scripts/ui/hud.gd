@@ -339,6 +339,8 @@ func _process(_delta: float) -> void:
 		_status_timer = 0.0
 		_update_status_ui()
 		_refresh_ammo_switch_ui()
+		if _quick_bar != null:
+			_quick_bar.refresh()
 	var session = get_tree().get_first_node_in_group("raid_session")
 	if session != null and session.has_method("get_time_left"):
 		var left: float = session.get_time_left()

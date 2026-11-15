@@ -9,12 +9,22 @@ extends Control
 
 const SLOT_COUNT := 10
 
+# 60% 缩放：原来 60x62 / 图标 24 / 面板 652 宽
+const SLOT_SIZE := Vector2(38, 44)
+const ICON_SIZE := Vector2(16, 16)
+const NAME_WIDTH := 36
+const PANEL_WIDTH := 200.0
+
 var _slots: Array[Dictionary] = []
 var _status: Label = null
 var _status_timer: float = 0.0
 var _bind_menu: PopupMenu = null
 var _bind_slot: int = -1
 var _flash: Dictionary = {}          # slot index -> 剩余高亮时间
+var _style_empty: StyleBoxFlat = null
+var _style_item: StyleBoxFlat = null
+var _style_weapon: StyleBoxFlat = null
+var _style_flash: StyleBoxFlat = null
 
 
 func _ready() -> void:
@@ -28,22 +38,27 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
+	_style_empty = _make_style(Color(0.08, 0.095, 0.12, 0.95), Color(0.2, 0.25, 0.33, 1.0))
+	_style_item = _make_style(Color(0.08, 0.1, 0.13, 0.98), Color(0.24, 0.32, 0.42, 1.0))
+	_style_weapon = _make_style(Color(0.11, 0.09, 0.06, 0.98), Color(0.72, 0.52, 0.24, 1.0))
+	_style_flash = _make_style(Color(0.12, 0.16, 0.2, 0.98), Color(0.45, 0.75, 0.6, 1.0))
+
 	var panel := PanelContainer.new()
 	panel.name = "QuickPanel"
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = -326
-	panel.offset_right = 326
-	panel.offset_top = -104
-	panel.offset_bottom = -12
+	panel.offset_left = -PANEL_WIDTH
+	panel.offset_right = PANEL_WIDTH
+	panel.offset_top = -70.0
+	panel.offset_bottom = -6.0
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.035, 0.045, 0.06, 0.88)
-	style.border_color = Color(0.25, 0.3, 0.38, 0.9)
+	style.bg_color = Color(0.035, 0.045, 0.06, 0.82)
+	style.border_color = Color(0.25, 0.3, 0.38, 0.8)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(5)
+	style.set_corner_radius_all(4)
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
 
@@ -53,7 +68,7 @@ func _build_ui() -> void:
 
 	var row := HBoxContainer.new()
 	row.name = "Slots"
-	row.add_theme_constant_override("separation", 4)
+	row.add_theme_constant_override("separation", 3)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(row)
 
@@ -62,7 +77,7 @@ func _build_ui() -> void:
 
 	_status = Label.new()
 	_status.name = "QuickStatus"
-	_status.add_theme_font_size_override("font_size", 11)
+	_status.add_theme_font_size_override("font_size", 9)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.modulate = Color(0.85, 0.95, 0.9, 0.0)
 	root.add_child(_status)
@@ -71,9 +86,9 @@ func _build_ui() -> void:
 func _build_slot(index: int) -> PanelContainer:
 	var slot := PanelContainer.new()
 	slot.name = "QuickSlot%d" % ((index + 1) % 10)
-	slot.custom_minimum_size = Vector2(60, 62)
+	slot.custom_minimum_size = SLOT_SIZE
 	slot.mouse_filter = Control.MOUSE_FILTER_STOP
-	slot.add_theme_stylebox_override("panel", _slot_style(false))
+	slot.add_theme_stylebox_override("panel", _style_empty)
 	slot.tooltip_text = "快捷键 %d" % ((index + 1) % 10)
 
 	var content := VBoxContainer.new()
@@ -83,13 +98,13 @@ func _build_slot(index: int) -> PanelContainer:
 
 	var key_label := Label.new()
 	key_label.text = str((index + 1) % 10)
-	key_label.add_theme_font_size_override("font_size", 10)
+	key_label.add_theme_font_size_override("font_size", 8)
 	key_label.modulate = Color(1, 1, 1, 0.55)
 	key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(key_label)
 
 	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(24, 24)
+	icon.custom_minimum_size = ICON_SIZE
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -98,16 +113,17 @@ func _build_slot(index: int) -> PanelContainer:
 	content.add_child(icon)
 
 	var name_label := Label.new()
-	name_label.custom_minimum_size = Vector2(56, 0)
+	name_label.custom_minimum_size = Vector2(NAME_WIDTH, 0)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_label.add_theme_font_size_override("font_size", 10)
+	name_label.clip_text = true
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_label.add_theme_font_size_override("font_size", 8)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(name_label)
 
 	var count_label := Label.new()
 	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	count_label.add_theme_font_size_override("font_size", 10)
+	count_label.add_theme_font_size_override("font_size", 8)
 	count_label.modulate = Color(0.7, 0.95, 0.8)
 	count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(count_label)
@@ -131,13 +147,17 @@ func _build_slot(index: int) -> PanelContainer:
 	return slot
 
 
-func _slot_style(highlight: bool) -> StyleBoxFlat:
+func _make_style(bg: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.16, 0.2, 0.98) if highlight else Color(0.08, 0.095, 0.12, 0.95)
-	style.border_color = Color(0.45, 0.75, 0.6, 1.0) if highlight else Color(0.2, 0.25, 0.33, 1.0)
+	style.bg_color = bg
+	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
+	style.set_corner_radius_all(2)
 	return style
+
+
+func _slot_style(highlight: bool) -> StyleBoxFlat:
+	return _style_flash if highlight else _style_empty
 
 
 func _build_bind_menu() -> void:
@@ -202,14 +222,27 @@ func refresh() -> void:
 		var count_label: Label = slot["count"]
 		var hitbox: Button = slot["hitbox"]
 		var panel: PanelContainer = slot["panel"]
+		var flashed := float(_flash.get(i, 0.0)) > 0.0
 
 		if item == null:
+			# 没有被快捷物品占用时，显示武器槽位占用的快捷键
+			var weapon := _weapon_for_key((i + 1) % 10)
+			if weapon != null:
+				icon.texture = weapon.icon
+				icon.visible = weapon.icon != null
+				name_label.text = "" if weapon.icon != null else weapon.display_name
+				name_label.modulate = Color(1.0, 0.92, 0.75, 0.95)
+				count_label.text = "武器"
+				count_label.modulate = Color(0.95, 0.78, 0.45)
+				hitbox.tooltip_text = "武器槽位：%s\n按 %d 切换" % [weapon.display_name, (i + 1) % 10]
+				panel.add_theme_stylebox_override("panel", _style_weapon)
+				continue
 			icon.visible = false
 			name_label.text = "空"
 			name_label.modulate = Color(1, 1, 1, 0.3)
 			count_label.text = ""
 			hitbox.tooltip_text = "快捷键 %d（空）· 右键绑定" % ((i + 1) % 10)
-			panel.add_theme_stylebox_override("panel", _slot_style(false))
+			panel.add_theme_stylebox_override("panel", _style_flash if flashed else _style_empty)
 			continue
 
 		if item.icon != null:
@@ -224,7 +257,21 @@ func refresh() -> void:
 		count_label.text = "×%d" % count if count > 0 else "无"
 		count_label.modulate = Color(0.7, 0.95, 0.8) if count > 0 else Color(1.0, 0.5, 0.45)
 		hitbox.tooltip_text = "%s ×%d\n快捷键 %d · 右键重新绑定" % [item.display_name, count, (i + 1) % 10]
-		panel.add_theme_stylebox_override("panel", _slot_style(_flash.get(i, 0.0) > 0.0))
+		panel.add_theme_stylebox_override("panel", _style_flash if flashed else _style_item)
+
+
+# 该快捷键上装备的武器（1-0 对应 WeaponController 的槽位热键）
+func _weapon_for_key(key: int) -> WeaponData:
+	var wc := get_tree().get_first_node_in_group("weapon_controller")
+	if wc == null or not wc.has_method("get_slot_hotkey"):
+		return null
+	for i in range(wc._slots.size()):
+		if int(wc.get_slot_hotkey(i)) != key:
+			continue
+		var stack = wc._slots[i]
+		if stack != null and stack.item is WeaponData:
+			return stack.item as WeaponData
+	return null
 
 
 func _inventory_count(item_id: String) -> int:
