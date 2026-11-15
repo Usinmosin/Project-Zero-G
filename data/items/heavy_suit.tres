@@ -14,4 +14,5 @@ base_value = 900
 item_type = 5
 gear_slot = "armor"
 armor_value = 35.0
+status_resistance = {"burn": 0.25, "bleed": 0.1}
 covered_slots = Array[String](["head", "hands", "legs"])

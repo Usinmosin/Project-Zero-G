@@ -38,7 +38,8 @@ func apply_from_profile(profile: Dictionary, part_id: String) -> void:
 			continue
 		if id in MECHANICAL_EFFECTS and not mechanical:
 			continue
-		if randf() <= float(data.get("chance", 0.0)):
+		var chance := float(data.get("chance", 0.0)) * (1.0 - _health.get_status_resistance(id))
+		if randf() <= chance:
 			_add_effect(id, data, part_id)
 
 

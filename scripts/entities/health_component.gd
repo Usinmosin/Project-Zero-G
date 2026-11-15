@@ -124,6 +124,18 @@ func is_part_mechanical(part: int) -> bool:
 	return get_part_type(part) == "mechanical"
 
 
+func get_status_resistance(effect_id: String) -> float:
+	var best := 0.0
+	for mod in body_modifiers:
+		if mod != null:
+			best = maxf(best, mod.resistance_for(effect_id))
+	if _armor_provider == null:
+		_armor_provider = get_node_or_null(armor_provider_path) as EquipmentComponent
+	if _armor_provider != null and _armor_provider.has_method("get_status_resistance"):
+		best = maxf(best, float(_armor_provider.get_status_resistance(effect_id)))
+	return clampf(best, 0.0, 1.0)
+
+
 func reset() -> void:
 	_rebuild_parts()
 	_emit_all()

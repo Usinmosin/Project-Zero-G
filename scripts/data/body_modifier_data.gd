@@ -27,6 +27,7 @@ enum LimbType {
 @export var damage_multiplier: float = 1.0   # 该部位受到伤害倍率
 @export var tags: Array[String] = []
 @export var install_risk: float = 0.0        # 基础安装失败率（受难度倍率影响）
+@export var status_resistance: Dictionary = {} # {"bleed": 0.5, "burn": 0.2, ...}
 
 @export_group("肢体替换")
 @export var replace_limb: bool = false       # true：把 part_id 替换成义体/移植肢体
@@ -46,8 +47,11 @@ func _init() -> void:
 	item_type = ItemType.BODY_MOD
 
 
-func category_name() -> String:
-	match category:
+func resistance_for(effect_id: String) -> float:
+	return clampf(float(status_resistance.get(effect_id, 0.0)), 0.0, 1.0)
+
+
+func category_name() -> String:	match category:
 		Category.ORGAN:
 			return "器官改造"
 		Category.CYBERWARE:

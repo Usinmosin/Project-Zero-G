@@ -84,6 +84,18 @@ func get_armor_for_part(part_id: String) -> float:
 	return total
 
 
+# 装备提供的状态抗性（取各装备最大值，避免无限叠加）
+func get_status_resistance(effect_id: String) -> float:
+	var best := 0.0
+	for stack in get_equipped_stacks():
+		if stack == null or stack.item == null:
+			continue
+		var gear := stack.item as GearData
+		if gear != null:
+			best = maxf(best, float(gear.status_resistance.get(effect_id, 0.0)))
+	return clampf(best, 0.0, 0.9)
+
+
 # 护甲吸收伤害后掉耐久；耐久为 0 后不再提供减伤
 func damage_armor_for_part(part_id: String, incoming_damage: float) -> void:
 	if incoming_damage <= 0.0:

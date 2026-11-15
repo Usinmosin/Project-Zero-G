@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.47（精简版）
+# Project: Zero-G · 开发文档 v1.48（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-28 个套件，563 项，全部通过。详见第 8 节。
+28 个套件，566 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 28 套件，563 项 |
+| 自动化测试 | ✅ | 28 套件，566 项 |
 
 ---
 
@@ -828,6 +828,28 @@ EMP 干扰 2.1s
 - 治疗道具只解除状态，不恢复生命
 - 道具配方进入 T1/T2 制造
 
+### 5.23 状态抗性 / 长按 R 修复（v1.48）
+
+状态抗性来源：
+
+```gdscript
+BodyModifierData.status_resistance = {"bleed": 0.35, "burn": 0.2}
+GearData.status_resistance = {"burn": 0.25}
+```
+
+- `HealthComponent.get_status_resistance(effect_id)` 取身体改造/装备的最高抗性
+- `DamageController` 施加效果时：
+  `实际概率 = 基础概率 × (1 - 抗性)`
+- 抗性 1.0 = 完全免疫
+- 铁皮变异提供流血/中毒抗性
+- 重型防护服提供燃烧/流血抗性
+
+长按 R 修复：
+
+- 同口径有 2 种以上备弹：只在备弹之间循环
+- 只有 1 种备弹：轮换所有同口径弹种，保证能切换/预览
+- 当前弹种显示在 HUD 备弹行
+
 ---
 
 ## 6. 核心数据类
@@ -838,10 +860,10 @@ EMP 干扰 2.1s
 | `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability |
-| `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, covered_slots, extra_capacity |
+| `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, status_resistance, covered_slots, extra_capacity |
 | `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, fire_mode_override, 属性修正, requires_workbench, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
-| `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, requires_medical_terminal, required_skill_id/level, required_items |
+| `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, status_resistance, requires_medical_terminal, required_skill_id/level, required_items |
 | `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
 | `AmmoData` | damage, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, bleed/burn/poison/emp 效果, projectile_speed, gravity, whiz_sound |
 | `ConsumableData` | heal_amount, use_time, restore_blacked_parts, cure_bleed/burn/poison/emp |
@@ -890,7 +912,7 @@ EMP 干扰 2.1s
 
 ## 8. 测试与验收
 
-### 8.1 套件（28 个，563 项）
+### 8.1 套件（28 个，566 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -906,7 +928,7 @@ EMP 干扰 2.1s
 | 恢复 | 7 |
 | 音乐 | 17 |
 | 拖拽 | 10 |
-| 武器 UI | 25 |
+| 武器 UI | 26 |
 | 近战 | 18 |
 | 互动 | 11 |
 | 配件图层 | 9 |
@@ -921,7 +943,7 @@ EMP 干扰 2.1s
 | AI 导演/测试场 | 7 |
 | 敌人命中盒 | 8 |
 | 难度/肢体/弹药类型 | 19 |
-| 伤害控制器/武器耐久 | 21 |
+| 伤害控制器/武器耐久 | 23 |
 
 ### 8.2 运行方式
 
@@ -1048,5 +1070,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.47  
-最后更新：2026-11-15，完成状态效果 HUD、毒/EMP、止血/灭火/解毒道具与对应弹种。
+文档版本：v1.48  
+最后更新：2026-11-15，修复长按 R 弹种切换，并加入身体改造/装备状态抗性。

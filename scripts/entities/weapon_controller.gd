@@ -399,18 +399,20 @@ func change_ammo_type(ammo_id: String) -> bool:
 
 func _cycle_ammo_type() -> void:
 	var ids := get_compatible_ammo_ids()
-	if ids.is_empty():
+	if ids.size() < 2:
 		return
-	# 优先在背包里有的弹种之间切换
+	# 优先在背包里有的弹种之间切换；只有一种备弹时轮换所有同口径弹种，
+	# 让玩家至少能看到/选择弹种（无备弹时换弹会回退到默认弹）。
 	var owned: Array[String] = []
 	for id in ids:
 		if count_inventory_ammo(id) > 0:
 			owned.append(id)
-	if owned.is_empty():
-		return
+	var pool := owned if owned.size() >= 2 else ids
 	var current := get_selected_ammo_id()
-	var index := owned.find(current)
-	var next := owned[(index + 1) % owned.size()] if index >= 0 else owned[0]
+	var index := pool.find(current)
+	var next := pool[(index + 1) % pool.size()] if index >= 0 else pool[0]
+	if next == current:
+		return
 	change_ammo_type(next)
 
 

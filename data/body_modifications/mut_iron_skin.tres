@@ -23,6 +23,7 @@ category = 0
 part_id = "thorax"
 health_bonus = 15.0
 damage_multiplier = 0.9
+status_resistance = {"bleed": 0.35, "poison": 0.2}
 tags = Array[String](["mutation"])
 required_skill_id = "medical"
 required_skill_level = 1
