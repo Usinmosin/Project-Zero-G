@@ -74,6 +74,11 @@ func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
 	if stack.weapon_state != null:
 		_add_stat("当前弹匣", "%d / %d" % [stack.weapon_state.magazine_ammo, wd.max_ammo])
 		_add_stat("耐久", "%.0f / %.0f" % [stack.weapon_state.current_durability, wd.max_durability])
+		var spread_mult := wd.get_durability_spread_multiplier(stack.weapon_state.current_durability)
+		if spread_mult > 1.01:
+			_add_stat("耐久散布", "×%.2f" % spread_mult)
+		if wd.jam_chance > 0.0:
+			_add_stat("卡壳率", "%.0f%%（占位）" % (wd.jam_chance * 100.0))
 	_add_stat("射速", "%.1f 发/秒" % (1.0 / maxf(wd.fire_rate, 0.01)))
 	_add_stat("换弹时间", "%.2f 秒" % wd.reload_time)
 	_add_stat("射击模式", "全自动" if AttachmentService.get_effective_auto_fire(wd, stack.weapon_state) else "半自动")
@@ -81,6 +86,8 @@ func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
 	_add_stat("弹丸数", str(wd.pellets_per_shot))
 
 	var ammo_id: String = ContentRegistry.find_ammo_id_for_caliber(wd.caliber)
+	if stack.weapon_state != null and stack.weapon_state.preferred_ammo_id != "":
+		ammo_id = stack.weapon_state.preferred_ammo_id
 	var ammo: AmmoData = ContentRegistry.get_item(ammo_id) as AmmoData
 	if ammo != null:
 		_add_stat("单发伤害", "%.1f" % ammo.damage)

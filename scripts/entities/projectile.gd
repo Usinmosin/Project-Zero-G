@@ -13,7 +13,7 @@ var _direction: Vector3 = Vector3.FORWARD
 
 # 子弹造成的伤害（由 setup 注入，解决之前的 Identifier 报错）
 var damage: float = 10.0
-var _damage_profile: Dictionary = {"biological": 1.0, "mechanical": 1.0, "armor": 1.0}
+var _damage_profile: Dictionary = {"biological": 1.0, "mechanical": 1.0, "armor": 1.0, "effects": {}}
 
 # 子弹最长存活时间（秒），超时自动销毁，防止无限飞
 @export var lifetime: float = 3.0

@@ -21,6 +21,10 @@ enum WeaponClass {
 
 @export var max_durability: float = 100.0     # 最大耐久
 @export var durability_loss_per_shot: float = 0.5 # 每发消耗
+@export_range(0.0, 1.0, 0.05) var durability_accuracy_threshold: float = 0.6 # 低于该比例开始掉精度
+@export var durability_max_spread_multiplier: float = 2.0 # 耐久为 0 时的散布倍率
+@export var jam_threshold: float = 0.2       # 占位：未来卡壳阈值
+@export var jam_chance: float = 0.0          # 占位：未来每发卡壳率
 
 # 霰弹枪专用（默认单发就填 1 和 0）
 @export var pellets_per_shot: int = 1      # 一次射击射出几发子弹
@@ -109,6 +113,18 @@ func has_mod_slot(slot_id: String) -> bool:
 		if slot != null and slot.id == slot_id and slot.enabled:
 			return true
 	return false
+
+
+# 耐久影响散布：高于阈值不变；低于阈值线性放大到 max_spread_multiplier
+func get_durability_spread_multiplier(current_durability: float) -> float:
+	if max_durability <= 0.0:
+		return 1.0
+	var ratio := clampf(current_durability / max_durability, 0.0, 1.0)
+	if ratio >= durability_accuracy_threshold:
+		return 1.0
+	var span := maxf(durability_accuracy_threshold, 0.001)
+	var t := clampf((durability_accuracy_threshold - ratio) / span, 0.0, 1.0)
+	return lerpf(1.0, maxf(durability_max_spread_multiplier, 1.0), t)
 
 # ==================== 后坐力（数据在武器 .tres 里，便于逐把武器调）====================
 # 实际应用由 Player/RecoilComponent 完成，这里只描述“这把枪有多跳”

@@ -417,18 +417,18 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 		if stack.item is WeaponData:
 			var wd_slot := stack.item as WeaponData
 			if not wd_slot.is_melee():
-				actions = ["unequip", "unload", "reload", "change_ammo", "rename", "view", "drop"]
+				actions = ["unequip", "unload", "reload", "change_ammo", "repair", "rename", "view", "drop"]
 			else:
-				actions = ["unequip", "rename", "view", "drop"]
+				actions = ["unequip", "repair", "rename", "view", "drop"]
 		elif stack.item is GearData:
 			actions = ["unequip", "repair", "view", "drop"]
 	else:
 		if stack.item is WeaponData:
 			var wd := stack.item as WeaponData
 			if wd.is_melee():
-				actions = ["equip", "rename", "view", "drop"]
+				actions = ["equip", "repair", "rename", "view", "drop"]
 			else:
-				actions = ["equip", "unload", "reload", "change_ammo", "rename", "view", "drop"]
+				actions = ["equip", "unload", "reload", "change_ammo", "repair", "rename", "view", "drop"]
 		elif stack.item is GearData:
 			actions = ["equip", "repair", "view", "drop"]
 		else:
@@ -667,7 +667,27 @@ func _apply_ammo_choice(ammo_id: String, stack: ItemStack) -> void:
 
 func _context_repair(source: String, index: int) -> void:
 	var stack := _stack_for_context(source, index)
-	if stack == null or not (stack.item is GearData):
+	if stack == null:
+		return
+	if stack.item is WeaponData:
+		var wd := stack.item as WeaponData
+		if stack.weapon_state == null:
+			stack.weapon_state = WeaponState.new()
+		var current := stack.weapon_state.current_durability
+		if current >= wd.max_durability:
+			_set_status("%s 耐久已满。" % stack.get_display_name())
+			return
+		var weapon_cost := int(ceil((wd.max_durability - current) * 2.0))
+		if GameState.profile.currency < weapon_cost:
+			_set_status("修理 %s 需要 ¥%d，资金不足。" % [stack.get_display_name(), weapon_cost])
+			return
+		GameState.profile.currency -= weapon_cost
+		stack.weapon_state.current_durability = wd.max_durability
+		_set_status("已修理 %s，花费 ¥%d（耐久上限不变）。" % [stack.get_display_name(), weapon_cost])
+		_persist()
+		_refresh_all()
+		return
+	if not (stack.item is GearData):
 		return
 	var gear := stack.item as GearData
 	var current := stack.get_gear_durability(gear)

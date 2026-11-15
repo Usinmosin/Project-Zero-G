@@ -30,6 +30,7 @@ var mouse_sensitivity: float = 0.002
 @onready var head: Node3D = $Head
 @onready var inventory: Inventory = $Inventory
 @onready var health_component: HealthComponent = $HealthComponent
+@onready var _damage_controller: DamageController = $DamageController
 
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -324,7 +325,10 @@ func take_damage_typed(amount: float, damage_profile: Dictionary, hit_position: 
 	if _is_dead:
 		return
 	if health_component != null:
+		var part := health_component._hit_part(hit_position)
 		health_component.take_damage(amount, hit_position, hit_direction, "", damage_profile)
+		if _damage_controller != null:
+			_damage_controller.apply_from_profile(damage_profile, HealthComponent.PART_IDS[part])
 
 
 func _on_health_changed(current: float, maximum: float) -> void:

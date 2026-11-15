@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://dc8tas6oorf58" path="res://scripts/entities/health_component.gd" id="5_health"]
 [ext_resource type="Script" uid="uid://b8f3na8p07f46" path="res://scripts/entities/enemy_tactics_component.gd" id="6_tactics"]
 [ext_resource type="Script" uid="uid://cw1c2x2m63frw" path="res://scripts/entities/enemy_hitbox.gd" id="7_hitbox"]
+[ext_resource type="Script" path="res://scripts/entities/damage_controller.gd" id="8_damage"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_muem4"]
 radius = 0.4
@@ -153,3 +154,6 @@ script = ExtResource("3_eq")
 [node name="HealthComponent" type="Node" parent="." unique_id=1611151207]
 script = ExtResource("5_health")
 max_health = 35.0
+
+[node name="DamageController" type="Node" parent="."]
+script = ExtResource("8_damage")

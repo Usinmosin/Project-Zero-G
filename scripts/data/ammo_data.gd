@@ -9,4 +9,11 @@ class_name AmmoData
 @export var projectile_speed: float = 60.0 # 飞行速度
 @export var gravity: float = 9.8          # 下坠重力
 @export var whiz_sound: AudioStream       # 子弹掠过玩家附近时的呼啸声
-# 未来可以扩展：穿甲能力、破片几率等
+
+@export_group("命中效果")
+@export_range(0.0, 1.0, 0.05) var bleed_chance: float = 0.0
+@export var bleed_damage: float = 1.0      # 每秒伤害
+@export var bleed_duration: float = 5.0
+@export_range(0.0, 1.0, 0.05) var burn_chance: float = 0.0
+@export var burn_damage: float = 2.0
+@export var burn_duration: float = 4.0

@@ -15,9 +15,14 @@ static func resolve_ammo(loaded_ammo_id: String) -> Dictionary:
 			"damage_vs_biological": ammo.damage_vs_biological,
 			"damage_vs_mechanical": ammo.damage_vs_mechanical,
 			"damage_vs_armor": ammo.damage_vs_armor,
+			"effects": {
+				"bleed": {"chance": ammo.bleed_chance, "damage": ammo.bleed_damage, "duration": ammo.bleed_duration},
+				"burn": {"chance": ammo.burn_chance, "damage": ammo.burn_damage, "duration": ammo.burn_duration},
+			},
 		}
 	return {"damage": 10.0, "speed": 60.0, "gravity": 9.8, "whiz": null,
-		"damage_vs_biological": 1.0, "damage_vs_mechanical": 1.0, "damage_vs_armor": 1.0}
+		"damage_vs_biological": 1.0, "damage_vs_mechanical": 1.0, "damage_vs_armor": 1.0,
+		"effects": {}}
 
 
 # 给基准方向加随机散布（角度制）；0 表示绝对精准
@@ -61,6 +66,7 @@ static func spawn_projectile(
 			"biological": float(stats.get("damage_vs_biological", 1.0)),
 			"mechanical": float(stats.get("damage_vs_mechanical", 1.0)),
 			"armor": float(stats.get("damage_vs_armor", 1.0)),
+			"effects": stats.get("effects", {}),
 		},
 	)
 	return bullet

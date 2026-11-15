@@ -15,6 +15,7 @@ class_name Enemy
 @onready var _perception: EnemyPerception = $Perception
 @onready var _tactics: EnemyTacticsComponent = $Tactics
 @onready var _hitboxes: Node3D = $Hitboxes
+@onready var _damage_controller: DamageController = $DamageController
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _shoot_player: AudioStreamPlayer3D = $ShootSound
 
@@ -513,6 +514,11 @@ func _apply_damage(amount: float, hit_position: Vector3, hit_direction: Vector3,
 	if applied > 0.0 and not _is_dead:
 		EventBus.enemy_hit.emit()
 		_flash()
+		if _damage_controller != null:
+			var actual_part := part_id
+			if actual_part == "":
+				actual_part = HealthComponent.PART_IDS[_health_component._hit_part(hit_position)]
+			_damage_controller.apply_from_profile(damage_profile, actual_part)
 
 
 func _on_health_changed(current: float, _maximum: float) -> void:

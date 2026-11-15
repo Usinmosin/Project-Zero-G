@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/raid/equipment_component.gd" id="12_equip"]
 [ext_resource type="Resource" path="res://data/equipment/player_layout.tres" id="13_layout"]
 [ext_resource type="Script" path="res://scripts/entities/health_component.gd" id="14_health"]
+[ext_resource type="Script" path="res://scripts/entities/damage_controller.gd" id="15_damage"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wxsdv"]
 radius = 0.4
@@ -91,3 +92,6 @@ load_from_profile = true
 script = ExtResource("14_health")
 max_health = 100.0
 armor_provider_path = NodePath("../EquipmentComponent")
+
+[node name="DamageController" type="Node" parent="."]
+script = ExtResource("15_damage")

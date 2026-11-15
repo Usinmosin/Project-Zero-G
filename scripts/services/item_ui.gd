@@ -18,7 +18,7 @@ const LABELS := {
 	"unload": "退出弹匣",
 	"reload": "装填",
 	"rename": "武器改名",
-	"repair": "修理装备",
+	"repair": "修理",
 	"change_ammo": "更改弹种",
 }
 

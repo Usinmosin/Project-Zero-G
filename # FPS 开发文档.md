@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.45（精简版）
+# Project: Zero-G · 开发文档 v1.46（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-27 个套件，542 项，全部通过。详见第 8 节。
+28 个套件，555 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 27 套件，542 项 |
+| 自动化测试 | ✅ | 28 套件，555 项 |
 
 ---
 
@@ -737,6 +737,54 @@ GameFeatures.MUTATIONS_ENABLED = false
 - 右键武器：`更改弹种`，弹出同口径列表
 - HUD 备弹行显示当前弹种
 
+### 5.21 伤害控制器 / 武器耐久（v1.46）
+
+武器 `.tres`：
+
+```gdscript
+max_durability
+durability_loss_per_shot
+durability_accuracy_threshold
+durability_max_spread_multiplier
+jam_threshold / jam_chance   # 卡壳占位，暂不实装
+```
+
+- 每发掉耐久
+- 低于阈值后散布线性放大
+- 维修回满，**不降低耐久上限**
+- 基地右键武器 `修理`
+
+`DamageController`（玩家/敌人场景各一个 Node）：
+
+```text
+AmmoData 效果
+  → Projectile damage_profile.effects
+  → Player/Enemy.take_damage_typed
+  → DamageController
+```
+
+当前效果：
+
+- `bleed`：生物部位，机械免疫
+- `burn`：生物/机械都可
+- 0.5 秒 tick
+
+新增弹种：
+
+```text
+9mm 空尖弹：流血
+7.62 燃烧弹：燃烧
+```
+
+伤害链仍保持：
+
+```text
+AmmoData 生物/机械/护甲系数
+  + 部位类型
+  + 护甲减伤
+  + DamageController 持续效果
+```
+
 ---
 
 ## 6. 核心数据类
@@ -744,7 +792,7 @@ GameFeatures.MUTATIONS_ENABLED = false
 | 类 | 关键字段 |
 |---|---|
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
-| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
+| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability |
 | `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, covered_slots, extra_capacity |
@@ -752,7 +800,7 @@ GameFeatures.MUTATIONS_ENABLED = false
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, requires_medical_terminal, required_skill_id/level, required_items |
 | `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
-| `AmmoData` | damage, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, projectile_speed, gravity, whiz_sound |
+| `AmmoData` | damage, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, bleed_chance/damage/duration, burn_chance/damage/duration, projectile_speed, gravity, whiz_sound |
 | `CraftIngredientData` | item_id, count |
 | `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, output_count, disassemble_yield |
 | `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL）, qualities |
@@ -798,7 +846,7 @@ GameFeatures.MUTATIONS_ENABLED = false
 
 ## 8. 测试与验收
 
-### 8.1 套件（27 个，542 项）
+### 8.1 套件（28 个，555 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -829,6 +877,7 @@ GameFeatures.MUTATIONS_ENABLED = false
 | AI 导演/测试场 | 7 |
 | 敌人命中盒 | 8 |
 | 难度/肢体/弹药类型 | 19 |
+| 伤害控制器/武器耐久 | 13 |
 
 ### 8.2 运行方式
 
@@ -929,6 +978,7 @@ _testbed/project.godot
 | 制造台/改枪台 | `docs/制造台与改枪台.md` |
 | 武器改名/详情 | `docs/武器改名与详情.md` |
 | 弹种切换 | `docs/弹种切换.md` |
+| 伤害控制器/武器耐久 | `docs/伤害控制器与武器耐久.md` |
 | 护甲耐久/连发覆盖 | `docs/护甲耐久与连发覆盖.md` |
 | 角色档案 | `docs/角色档案.md` |
 | 物品/武器/TRES制作 | `docs/物品与武器TRES.md` |
@@ -954,5 +1004,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.45  
-最后更新：2026-11-15，完成工具链/工作台配方、同口径穿甲弹、长短按 R 与右键弹种切换。
+文档版本：v1.46  
+最后更新：2026-11-15，完成武器耐久精度/维修、伤害控制器（流血/燃烧）、空尖/燃烧弹。

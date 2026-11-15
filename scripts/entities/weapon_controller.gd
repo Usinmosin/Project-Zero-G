@@ -441,6 +441,9 @@ func _try_fire() -> void:
 	
 	_fire_cooldown = AttachmentService.get_effective_fire_rate(_current_data, _current_state)
 	_current_state.magazine_ammo -= 1 # 扣子弹
+	_current_state.current_durability = maxf(
+		_current_state.current_durability - maxf(_current_data.durability_loss_per_shot, 0.0), 0.0
+	)
 	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
 
 	if _current_data.shoot_sound != null and _shoot_player != null:
@@ -644,8 +647,11 @@ func _spawn_projectile() -> void:
 
 	# 循环生成弹丸（普通枪 1 发，霰弹枪多颗）
 	var spread_mult := float(_limb_penalties()["spread"])
+	var durability_spread := 1.0
+	if _current_state != null:
+		durability_spread = _current_data.get_durability_spread_multiplier(_current_state.current_durability)
 	for i in range(_current_data.pellets_per_shot):
-		var dir := GunfireService.apply_spread(base_dir, _current_data.spread_angle * spread_mult)
+		var dir := GunfireService.apply_spread(base_dir, _current_data.spread_angle * spread_mult * durability_spread)
 		GunfireService.spawn_projectile(
 			_projectiles,
 			_current_data.projectile_scene,
