@@ -30,6 +30,10 @@ var _health_box: VBoxContainer = null
 var _skills_box: VBoxContainer = null
 var _mods_box: VBoxContainer = null
 var _log_box: VBoxContainer = null
+var _info_overlay: Control = null
+var _info_title: Label = null
+var _info_host: VBoxContainer = null
+var _info_page: String = ""
 var _quick_menu: PopupMenu = null
 var _quick_bind_index: int = -1
 var _quick_bind_slot: int = -1
@@ -113,34 +117,123 @@ func _redesign_layout() -> void:
 	backpack_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(backpack_scroll)
 
-	# 顶部标签：技能 / 改造情况 / 日志
-	_vbox.add_child(HSeparator.new())
-	var tabs := TabContainer.new()
-	tabs.custom_minimum_size = Vector2(0, 210)
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	tabs.add_theme_font_size_override("font_size", 14)
-	_vbox.add_child(tabs)
-	_skills_box = _make_tab(tabs, "技能")
-	_mods_box = _make_tab(tabs, "改造情况")
-	_log_box = _make_tab(tabs, "日志")
-	# 顶部标签：放在标题下方、装备/背包上方
-	_vbox.move_child(tabs, 1)
+	# 顶部：只放小按钮，详细信息点开二级界面
+	var tabs_row := HBoxContainer.new()
+	tabs_row.name = "InfoTabs"
+	tabs_row.add_theme_constant_override("separation", 6)
+	header.add_child(tabs_row)
+	header.move_child(tabs_row, 1)
+	for entry in [["技能", "skills"], ["改造情况", "body"], ["日志", "log"]]:
+		var tab_button := Button.new()
+		tab_button.text = str(entry[0])
+		tab_button.custom_minimum_size = Vector2(0, 26)
+		tab_button.add_theme_font_size_override("font_size", 12)
+		tab_button.pressed.connect(_open_info_page.bind(str(entry[1])))
+		tabs_row.add_child(tab_button)
 
 	_vbox.add_child(buttons)
 	_btn_unequip.text = "卸下当前手持"
 	_btn_close.text = "关闭"
+	_build_info_overlay()
 
 
-func _make_tab(tabs: TabContainer, title: String) -> VBoxContainer:
-	var scroll := ScrollContainer.new()
-	scroll.name = title
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	tabs.add_child(scroll)
+func _build_info_overlay() -> void:
+	var overlay := Control.new()
+	overlay.name = "InfoOverlay"
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.visible = false
+	add_child(overlay)
+	_info_overlay = overlay
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(720, 500)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.045, 0.055, 0.075, 0.99)
+	style.border_color = Color(0.28, 0.33, 0.42, 1.0)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(5)
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 18)
+	margin.add_theme_constant_override("margin_right", 18)
+	margin.add_theme_constant_override("margin_top", 14)
+	margin.add_theme_constant_override("margin_bottom", 14)
+	panel.add_child(margin)
+
 	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	margin.add_child(box)
+
+	var head := HBoxContainer.new()
+	box.add_child(head)
+	_info_title = Label.new()
+	_info_title.add_theme_font_size_override("font_size", 20)
+	head.add_child(_info_title)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(spacer)
+	var close_button := Button.new()
+	close_button.text = "关闭"
+	close_button.custom_minimum_size = Vector2(72, 28)
+	close_button.pressed.connect(_close_info_page)
+	head.add_child(close_button)
+
+	box.add_child(HSeparator.new())
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	_info_host = VBoxContainer.new()
+	_info_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_info_host.add_theme_constant_override("separation", 3)
+	scroll.add_child(_info_host)
+
+	_skills_box = _make_page("技能")
+	_mods_box = _make_page("改造情况")
+	_log_box = _make_page("日志")
+
+
+func _make_page(title: String) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.name = title
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 3)
-	scroll.add_child(box)
+	box.visible = false
+	_info_host.add_child(box)
 	return box
+
+
+func _open_info_page(page: String) -> void:
+	if _info_overlay == null:
+		return
+	_info_page = page
+	_refresh_tabs()
+	match page:
+		"skills":
+			_info_title.text = "技能"
+		"body":
+			_info_title.text = "改造情况"
+		"log":
+			_info_title.text = "日志"
+	_info_overlay.visible = true
+
+
+func _close_info_page() -> void:
+	if _info_overlay != null:
+		_info_overlay.visible = false
+	_info_page = ""
 
 
 func open() -> void:
@@ -191,6 +284,7 @@ func _open() -> void:
 
 
 func _close() -> void:
+	_close_info_page()
 	if _character_panel != null:
 		_character_panel.close()
 	if _mod_panel != null:
@@ -207,6 +301,17 @@ func _close() -> void:
 func _open_character() -> void:
 	if _character_panel != null:
 		_character_panel.open()
+
+
+# Esc：先关二级界面，再关 Tab 面板
+func _unhandled_input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if _info_overlay != null and _info_overlay.visible:
+		_close_info_page()
+		get_viewport().set_input_as_handled()
 
 
 func _build_slots() -> void:
@@ -318,6 +423,12 @@ func _refresh_tabs() -> void:
 	_refresh_skills()
 	_refresh_mods()
 	_refresh_log()
+	if _skills_box != null:
+		_skills_box.visible = _info_page == "skills"
+	if _mods_box != null:
+		_mods_box.visible = _info_page == "body"
+	if _log_box != null:
+		_log_box.visible = _info_page == "log"
 
 
 func _refresh_skills() -> void:
@@ -350,7 +461,7 @@ func _refresh_mods() -> void:
 	_clear_box(_mods_box)
 	var body_title := Label.new()
 	body_title.text = "身体改造"
-	body_title.add_theme_font_size_override("font_size", 14)
+	body_title.add_theme_font_size_override("font_size", 15)
 	_mods_box.add_child(body_title)
 	var any_body := false
 	if GameState.profile != null:
@@ -370,27 +481,24 @@ func _refresh_mods() -> void:
 		none.modulate = Color(1, 1, 1, 0.45)
 		_mods_box.add_child(none)
 
-	if _wc != null:
-		var weapon: WeaponData = _wc.get_current_weapon()
-		var state: WeaponState = _wc.get_current_weapon_state()
-		if weapon != null and state != null:
-			var title := Label.new()
-			title.text = "当前武器：%s" % weapon.display_name
-			title.add_theme_font_size_override("font_size", 14)
-			_mods_box.add_child(title)
-			var atts := AttachmentService.get_installed(state)
-			if atts.is_empty():
-				var none := Label.new()
-				none.text = "（无配件）"
-				none.modulate = Color(1, 1, 1, 0.45)
-				_mods_box.add_child(none)
-			for att in atts:
-				var parent := AttachmentService.get_parent_id(state, att.id)
-				var prefix := "  ↳ " if parent != "" else "• "
-				var label := Label.new()
-				label.text = prefix + att.display_name
-				label.add_theme_font_size_override("font_size", 12)
-				_mods_box.add_child(label)
+	_mods_box.add_child(HSeparator.new())
+	var parts_title := Label.new()
+	parts_title.text = "部位类型"
+	parts_title.add_theme_font_size_override("font_size", 15)
+	_mods_box.add_child(parts_title)
+	var health: HealthComponent = null
+	var player := get_tree().get_first_node_in_group("player")
+	if player != null:
+		health = player.get_node_or_null("HealthComponent") as HealthComponent
+	if health != null:
+		for part in health.get_parts_snapshot():
+			var label := Label.new()
+			var part_name := str(part.get("name", "部位"))
+			var mechanical := health.is_part_mechanical(int(part.get("part", -1)))
+			label.text = "%s  ·  %s" % [part_name, "机械" if mechanical else "生物"]
+			label.add_theme_font_size_override("font_size", 12)
+			label.modulate = Color(0.7, 0.85, 1.0) if mechanical else Color(0.9, 0.9, 0.9)
+			_mods_box.add_child(label)
 
 
 func _refresh_log() -> void:
