@@ -32,6 +32,25 @@ static func roll(table: LootTableData) -> Array[ItemStack]:
 	return out
 
 
+# 按 LootPoolData 结算：基础池 + 贵重物品 + 数量倍率/总堆数上限
+static func roll_pool(pool: LootPoolData) -> Array[ItemStack]:
+	var out: Array[ItemStack] = []
+	if pool == null or pool.loot_table == null:
+		return out
+	if randf() < clampf(pool.empty_chance, 0.0, 1.0):
+		return out
+	for stack in roll(pool.loot_table):
+		stack.count = maxi(roundi(float(stack.count) * maxf(pool.count_multiplier, 0.0)), 1)
+		out.append(stack)
+	if pool.valuable_table != null and randf() < clampf(pool.valuable_chance, 0.0, 1.0):
+		for stack in roll(pool.valuable_table):
+			stack.count = maxi(roundi(float(stack.count) * maxf(pool.count_multiplier, 0.0)), 1)
+			out.append(stack)
+	if pool.max_total_stacks > 0 and out.size() > pool.max_total_stacks:
+		out.resize(pool.max_total_stacks)
+	return out
+
+
 static func _pick_weighted(entries: Array) -> LootEntryData:
 	var total := 0.0
 	for entry in entries:

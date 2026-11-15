@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LootPoolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/loot_pool_data.gd" id="1_pool"]
+[ext_resource type="Resource" path="res://data/loot/loot_armed.tres" id="2_table"]
+[ext_resource type="Resource" path="res://data/loot/loot_valuable.tres" id="3_valuable"]
+
+[resource]
+script = ExtResource("1_pool")
+id = "pool_armed"
+display_name = "武装区物资"
+description = "步枪弹药、装备、高级工具和穿甲弹；高价值高危险。"
+loot_table = ExtResource("2_table")
+valuable_table = ExtResource("3_valuable")
+valuable_chance = 0.2
+count_multiplier = 1.4
+max_total_stacks = 6
+empty_chance = 0.0

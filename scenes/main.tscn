@@ -7,6 +7,11 @@
 [ext_resource type="Script" uid="uid://bmu6vv4vb4pjx" path="res://scripts/map/nav_region.gd" id="5_nav"]
 [ext_resource type="Script" uid="uid://bjqwiwyd5wrr0" path="res://scripts/raid/ground_loot_spawner.gd" id="6_ground"]
 [ext_resource type="Script" path="res://scripts/raid/enemy_director.gd" id="7_director"]
+[ext_resource type="PackedScene" path="res://scenes/loot/loot_spawn_point.tscn" id="8_lootspawn"]
+[ext_resource type="PackedScene" path="res://scenes/loot/loot_container.tscn" id="9_lootbox"]
+[ext_resource type="Resource" path="res://data/loot/pools/pool_civilian.tres" id="10_civ"]
+[ext_resource type="Resource" path="res://data/loot/pools/pool_medical.tres" id="11_med"]
+[ext_resource type="Resource" path="res://data/loot/pools/pool_armed.tres" id="12_armed"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sgp6g"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -88,6 +93,35 @@ shape = SubResource("BoxShape3D_sgp6g")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Wall/Wall" unique_id=722777326]
 mesh = SubResource("BoxMesh_o5qli")
+
+[node name="LootTest" type="Node3D" parent="." unique_id=190000]
+
+[node name="SpawnCivilian1" parent="LootTest" instance=ExtResource("8_lootspawn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 6)
+pool = ExtResource("10_civ")
+
+[node name="SpawnCivilian2" parent="LootTest" instance=ExtResource("8_lootspawn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 7)
+pool = ExtResource("10_civ")
+
+[node name="SpawnMedical" parent="LootTest" instance=ExtResource("8_lootspawn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+pool = ExtResource("11_med")
+
+[node name="ContainerCivilian" parent="LootTest" instance=ExtResource("9_lootbox")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+pool = ExtResource("10_civ")
+display_name = "生活区补给箱"
+
+[node name="ContainerMedical" parent="LootTest" instance=ExtResource("9_lootbox")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 4)
+pool = ExtResource("11_med")
+display_name = "医疗补给箱"
+
+[node name="ContainerArmed" parent="LootTest" instance=ExtResource("9_lootbox")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4)
+pool = ExtResource("12_armed")
+display_name = "武装区军械箱"
 
 [node name="Player" parent="." unique_id=2036528264 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

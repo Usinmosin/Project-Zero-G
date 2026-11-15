@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/loot_table_data.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry_data.gd" id="2_entry"]
+[ext_resource type="Resource" path="res://data/items/ammo_762.tres" id="3_ammo"]
+[ext_resource type="Resource" path="res://data/items/armor_plate.tres" id="4_armor"]
+[ext_resource type="Resource" path="res://data/items/helmet_scav.tres" id="5_helmet"]
+[ext_resource type="Resource" path="res://data/items/rig_small.tres" id="6_rig"]
+[ext_resource type="Resource" path="res://data/items/tool_gunsmithing_basic.tres" id="7_tool"]
+
+[sub_resource type="Resource" id="Entry_ammo"]
+script = ExtResource("2_entry")
+item = ExtResource("3_ammo")
+weight = 2.0
+min_count = 10
+max_count = 30
+
+[sub_resource type="Resource" id="Entry_armor"]
+script = ExtResource("2_entry")
+item = ExtResource("4_armor")
+weight = 0.4
+
+[sub_resource type="Resource" id="Entry_helmet"]
+script = ExtResource("2_entry")
+item = ExtResource("5_helmet")
+weight = 0.4
+
+[sub_resource type="Resource" id="Entry_rig"]
+script = ExtResource("2_entry")
+item = ExtResource("6_rig")
+weight = 0.3
+
+[sub_resource type="Resource" id="Entry_tool"]
+script = ExtResource("2_entry")
+item = ExtResource("7_tool")
+weight = 0.1
+
+[resource]
+script = ExtResource("1_table")
+id = "loot_armed"
+min_rolls = 1
+max_rolls = 2
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_ammo"), SubResource("Entry_armor"), SubResource("Entry_helmet"), SubResource("Entry_rig"), SubResource("Entry_tool")])

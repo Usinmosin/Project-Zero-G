@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.48（精简版）
+# Project: Zero-G · 开发文档 v1.49（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-28 个套件，566 项，全部通过。详见第 8 节。
+29 个套件，576 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 28 套件，566 项 |
+| 自动化测试 | ✅ | 29 套件，576 项 |
 
 ---
 
@@ -850,6 +850,31 @@ GearData.status_resistance = {"burn": 0.25}
 - 只有 1 种备弹：轮换所有同口径弹种，保证能切换/预览
 - 当前弹种显示在 HUD 备弹行
 
+### 5.24 物资刷新点 / 可搜索容器（v1.49）
+
+两个场景：
+
+```text
+scenes/loot/loot_spawn_point.tscn
+scenes/loot/loot_container.tscn
+```
+
+挂在场景里，指定 `pool: LootPoolData`：
+
+```gdscript
+loot_table              # 基础权重池
+valuable_table          # 贵重池
+valuable_chance         # 贵重率
+count_multiplier        # 数量倍率
+max_total_stacks        # 总堆数上限
+empty_chance            # 空箱率
+```
+
+- 刷新点：进入场景直接在地面生成 `PickupItem`
+- 容器：E 搜索，复用 `LootWindow`
+- 两者可用不同 `.tres` 得到不同物资池/权重/数量/贵重率
+- 灰盒 `LootTest` 已放 3 个刷新点 + 3 个容器
+
 ---
 
 ## 6. 核心数据类
@@ -875,6 +900,7 @@ GearData.status_resistance = {"burn": 0.25}
 | `EnemyData` | id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落 |
 | `EnemyTacticsData` | enabled, squad_radius, cover_search_radius, flank_distance, use_cover_markers |
 | `MapData` | id, display_name, scene, min_level, enemy_roster, music |
+| `LootPoolData` | loot_table, valuable_table, valuable_chance, count_multiplier, max_total_stacks, empty_chance |
 | `SkillData` | id, display_name, max_level, base_exp, exp_multiplier |
 
 ---
@@ -897,6 +923,7 @@ GearData.status_resistance = {"burn": 0.25}
 | 战术 | `data/tactics/*.tres` | `EnemyTacticsData`，小队/掩体/侧翼 |
 | 掩体点 | 场景 Marker3D | 加入 `enemy_cover` 组，优先级高于程序采样 |
 | 掉落表 | `data/loot/*.tres` | `LootTableData` / `LootEntryData` |
+| 物资池 | `data/loot/pools/*.tres` | `LootPoolData`，挂到刷新点/容器 |
 | 地图 | `data/maps/*.tres` + 场景 | `MapData`，刷怪点/撤离点/导航 |
 | 装备布局 | `data/equipment/*.tres` | `EquipmentSlotData` 列表 |
 | BGM | `data/music/*.tres` | `MusicTrackData`，WAV/OGG |
@@ -912,7 +939,7 @@ GearData.status_resistance = {"burn": 0.25}
 
 ## 8. 测试与验收
 
-### 8.1 套件（28 个，566 项）
+### 8.1 套件（29 个，576 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -944,6 +971,7 @@ GearData.status_resistance = {"burn": 0.25}
 | 敌人命中盒 | 8 |
 | 难度/肢体/弹药类型 | 19 |
 | 伤害控制器/武器耐久 | 23 |
+| 物资刷新/容器 | 10 |
 
 ### 8.2 运行方式
 
@@ -1045,6 +1073,7 @@ _testbed/project.godot
 | 武器改名/详情 | `docs/武器改名与详情.md` |
 | 弹种切换 | `docs/弹种切换.md` |
 | 伤害控制器/武器耐久 | `docs/伤害控制器与武器耐久.md` |
+| 物资刷新点/容器 | `docs/物资刷新点与容器.md` |
 | 护甲耐久/连发覆盖 | `docs/护甲耐久与连发覆盖.md` |
 | 角色档案 | `docs/角色档案.md` |
 | 物品/武器/TRES制作 | `docs/物品与武器TRES.md` |
@@ -1070,5 +1099,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.48  
-最后更新：2026-11-15，修复长按 R 弹种切换，并加入身体改造/装备状态抗性。
+文档版本：v1.49  
+最后更新：2026-11-15，完成物资刷新点、可搜索容器、LootPoolData 与灰盒测试布置。

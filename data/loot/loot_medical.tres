@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/loot_table_data.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/data/loot_entry_data.gd" id="2_entry"]
+[ext_resource type="Resource" path="res://data/items/medkit.tres" id="3_medkit"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="4_bandage"]
+[ext_resource type="Resource" path="res://data/items/stim_pack.tres" id="5_stim"]
+[ext_resource type="Resource" path="res://data/items/surgery_kit.tres" id="6_surgery"]
+[ext_resource type="Resource" path="res://data/items/antidote.tres" id="7_antidote"]
+[ext_resource type="Resource" path="res://data/items/tourniquet.tres" id="8_tourniquet"]
+[ext_resource type="Resource" path="res://data/items/burn_salve.tres" id="9_salve"]
+
+[sub_resource type="Resource" id="Entry_medkit"]
+script = ExtResource("2_entry")
+item = ExtResource("3_medkit")
+weight = 1.5
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="Entry_bandage"]
+script = ExtResource("2_entry")
+item = ExtResource("4_bandage")
+weight = 2.0
+min_count = 2
+max_count = 4
+
+[sub_resource type="Resource" id="Entry_stim"]
+script = ExtResource("2_entry")
+item = ExtResource("5_stim")
+weight = 1.0
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="Entry_surgery"]
+script = ExtResource("2_entry")
+item = ExtResource("6_surgery")
+weight = 0.3
+
+[sub_resource type="Resource" id="Entry_antidote"]
+script = ExtResource("2_entry")
+item = ExtResource("7_antidote")
+weight = 0.8
+
+[sub_resource type="Resource" id="Entry_tourniquet"]
+script = ExtResource("2_entry")
+item = ExtResource("8_tourniquet")
+weight = 0.8
+
+[sub_resource type="Resource" id="Entry_salve"]
+script = ExtResource("2_entry")
+item = ExtResource("9_salve")
+weight = 0.8
+
+[resource]
+script = ExtResource("1_table")
+id = "loot_medical"
+min_rolls = 1
+max_rolls = 3
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_medkit"), SubResource("Entry_bandage"), SubResource("Entry_stim"), SubResource("Entry_surgery"), SubResource("Entry_antidote"), SubResource("Entry_tourniquet"), SubResource("Entry_salve")])
