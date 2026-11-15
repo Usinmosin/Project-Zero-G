@@ -58,7 +58,8 @@ func _ready() -> void:
 
 
 func _redesign_layout() -> void:
-	_panel.custom_minimum_size = Vector2(1180, 720)
+	# 高度收窄，避免遮住底部快捷栏
+	_panel.custom_minimum_size = Vector2(1180, 548)
 	var header := _vbox.get_node("Header") as HBoxContainer
 	var equipment := _vbox.get_node("EquipmentRow") as HBoxContainer
 	var backpack_header := _vbox.get_node("BackpackHeader") as HBoxContainer
@@ -88,7 +89,7 @@ func _redesign_layout() -> void:
 	_vbox.add_child(body)
 
 	var left_scroll := ScrollContainer.new()
-	left_scroll.custom_minimum_size = Vector2(520, 330)
+	left_scroll.custom_minimum_size = Vector2(520, 250)
 	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left_scroll.size_flags_stretch_ratio = 1.2
 	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

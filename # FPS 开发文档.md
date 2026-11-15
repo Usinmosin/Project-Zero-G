@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.56（精简版）
+# Project: Zero-G · 开发文档 v1.57（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -68,7 +68,7 @@
 
 ### 1.5 测试
 
-31 个套件，633 项，全部通过。详见第 8 节。
+31 个套件，638 项，全部通过。详见第 8 节。
 
 ---
 
@@ -91,7 +91,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 31 套件，633 项 |
+| 自动化测试 | ✅ | 31 套件，638 项 |
 
 ---
 
@@ -968,15 +968,24 @@ sprites/ui/menu_background.png / panel_texture.png
 太空天空盒：
 
 ```text
-data/sky/space_sky.gdshader   # 程序化：深空渐变 + 星云 + 银河带 + 三层星点
+data/sky/space_sky.gdshader   # 程序化：深空渐变 + 星云 + 银河带 + 三层星点 + 火星
 data/sky/space_sky.tres       # Sky 资源，直接拖进 WorldEnvironment
 ```
 
-已加载到：
+火星景观（v1.57）：
+
+- 玩家始终在空间站上，**所有地图共用同一份天空资源与同一组参数**
+- 火星：盘面投影球体法线 + 太阳方向明暗面 + 条纹/噪声地表 + 极冠 + 大气边缘辉光
+- `planet_enabled / planet_direction / planet_size / planet_color_* / sun_direction` 可调
+- 火星会遮挡背后的星云和星点
+
+已加载到（同一份 `space_sky.tres`）：
 
 - `scenes/main.tscn`（灰盒关卡）
 - `scenes/maps/map_template.tscn`（地图模板）
 - `scenes/maps/map_1.tscn`（模板实例）
+
+Tab 面板高度收窄到 548，底部与快捷栏之间留出空隙，不再遮挡。
 
 环境同时设置冷色环境光（`ambient_light_source=COLOR`，能量 0.55），
 避免星空变暗后关卡也看不清。
@@ -1045,7 +1054,7 @@ data/sky/space_sky.tres       # Sky 资源，直接拖进 WorldEnvironment
 
 ## 8. 测试与验收
 
-### 8.1 套件（31 个，633 项）
+### 8.1 套件（31 个，638 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1057,12 +1066,12 @@ data/sky/space_sky.tres       # Sky 资源，直接拖进 WorldEnvironment
 | 物品 | 28 |
 | 标签 | 23 |
 | 换弹 | 23 |
-| 界面 | 22 |
+| 界面 | 25 |
 | 恢复 | 7 |
 | 音乐 | 23 |
 | 拖拽 | 10 |
 | 武器 UI | 29 |
-| Tab 界面/快捷栏 | 28 |
+| Tab 界面/快捷栏 | 30 |
 | 近战 | 18 |
 | 互动 | 11 |
 | 配件图层 | 9 |
@@ -1211,5 +1220,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.56  
-最后更新：2026-11-15，快捷栏缩到 60% 并显示武器热键，新增程序化太空天空盒。
+文档版本：v1.57  
+最后更新：2026-11-16，天空盒加入火星景观（全地图共用同一份资源），Tab 面板收窄不再遮挡快捷栏。
