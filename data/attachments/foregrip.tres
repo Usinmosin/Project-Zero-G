@@ -8,6 +8,7 @@ id = "foregrip"
 display_name = "前握把"
 description = "减少上抬，提升操控。"
 slot_id = "grip"
+tags = Array[String](["foregrip"])
 ergonomics_delta = 8.0
 recoil_pitch_mult = 0.9
 volume = 0.7

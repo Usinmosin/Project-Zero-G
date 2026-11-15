@@ -1,21 +1,16 @@
-[gd_resource type="Resource" script_class="ToolData" format=3]
+[gd_resource type="Resource" script_class="ToolData" format=3 uid="uid://d1mky2vhok1tr"]
 
-[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
-[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
-[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
-[ext_resource type="Resource" path="res://data/items/tool_precision_cutting.tres" id="4_precision"]
-[ext_resource type="Resource" path="res://data/items/tool_sewing_station.tres" id="5_sewing"]
-[ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="6_scrap"]
+[ext_resource type="Script" uid="uid://ry1ljgb004yi" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
+[ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
 
 [sub_resource type="Resource" id="Ingredient_precision"]
 script = ExtResource("3_ing")
 item_id = "tool_precision_cutting"
-count = 1
 
 [sub_resource type="Resource" id="Ingredient_sewing"]
 script = ExtResource("3_ing")
 item_id = "tool_sewing_station"
-count = 1
 
 [sub_resource type="Resource" id="Ingredient_scrap"]
 script = ExtResource("3_ing")
@@ -24,25 +19,19 @@ count = 2
 
 [sub_resource type="Resource" id="Recipe_advanced"]
 script = ExtResource("2_recipe")
-required_skill_id = ""
-required_skill_level = 1
 ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_precision"), SubResource("Ingredient_sewing"), SubResource("Ingredient_scrap")])
 station_tier = 3
 required_qualities = Array[String](["cutting:2", "sewing:2"])
 craft_time = 5.0
-batch_max = 1
 
 [resource]
 script = ExtResource("1_tool")
+qualities = Array[String](["cutting:2", "sewing:2", "welding:1"])
 id = "tool_crafting_advanced"
 display_name = "高级制造工具"
 description = "车床、焊台和精密夹具。提供切割 2 / 缝纫 2，可制造更复杂物品。"
 volume = 6.0
 weight = 5.0
-max_stack = 1
 base_value = 1800
 item_type = 8
-tool_type = 0
-qualities = Array[String](["cutting:2", "sewing:2", "welding:1"])
 craft_recipe = SubResource("Recipe_advanced")
-

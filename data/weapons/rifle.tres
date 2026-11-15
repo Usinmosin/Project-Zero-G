@@ -43,17 +43,14 @@ description = "当前版本不开放扩容弹匣。"
 script = ExtResource("5_modslot")
 id = "stock"
 display_name = "枪托"
-allowed_tags = Array[String](["stock"])
-description = "固定枪托，暂不开放。"
+enabled = true
+allowed_tags = Array[String](["stock", "stock_adapter"])
+description = "固定枪托；可通过转接口安装手枪枪托。"
 
 [resource]
 script = ExtResource("2_eb2cf")
-max_durability = 100.0
 durability_loss_per_shot = 0.3
 durability_accuracy_threshold = 0.55
-durability_max_spread_multiplier = 2.0
-jam_threshold = 0.2
-jam_chance = 0.0
 projectile_scene = ExtResource("1_inqph")
 sprite_frames = ExtResource("4_c7q8m")
 shoot_sound = ExtResource("3_eb2cf")

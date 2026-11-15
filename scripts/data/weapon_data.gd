@@ -115,6 +115,27 @@ func has_mod_slot(slot_id: String) -> bool:
 	return false
 
 
+func get_mod_slot(slot_id: String) -> WeaponModSlotData:
+	for slot in mod_slots:
+		if slot != null and slot.id == slot_id and slot.enabled:
+			return slot
+	return null
+
+
+func accepts_attachment(attachment: AttachmentData) -> bool:
+	if attachment == null:
+		return false
+	var slot := get_mod_slot(attachment.slot_id)
+	if slot == null:
+		return false
+	if slot.allowed_tags.is_empty():
+		return true
+	for tag in attachment.tags:
+		if slot.allowed_tags.has(tag):
+			return true
+	return false
+
+
 # 耐久影响散布：高于阈值不变；低于阈值线性放大到 max_spread_multiplier
 func get_durability_spread_multiplier(current_durability: float) -> float:
 	if max_durability <= 0.0:

@@ -540,8 +540,9 @@ func _on_mod_selected(index: int, stack: ItemStack, slot_id: String, ids: Array[
 	var current := AttachmentService.get_installed_in_slot(stack.weapon_state, slot_id)
 	var target := AttachmentService.get_attachment(target_id) if target_id != "" else null
 	if current != null:
-		AttachmentService.uninstall(stack.weapon_state, slot_id)
-		_add_to_stash(current)
+		var removed := AttachmentService.uninstall_group(stack.weapon_state, slot_id)
+		for att in removed:
+			_add_to_stash(att)
 	if target != null:
 		if AttachmentService.install(wd, stack.weapon_state, target):
 			_consume_item(target.id, 1)

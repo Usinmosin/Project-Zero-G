@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.50（精简版）
+# Project: Zero-G · 开发文档 v1.51（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-29 个套件，576 项，全部通过。详见第 8 节。
+30 个套件，590 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 29 套件，576 项 |
+| 自动化测试 | ✅ | 30 套件，590 项 |
 
 ---
 
@@ -875,6 +875,35 @@ empty_chance            # 空箱率
 - 两者可用不同 `.tres` 得到不同物资池/权重/数量/贵重率
 - 灰盒 `LootTest` 已放 3 个刷新点 + 3 个容器
 
+### 5.25 塔科夫式武器详情 / 转接口（v1.51）
+
+右键武器 `查看` 打开 `WeaponInfoPanel`：
+
+- 左侧：图标、类型、口径、弹匣、耐久、弹种、人机、后坐、散布、已装配件
+- 右侧：逐槽改装，可直接安装/卸下
+- 基地/局内都可用；局内仍遵守 `requires_workbench`
+
+转接口：
+
+```gdscript
+AttachmentData.tags
+AttachmentData.adapter_slot_id
+AttachmentData.adapter_allowed_tags
+WeaponState.attachment_parents
+```
+
+示范：
+
+```text
+步枪 stock 接口
+  └── stock_adapter（枪托转接口）
+        └── pistol_stock（手枪枪托）
+```
+
+- 父配件 + 子配件都计入标签/属性
+- 卸下父配件会连带子配件
+- 手枪枪托不能直接装步枪，必须经过转接口
+
 ---
 
 ## 6. 核心数据类
@@ -883,10 +912,10 @@ empty_chance            # 空箱率
 |---|---|
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
 | `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
-| `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
+| `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, attachment_parents, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability |
 | `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, status_resistance, covered_slots, extra_capacity |
-| `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, fire_mode_override, 属性修正, requires_workbench, required_skill_id/level, required_items |
+| `AttachmentData` | slot_id, tags, granted_tags, adapter_slot_id, adapter_allowed_tags, weapon_overlay, visuals, fire_mode_override, 属性修正, requires_workbench, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, status_resistance, requires_medical_terminal, required_skill_id/level, required_items |
 | `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
@@ -939,7 +968,7 @@ empty_chance            # 空箱率
 
 ## 8. 测试与验收
 
-### 8.1 套件（29 个，576 项）
+### 8.1 套件（30 个，590 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -964,14 +993,15 @@ empty_chance            # 空箱率
 | 医疗终端 | 24 |
 | 黑肢/手术 | 11 |
 | 制造/工作台 | 25 |
-| 武器改名/详情 | 11 |
+| 武器改名/详情 | 12 |
 | 护甲耐久/连发覆盖 | 10 |
 | 敌人战术 | 4 |
 | AI 导演/测试场 | 7 |
 | 敌人命中盒 | 8 |
 | 难度/肢体/弹药类型 | 19 |
 | 伤害控制器/武器耐久 | 23 |
-| 物资刷新/容器 | 10 |
+| 物资刷新/容器 | 11 |
+| 武器详情/转接口 | 12 |
 
 ### 8.2 运行方式
 
@@ -1071,6 +1101,7 @@ _testbed/project.godot
 | 身体改造与医疗终端 | `docs/身体改造与医疗终端.md` |
 | 制造台/改枪台 | `docs/制造台与改枪台.md` |
 | 武器改名/详情 | `docs/武器改名与详情.md` |
+| 武器详情/转接口 | `docs/武器详情与转接口.md` |
 | 弹种切换 | `docs/弹种切换.md` |
 | 伤害控制器/武器耐久 | `docs/伤害控制器与武器耐久.md` |
 | 物资刷新点/容器 | `docs/物资刷新点与容器.md` |
@@ -1099,5 +1130,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.50  
-最后更新：2026-11-15，物资池改为按物资类型命名，并加入场景实例参数覆盖。
+文档版本：v1.51  
+最后更新：2026-11-15，完成塔科夫式武器详情/内嵌改枪与转接口嵌套配件。

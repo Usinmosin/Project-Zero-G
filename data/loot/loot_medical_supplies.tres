@@ -1,21 +1,19 @@
-[gd_resource type="Resource" script_class="LootTableData" format=3]
+[gd_resource type="Resource" script_class="LootTableData" format=3 uid="uid://dcb6dsfegkmui"]
 
-[ext_resource type="Script" path="res://scripts/data/loot_table_data.gd" id="1_table"]
-[ext_resource type="Script" path="res://scripts/data/loot_entry_data.gd" id="2_entry"]
-[ext_resource type="Resource" path="res://data/items/medkit.tres" id="3_medkit"]
+[ext_resource type="Script" uid="uid://c1gd12cfoeqwv" path="res://scripts/data/loot_table_data.gd" id="1_table"]
+[ext_resource type="Script" uid="uid://fhjmfse7uhfr" path="res://scripts/data/loot_entry_data.gd" id="2_entry"]
+[ext_resource type="Resource" uid="uid://n2qmr0ub4v8q" path="res://data/items/medkit.tres" id="3_medkit"]
 [ext_resource type="Resource" path="res://data/items/bandage.tres" id="4_bandage"]
 [ext_resource type="Resource" path="res://data/items/stim_pack.tres" id="5_stim"]
-[ext_resource type="Resource" path="res://data/items/surgery_kit.tres" id="6_surgery"]
-[ext_resource type="Resource" path="res://data/items/antidote.tres" id="7_antidote"]
-[ext_resource type="Resource" path="res://data/items/tourniquet.tres" id="8_tourniquet"]
-[ext_resource type="Resource" path="res://data/items/burn_salve.tres" id="9_salve"]
+[ext_resource type="Resource" uid="uid://b8d2hco6mfgot" path="res://data/items/surgery_kit.tres" id="6_surgery"]
+[ext_resource type="Resource" uid="uid://ij640an7rtcx" path="res://data/items/antidote.tres" id="7_antidote"]
+[ext_resource type="Resource" uid="uid://3cesjvcjcyde" path="res://data/items/tourniquet.tres" id="8_tourniquet"]
+[ext_resource type="Resource" uid="uid://be12htybwwipn" path="res://data/items/burn_salve.tres" id="9_salve"]
 
 [sub_resource type="Resource" id="Entry_medkit"]
 script = ExtResource("2_entry")
 item = ExtResource("3_medkit")
 weight = 1.5
-min_count = 1
-max_count = 1
 
 [sub_resource type="Resource" id="Entry_bandage"]
 script = ExtResource("2_entry")
@@ -27,8 +25,6 @@ max_count = 4
 [sub_resource type="Resource" id="Entry_stim"]
 script = ExtResource("2_entry")
 item = ExtResource("5_stim")
-weight = 1.0
-min_count = 1
 max_count = 2
 
 [sub_resource type="Resource" id="Entry_surgery"]
@@ -54,6 +50,5 @@ weight = 0.8
 [resource]
 script = ExtResource("1_table")
 id = "loot_medical_supplies"
-min_rolls = 1
 max_rolls = 3
 entries = Array[ExtResource("2_entry")]([SubResource("Entry_medkit"), SubResource("Entry_bandage"), SubResource("Entry_stim"), SubResource("Entry_surgery"), SubResource("Entry_antidote"), SubResource("Entry_tourniquet"), SubResource("Entry_salve")])

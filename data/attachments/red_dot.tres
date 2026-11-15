@@ -8,6 +8,7 @@ id = "red_dot"
 display_name = "红点瞄具"
 description = "提升人机功效。"
 slot_id = "optic"
+tags = Array[String](["red_dot", "scope"])
 ergonomics_delta = 12.0
 volume = 0.5
 weight = 0.3

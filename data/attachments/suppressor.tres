@@ -8,6 +8,7 @@ id = "suppressor"
 display_name = "消音器"
 description = "降低枪口上抬，略微提升操控。"
 slot_id = "muzzle"
+tags = Array[String](["suppressor", "muzzle_brake"])
 ergonomics_delta = 5.0
 recoil_pitch_mult = 0.85
 volume = 0.6

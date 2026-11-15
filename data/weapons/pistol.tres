@@ -35,7 +35,7 @@ script = ExtResource("5_modslot")
 id = "stock"
 display_name = "枪托"
 enabled = true
-allowed_tags = Array[String](["stock"])
+allowed_tags = Array[String](["pistol_stock"])
 description = "加装枪托后按卡宾枪使用（配件在手枪枪托上提供 carbine 标签）。"
 
 [sub_resource type="Resource" id="Mod_fire_control_pistol"]
@@ -53,12 +53,9 @@ fire_rate = 0.35
 max_ammo = 12
 reload_time = 1.5
 auto_fire = false
-max_durability = 100.0
 durability_loss_per_shot = 0.4
 durability_accuracy_threshold = 0.65
 durability_max_spread_multiplier = 2.5
-jam_threshold = 0.2
-jam_chance = 0.0
 projectile_scene = ExtResource("1_wsttc")
 sprite_frames = ExtResource("4_urlix")
 shoot_sound = ExtResource("3_rosya")

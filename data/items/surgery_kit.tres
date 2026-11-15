@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="ConsumableData" format=3]
+[gd_resource type="Resource" script_class="ConsumableData" format=3 uid="uid://b8d2hco6mfgot"]
 
-[ext_resource type="Script" path="res://scripts/data/consumable_data.gd" id="1_item"]
-[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
-[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
-[ext_resource type="Resource" path="res://data/items/bandage.tres" id="4_bandage"]
-[ext_resource type="Resource" path="res://data/items/stim_pack.tres" id="5_stim"]
+[ext_resource type="Script" uid="uid://5168h17mgs7m" path="res://scripts/data/consumable_data.gd" id="1_item"]
+[ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
+[ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+
+[sub_resource type="Resource" id="Disassemble_bandage"]
+script = ExtResource("3_ing")
+item_id = "bandage"
 
 [sub_resource type="Resource" id="Ingredient_bandage"]
 script = ExtResource("3_ing")
@@ -14,20 +16,12 @@ count = 2
 [sub_resource type="Resource" id="Ingredient_stim"]
 script = ExtResource("3_ing")
 item_id = "stim_pack"
-count = 1
-
-[sub_resource type="Resource" id="Disassemble_bandage"]
-script = ExtResource("3_ing")
-item_id = "bandage"
-count = 1
 
 [sub_resource type="Resource" id="Recipe_surgery"]
 script = ExtResource("2_recipe")
 required_skill_id = "medical"
 required_skill_level = 2
-requires_known_recipe = false
 ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_bandage"), SubResource("Ingredient_stim")])
-station_tier = 1
 required_qualities = Array[String](["cutting:1"])
 craft_time = 1.5
 batch_max = 3
@@ -35,17 +29,15 @@ disassemble_yield = Array[ExtResource("3_ing")]([SubResource("Disassemble_bandag
 
 [resource]
 script = ExtResource("1_item")
-id = "surgery_kit"
-display_name = "手术包"
-description = "野战手术器械，可以修复一个黑肢。不能治疗头/胸。"
-volume = 1.0
-weight = 0.6
-max_stack = 2
-base_value = 220
-item_type = 2
 heal_amount = 0.0
 use_time = 3.0
 use_text = "进行手术，恢复一个黑肢。"
 restore_blacked_parts = 1
-surgery_restore_ratio = 0.35
+id = "surgery_kit"
+display_name = "手术包"
+description = "野战手术器械，可以修复一个黑肢。不能治疗头/胸。"
+weight = 0.6
+max_stack = 2
+base_value = 220
+item_type = 2
 craft_recipe = SubResource("Recipe_surgery")

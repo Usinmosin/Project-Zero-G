@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "stock_adapter"
+display_name = "枪托转接口"
+description = "示范转接配件：装在步枪枪托接口上，内部可再接一个手枪枪托。"
+slot_id = "stock"
+tags = Array[String](["stock_adapter"])
+adapter_slot_id = "stock"
+adapter_allowed_tags = Array[String](["pistol_stock"])
+requires_workbench = true
+ergonomics_delta = -5.0
+weight_delta = 0.3
+volume = 0.8
+weight = 0.3
+max_stack = 1
+base_value = 180
+item_type = 6

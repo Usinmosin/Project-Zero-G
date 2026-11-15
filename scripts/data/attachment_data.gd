@@ -10,7 +10,10 @@ class_name AttachmentData
 
 @export_group("改装")
 @export var slot_id: String = ""                 # 装到哪个接口
+@export var tags: Array[String] = []              # 兼容标签（与武器接口 allowed_tags 匹配）
 @export var granted_tags: Array[String] = []     # 装上去后给武器加的标签
+@export var adapter_slot_id: String = ""          # 非空：转接口内部可再装一个配件
+@export var adapter_allowed_tags: Array[String] = [] # 转接口内部允许的配件标签
 @export var weapon_overlay: Texture2D            # 旧版单张静态 overlay（兼容）
 @export var visuals: Array[AttachmentVisualData] = []  # 新：多武器/逐帧图层
 
@@ -39,6 +42,23 @@ enum FireModeOverride {
 
 func fits_slot(target_slot_id: String) -> bool:
 	return slot_id != "" and slot_id == target_slot_id
+
+
+func is_adapter() -> bool:
+	return adapter_slot_id != ""
+
+
+func accepts_inner(attachment: AttachmentData) -> bool:
+	if not is_adapter() or attachment == null:
+		return false
+	if not attachment.fits_slot(adapter_slot_id):
+		return false
+	if adapter_allowed_tags.is_empty():
+		return true
+	for tag in attachment.tags:
+		if adapter_allowed_tags.has(tag):
+			return true
+	return false
 
 
 # 找这把武器对应的美术层；没有配置/没有贴图时返回 null（不显示）

@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="AmmoData" format=3]
+[gd_resource type="Resource" script_class="AmmoData" format=3 uid="uid://cyjs6i71dfbg0"]
 
-[ext_resource type="Script" path="res://scripts/data/ammo_data.gd" id="1_ammo"]
-[ext_resource type="Texture2D" path="res://sprites/items/7.62.png" id="2_icon"]
-[ext_resource type="AudioStream" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
-[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="4_recipe"]
-[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="5_ing"]
-[ext_resource type="Resource" path="res://data/items/ammo_762.tres" id="6_standard"]
-[ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="7_scrap"]
+[ext_resource type="Script" uid="uid://cr57ka3lqt1ek" path="res://scripts/data/ammo_data.gd" id="1_ammo"]
+[ext_resource type="Texture2D" uid="uid://c35mvel4l1mta" path="res://sprites/items/7.62.png" id="2_icon"]
+[ext_resource type="AudioStream" uid="uid://cb80a0femhwv4" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
+[ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="4_recipe"]
+[ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="5_ing"]
 
 [sub_resource type="Resource" id="Ingredient_standard"]
 script = ExtResource("5_ing")
@@ -20,8 +18,6 @@ count = 2
 
 [sub_resource type="Resource" id="Recipe_ap762"]
 script = ExtResource("4_recipe")
-required_skill_id = ""
-required_skill_level = 1
 ingredients = Array[ExtResource("5_ing")]([SubResource("Ingredient_standard"), SubResource("Ingredient_scrap")])
 station_tier = 3
 required_qualities = Array[String](["cutting:2"])

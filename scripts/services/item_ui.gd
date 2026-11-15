@@ -24,6 +24,7 @@ const LABELS := {
 
 var _menu: PopupMenu
 var _info = null
+var _weapon_info: WeaponInfoPanel = null
 var _stack: ItemStack = null
 var _callback: Callable
 var _rename_dialog: ConfirmationDialog = null
@@ -46,6 +47,8 @@ func _ready() -> void:
 	_info = INFO_SCENE.instantiate()
 	add_child(_info)
 	_info.hide()
+	_weapon_info = WeaponInfoPanel.new()
+	add_child(_weapon_info)
 
 	_rename_dialog = ConfirmationDialog.new()
 	_rename_dialog.title = "武器改名"
@@ -96,13 +99,20 @@ func open_context(stack: ItemStack, actions: Array, callback: Callable = Callabl
 func show_info(stack: ItemStack) -> void:
 	_menu.hide()
 	if stack != null and stack.item != null:
-		_info.show_item(stack)
+		if stack.item is WeaponData:
+			_info.hide()
+			_weapon_info.open(stack)
+		else:
+			_weapon_info.hide()
+			_info.show_item(stack)
 
 
 func close_all() -> void:
 	_menu.hide()
 	if _ammo_menu != null:
 		_ammo_menu.hide()
+	if _weapon_info != null:
+		_weapon_info.hide()
 	if _rename_dialog != null:
 		_rename_dialog.hide()
 	if _info.has_method("close"):

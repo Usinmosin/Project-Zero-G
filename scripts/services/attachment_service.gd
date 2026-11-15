@@ -29,17 +29,35 @@ static func get_installed(state: WeaponState) -> Array[AttachmentData]:
 	return out
 
 
-static func get_installed_in_slot(state: WeaponState, slot_id: String) -> AttachmentData:
+static func get_installed_in_slot(state: WeaponState, slot_id: String, parent_id: String = "") -> AttachmentData:
 	if state == null:
 		return null
 	for att in get_installed(state):
-		if att.slot_id == slot_id:
+		if att.slot_id != slot_id:
+			continue
+		if str(state.attachment_parents.get(att.id, "")) == parent_id:
 			return att
 	return null
 
 
-static func is_slot_occupied(state: WeaponState, slot_id: String) -> bool:
-	return get_installed_in_slot(state, slot_id) != null
+static func get_parent_id(state: WeaponState, attachment_id: String) -> String:
+	if state == null:
+		return ""
+	return str(state.attachment_parents.get(attachment_id, ""))
+
+
+static func get_children(state: WeaponState, parent_id: String) -> Array[AttachmentData]:
+	var out: Array[AttachmentData] = []
+	if state == null:
+		return out
+	for att in get_installed(state):
+		if str(state.attachment_parents.get(att.id, "")) == parent_id:
+			out.append(att)
+	return out
+
+
+static func is_slot_occupied(state: WeaponState, slot_id: String, parent_id: String = "") -> bool:
+	return get_installed_in_slot(state, slot_id, parent_id) != null
 
 
 # 兼容某个接口的配件（未安装状态）
@@ -51,31 +69,61 @@ static func attachments_for_slot(slot_id: String) -> Array[AttachmentData]:
 	return out
 
 
-static func can_install(data: WeaponData, state: WeaponState, attachment: AttachmentData) -> bool:
+static func can_install(data: WeaponData, state: WeaponState, attachment: AttachmentData, parent_id: String = "") -> bool:
 	if data == null or state == null or attachment == null:
 		return false
 	if not data.modding_enabled:
 		return false
-	if not data.has_mod_slot(attachment.slot_id):
+	if state.installed_attachments.has(attachment.id):
 		return false
-	if is_slot_occupied(state, attachment.slot_id):
+	if parent_id == "":
+		if not data.accepts_attachment(attachment):
+			return false
+		if is_slot_occupied(state, attachment.slot_id):
+			return false
+		return true
+	var parent := get_attachment(parent_id)
+	if parent == null or not parent.is_adapter():
+		return false
+	if not parent.accepts_inner(attachment):
+		return false
+	if is_slot_occupied(state, parent.adapter_slot_id, parent_id):
 		return false
 	return true
 
 
-static func install(data: WeaponData, state: WeaponState, attachment: AttachmentData) -> bool:
-	if not can_install(data, state, attachment):
+static func install(data: WeaponData, state: WeaponState, attachment: AttachmentData, parent_id: String = "") -> bool:
+	if not can_install(data, state, attachment, parent_id):
 		return false
 	state.installed_attachments.append(attachment.id)
+	if parent_id != "":
+		state.attachment_parents[attachment.id] = parent_id
 	return true
 
 
-static func uninstall(state: WeaponState, slot_id: String) -> AttachmentData:
-	var att := get_installed_in_slot(state, slot_id)
-	if att == null:
-		return null
-	state.installed_attachments.erase(att.id)
-	return att
+static func uninstall_group(state: WeaponState, slot_id: String, parent_id: String = "") -> Array[AttachmentData]:
+	var removed: Array[AttachmentData] = []
+	if state == null:
+		return removed
+	var direct := get_installed_in_slot(state, slot_id, parent_id)
+	if direct == null:
+		return removed
+	_collect_uninstall(state, direct, removed)
+	for att in removed:
+		state.installed_attachments.erase(att.id)
+		state.attachment_parents.erase(att.id)
+	return removed
+
+
+static func _collect_uninstall(state: WeaponState, att: AttachmentData, out: Array[AttachmentData]) -> void:
+	out.append(att)
+	for child in get_children(state, att.id):
+		_collect_uninstall(state, child, out)
+
+
+static func uninstall(state: WeaponState, slot_id: String, parent_id: String = "") -> AttachmentData:
+	var removed := uninstall_group(state, slot_id, parent_id)
+	return removed[0] if not removed.is_empty() else null
 
 
 # ==================== 有效标签 ====================

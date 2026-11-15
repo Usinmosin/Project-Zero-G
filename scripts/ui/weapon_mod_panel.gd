@@ -190,9 +190,10 @@ func _on_slot_selected(slot_id: String, ids: Array[String], index: int) -> void:
 
 	# 先卸载当前配件（退回背包）
 	if current != null:
-		AttachmentService.uninstall(state, slot_id)
-		if _player != null and _player.inventory != null:
-			_player.inventory.add(current, 1)
+		var removed := AttachmentService.uninstall_group(state, slot_id)
+		for att in removed:
+			if _player != null and _player.inventory != null:
+				_player.inventory.add(att, 1)
 
 	# 再安装新选择的配件（从背包消耗）
 	if target != null:

@@ -8,6 +8,7 @@ id = "pistol_full_auto"
 display_name = "连发组件"
 description = "把手枪改成全自动，获得冲锋枪标签。"
 slot_id = "fire_control"
+tags = Array[String](["trigger_group"])
 requires_workbench = true
 fire_mode_override = 2
 granted_tags = Array[String](["smg"])
