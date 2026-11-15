@@ -15,49 +15,50 @@ subpixel_positioning = 0
 script = ExtResource("1_muem4")
 
 [node name="WeaponNameLabel" type="Label" parent="." unique_id=864319767]
-anchors_preset = 3
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
+anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -94.0
-offset_top = -69.0
-offset_right = -54.0
-offset_bottom = -46.0
+anchor_bottom = 0.0
+offset_left = -320.0
+offset_top = 54.0
+offset_right = -24.0
+offset_bottom = 88.0
 grow_horizontal = 0
-grow_vertical = 0
+grow_vertical = 1
 theme_override_font_sizes/font_size = 20
 text = "手枪
 "
+horizontal_alignment = 2
 
 [node name="WeaponIcon" type="TextureRect" parent="." unique_id=990000301]
-anchors_preset = 3
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
+anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -238.0
-offset_top = -218.0
-offset_right = -138.0
-offset_bottom = -118.0
+anchor_bottom = 0.0
+offset_left = -144.0
+offset_top = 92.0
+offset_right = -24.0
+offset_bottom = 200.0
 grow_horizontal = 0
-grow_vertical = 0
+grow_vertical = 1
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="ReserveAmmoLabel" type="Label" parent="." unique_id=990000302]
-anchors_preset = 3
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 1.0
+anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -338.0
-offset_top = -106.0
-offset_right = -138.0
-offset_bottom = -78.0
+anchor_bottom = 0.0
+offset_left = -340.0
+offset_top = 264.0
+offset_right = -24.0
+offset_bottom = 292.0
 grow_horizontal = 0
-grow_vertical = 0
+grow_vertical = 1
 theme_override_font_sizes/font_size = 16
 text = "备弹 0"
 horizontal_alignment = 2
@@ -109,13 +110,21 @@ mouse_filter = 2
 color = Color(0.34901962, 0.7607843, 0.4509804, 1)
 
 [node name="AmmoLabel" type="Label" parent="." unique_id=780090647]
-offset_left = 1049.0
-offset_top = 601.0
-offset_right = 1135.0
-offset_bottom = 694.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -220.0
+offset_top = 200.0
+offset_right = -24.0
+offset_bottom = 262.0
+grow_horizontal = 0
+grow_vertical = 1
 theme_override_font_sizes/font_size = 32
 text = "15/30
 "
+horizontal_alignment = 2
 
 [node name="RaidTimerLabel" type="Label" parent="." unique_id=900000001]
 anchors_preset = 5

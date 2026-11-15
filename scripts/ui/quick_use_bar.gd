@@ -1,34 +1,44 @@
 class_name QuickUseBar
 extends Control
 
-# 1-0 快捷物品栏：绑定物品后按数字使用；有图标显示图标，无图标显示名字。
+# 1-0 快捷物品栏。
+# - 左键点击格子使用，数字键 1-0 也能使用
+# - 右键格子：绑定背包里的消耗品 / 清除绑定
+# - 有图标显示图标，无图标显示名字；显示剩余数量，用完变暗
+# - 绑定保存在 Profile.quick_items（10 格，可存档）
 
 const SLOT_COUNT := 10
 
 var _slots: Array[Dictionary] = []
 var _status: Label = null
+var _status_timer: float = 0.0
+var _bind_menu: PopupMenu = null
+var _bind_slot: int = -1
+var _flash: Dictionary = {}          # slot index -> 剩余高亮时间
 
 
 func _ready() -> void:
 	add_to_group("quick_use_bar")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
+	_build_bind_menu()
 	refresh()
 
 
 func _build_ui() -> void:
 	var panel := PanelContainer.new()
 	panel.name = "QuickPanel"
-	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	panel.anchor_left = 0.5
 	panel.anchor_right = 0.5
 	panel.anchor_top = 1.0
 	panel.anchor_bottom = 1.0
-	panel.offset_left = -320
-	panel.offset_right = 320
-	panel.offset_top = -96
-	panel.offset_bottom = -14
+	panel.offset_left = -326
+	panel.offset_right = 326
+	panel.offset_top = -104
+	panel.offset_bottom = -12
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.035, 0.045, 0.06, 0.88)
 	style.border_color = Color(0.25, 0.3, 0.38, 0.9)
@@ -38,52 +48,107 @@ func _build_ui() -> void:
 	add_child(panel)
 
 	var root := VBoxContainer.new()
-	root.add_theme_constant_override("separation", 2)
+	root.add_theme_constant_override("separation", 3)
 	panel.add_child(root)
+
 	var row := HBoxContainer.new()
+	row.name = "Slots"
 	row.add_theme_constant_override("separation", 4)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(row)
 
 	for i in range(SLOT_COUNT):
-		var slot := PanelContainer.new()
-		slot.custom_minimum_size = Vector2(60, 60)
-		var slot_style := StyleBoxFlat.new()
-		slot_style.bg_color = Color(0.08, 0.095, 0.12, 0.95)
-		slot_style.border_color = Color(0.2, 0.25, 0.33, 1.0)
-		slot_style.set_border_width_all(1)
-		slot_style.set_corner_radius_all(3)
-		slot.add_theme_stylebox_override("panel", slot_style)
-		row.add_child(slot)
-
-		var content := VBoxContainer.new()
-		content.add_theme_constant_override("separation", 0)
-		slot.add_child(content)
-		var key_label := Label.new()
-		key_label.text = str((i + 1) % 10)
-		key_label.add_theme_font_size_override("font_size", 10)
-		key_label.modulate = Color(1, 1, 1, 0.55)
-		content.add_child(key_label)
-		var icon := TextureRect.new()
-		icon.custom_minimum_size = Vector2(24, 24)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.visible = false
-		content.add_child(icon)
-		var name_label := Label.new()
-		name_label.custom_minimum_size = Vector2(56, 0)
-		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		name_label.add_theme_font_size_override("font_size", 10)
-		content.add_child(name_label)
-		_slots.append({"panel": slot, "icon": icon, "name": name_label})
+		row.add_child(_build_slot(i))
 
 	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 10)
+	_status.name = "QuickStatus"
+	_status.add_theme_font_size_override("font_size", 11)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.modulate = Color(0.85, 0.9, 0.95, 0.7)
+	_status.modulate = Color(0.85, 0.95, 0.9, 0.0)
 	root.add_child(_status)
 
+
+func _build_slot(index: int) -> PanelContainer:
+	var slot := PanelContainer.new()
+	slot.name = "QuickSlot%d" % ((index + 1) % 10)
+	slot.custom_minimum_size = Vector2(60, 62)
+	slot.mouse_filter = Control.MOUSE_FILTER_STOP
+	slot.add_theme_stylebox_override("panel", _slot_style(false))
+	slot.tooltip_text = "快捷键 %d" % ((index + 1) % 10)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 0)
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(content)
+
+	var key_label := Label.new()
+	key_label.text = str((index + 1) % 10)
+	key_label.add_theme_font_size_override("font_size", 10)
+	key_label.modulate = Color(1, 1, 1, 0.55)
+	key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(key_label)
+
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(24, 24)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.visible = false
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(icon)
+
+	var name_label := Label.new()
+	name_label.custom_minimum_size = Vector2(56, 0)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	name_label.add_theme_font_size_override("font_size", 10)
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(name_label)
+
+	var count_label := Label.new()
+	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count_label.add_theme_font_size_override("font_size", 10)
+	count_label.modulate = Color(0.7, 0.95, 0.8)
+	count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(count_label)
+
+	var hitbox := Button.new()
+	hitbox.flat = true
+	hitbox.focus_mode = Control.FOCUS_NONE
+	hitbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hitbox.mouse_filter = Control.MOUSE_FILTER_STOP
+	hitbox.pressed.connect(_on_slot_pressed.bind(index))
+	hitbox.gui_input.connect(_on_slot_gui_input.bind(index))
+	slot.add_child(hitbox)
+
+	_slots.append({
+		"panel": slot,
+		"icon": icon,
+		"name": name_label,
+		"count": count_label,
+		"hitbox": hitbox,
+	})
+	return slot
+
+
+func _slot_style(highlight: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.16, 0.2, 0.98) if highlight else Color(0.08, 0.095, 0.12, 0.95)
+	style.border_color = Color(0.45, 0.75, 0.6, 1.0) if highlight else Color(0.2, 0.25, 0.33, 1.0)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(3)
+	return style
+
+
+func _build_bind_menu() -> void:
+	_bind_menu = PopupMenu.new()
+	_bind_menu.name = "QuickBindMenu"
+	_bind_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_bind_menu)
+	_bind_menu.id_pressed.connect(_on_bind_selected)
+
+
+# ==================== 绑定数据 ====================
 
 func _bindings() -> Array:
 	if GameState.profile == null:
@@ -91,62 +156,14 @@ func _bindings() -> Array:
 	return GameState.profile.quick_items
 
 
-func refresh() -> void:
-	if _slots.is_empty():
-		return
+func _item_id_at(index: int) -> String:
 	var bindings := _bindings()
-	for i in range(SLOT_COUNT):
-		var item_id := str(bindings[i]) if i < bindings.size() else ""
-		var slot: Dictionary = _slots[i]
-		var item: ItemData = ContentRegistry.get_item(item_id) if item_id != "" else null
-		var icon: TextureRect = slot["icon"]
-		var name_label: Label = slot["name"]
-		if item == null:
-			icon.visible = false
-			name_label.text = "空"
-			name_label.modulate = Color(1, 1, 1, 0.3)
-		elif item.icon != null:
-			icon.texture = item.icon
-			icon.visible = true
-			name_label.text = ""
-		else:
-			icon.visible = false
-			name_label.text = item.display_name
-			name_label.modulate = Color(0.9, 0.95, 1.0, 0.9)
+	if index < 0 or index >= bindings.size():
+		return ""
+	return str(bindings[index])
 
 
-func has_binding_for_key(key: int) -> bool:
-	var index := (key - 1) % 10 if key > 0 else 9
-	var bindings := _bindings()
-	return index >= 0 and index < bindings.size() and str(bindings[index]) != ""
-
-
-func use_slot(index: int) -> void:
-	if index < 0 or index >= SLOT_COUNT:
-		return
-	var bindings := _bindings()
-	if index >= bindings.size() or str(bindings[index]) == "":
-		return
-	var item_id := str(bindings[index])
-	var player := get_tree().get_first_node_in_group("player")
-	if player == null or player.inventory == null:
-		return
-	var stack: ItemStack = null
-	for s in player.inventory.items:
-		if s != null and s.item != null and s.item.id == item_id:
-			stack = s
-			break
-	if stack == null:
-		_status.text = "快捷栏物品已用完"
-		return
-	var message := ConsumableUseService.use(player, stack)
-	if message != "":
-		_status.text = message
-		GameLog.add("[快捷] " + message)
-		refresh()
-
-
-func bind_slot(index: int, item_id: String) -> void:
+func _set_binding(index: int, item_id: String) -> void:
 	if GameState.profile == null or index < 0 or index >= SLOT_COUNT:
 		return
 	var arr: Array[String] = []
@@ -156,6 +173,177 @@ func bind_slot(index: int, item_id: String) -> void:
 	arr[index] = item_id
 	GameState.profile.quick_items = arr
 	refresh()
+
+
+func bind_slot(index: int, item_id: String) -> void:
+	_set_binding(index, item_id)
+
+
+func unbind_slot(index: int) -> void:
+	_set_binding(index, "")
+
+
+func has_binding_for_key(key: int) -> bool:
+	var index := (key - 1) % 10 if key > 0 else 9
+	return _item_id_at(index) != ""
+
+
+# ==================== 显示 ====================
+
+func refresh() -> void:
+	if _slots.is_empty():
+		return
+	for i in range(SLOT_COUNT):
+		var item_id := _item_id_at(i)
+		var slot: Dictionary = _slots[i]
+		var item: ItemData = ContentRegistry.get_item(item_id) if item_id != "" else null
+		var icon: TextureRect = slot["icon"]
+		var name_label: Label = slot["name"]
+		var count_label: Label = slot["count"]
+		var hitbox: Button = slot["hitbox"]
+		var panel: PanelContainer = slot["panel"]
+
+		if item == null:
+			icon.visible = false
+			name_label.text = "空"
+			name_label.modulate = Color(1, 1, 1, 0.3)
+			count_label.text = ""
+			hitbox.tooltip_text = "快捷键 %d（空）· 右键绑定" % ((i + 1) % 10)
+			panel.add_theme_stylebox_override("panel", _slot_style(false))
+			continue
+
+		if item.icon != null:
+			icon.texture = item.icon
+			icon.visible = true
+			name_label.text = ""
+		else:
+			icon.visible = false
+			name_label.text = item.display_name
+		var count := _inventory_count(item_id)
+		name_label.modulate = Color(0.95, 0.98, 1.0, 0.95) if count > 0 else Color(1, 1, 1, 0.35)
+		count_label.text = "×%d" % count if count > 0 else "无"
+		count_label.modulate = Color(0.7, 0.95, 0.8) if count > 0 else Color(1.0, 0.5, 0.45)
+		hitbox.tooltip_text = "%s ×%d\n快捷键 %d · 右键重新绑定" % [item.display_name, count, (i + 1) % 10]
+		panel.add_theme_stylebox_override("panel", _slot_style(_flash.get(i, 0.0) > 0.0))
+
+
+func _inventory_count(item_id: String) -> int:
+	if item_id == "":
+		return 0
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null or player.inventory == null:
+		return 0
+	var total := 0
+	for stack in player.inventory.items:
+		if stack != null and stack.item != null and stack.item.id == item_id:
+			total += stack.count
+	return total
+
+
+# ==================== 交互 ====================
+
+func _on_slot_pressed(index: int) -> void:
+	use_slot(index)
+
+
+func _on_slot_gui_input(event: InputEvent, index: int) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			_open_bind_menu(index)
+			get_viewport().set_input_as_handled()
+
+
+func _open_bind_menu(index: int) -> void:
+	if _bind_menu == null:
+		return
+	_bind_slot = index
+	_bind_menu.clear()
+	var player := get_tree().get_first_node_in_group("player")
+	var seen := {}
+	if player != null and player.inventory != null:
+		for stack in player.inventory.items:
+			if stack == null or not (stack.item is ConsumableData):
+				continue
+			if seen.has(stack.item.id):
+				continue
+			seen[stack.item.id] = true
+			_bind_menu.add_item("%s ×%d" % [stack.item.display_name, _inventory_count(stack.item.id)])
+			_bind_menu.set_item_metadata(_bind_menu.item_count - 1, stack.item.id)
+	if _bind_menu.item_count == 0:
+		_bind_menu.add_item("（背包里没有消耗品）")
+		_bind_menu.set_item_disabled(0, true)
+	if _item_id_at(index) != "":
+		_bind_menu.add_separator()
+		_bind_menu.add_item("清除绑定")
+		_bind_menu.set_item_metadata(_bind_menu.item_count - 1, "")
+	_bind_menu.popup(Rect2i(Vector2i(get_viewport().get_mouse_position()), Vector2i(220, 12 * 28)))
+
+
+func _on_bind_selected(id: int) -> void:
+	var item_id := str(_bind_menu.get_item_metadata(id))
+	if item_id == "" and _item_id_at(_bind_slot) == "":
+		return
+	_set_binding(_bind_slot, item_id)
+	_show_status("已绑定 %s 到快捷键 %d" % [
+		ContentRegistry.get_item(item_id).display_name if item_id != "" else "空",
+		(_bind_slot + 1) % 10,
+	] if item_id != "" else "已清除快捷键 %d" % ((_bind_slot + 1) % 10))
+
+
+# ==================== 使用 ====================
+
+func use_slot(index: int) -> void:
+	if index < 0 or index >= SLOT_COUNT:
+		return
+	var item_id := _item_id_at(index)
+	if item_id == "":
+		_show_status("快捷键 %d 未绑定" % ((index + 1) % 10))
+		return
+	if get_tree().paused:
+		return
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null or player.inventory == null:
+		return
+	var stack: ItemStack = null
+	for s in player.inventory.items:
+		if s != null and s.item != null and s.item.id == item_id:
+			stack = s
+			break
+	if stack == null:
+		_show_status("快捷栏物品已用完")
+		refresh()
+		return
+	var message := ConsumableUseService.use(player, stack)
+	if message == "":
+		return
+	_flash[index] = 0.35
+	_show_status(message)
+	GameLog.add("[快捷] " + message)
+	refresh()
+
+
+func _show_status(text: String) -> void:
+	if _status == null:
+		return
+	_status.text = text
+	_status.modulate = Color(0.85, 0.95, 0.9, 0.95)
+	_status_timer = 2.6
+
+
+func _process(delta: float) -> void:
+	if _status_timer > 0.0:
+		_status_timer -= delta
+		if _status_timer <= 0.0:
+			_status.modulate = Color(0.85, 0.95, 0.9, 0.0)
+	var dirty := false
+	for key in _flash.keys():
+		_flash[key] = float(_flash[key]) - delta
+		if float(_flash[key]) <= 0.0:
+			_flash.erase(key)
+			dirty = true
+	if dirty:
+		refresh()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -171,6 +359,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		index = 9
 	if index < 0:
 		return
-	if has_binding_for_key((index + 1) % 10):
+	if _item_id_at(index) != "":
 		use_slot(index)
 		get_viewport().set_input_as_handled()

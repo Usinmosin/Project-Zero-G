@@ -65,6 +65,19 @@ func _ready() -> void:
 
 	_refresh_continue_button()
 	_hint.text = "开始游戏后选择新游戏 / 继续游戏 / 载入游戏"
+	_apply_skin()
+
+
+# 用 CC0 星空背景 + 石材面板美化主菜单
+func _apply_skin() -> void:
+	UiSkin.add_background(self, UiSkin.MENU_BG, 0.85)
+	var overlay := get_node_or_null("Background") as ColorRect
+	UiSkin.fade_color_rect(overlay, 0.45)
+	var accent := get_node_or_null("Accent") as ColorRect
+	if accent != null:
+		accent.color = Color(0.05, 0.09, 0.14, 0.35)
+	var panel := get_node_or_null("Center/Panel") as PanelContainer
+	UiSkin.style_panel(panel, Color(0.2, 0.24, 0.31))
 
 
 func _on_start_pressed() -> void:

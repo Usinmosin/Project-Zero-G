@@ -36,6 +36,8 @@ UiState="*res://scripts/services/ui_state.gd"
 
 [display]
 
+window/size/viewport_width=1295
+window/size/viewport_height=739
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

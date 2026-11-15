@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MusicTrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/music_track_data.gd" id="1_track"]
+[ext_resource type="AudioStream" path="res://audio/music/ambient_mysterious.mp3" id="2_audio"]
+
+[resource]
+script = ExtResource("1_track")
+id = "ambient_mysterious"
+display_name = "氛围 · 神秘"
+scene_group = 0
+priority = 0
+stream = ExtResource("2_audio")
+volume_db = -12.0
+fade_in = 3.0
+fade_out = 2.5
+loop = true
+bus = &"Music"

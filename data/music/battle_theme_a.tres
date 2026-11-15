@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MusicTrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/music_track_data.gd" id="1_track"]
+[ext_resource type="AudioStream" path="res://audio/music/battle_theme_a.mp3" id="2_audio"]
+
+[resource]
+script = ExtResource("1_track")
+id = "battle_a"
+display_name = "战斗 · 史诗弦乐"
+scene_group = 1
+priority = 8
+stream = ExtResource("2_audio")
+volume_db = -8.0
+fade_in = 0.6
+fade_out = 2.0
+loop = true
+bus = &"Music"

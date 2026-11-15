@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MusicTrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/music_track_data.gd" id="1_track"]
+[ext_resource type="AudioStream" path="res://audio/music/menu_ambient.ogg" id="2_audio"]
+
+[resource]
+script = ExtResource("1_track")
+id = "menu_ambient"
+display_name = "主菜单 · 深空氛围"
+scene_group = 0
+priority = 0
+stream = ExtResource("2_audio")
+volume_db = -9.0
+fade_in = 3.0
+fade_out = 2.0
+loop = true
+bus = &"Music"

@@ -109,8 +109,20 @@ func _ready() -> void:
 	_merchant_panel.closed.connect(_on_merchant_closed)
 
 	_load_maps()
+	_apply_skin()
 	_refresh_all()
 	_set_status("基地已就绪：单击物品转移，Shift+单击只转移 1 个，也可以拖拽。选择地图后点击“出击”。")
+
+
+# ==================== 界面皮肤（CC0 贴图）====================
+func _apply_skin() -> void:
+	UiSkin.add_background(self, UiSkin.MENU_BG, 0.3)
+	UiSkin.fade_color_rect(get_node_or_null("Background") as ColorRect, 0.6)
+	for path in ["Margin/Layout/MainRow/StashZone", "Margin/Layout/MainRow/LoadoutPanel"]:
+		var panel := get_node_or_null(path) as PanelContainer
+		UiSkin.style_panel(panel, Color(0.24, 0.28, 0.35))
+	var top_bar := get_node_or_null("Margin/Layout/TopBar") as PanelContainer
+	UiSkin.style_panel(top_bar, Color(0.3, 0.34, 0.42))
 
 
 # ==================== 刷新 ====================

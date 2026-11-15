@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MusicTrackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/music_track_data.gd" id="1_track"]
+[ext_resource type="AudioStream" path="res://audio/music/crystal_cave.mp3" id="2_audio"]
+
+[resource]
+script = ExtResource("1_track")
+id = "crystal_cave"
+display_name = "探索 · 晶洞"
+scene_group = 1
+priority = 3
+stream = ExtResource("2_audio")
+volume_db = -10.0
+fade_in = 1.5
+fade_out = 2.0
+loop = true
+bus = &"Music"

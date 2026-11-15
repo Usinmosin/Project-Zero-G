@@ -222,7 +222,11 @@ func _update_status_ui() -> void:
 func _build_ammo_switch_ui() -> void:
 	_ammo_switch_btn = Button.new()
 	_ammo_switch_btn.name = "AmmoSwitchButton"
-	_ammo_switch_btn.position = Vector2(980, 552)
+	_ammo_switch_btn.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_ammo_switch_btn.offset_left = -286.0
+	_ammo_switch_btn.offset_top = 300.0
+	_ammo_switch_btn.offset_right = -24.0
+	_ammo_switch_btn.offset_bottom = 336.0
 	_ammo_switch_btn.z_index = 20
 	_ammo_switch_btn.custom_minimum_size = Vector2(250, 34)
 	_ammo_switch_btn.add_theme_font_size_override("font_size", 12)
