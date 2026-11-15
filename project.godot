@@ -22,6 +22,7 @@ buses/default_bus_layout="uid://dq1mt2wcjc2y8"
 [autoload]
 
 EventBus="*uid://dtxsgf28tcovt"
+GameLog="*res://scripts/services/game_log.gd"
 Settings="*uid://tg4q03tyjdul"
 SaveSystem="*uid://fo4h8lmloaq1"
 ContentRegistry="*res://scripts/services/content_registry.gd"

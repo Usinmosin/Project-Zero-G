@@ -80,6 +80,7 @@ func _serialize_profile(p: Profile) -> Dictionary:
 		"death_drop_mode": p.death_drop_mode,
 		"difficulty": p.get_difficulty().to_dict(),
 		"stats": p.stats.duplicate(true),
+		"quick_items": p.quick_items.duplicate(),
 	}
 
 
@@ -184,6 +185,14 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 		"extractions": int(stats.get("extractions", 0)),
 		"kills": int(stats.get("kills", 0)),
 	}
+	var quick: Array[String] = []
+	for id in d.get("quick_items", []):
+		quick.append(str(id))
+	while quick.size() < 10:
+		quick.append("")
+	if quick.size() > 10:
+		quick.resize(10)
+	p.quick_items = quick
 	return p
 
 

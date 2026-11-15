@@ -39,14 +39,23 @@ var _status_controller: DamageController = null
 var _status_timer: float = 0.0
 var _ammo_switch_btn: Button = null
 var _ammo_popup: PopupMenu = null
+var _quick_bar: QuickUseBar = null
 
 
 func _ready() -> void:
 	add_to_group("hud")
+	# 武器贴图是后添加的节点，给弹药/图标显式提高绘制层级
+	_weapon_name_label.z_index = 20
+	_weapon_icon.z_index = 20
+	_reserve_ammo_label.z_index = 20
+	_ammo_label.z_index = 20
 	_build_interact_ui()
 	_build_health_parts_ui()
 	_build_status_ui()
 	_build_ammo_switch_ui()
+	_quick_bar = QuickUseBar.new()
+	add_child(_quick_bar)
+	_quick_bar.z_index = 20
 	# 等一帧，确保场景里所有节点都已经 ready
 	await get_tree().process_frame
 
@@ -214,6 +223,7 @@ func _build_ammo_switch_ui() -> void:
 	_ammo_switch_btn = Button.new()
 	_ammo_switch_btn.name = "AmmoSwitchButton"
 	_ammo_switch_btn.position = Vector2(980, 552)
+	_ammo_switch_btn.z_index = 20
 	_ammo_switch_btn.custom_minimum_size = Vector2(250, 34)
 	_ammo_switch_btn.add_theme_font_size_override("font_size", 12)
 	_ammo_switch_btn.tooltip_text = "X：切换弹种"

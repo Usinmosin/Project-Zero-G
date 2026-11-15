@@ -24,6 +24,7 @@ const VERSION := 3
 @export var death_drop_mode: int = 0          # 0=ALL, 1=EQUIPMENT_KEPT, 2=NONE
 @export var difficulty: DifficultySettings   # 新存档难度；旧档为空时按标准
 @export var stats: Dictionary = {"raids": 0, "extractions": 0, "kills": 0}
+@export var quick_items: Array[String] = ["", "", "", "", "", "", "", "", "", ""]
 
 
 func get_difficulty() -> DifficultySettings:

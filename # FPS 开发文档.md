@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.52（精简版）
+# Project: Zero-G · 开发文档 v1.53（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -51,23 +51,24 @@
 
 ```text
 1 EventBus
-2 Settings
-3 SaveSystem
-4 ContentRegistry   ← 扫描物品/武器/敌人/地图/NPC/掉落/装备/技能/身体改造
-5 GameState         ← 依赖 SaveSystem + ContentRegistry
-6 SceneManager
-7 MusicManager
-8 CombatDirector
-9 Economy
-10 ItemUI
-11 UiState
+2 GameLog          ← 技能/系统日志
+3 Settings
+4 SaveSystem
+5 ContentRegistry   ← 扫描物品/武器/敌人/地图/NPC/掉落/装备/技能/身体改造
+6 GameState         ← 依赖 SaveSystem + ContentRegistry
+7 SceneManager
+8 MusicManager
+9 CombatDirector
+10 Economy
+11 ItemUI
+12 UiState
 ```
 
 `LootService` / `GunfireService` / `AttachmentService` 是 `class_name` 静态服务，不是 Autoload。
 
 ### 1.5 测试
 
-30 个套件，593 项，全部通过。详见第 8 节。
+31 个套件，603 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +91,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 30 套件，593 项 |
+| 自动化测试 | ✅ | 31 套件，603 项 |
 
 ---
 
@@ -906,6 +907,24 @@ WeaponState.attachment_parents
 - 卸下父配件会连带子配件
 - 手枪枪托不能直接装步枪，必须经过转接口
 
+### 5.26 Tab 界面 / 快捷栏（v1.53）
+
+Tab 面板：
+
+```text
+顶部标签：技能 / 改造情况 / 日志
+左侧：装备 + 健康状态（可滚动）
+右侧：背包
+```
+
+- HUD 武器名/图标/弹药/备弹 `z_index=20`，不再被武器贴图遮挡
+- `GameLog` Autoload 记录技能经验/升级
+- 快捷栏 1-0：
+  - `Profile.quick_items` 持久化
+  - 有图标显示图标，无图标显示名字
+  - 数字键使用绑定的消耗品
+  - 有绑定时不再触发武器热键切换
+
 ---
 
 ## 6. 核心数据类
@@ -926,7 +945,7 @@ WeaponState.attachment_parents
 | `CraftIngredientData` | item_id, count |
 | `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, output_count, disassemble_yield |
 | `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL）, qualities |
-| `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, workbench_tier, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
+| `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, workbench_tier, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats, quick_items[10] |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
 | `EnemyData` | id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落 |
 | `EnemyTacticsData` | enabled, squad_radius, cover_search_radius, flank_distance, use_cover_markers |
@@ -970,7 +989,7 @@ WeaponState.attachment_parents
 
 ## 8. 测试与验收
 
-### 8.1 套件（30 个，593 项）
+### 8.1 套件（31 个，603 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -987,6 +1006,7 @@ WeaponState.attachment_parents
 | 音乐 | 17 |
 | 拖拽 | 10 |
 | 武器 UI | 29 |
+| Tab 界面/快捷栏 | 10 |
 | 近战 | 18 |
 | 互动 | 11 |
 | 配件图层 | 9 |
@@ -1104,6 +1124,7 @@ _testbed/project.godot
 | 制造台/改枪台 | `docs/制造台与改枪台.md` |
 | 武器改名/详情 | `docs/武器改名与详情.md` |
 | 武器详情/转接口 | `docs/武器详情与转接口.md` |
+| Tab 界面/快捷栏 | `docs/Tab界面与快捷栏.md` |
 | 弹种切换 | `docs/弹种切换.md` |
 | 伤害控制器/武器耐久 | `docs/伤害控制器与武器耐久.md` |
 | 物资刷新点/容器 | `docs/物资刷新点与容器.md` |
@@ -1132,5 +1153,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.52  
-最后更新：2026-11-15，弹种切换改为 X UI，只列已拥有弹种，并执行旧弹回包/新弹装填。
+文档版本：v1.53  
+最后更新：2026-11-15，重做 Tab 装备/背包/健康/技能/改造/日志布局，并加入 1-0 快捷物品栏。

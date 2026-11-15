@@ -137,6 +137,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		hotkey = _keycode_to_hotkey(key_event.keycode)
 	if hotkey < 0:
 		return
+	var quickbar = get_tree().get_first_node_in_group("quick_use_bar")
+	if quickbar != null and quickbar.has_method("has_binding_for_key") and quickbar.has_binding_for_key(hotkey):
+		return
 	var slot := _find_slot_by_hotkey(hotkey)
 	if slot >= 0:
 		_switch_to(slot)

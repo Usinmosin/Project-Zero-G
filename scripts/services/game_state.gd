@@ -304,6 +304,13 @@ func _deep_copy(src: Profile) -> Profile:
 	dst.death_drop_mode = src.death_drop_mode
 	dst.difficulty = src.get_difficulty().copy()
 	dst.stats = src.stats.duplicate(true)
+	var quick: Array[String] = []
+	quick.assign(src.quick_items)
+	while quick.size() < 10:
+		quick.append("")
+	if quick.size() > 10:
+		quick.resize(10)
+	dst.quick_items = quick
 	dst.equipment = _copy_equipment(src.equipment)
 	return dst
 

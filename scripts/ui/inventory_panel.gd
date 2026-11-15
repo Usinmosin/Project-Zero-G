@@ -10,6 +10,7 @@ extends CanvasLayer
 @onready var _btn_unequip: Button = %Btn_Unequip
 @onready var _btn_close: Button = %Btn_Close
 @onready var _panel: PanelContainer = $Center/Panel
+@onready var _vbox: VBoxContainer = $Center/Panel/Margin/VBox
 
 const WEAPON_SLOT_SCENE := preload("res://scenes/ui/weapon_slot.tscn")
 const GEAR_SLOT_SCENE := preload("res://scenes/ui/gear_slot.tscn")
@@ -25,6 +26,13 @@ var _drag_catcher: ItemDragCatcher = null
 var _hotkey_menu: PopupMenu = null
 var _hotkey_slot: int = -1
 var _character_panel: CharacterPanel = null
+var _health_box: VBoxContainer = null
+var _skills_box: VBoxContainer = null
+var _mods_box: VBoxContainer = null
+var _log_box: VBoxContainer = null
+var _quick_menu: PopupMenu = null
+var _quick_bind_index: int = -1
+var _quick_bind_slot: int = -1
 
 
 func _ready() -> void:
@@ -34,15 +42,105 @@ func _ready() -> void:
 	_btn_unequip.pressed.connect(_on_unequip_pressed)
 	_btn_close.pressed.connect(_close)
 	_list.item_clicked.connect(_on_list_item_clicked)
-
 	_character_panel = CharacterPanel.new()
 	add_child(_character_panel)
-	var header := get_node("Center/Panel/Margin/VBox/Header") as HBoxContainer
-	var character_button := Button.new()
-	character_button.text = "身体改造"
-	character_button.pressed.connect(_open_character)
-	header.add_child(character_button)
-	header.move_child(character_button, maxi(header.get_child_count() - 2, 0))
+	_redesign_layout()
+	_quick_menu = PopupMenu.new()
+	_quick_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_quick_menu)
+	_quick_menu.id_pressed.connect(_on_quick_bind_selected)
+	if not GameLog.entry_added.is_connected(_on_game_log_entry):
+		GameLog.entry_added.connect(_on_game_log_entry)
+
+
+func _redesign_layout() -> void:
+	_panel.custom_minimum_size = Vector2(1180, 720)
+	var header := _vbox.get_node("Header") as HBoxContainer
+	var equipment := _vbox.get_node("EquipmentRow") as HBoxContainer
+	var backpack_header := _vbox.get_node("BackpackHeader") as HBoxContainer
+	var backpack_scroll := _vbox.get_node("BackpackScroll") as ScrollContainer
+	var buttons := _vbox.get_node("Buttons") as HBoxContainer
+
+	var keep := [header, equipment, backpack_header, backpack_scroll, buttons]
+	for child in _vbox.get_children():
+		if child in keep:
+			if child != header:
+				_vbox.remove_child(child)
+			continue
+		_vbox.remove_child(child)
+		child.queue_free()
+
+	var hint := header.get_node_or_null("Hint") as Label
+	if hint != null:
+		hint.text = "Tab 关闭 · 左侧装备/健康 · 右侧背包 · 顶部技能/改造/日志 · 右键绑定快捷栏"
+	var title := header.get_node_or_null("Title") as Label
+	if title != null:
+		title.text = "装备 / 背包"
+
+	# 左侧：装备 + 健康状态（可滚动）
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 14)
+	_vbox.add_child(body)
+
+	var left_scroll := ScrollContainer.new()
+	left_scroll.custom_minimum_size = Vector2(520, 330)
+	left_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left_scroll.size_flags_stretch_ratio = 1.2
+	left_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(left_scroll)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 6)
+	left_scroll.add_child(left)
+	left.add_child(equipment)
+	var health_title := Label.new()
+	health_title.text = "健康状态"
+	health_title.add_theme_font_size_override("font_size", 16)
+	left.add_child(health_title)
+	_health_box = VBoxContainer.new()
+	_health_box.add_theme_constant_override("separation", 3)
+	left.add_child(_health_box)
+
+	# 右侧：背包
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_theme_constant_override("separation", 5)
+	body.add_child(right)
+	right.add_child(backpack_header)
+	backpack_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(backpack_scroll)
+
+	# 顶部标签：技能 / 改造情况 / 日志
+	_vbox.add_child(HSeparator.new())
+	var tabs := TabContainer.new()
+	tabs.custom_minimum_size = Vector2(0, 210)
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tabs.add_theme_font_size_override("font_size", 14)
+	_vbox.add_child(tabs)
+	_skills_box = _make_tab(tabs, "技能")
+	_mods_box = _make_tab(tabs, "改造情况")
+	_log_box = _make_tab(tabs, "日志")
+	# 顶部标签：放在标题下方、装备/背包上方
+	_vbox.move_child(tabs, 1)
+
+	_vbox.add_child(buttons)
+	_btn_unequip.text = "卸下当前手持"
+	_btn_close.text = "关闭"
+
+
+func _make_tab(tabs: TabContainer, title: String) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.name = title
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 3)
+	scroll.add_child(box)
+	return box
 
 
 func open() -> void:
@@ -88,6 +186,8 @@ func _open() -> void:
 		_wc.weapon_changed.connect(_on_weapon_changed)
 	if _equipment != null and not _equipment.equipment_changed.is_connected(_refresh_equipment):
 		_equipment.equipment_changed.connect(_refresh_equipment)
+	if not _player.health_changed.is_connected(_refresh_health):
+		_player.health_changed.connect(_refresh_health)
 
 
 func _close() -> void:
@@ -97,6 +197,8 @@ func _close() -> void:
 		_mod_panel.close()
 	if _hotkey_menu != null:
 		_hotkey_menu.hide()
+	if _quick_menu != null:
+		_quick_menu.hide()
 	ItemUI.close_all()
 	hide()
 	UiState.remove(self)
@@ -145,6 +247,8 @@ func _build_slots() -> void:
 func _refresh_all() -> void:
 	_refresh_equipment()
 	_refresh_list()
+	_refresh_health()
+	_refresh_tabs()
 
 
 func _refresh_equipment() -> void:
@@ -186,9 +290,183 @@ func _refresh_list() -> void:
 	]
 
 
+func _refresh_health() -> void:
+	if _health_box == null or _player == null:
+		return
+	for child in _health_box.get_children():
+		child.queue_free()
+	var health: HealthComponent = _player.get_node_or_null("HealthComponent") as HealthComponent
+	if health == null:
+		return
+	var total := Label.new()
+	total.text = "总体生命  %.0f / %.0f" % [health.current_health, health.max_health]
+	total.add_theme_font_size_override("font_size", 13)
+	_health_box.add_child(total)
+	for part in health.get_parts_snapshot():
+		var label := Label.new()
+		var name := str(part.get("name", "部位"))
+		if bool(part.get("blacked", false)):
+			label.text = "%s  黑肢" % name
+			label.modulate = Color(1.0, 0.4, 0.35)
+		else:
+			label.text = "%s  %.0f / %.0f" % [name, float(part.get("current", 0.0)), float(part.get("max", 0.0))]
+		label.add_theme_font_size_override("font_size", 12)
+		_health_box.add_child(label)
+
+
+func _refresh_tabs() -> void:
+	_refresh_skills()
+	_refresh_mods()
+	_refresh_log()
+
+
+func _refresh_skills() -> void:
+	if _skills_box == null:
+		return
+	_clear_box(_skills_box)
+	var ss = get_tree().get_first_node_in_group("skill_system")
+	var data: Dictionary = {}
+	if ss != null and typeof(ss.skills) == TYPE_DICTIONARY:
+		data = ss.skills
+	elif GameState.profile != null:
+		data = GameState.profile.skills
+	for id in data:
+		var entry = data[id]
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var skill := ContentRegistry.get_skill(str(id))
+		var name := skill.display_name if skill != null else str(id)
+		var level := int(entry.get("level", 1))
+		var exp := float(entry.get("exp", 0.0))
+		var label := Label.new()
+		label.text = "%s    等级 %d    经验 %.0f" % [name, level, exp]
+		label.add_theme_font_size_override("font_size", 13)
+		_skills_box.add_child(label)
+
+
+func _refresh_mods() -> void:
+	if _mods_box == null:
+		return
+	_clear_box(_mods_box)
+	var body_title := Label.new()
+	body_title.text = "身体改造"
+	body_title.add_theme_font_size_override("font_size", 14)
+	_mods_box.add_child(body_title)
+	var any_body := false
+	if GameState.profile != null:
+		for id in GameState.profile.body_modifications:
+			var mod := ContentRegistry.get_item(str(id)) as BodyModifierData
+			if mod == null:
+				continue
+			any_body = true
+			var label := Label.new()
+			label.text = "• %s  —  %s" % [mod.display_name, mod.description]
+			label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			label.add_theme_font_size_override("font_size", 12)
+			_mods_box.add_child(label)
+	if not any_body:
+		var none := Label.new()
+		none.text = "（未安装身体改造）"
+		none.modulate = Color(1, 1, 1, 0.45)
+		_mods_box.add_child(none)
+
+	if _wc != null:
+		var weapon: WeaponData = _wc.get_current_weapon()
+		var state: WeaponState = _wc.get_current_weapon_state()
+		if weapon != null and state != null:
+			var title := Label.new()
+			title.text = "当前武器：%s" % weapon.display_name
+			title.add_theme_font_size_override("font_size", 14)
+			_mods_box.add_child(title)
+			var atts := AttachmentService.get_installed(state)
+			if atts.is_empty():
+				var none := Label.new()
+				none.text = "（无配件）"
+				none.modulate = Color(1, 1, 1, 0.45)
+				_mods_box.add_child(none)
+			for att in atts:
+				var parent := AttachmentService.get_parent_id(state, att.id)
+				var prefix := "  ↳ " if parent != "" else "• "
+				var label := Label.new()
+				label.text = prefix + att.display_name
+				label.add_theme_font_size_override("font_size", 12)
+				_mods_box.add_child(label)
+
+
+func _refresh_log() -> void:
+	if _log_box == null:
+		return
+	_clear_box(_log_box)
+	for text in GameLog.entries:
+		var label := Label.new()
+		label.text = text
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_font_size_override("font_size", 12)
+		_log_box.add_child(label)
+
+
+func _clear_box(box: VBoxContainer) -> void:
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+
+
+func _on_game_log_entry(_text: String) -> void:
+	if visible:
+		_refresh_log()
+
+
+func _open_quick_bind(index: int) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or not (stack.item is ConsumableData):
+		return
+	_quick_bind_index = index
+	_quick_bind_slot = -1
+	_quick_menu.clear()
+	for i in range(10):
+		var key := (i + 1) % 10
+		var current := ""
+		if GameState.profile != null and i < GameState.profile.quick_items.size():
+			current = str(GameState.profile.quick_items[i])
+		var suffix := "（当前）" if current == stack.item.id else ""
+		_quick_menu.add_item("快捷键 %d%s" % [key, suffix], i)
+		_quick_menu.set_item_metadata(i, i)
+	_quick_menu.add_separator()
+	_quick_menu.add_item("清除该物品的快捷绑定", 10)
+	_quick_menu.set_item_metadata(10, -1)
+	_quick_menu.popup(Rect2i(get_viewport().get_mouse_position(), Vector2i(220, 12 * 28)))
+
+
+func _on_quick_bind_selected(id: int) -> void:
+	if _quick_bind_index < 0 or GameState.profile == null:
+		return
+	var slot := int(_quick_menu.get_item_metadata(id))
+	if slot < 0:
+		var arr: Array[String] = []
+		arr.assign(GameState.profile.quick_items)
+		for i in range(arr.size()):
+			if arr[i] == str(_player.inventory.items[_quick_bind_index].item.id):
+				arr[i] = ""
+		GameState.profile.quick_items = arr
+	else:
+		var arr: Array[String] = []
+		arr.assign(GameState.profile.quick_items)
+		while arr.size() < 10:
+			arr.append("")
+		arr[slot] = str(_player.inventory.items[_quick_bind_index].item.id)
+		GameState.profile.quick_items = arr
+	var quickbar = get_tree().get_first_node_in_group("quick_use_bar")
+	if quickbar != null and quickbar.has_method("refresh"):
+		quickbar.refresh()
+	_status("快捷栏已更新。")
+
+
 func _on_inventory_changed() -> void:
 	if visible:
 		_refresh_list()
+		_refresh_tabs()
 
 
 func _on_weapon_changed(_weapon_name: String) -> void:
@@ -227,6 +505,8 @@ func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index
 		actions = ["equip", "view", "drop"]
 	elif stack.item is ConsumableData:
 		actions = ["use", "view", "drop"]
+		if UiState.is_raid():
+			actions.insert(1, "bind_quick")
 	elif stack.item is BodyModifierData:
 		var body_mod := stack.item as BodyModifierData
 		if not body_mod.requires_medical_terminal and not GameState.profile.body_modifications.has(body_mod.id):
@@ -301,6 +581,9 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 		"use":
 			if source == "backpack":
 				_use_consumable(index)
+		"bind_quick":
+			if source == "backpack":
+				_open_quick_bind(index)
 		"install_body":
 			if source == "backpack":
 				_install_body_mod(index)

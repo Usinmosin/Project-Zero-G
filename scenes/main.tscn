@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://bjqwiwyd5wrr0" path="res://scripts/raid/ground_loot_spawner.gd" id="6_ground"]
 [ext_resource type="Script" uid="uid://wspimxmqemde" path="res://scripts/raid/enemy_director.gd" id="7_director"]
 [ext_resource type="PackedScene" path="res://scenes/loot/loot_spawn_point.tscn" id="8_lootspawn"]
-[ext_resource type="PackedScene" path="res://scenes/loot/loot_container.tscn" id="9_lootbox"]
+[ext_resource type="PackedScene" uid="uid://cuanv7mx26sa8" path="res://scenes/loot/loot_container.tscn" id="9_lootbox"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_basic_supplies.tres" id="10_basic"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_medical_supplies.tres" id="11_medical"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_weapon_supplies.tres" id="12_weapon"]
@@ -26,10 +26,10 @@ sky = SubResource("Sky_o5qli")
 glow_enabled = true
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wxsdv"]
-size = Vector3(106.54645, 0.2, 25)
+size = Vector3(106.54645, 0.2, 35.685425)
 
 [sub_resource type="BoxMesh" id="BoxMesh_sh3f7"]
-size = Vector3(106.67578, 0.2, 25)
+size = Vector3(106.67578, 0.2, 35.712036)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sgp6g"]
 size = Vector3(6, 3, 0.3)
@@ -65,11 +65,11 @@ collision_layer = 4
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Ground" unique_id=1694428836]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.533844, 0, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.533844, 0, 7.8427124)
 shape = SubResource("BoxShape3D_wxsdv")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Ground" unique_id=2124827516]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4763184, 0, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4763184, 0, 7.856018)
 mesh = SubResource("BoxMesh_sh3f7")
 
 [node name="Wall" type="StaticBody3D" parent="Map" unique_id=571409635]
@@ -81,17 +81,6 @@ collision_mask = 0
 shape = SubResource("BoxShape3D_sgp6g")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Wall" unique_id=991878352]
-mesh = SubResource("BoxMesh_o5qli")
-
-[node name="Wall" type="StaticBody3D" parent="Map/Wall" unique_id=821071304]
-transform = Transform3D(-0.008455816, 0, -0.99996424, 0, 1, 0, 0.99996424, 0, -0.008455816, 3.5711217, 0.028352737, 6.2680445)
-collision_layer = 4
-collision_mask = 0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Wall/Wall" unique_id=41565850]
-shape = SubResource("BoxShape3D_sgp6g")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Wall/Wall" unique_id=722777326]
 mesh = SubResource("BoxMesh_o5qli")
 
 [node name="TacticalArena" type="Node3D" parent="Map" unique_id=180001]
@@ -153,10 +142,34 @@ mesh = SubResource("BoxMesh_cover")
 [node name="CoverMarker4" type="Marker3D" parent="Map/TacticalArena/Cover4" unique_id=180017 groups=["enemy_cover"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0, 0)
 
+[node name="Wall2" type="StaticBody3D" parent="Map" unique_id=821071304]
+transform = Transform3D(-0.008455816, 0, -0.99996424, 0, 1, 0, 0.99996424, 0, -0.008455816, 3.5711217, 1.5283527, 0.26804447)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Wall2" unique_id=41565850]
+shape = SubResource("BoxShape3D_sgp6g")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Wall2" unique_id=722777326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.43771708, 0, -2.243119)
+mesh = SubResource("BoxMesh_o5qli")
+
+[node name="Wall2" type="StaticBody3D" parent="Map/Wall2" unique_id=323881038]
+transform = Transform3D(0.8252124, 0, 0.5648221, 0, 1, 0, -0.5648221, 0, 0.8252124, 8.294096, -0.040937424, -0.35995603)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Wall2/Wall2" unique_id=34786243]
+shape = SubResource("BoxShape3D_sgp6g")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Wall2/Wall2" unique_id=1187739334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45665252, 0, -0.0038614273)
+mesh = SubResource("BoxMesh_o5qli")
+
 [node name="LootTest" type="Node3D" parent="." unique_id=190000]
 
 [node name="SpawnBasic1" parent="LootTest" unique_id=1426758929 instance=ExtResource("8_lootspawn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.486374, 0, 6)
 pool = ExtResource("10_basic")
 
 [node name="SpawnBasic2" parent="LootTest" unique_id=719089039 instance=ExtResource("8_lootspawn")]

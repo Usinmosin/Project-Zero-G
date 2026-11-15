@@ -20,6 +20,7 @@ const LABELS := {
 	"rename": "武器改名",
 	"repair": "修理",
 	"change_ammo": "更改弹种",
+	"bind_quick": "绑定快捷栏",
 }
 
 var _menu: PopupMenu
