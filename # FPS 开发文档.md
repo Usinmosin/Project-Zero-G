@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.44（精简版）
+# Project: Zero-G · 开发文档 v1.45（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -67,7 +67,7 @@
 
 ### 1.5 测试
 
-27 个套件，532 项，全部通过。详见第 8 节。
+27 个套件，542 项，全部通过。详见第 8 节。
 
 ---
 
@@ -90,7 +90,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 27 套件，532 项 |
+| 自动化测试 | ✅ | 27 套件，542 项 |
 
 ---
 
@@ -702,6 +702,41 @@ GameFeatures.MUTATIONS_ENABLED = false
 
 - 只留占位，不新增独立变异系统
 
+### 5.20 工具链 / 特殊弹药 / 弹种切换（v1.45）
+
+制造工具链：
+
+```text
+基础制造工具      cutting:1 sewing:1
+精密切割工具      cutting:2 sewing:1
+缝纫工作站        sewing:2 cutting:1
+高级制造工具      cutting:2 sewing:2 welding:1
+```
+
+配方示例：
+
+```text
+精密切割工具：T2 / cutting:1+sewing:1 / 废旧金属3+绷带1
+缝纫工作站：  T2 / sewing:1 / 废旧金属3+绷带2
+高级制造工具：T3 / cutting:2+sewing:2 / 精密切割+缝纫站+废旧金属2
+```
+
+特殊弹药：
+
+```text
+9mm 穿甲弹：T2 / cutting:1 / 标准9mm10+废旧金属1 -> 10发
+7.62 穿甲弹：T3 / cutting:2 / 标准7.62 10+废旧金属2 -> 10发
+```
+
+弹种切换：
+
+- `WeaponState.preferred_ammo_id`：下一次换弹选择的弹种
+- `loaded_ammo_id`：当前弹匣实际弹种
+- 短按 R：换弹
+- 长按 R（0.45 秒）：在背包里有的同口径弹种之间循环
+- 右键武器：`更改弹种`，弹出同口径列表
+- HUD 备弹行显示当前弹种
+
 ---
 
 ## 6. 核心数据类
@@ -710,16 +745,16 @@ GameFeatures.MUTATIONS_ENABLED = false
 |---|---|
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
 | `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
-| `WeaponState` | magazine_ammo, loaded_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
+| `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability |
 | `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, covered_slots, extra_capacity |
 | `AttachmentData` | slot_id, granted_tags, weapon_overlay, visuals, fire_mode_override, 属性修正, requires_workbench, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, requires_medical_terminal, required_skill_id/level, required_items |
 | `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
-| `AmmoData` | damage, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, projectile_speed, gravity, whiz_sound |
+| `AmmoData` | damage, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, projectile_speed, gravity, whiz_sound |
 | `CraftIngredientData` | item_id, count |
-| `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, disassemble_yield |
+| `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, output_count, disassemble_yield |
 | `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL）, qualities |
 | `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, workbench_tier, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
@@ -763,7 +798,7 @@ GameFeatures.MUTATIONS_ENABLED = false
 
 ## 8. 测试与验收
 
-### 8.1 套件（27 个，532 项）
+### 8.1 套件（27 个，542 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -779,7 +814,7 @@ GameFeatures.MUTATIONS_ENABLED = false
 | 恢复 | 7 |
 | 音乐 | 17 |
 | 拖拽 | 10 |
-| 武器 UI | 18 |
+| 武器 UI | 25 |
 | 近战 | 18 |
 | 互动 | 11 |
 | 配件图层 | 9 |
@@ -787,7 +822,7 @@ GameFeatures.MUTATIONS_ENABLED = false
 | 角色档案 | 23 |
 | 医疗终端 | 24 |
 | 黑肢/手术 | 11 |
-| 制造/工作台 | 22 |
+| 制造/工作台 | 25 |
 | 武器改名/详情 | 11 |
 | 护甲耐久/连发覆盖 | 10 |
 | 敌人战术 | 4 |
@@ -893,6 +928,7 @@ _testbed/project.godot
 | 身体改造与医疗终端 | `docs/身体改造与医疗终端.md` |
 | 制造台/改枪台 | `docs/制造台与改枪台.md` |
 | 武器改名/详情 | `docs/武器改名与详情.md` |
+| 弹种切换 | `docs/弹种切换.md` |
 | 护甲耐久/连发覆盖 | `docs/护甲耐久与连发覆盖.md` |
 | 角色档案 | `docs/角色档案.md` |
 | 物品/武器/TRES制作 | `docs/物品与武器TRES.md` |
@@ -918,5 +954,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.44  
-最后更新：2026-11-14，完成制造品质/工作台等级/耗时/批量/拆解，残废与变异占位默认关闭。
+文档版本：v1.45  
+最后更新：2026-11-15，完成工具链/工作台配方、同口径穿甲弹、长短按 R 与右键弹种切换。

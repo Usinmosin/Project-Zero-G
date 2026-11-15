@@ -21,6 +21,9 @@ var _state: State = State.IDLE
 var _fire_cooldown: float = 0.0
 var _reload_timer: float = 0.0
 var _reload_is_two_stage: bool = false
+const AMMO_HOLD_TIME := 0.45
+var _reload_hold: float = 0.0
+var _reload_hold_triggered: bool = false
 
 # ==================== 节点引用 ====================
 @onready var _camera: Camera3D = $"../Head/Camera3D"
@@ -99,9 +102,17 @@ func _process(delta: float) -> void:
 	if _state == State.RELOADING:
 		_advance_reload(delta)
 
-	if Input.is_action_just_pressed("reload"):
-		_try_reload()
-		return
+	# R：短按换弹；长按切换弹种
+	if Input.is_action_pressed("reload") and _state != State.RELOADING and _current_data != null:
+		_reload_hold += delta
+		if _reload_hold >= AMMO_HOLD_TIME and not _reload_hold_triggered:
+			_reload_hold_triggered = true
+			_cycle_ammo_type()
+	else:
+		if Input.is_action_just_released("reload") and not _reload_hold_triggered:
+			_try_reload()
+		_reload_hold = 0.0
+		_reload_hold_triggered = false
 
 	# 换弹中不允许开火
 	if _state == State.RELOADING:
@@ -276,6 +287,12 @@ func _switch_to(index: int) -> void:
 	_current_data = target_data
 	_current_state = target_stack.weapon_state
 
+	# 兼容旧档：没有选择弹种时用已装弹/默认弹
+	if _current_state.preferred_ammo_id == "":
+		_current_state.preferred_ammo_id = _current_state.loaded_ammo_id
+	if _current_state.preferred_ammo_id == "":
+		_current_state.preferred_ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
+
 	# 【新增】如果弹匣里有子弹，但没记录子弹 ID（开局初始化），自动按口径推断
 	if _current_state.magazine_ammo > 0 and _current_state.loaded_ammo_id == "":
 		_current_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
@@ -326,9 +343,37 @@ func get_current_display_name() -> String:
 func get_current_reserve_ammo() -> int:
 	if _current_data == null or _current_data.caliber == "":
 		return 0
-	var ammo_id := ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
+	var ammo_id := get_selected_ammo_id()
 	if ammo_id == "":
 		return 0
+	return count_inventory_ammo(ammo_id)
+
+
+# ==================== 弹种 ====================
+
+func get_selected_ammo_id() -> String:
+	if _current_state == null or _current_data == null:
+		return ""
+	var id := _current_state.preferred_ammo_id
+	if id == "":
+		id = _current_state.loaded_ammo_id
+	if id == "":
+		id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
+	return id
+
+
+func get_selected_ammo_name() -> String:
+	var ammo := ContentRegistry.get_item(get_selected_ammo_id()) as AmmoData
+	return ammo.display_name if ammo != null else ""
+
+
+func get_compatible_ammo_ids() -> Array[String]:
+	if _current_data == null:
+		return []
+	return ContentRegistry.get_ammo_ids_for_caliber(_current_data.caliber)
+
+
+func count_inventory_ammo(ammo_id: String) -> int:
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null or player.inventory == null:
 		return 0
@@ -337,6 +382,36 @@ func get_current_reserve_ammo() -> int:
 		if stack != null and stack.item != null and stack.item.id == ammo_id:
 			total += stack.count
 	return total
+
+
+func change_ammo_type(ammo_id: String) -> bool:
+	if _current_data == null or _current_state == null:
+		return false
+	var ammo := ContentRegistry.get_item(ammo_id) as AmmoData
+	if ammo == null or ammo.caliber != _current_data.caliber:
+		return false
+	_current_state.preferred_ammo_id = ammo_id
+	if _current_state.magazine_ammo <= 0:
+		_current_state.loaded_ammo_id = ammo_id
+	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
+	return true
+
+
+func _cycle_ammo_type() -> void:
+	var ids := get_compatible_ammo_ids()
+	if ids.is_empty():
+		return
+	# 优先在背包里有的弹种之间切换
+	var owned: Array[String] = []
+	for id in ids:
+		if count_inventory_ammo(id) > 0:
+			owned.append(id)
+	if owned.is_empty():
+		return
+	var current := get_selected_ammo_id()
+	var index := owned.find(current)
+	var next := owned[(index + 1) % owned.size()] if index >= 0 else owned[0]
+	change_ammo_type(next)
 
 
 # ==================== 开火 ====================
@@ -604,18 +679,17 @@ func _try_reload() -> void:
 	if not player.inventory:
 		return
 		
-	# 根据口径推断弹药 id（数据驱动，不再硬编码）
-	var ammo_id: String = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
+	# 当前选择弹种；没货时回退到同口径默认弹
+	var ammo_id: String = get_selected_ammo_id()
+	if ammo_id == "" or count_inventory_ammo(ammo_id) <= 0:
+		ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
 
 	if ammo_id == "":
 		print("未知口径，无法换弹")
 		return
 		
 	# 统计背包里有多少发
-	var available_ammo := 0
-	for stack in player.inventory.items:
-		if stack.item.id == ammo_id:
-			available_ammo += stack.count
+	var available_ammo := count_inventory_ammo(ammo_id)
 			
 	if available_ammo <= 0:
 		print("没子弹了！")

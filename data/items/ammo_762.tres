@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_vlbu6")
 damage = 20.0
+is_default = true
 damage_vs_biological = 1.15
 damage_vs_armor = 1.25
 gravity = 5.0

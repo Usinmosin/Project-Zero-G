@@ -222,7 +222,7 @@ func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index
 		if wd.is_melee():
 			actions = ["equip", "rename", "view", "drop"]
 		else:
-			actions = ["equip", "unload", "reload", "rename", "view", "drop"]
+			actions = ["equip", "unload", "reload", "change_ammo", "rename", "view", "drop"]
 	elif stack.item is GearData:
 		actions = ["equip", "view", "drop"]
 	elif stack.item is ConsumableData:
@@ -248,7 +248,7 @@ func _on_weapon_slot_context(slot_index: int) -> void:
 	var wd := stack.item as WeaponData
 	var actions: Array = ["unequip", "mod", "rename", "view", "drop"]
 	if wd != null and not wd.is_melee():
-		actions = ["unequip", "unload", "reload", "mod", "rename", "view", "drop"]
+		actions = ["unequip", "unload", "reload", "change_ammo", "mod", "rename", "view", "drop"]
 	ItemUI.open_context(stack, actions, _on_context_action.bind("weapon", slot_index))
 
 
@@ -316,6 +316,8 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 				_reload_backpack_weapon(index)
 			elif source == "weapon":
 				_reload_weapon_slot(index)
+		"change_ammo":
+			_context_change_ammo(source, index)
 		"mod":
 			if source == "weapon" and _mod_panel != null:
 				_mod_panel.open(index)
@@ -323,8 +325,40 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 			_drop_item(source, index)
 
 
+# ==================== 弹种 ====================
+func _context_change_ammo(source: String, index: int) -> void:
+	var stack: ItemStack = null
+	if source == "backpack" and _player != null and index >= 0 and index < _player.inventory.items.size():
+		stack = _player.inventory.items[index]
+	elif source == "weapon" and _wc != null and index >= 0 and index < _wc._slots.size():
+		stack = _wc._slots[index]
+	if stack == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	if wd.is_melee():
+		return
+	var ids := ContentRegistry.get_ammo_ids_for_caliber(wd.caliber)
+	ItemUI.open_ammo_picker(stack, ids, _apply_ammo_choice.bind(stack))
+
+
+func _apply_ammo_choice(ammo_id: String, stack: ItemStack) -> void:
+	if stack == null:
+		return
+	if stack.weapon_state == null:
+		stack.weapon_state = WeaponState.new()
+	if _wc != null and _wc.get_current_weapon_state() == stack.weapon_state:
+		_wc.change_ammo_type(ammo_id)
+	else:
+		stack.weapon_state.preferred_ammo_id = ammo_id
+		if stack.weapon_state.magazine_ammo <= 0:
+			stack.weapon_state.loaded_ammo_id = ammo_id
+	_refresh_all()
+
+
 # ==================== 弹匣：退出 / 装填 ====================
-func _weapon_ammo_id(wd: WeaponData) -> String:
+func _weapon_ammo_id(wd: WeaponData, ws: WeaponState = null) -> String:
+	if ws != null and ws.preferred_ammo_id != "":
+		return ws.preferred_ammo_id
 	return ContentRegistry.find_ammo_id_for_caliber(wd.caliber)
 
 
@@ -334,6 +368,10 @@ func _ensure_weapon_state(stack: ItemStack) -> WeaponState:
 		stack.weapon_state = WeaponState.new()
 	if wd != null and stack.weapon_state.magazine_ammo > 0 and stack.weapon_state.loaded_ammo_id == "":
 		stack.weapon_state.loaded_ammo_id = _weapon_ammo_id(wd)
+	if wd != null and stack.weapon_state.preferred_ammo_id == "":
+		stack.weapon_state.preferred_ammo_id = stack.weapon_state.loaded_ammo_id
+		if stack.weapon_state.preferred_ammo_id == "":
+			stack.weapon_state.preferred_ammo_id = _weapon_ammo_id(wd)
 	return stack.weapon_state
 
 
@@ -380,7 +418,7 @@ func _reload_backpack_weapon(index: int) -> void:
 	if needed <= 0:
 		_status("%s 弹匣已满。" % wd.display_name)
 		return
-	var ammo_id := _weapon_ammo_id(wd)
+	var ammo_id := _weapon_ammo_id(wd, ws)
 	var consumed := _consume_inventory_ammo(ammo_id, needed)
 	if consumed <= 0:
 		_status("没有可用的 %s 弹药。" % wd.display_name)
@@ -437,7 +475,7 @@ func _reload_weapon_slot(slot_index: int) -> void:
 	if needed <= 0:
 		_status("%s 弹匣已满。" % wd.display_name)
 		return
-	var ammo_id := _weapon_ammo_id(wd)
+	var ammo_id := _weapon_ammo_id(wd, ws)
 	var consumed := _consume_inventory_ammo(ammo_id, needed)
 	if consumed <= 0:
 		_status("没有可用的 %s 弹药。" % wd.display_name)
@@ -516,7 +554,8 @@ func reload_backpack_at(index: int, data: Dictionary) -> void:
 	if ammo_stack.count <= 0:
 		_player.inventory.items.remove_at(ammo_index)
 	ws.magazine_ammo += take
-	ws.loaded_ammo_id = _weapon_ammo_id(wd)
+	ws.loaded_ammo_id = ammo_stack.item.id
+	ws.preferred_ammo_id = ammo_stack.item.id
 	_player.inventory.inventory_changed.emit()
 	if _wc != null and _wc._current_state == ws:
 		_wc.ammo_changed.emit(ws.magazine_ammo, capacity)

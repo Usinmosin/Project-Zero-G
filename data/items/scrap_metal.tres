@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "scrap_metal"
+display_name = "废旧金属"
+description = "从机械和废墟上拆下的金属件，可用于制造工具和工作台升级。"
+volume = 0.5
+weight = 0.4
+max_stack = 20
+base_value = 8
+item_type = 0

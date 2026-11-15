@@ -153,14 +153,36 @@ func all_ids() -> Array:
 	return _items.keys()
 
 
-# 按口径找弹药；返回短 id（背包里的 item.id 是短 id，换弹逻辑沿用它）
+# 按口径找默认弹药；返回短 id（背包里的 item.id 是短 id，换弹逻辑沿用它）
 func find_ammo_id_for_caliber(caliber: String) -> String:
 	if caliber == "":
 		return ""
+	var fallback := ""
 	for item in _items.values():
 		if item is AmmoData and item.caliber == caliber:
-			return item.id
-	return ""
+			if item.is_default:
+				return item.id
+			if fallback == "":
+				fallback = item.id
+	return fallback
+
+
+# 同口径全部弹种；默认弹排最前
+func get_ammo_ids_for_caliber(caliber: String) -> Array[String]:
+	var out: Array[String] = []
+	if caliber == "":
+		return out
+	var default_id := ""
+	for item in _items.values():
+		if item is AmmoData and item.caliber == caliber:
+			if item.is_default:
+				default_id = item.id
+			else:
+				out.append(item.id)
+	out.sort()
+	if default_id != "":
+		out.push_front(default_id)
+	return out
 
 
 func get_all_items() -> Array[ItemData]:

@@ -417,7 +417,7 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 		if stack.item is WeaponData:
 			var wd_slot := stack.item as WeaponData
 			if not wd_slot.is_melee():
-				actions = ["unequip", "unload", "reload", "rename", "view", "drop"]
+				actions = ["unequip", "unload", "reload", "change_ammo", "rename", "view", "drop"]
 			else:
 				actions = ["unequip", "rename", "view", "drop"]
 		elif stack.item is GearData:
@@ -428,7 +428,7 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 			if wd.is_melee():
 				actions = ["equip", "rename", "view", "drop"]
 			else:
-				actions = ["equip", "unload", "reload", "rename", "view", "drop"]
+				actions = ["equip", "unload", "reload", "change_ammo", "rename", "view", "drop"]
 		elif stack.item is GearData:
 			actions = ["equip", "repair", "view", "drop"]
 		else:
@@ -450,6 +450,8 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 			_refresh_all()
 		"repair":
 			_context_repair(source, index)
+		"change_ammo":
+			_context_change_ammo(source, index)
 		"reload":
 			_context_reload(source, index)
 		"drop":
@@ -640,6 +642,27 @@ func _consume_ammo(ammo_id: String, amount: int, preferred_source: String) -> in
 					continue
 			i += 1
 	return amount - remaining
+
+
+func _context_change_ammo(source: String, index: int) -> void:
+	var stack := _stack_for_context(source, index)
+	if stack == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	if wd.is_melee():
+		return
+	var ids := ContentRegistry.get_ammo_ids_for_caliber(wd.caliber)
+	ItemUI.open_ammo_picker(stack, ids, _apply_ammo_choice.bind(stack))
+
+
+func _apply_ammo_choice(ammo_id: String, stack: ItemStack) -> void:
+	if stack == null or stack.weapon_state == null:
+		return
+	stack.weapon_state.preferred_ammo_id = ammo_id
+	if stack.weapon_state.magazine_ammo <= 0:
+		stack.weapon_state.loaded_ammo_id = ammo_id
+	_persist()
+	_refresh_all()
 
 
 func _context_repair(source: String, index: int) -> void:

@@ -14,5 +14,6 @@ class_name CraftRecipeData
 @export var required_qualities: Array[String] = []  # ["cutting:1"]
 @export var craft_time: float = 0.0
 @export var batch_max: int = 1
+@export var output_count: int = 1
 @export var disassemble_yield: Array[CraftIngredientData] = []
 @export_multiline var note: String = ""

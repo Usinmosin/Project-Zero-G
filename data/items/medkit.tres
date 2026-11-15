@@ -2,10 +2,12 @@
 
 [ext_resource type="Texture2D" uid="uid://dg720u6j6iq88" path="res://sprites/items/Medkit.png" id="1_e4gi0"]
 [ext_resource type="Script" uid="uid://5168h17mgs7m" path="res://scripts/data/consumable_data.gd" id="1_s4x18"]
-[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
-[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
-[ext_resource type="Resource" path="res://data/items/bandage.tres" id="4_bandage"]
-[ext_resource type="Resource" path="res://data/items/stim_pack.tres" id="5_stim"]
+[ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
+[ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+
+[sub_resource type="Resource" id="Disassemble_bandage"]
+script = ExtResource("3_ing")
+item_id = "bandage"
 
 [sub_resource type="Resource" id="Ingredient_bandage"]
 script = ExtResource("3_ing")
@@ -15,18 +17,10 @@ count = 2
 [sub_resource type="Resource" id="Ingredient_stim"]
 script = ExtResource("3_ing")
 item_id = "stim_pack"
-count = 1
-
-[sub_resource type="Resource" id="Disassemble_bandage"]
-script = ExtResource("3_ing")
-item_id = "bandage"
-count = 1
 
 [sub_resource type="Resource" id="Recipe_medkit"]
 script = ExtResource("2_recipe")
 required_skill_id = "medical"
-required_skill_level = 1
-requires_known_recipe = false
 ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_bandage"), SubResource("Ingredient_stim")])
 station_tier = 2
 required_qualities = Array[String](["cutting:2"])

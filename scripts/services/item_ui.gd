@@ -19,6 +19,7 @@ const LABELS := {
 	"reload": "装填",
 	"rename": "武器改名",
 	"repair": "修理装备",
+	"change_ammo": "更改弹种",
 }
 
 var _menu: PopupMenu
@@ -28,6 +29,9 @@ var _callback: Callable
 var _rename_dialog: ConfirmationDialog = null
 var _rename_edit: LineEdit = null
 var _rename_stack: ItemStack = null
+var _ammo_menu: PopupMenu = null
+var _ammo_ids: Array[String] = []
+var _ammo_callback: Callable
 
 
 func _ready() -> void:
@@ -57,6 +61,10 @@ func _ready() -> void:
 	_rename_dialog.confirmed.connect(_on_rename_confirmed)
 	_rename_dialog.canceled.connect(_rename_dialog.hide)
 	add_child(_rename_dialog)
+
+	_ammo_menu = PopupMenu.new()
+	_ammo_menu.id_pressed.connect(_on_ammo_selected)
+	add_child(_ammo_menu)
 
 
 func open_context(stack: ItemStack, actions: Array, callback: Callable = Callable()) -> void:
@@ -93,12 +101,41 @@ func show_info(stack: ItemStack) -> void:
 
 func close_all() -> void:
 	_menu.hide()
+	if _ammo_menu != null:
+		_ammo_menu.hide()
 	if _rename_dialog != null:
 		_rename_dialog.hide()
 	if _info.has_method("close"):
 		_info.close()
 	else:
 		_info.hide()
+
+
+func open_ammo_picker(stack: ItemStack, ammo_ids: Array[String], callback: Callable) -> void:
+	if stack == null or stack.item == null or not (stack.item is WeaponData) or _ammo_menu == null:
+		return
+	_ammo_ids = ammo_ids.duplicate()
+	_ammo_callback = callback
+	_ammo_menu.clear()
+	if _ammo_ids.is_empty():
+		_ammo_menu.add_item("没有同口径弹药", 0)
+		_ammo_menu.set_item_disabled(0, true)
+	else:
+		for i in range(_ammo_ids.size()):
+			var ammo := ContentRegistry.get_item(_ammo_ids[i]) as AmmoData
+			var name := ammo.display_name if ammo != null else _ammo_ids[i]
+			if stack.weapon_state != null and stack.weapon_state.preferred_ammo_id == _ammo_ids[i]:
+				name += "（当前）"
+			_ammo_menu.add_item(name, i)
+	_ammo_menu.popup_centered()
+	_ammo_menu.position = Vector2i(400, 300)
+
+
+func _on_ammo_selected(id: int) -> void:
+	if id < 0 or id >= _ammo_ids.size():
+		return
+	if _ammo_callback.is_valid():
+		_ammo_callback.call(_ammo_ids[id])
 
 
 func prompt_rename(stack: ItemStack) -> void:

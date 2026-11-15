@@ -6,6 +6,7 @@
 
 [resource]
 script = ExtResource("1_4cvyy")
+is_default = true
 damage_vs_mechanical = 0.65
 damage_vs_armor = 0.8
 whiz_sound = ExtResource("2_whiz")

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+[ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="4_scrap"]
+[ext_resource type="Resource" path="res://data/items/bandage.tres" id="5_bandage"]
+
+[sub_resource type="Resource" id="Ingredient_scrap"]
+script = ExtResource("3_ing")
+item_id = "scrap_metal"
+count = 3
+
+[sub_resource type="Resource" id="Ingredient_bandage"]
+script = ExtResource("3_ing")
+item_id = "bandage"
+count = 2
+
+[sub_resource type="Resource" id="Disassemble_scrap"]
+script = ExtResource("3_ing")
+item_id = "scrap_metal"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_sewing"]
+script = ExtResource("2_recipe")
+required_skill_id = ""
+required_skill_level = 1
+ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_scrap"), SubResource("Ingredient_bandage")])
+station_tier = 2
+required_qualities = Array[String](["sewing:1"])
+craft_time = 2.0
+batch_max = 1
+disassemble_yield = Array[ExtResource("3_ing")]([SubResource("Disassemble_scrap")])
+
+[resource]
+script = ExtResource("1_tool")
+id = "tool_sewing_station"
+display_name = "缝纫工作站"
+description = "提供缝纫 2 / 切割 1，可处理织物和医疗包。"
+volume = 4.0
+weight = 2.5
+max_stack = 1
+base_value = 900
+item_type = 8
+tool_type = 0
+qualities = Array[String](["sewing:2", "cutting:1"])
+craft_recipe = SubResource("Recipe_sewing")

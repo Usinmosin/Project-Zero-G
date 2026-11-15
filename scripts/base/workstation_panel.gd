@@ -364,7 +364,7 @@ func _craft(item: ItemData, batch: int = 1) -> void:
 	for i in range(batch):
 		var stack := ItemStack.new()
 		stack.item = item
-		stack.count = 1
+		stack.count = maxi(recipe.output_count, 1)
 		GameState.profile.stash.append(stack)
 	_crafting_busy = false
 	if _base != null and _base.has_method("_persist"):

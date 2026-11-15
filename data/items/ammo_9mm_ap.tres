@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AmmoData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ammo_data.gd" id="1_ammo"]
+[ext_resource type="Texture2D" path="res://sprites/items/9mm.png" id="2_icon"]
+[ext_resource type="AudioStream" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="4_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="5_ing"]
+[ext_resource type="Resource" path="res://data/items/ammo_9mm.tres" id="6_standard"]
+[ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="7_scrap"]
+
+[sub_resource type="Resource" id="Ingredient_standard"]
+script = ExtResource("5_ing")
+item_id = "ammo_9mm"
+count = 10
+
+[sub_resource type="Resource" id="Ingredient_scrap"]
+script = ExtResource("5_ing")
+item_id = "scrap_metal"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_ap9"]
+script = ExtResource("4_recipe")
+required_skill_id = ""
+required_skill_level = 1
+ingredients = Array[ExtResource("5_ing")]([SubResource("Ingredient_standard"), SubResource("Ingredient_scrap")])
+station_tier = 2
+required_qualities = Array[String](["cutting:1"])
+craft_time = 2.0
+batch_max = 3
+output_count = 10
+
+[resource]
+script = ExtResource("1_ammo")
+damage = 9.0
+damage_vs_biological = 0.7
+damage_vs_mechanical = 1.25
+damage_vs_armor = 1.3
+projectile_speed = 70.0
+whiz_sound = ExtResource("3_whiz")
+id = "ammo_9mm_ap"
+display_name = "9mm 穿甲弹"
+description = "钢芯穿甲弹：对机械和护甲更有效，对生物伤害较低。"
+icon = ExtResource("2_icon")
+volume = 0.02
+weight = 0.012
+max_stack = 60
+base_value = 18
+item_type = 1
+caliber = "9mm"
+craft_recipe = SubResource("Recipe_ap9")

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dsnr812xo4rmq"]
 
+[ext_resource type="Texture2D" uid="uid://bcni0qtr2pcej" path="res://sprites/weapons/rifle/Rifle0.png" id="1_c7q8m"]
 [ext_resource type="PackedScene" uid="uid://b4k5vg6qjsg4e" path="res://scenes/entities/projectile.tscn" id="1_inqph"]
 [ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="2_eb2cf"]
 [ext_resource type="AudioStream" uid="uid://c1mn1oywyqbid" path="res://audio/sfx/rifle_shot.mp3" id="3_eb2cf"]
@@ -63,6 +64,7 @@ recoil_recovery = 5.0
 recoil_view_kick = 5.0
 id = "rifle_ak"
 display_name = "AK-47"
+icon = ExtResource("1_c7q8m")
 volume = 6.0
 weight = 3.0
 base_value = 120

@@ -40,7 +40,7 @@ func setup(stack: ItemStack) -> void:
 		existing.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		existing.position = Vector3(0, 0.35, 0)
 		var max_dim := maxi(icon.get_width(), icon.get_height())
-		existing.pixel_size = 1.4 / float(maxi(max_dim, 1))
+		existing.pixel_size = 0.8 / float(maxi(max_dim, 1))
 	else:
 		var old_sprite := get_node_or_null("IconSprite") as Sprite3D
 		if old_sprite != null:

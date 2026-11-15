@@ -250,7 +250,10 @@ func _update_weapon_visual() -> void:
 	if weapon != null and weapon.is_melee():
 		_reserve_ammo_label.text = "近战武器"
 	else:
+		var ammo_name: String = _weapon_controller.get_selected_ammo_name()
 		_reserve_ammo_label.text = "备弹 %d" % _weapon_controller.get_current_reserve_ammo()
+		if ammo_name != "":
+			_reserve_ammo_label.text += " · " + ammo_name
 
 
 func _on_health_changed(current: float, maximum: float) -> void:

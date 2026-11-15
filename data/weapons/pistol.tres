@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bw1mquwt1r0jw"]
 
 [ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="1_f1n8n"]
+[ext_resource type="Texture2D" uid="uid://bxwyfm21ta58t" path="res://sprites/weapons/pistol_1911/Pistol0.png" id="1_ldxvb"]
 [ext_resource type="PackedScene" uid="uid://b4k5vg6qjsg4e" path="res://scenes/entities/projectile.tscn" id="1_wsttc"]
 [ext_resource type="AudioStream" uid="uid://c0ww8numrhwqw" path="res://audio/sfx/pistol_shot.mp3" id="3_rosya"]
 [ext_resource type="SpriteFrames" uid="uid://dwl8k6we83utk" path="res://data/weapons/frames/pistol_frames.tres" id="4_urlix"]
@@ -67,6 +68,7 @@ recoil_recovery = 12.0
 recoil_view_kick = 9.0
 id = "pistol_m9"
 display_name = "手枪"
+icon = ExtResource("1_ldxvb")
 volume = 2.0
 weight = 1.0
 base_value = 50
