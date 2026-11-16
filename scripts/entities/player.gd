@@ -289,7 +289,7 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	var speed := move_speed * float(limb["move_speed"]) * _encumbrance_speed_multiplier()
+	var speed := move_speed * float(limb["move_speed"]) * _encumbrance_speed_multiplier() * _overweight_speed_multiplier()
 
 	var horizontal_velocity := Vector3(velocity.x, 0, velocity.z)
 	if direction:
@@ -363,3 +363,44 @@ func _encumbrance_speed_multiplier() -> float:
 	if equipment == null or not equipment.has_method("get_encumbrance_penalty"):
 		return 1.0
 	return 1.0 - float(equipment.get_encumbrance_penalty()) * 0.7
+
+# 负重：重量可以超，超了扣移速（最多 -60%）
+func get_carried_weight() -> float:
+	if inventory == null:
+		return 0.0
+	var total := inventory.get_total_weight()
+	var equipment := get_node_or_null("EquipmentComponent")
+	if equipment != null:
+		for stack in equipment.get_equipped_stacks():
+			if stack == null or stack.item == null:
+				continue
+			total += stack.item.weight
+			total += stack.get_contents_weight()
+	return total
+
+
+# 承重上限：背包上限 + 各穿戴容器建议承重
+func get_weight_capacity() -> float:
+	if inventory == null:
+		return 0.0
+	var total := inventory.max_weight
+	var equipment := get_node_or_null("EquipmentComponent")
+	if equipment != null:
+		for stack in equipment.get_equipped_stacks():
+			if stack == null:
+				continue
+			var gear := stack.item as GearData
+			if gear != null:
+				total += gear.storage_max_weight
+	return maxf(total, 1.0)
+
+
+func is_overweight() -> bool:
+	return get_carried_weight() > get_weight_capacity()
+
+
+func _overweight_speed_multiplier() -> float:
+	var capacity := get_weight_capacity()
+	var ratio := get_carried_weight() / maxf(capacity, 0.01)
+	var over := clampf(ratio - 1.0, 0.0, 1.0)
+	return 1.0 - over * 0.6

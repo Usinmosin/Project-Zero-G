@@ -21,14 +21,10 @@ static func can_store(stack: ItemStack, item: ItemData, count: int = 1) -> bool:
 	var gear := stack.get_container_gear()
 	if gear == null:
 		return false
-	if not gear.accepts_item(item):
-		return false
 	var capacity := gear.storage_volume
+	# 只有容积是硬上限；重量可以超，超了由玩家移速惩罚承担
 	if stack.get_contents_volume() + item.volume * float(count) > capacity + 0.0001:
 		return false
-	if gear.storage_max_weight > 0.0:
-		if stack.get_contents_weight() + item.weight * float(count) > gear.storage_max_weight + 0.0001:
-			return false
 	return true
 
 

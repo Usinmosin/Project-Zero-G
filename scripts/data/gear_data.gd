@@ -24,9 +24,8 @@ class_name GearData
 @export var warmth: float = 0.0              # 保暖（预留）
 
 @export_group("容器")
-@export var storage_volume: float = 0.0      # >0 表示是可装东西的容器
-@export var storage_max_weight: float = 0.0  # 容器承重上限，0 = 不限
-@export var storage_accepts: Array[int] = [] # 允许放入的 ItemType，空 = 全部允许
+@export var storage_volume: float = 0.0      # >0 表示是可装东西的容器（硬上限，不能超）
+@export var storage_max_weight: float = 0.0  # 容器建议承重（软上限，超了会加移速惩罚）
 
 
 func is_body_armor() -> bool:
@@ -111,13 +110,6 @@ func get_encumbrance_for(part_id: String) -> int:
 func is_container() -> bool:
 	return storage_volume > 0.0
 
-
-func accepts_item(item: ItemData) -> bool:
-	if item == null:
-		return false
-	if storage_accepts.is_empty():
-		return true
-	return storage_accepts.has(int(item.item_type))
 # CDDA 部位名 -> 命中盒部位
 func _cdda_part_covers(cdda_part: String, part_id: String) -> bool:
 	match cdda_part:

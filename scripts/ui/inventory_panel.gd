@@ -37,6 +37,8 @@ var _info_page: String = ""
 var _quick_menu: PopupMenu = null
 var _quick_bind_index: int = -1
 var _quick_bind_slot: int = -1
+var _active_container: ItemStack = null
+var _container_tabs: HBoxContainer = null
 var _container_proxy: GearContainerProxy = null
 var _container_picker: PopupMenu = null
 var _store_targets: Array = []
@@ -119,6 +121,10 @@ func _redesign_layout() -> void:
 	right.add_theme_constant_override("separation", 5)
 	body.add_child(right)
 	right.add_child(backpack_header)
+	_container_tabs = HBoxContainer.new()
+	_container_tabs.name = "ContainerTabs"
+	_container_tabs.add_theme_constant_override("separation", 4)
+	right.add_child(_container_tabs)
 	backpack_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(backpack_scroll)
 
@@ -380,24 +386,99 @@ func _refresh_equipment() -> void:
 func _refresh_list() -> void:
 	if _player == null or _player.inventory == null:
 		return
+	_refresh_container_tabs()
 	var inv: Inventory = _player.inventory
 	_list.clear()
-	for stack in inv.items:
+	for stack in _active_items():
 		if stack == null or stack.item == null:
 			continue
 		var line := stack.get_display_name()
 		if stack.count > 1:
 			line += "  ×%d" % stack.count
-		if stack.item is WeaponData:
+		if _active_container == null and stack.item is WeaponData:
 			line += "  [双击装备]"
+		elif _active_container != null:
+			line += "  [右键取出]"
 		_list.add_item(line)
 
-	_capacity_label.text = "容积 %.1f / %.1f    负重 %.1f / %.1f" % [
-		inv.get_total_volume(),
-		inv.max_volume,
-		inv.get_total_weight(),
-		inv.max_weight,
-	]
+	if _active_container != null:
+		var gear := _active_container.get_container_gear()
+		_capacity_label.text = "容器 %.1f / %.1f    内容重量 %.2f kg" % [
+			_active_container.get_contents_volume(),
+			ItemContainerService.get_capacity(_active_container),
+			_active_container.get_contents_weight(),
+		]
+	else:
+		var weight_text := "负重 %.1f / %.1f" % [inv.get_total_weight(), inv.max_weight]
+		if _player.has_method("get_carried_weight"):
+			weight_text = "负重 %.1f / %.1f" % [_player.get_carried_weight(), _player.get_weight_capacity()]
+			if _player.is_overweight():
+				weight_text += "（超重）"
+		_capacity_label.text = "容积 %.1f / %.1f    %s" % [
+			inv.get_total_volume(),
+			inv.max_volume,
+			weight_text,
+		]
+
+
+# 当前列表对应背包，还是某件穿戴容器
+func _active_items() -> Array[ItemStack]:
+	if _active_container != null:
+		return _active_container.contents
+	if _player == null or _player.inventory == null:
+		return []
+	return _player.inventory.items
+
+
+func _refresh_container_tabs() -> void:
+	if _container_tabs == null:
+		return
+	if _active_container != null and not _worn_container_stacks().has(_active_container):
+		_active_container = null
+	for child in _container_tabs.get_children():
+		child.queue_free()
+
+	var bag_btn := Button.new()
+	bag_btn.text = "背包"
+	bag_btn.toggle_mode = true
+	bag_btn.button_pressed = _active_container == null
+	bag_btn.pressed.connect(_select_container.bind(null))
+	_container_tabs.add_child(bag_btn)
+
+	for stack in _worn_container_stacks():
+		var btn := Button.new()
+		btn.text = "%s %.1f/%.1f" % [
+			stack.get_display_name(),
+			stack.get_contents_volume(),
+			ItemContainerService.get_capacity(stack),
+		]
+		btn.toggle_mode = true
+		btn.button_pressed = stack == _active_container
+		btn.pressed.connect(_select_container.bind(stack))
+		_container_tabs.add_child(btn)
+
+
+func _select_container(stack: ItemStack) -> void:
+	# 容器被脱下/丢弃后自动回到背包视图
+	if stack != null and not _worn_container_stacks().has(stack):
+		stack = null
+	_active_container = stack
+	_refresh_list()
+
+
+func _take_out_from_container(index: int) -> void:
+	if _active_container == null or _player == null or _player.inventory == null:
+		return
+	var taken := ItemContainerService.take_at(_active_container, index)
+	if taken == null:
+		return
+	if _player.inventory.add_stack(taken) != 0:
+		# 背包放不下就放回去
+		ItemContainerService.store(_active_container, taken.item, taken.count, taken.weapon_state)
+		_status("背包放不下。")
+		return
+	_refresh_all()
+	_status("已取出 %s。" % taken.item.display_name)
 
 
 func _refresh_health(_current: float = 0.0, _maximum: float = 0.0) -> void:
@@ -594,6 +675,9 @@ func _on_unequip_pressed() -> void:
 
 
 func _on_backpack_list_item_activated(index: int) -> void:
+	if _active_container != null:
+		_take_out_from_container(index)
+		return
 	_equip_weapon_from_index(index)
 
 
@@ -601,10 +685,15 @@ func _on_backpack_list_item_activated(index: int) -> void:
 func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index: int) -> void:
 	if mouse_button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if _player == null or index < 0 or index >= _player.inventory.items.size():
+	var items := _active_items()
+	if _player == null or index < 0 or index >= items.size():
 		return
-	var stack: ItemStack = _player.inventory.items[index]
+	var stack: ItemStack = items[index]
 	if stack == null or stack.item == null:
+		return
+
+	if _active_container != null:
+		ItemUI.open_context(stack, ["take_out", "view", "drop"], _on_context_action.bind("container", index))
 		return
 
 	var actions: Array = []
@@ -712,6 +801,9 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 		"store_container":
 			if source == "backpack":
 				_open_store_picker(index)
+		"take_out":
+			if source == "container":
+				_take_out_from_container(index)
 		"install_body":
 			if source == "backpack":
 				_install_body_mod(index)
@@ -1319,6 +1411,12 @@ func _drop_item(source: String, index: int) -> void:
 			return
 		stack = _player.inventory.items[index]
 		_player.inventory.items.remove_at(index)
+	elif source == "container":
+		if _active_container == null:
+			return
+		stack = ItemContainerService.take_at(_active_container, index)
+		if stack == null:
+			return
 	elif source == "weapon":
 		stack = _wc.take_slot(index)
 	elif source.begins_with("gear:"):

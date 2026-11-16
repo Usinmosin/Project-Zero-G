@@ -18,4 +18,3 @@ covers = Array[String](["legs"])
 layer = 1
 encumbrance = 2
 storage_volume = 3.0
-storage_accepts = Array[int]([1])

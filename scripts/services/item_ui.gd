@@ -23,6 +23,7 @@ const LABELS := {
 	"bind_quick": "绑定快捷栏",
 	"store_container": "放进容器",
 	"open_container": "查看容器",
+	"take_out": "取出到背包",
 }
 
 var _menu: PopupMenu

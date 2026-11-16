@@ -41,6 +41,11 @@ var _maps: Array[MapData] = []
 var _selected_map: MapData = null
 var _active_slot: int = 0
 var _dirty: bool = false
+var _container_menu: PopupMenu = null
+var _container_menu_stack: ItemStack = null
+var _store_sources: Array = []
+var _store_source: String = ""
+var _store_index: int = -1
 var _music_panel: MusicPlayerPanel = null
 var _character_panel: CharacterPanel = null
 var _medical_terminal: MedicalTerminalPanel = null
@@ -434,6 +439,8 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 				actions = ["unequip", "repair", "rename", "view", "drop"]
 		elif stack.item is GearData:
 			actions = ["unequip", "repair", "view", "drop"]
+			if stack.is_container():
+				actions.insert(1, "open_container")
 	else:
 		if stack.item is WeaponData:
 			var wd := stack.item as WeaponData
@@ -443,6 +450,10 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 				actions = ["equip", "unload", "reload", "change_ammo", "repair", "rename", "view", "drop"]
 		elif stack.item is GearData:
 			actions = ["equip", "repair", "view", "drop"]
+			if stack.is_container():
+				actions.insert(1, "open_container")
+			if _worn_container_stacks().size() > 0:
+				actions.insert(1, "store_container")
 		else:
 			actions = ["view", "drop"]
 
@@ -468,6 +479,10 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 			_context_reload(source, index)
 		"drop":
 			_context_drop(source, index)
+		"open_container":
+			_context_open_container(source, index)
+		"store_container":
+			_context_store_in_container(source, index)
 
 
 func _context_equip(source: String, index: int) -> void:
@@ -1215,3 +1230,98 @@ func _stack_value(stacks: Array) -> int:
 		if s != null and s.item != null:
 			total += s.item.base_value * s.count
 	return total
+
+# ==================== 穿着容器（仓库界面）====================
+func _worn_container_stacks() -> Array:
+	var out: Array = []
+	var gear_slots: Dictionary = GameState.profile.equipment
+	for slot_id in gear_slots:
+		var stack := gear_slots[slot_id] as ItemStack
+		if stack != null and stack.is_container():
+			out.append(stack)
+	return out
+
+
+func _context_open_container(source: String, index: int) -> void:
+	var stack := _stack_for_context(source, index)
+	if stack == null or not stack.is_container():
+		return
+	if _container_menu == null:
+		_container_menu = PopupMenu.new()
+		_container_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_container_menu)
+		_container_menu.id_pressed.connect(_on_container_item_selected)
+	_container_menu.clear()
+	_container_menu_stack = stack
+	for i in range(stack.contents.size()):
+		var child := stack.contents[i]
+		if child == null or child.item == null:
+			continue
+		_container_menu.add_item("%s ×%d" % [child.get_display_name(), child.count], i)
+	if _container_menu.item_count == 0:
+		_container_menu.add_item("（空）", -1)
+		_container_menu.set_item_disabled(0, true)
+	_container_menu.popup(Rect2i(Vector2i(get_viewport().get_mouse_position()), Vector2i(220, 12 * 28)))
+
+
+func _on_container_item_selected(id: int) -> void:
+	if _container_menu_stack == null or id < 0:
+		return
+	var taken := ItemContainerService.take_at(_container_menu_stack, id)
+	if taken == null:
+		return
+	GameState.profile.stash.append(taken)
+	_set_status("从 %s 取出 %s。" % [_container_menu_stack.get_display_name(), taken.item.display_name])
+	_persist()
+	_refresh_all()
+
+
+func _context_store_in_container(source: String, index: int) -> void:
+	var stack := _stack_for_context(source, index)
+	if stack == null or stack.item == null:
+		return
+	var containers := _worn_container_stacks()
+	var usable: Array = []
+	for c in containers:
+		if ItemContainerService.can_store(c, stack.item, stack.count):
+			usable.append(c)
+	if usable.is_empty():
+		_set_status("没有能放下它的容器。")
+		return
+	if _container_menu == null:
+		_container_menu = PopupMenu.new()
+		_container_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_container_menu)
+		_container_menu.id_pressed.connect(_on_store_container_selected)
+	_container_menu.clear()
+	_container_menu_stack = stack
+	_store_sources = usable
+	for i in range(usable.size()):
+		var c: ItemStack = usable[i]
+		_container_menu.add_item("%s  %s" % [c.get_display_name(), ItemContainerService.describe(c)], i)
+	_store_source = source
+	_store_index = index
+	_container_menu.popup(Rect2i(Vector2i(get_viewport().get_mouse_position()), Vector2i(240, 12 * 28)))
+
+
+func _on_store_container_selected(id: int) -> void:
+	if id < 0 or id >= _store_sources.size():
+		return
+	var target: ItemStack = _store_sources[id]
+	var stack := _stack_for_context(_store_source, _store_index)
+	if stack == null or stack.item == null:
+		return
+	if ItemContainerService.store(target, stack.item, stack.count, stack.weapon_state) != 0:
+		_set_status("放不进去。")
+		return
+	_remove_source_stack(_store_source, _store_index)
+	_set_status("已放进 %s。" % target.get_display_name())
+	_persist()
+	_refresh_all()
+
+
+func _remove_source_stack(source: String, index: int) -> void:
+	if source == SOURCE_STASH:
+		GameState.profile.stash.remove_at(index)
+	elif source == SOURCE_BACKPACK:
+		_backpack_model.items.remove_at(index)
