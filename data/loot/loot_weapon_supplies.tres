@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/items/tool_gunsmithing_basic.tres" id="7_tool"]
 [ext_resource type="Resource" path="res://data/weapons/shotgun.tres" id="8_shotgun"]
 [ext_resource type="Resource" path="res://data/items/ammo_12ga.tres" id="9_shells"]
+[ext_resource type="Resource" path="res://data/weapons/bolt_rifle.tres" id="10_bolt"]
 
 [sub_resource type="Resource" id="Entry_ammo"]
 script = ExtResource("2_entry")
@@ -49,7 +50,12 @@ weight = 0.8
 min_count = 6
 max_count = 16
 
+[sub_resource type="Resource" id="Entry_bolt"]
+script = ExtResource("2_entry")
+item = ExtResource("10_bolt")
+weight = 0.12
+
 [resource]
 script = ExtResource("1_table")
 id = "loot_weapon_supplies"
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_ammo"), SubResource("Entry_armor"), SubResource("Entry_helmet"), SubResource("Entry_rig"), SubResource("Entry_tool"), SubResource("Entry_shotgun"), SubResource("Entry_shells")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_ammo"), SubResource("Entry_armor"), SubResource("Entry_helmet"), SubResource("Entry_rig"), SubResource("Entry_tool"), SubResource("Entry_shotgun"), SubResource("Entry_shells"), SubResource("Entry_bolt")])

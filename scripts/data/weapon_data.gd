@@ -52,6 +52,14 @@ enum WeaponClass {
 @export var reload_stage_1_animation: StringName = &"reload_stage_1" # 第一段：退壳
 @export var reload_stage_2_animation: StringName = &"reload_stage_2" # 第二段：装填
 
+@export_group("逐发装填")
+@export var per_round_reload: bool = false       # 逐发装填：管式弹仓/栓动步枪
+@export var per_round_load_time: float = 0.55    # 每装一发耗时（秒）
+@export var per_round_animation: StringName = &"reload_stage_2"  # 每发播放的动画
+@export var per_round_sound: AudioStream         # 每发装填音效（空=用 reload_sound）
+# 弹匣低于该值时改为「一次装填多发」，>= 该值时逐发装填；0 表示永远逐发
+@export var bulk_reload_below: int = 0
+
 # 视觉区分
 @export var tint_color: Color = Color.WHITE
 

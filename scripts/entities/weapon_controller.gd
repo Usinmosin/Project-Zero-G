@@ -22,6 +22,12 @@ var _fire_cooldown: float = 0.0
 var _reload_timer: float = 0.0
 var _reload_is_two_stage: bool = false
 
+# 逐发装填
+var _per_round_active: bool = false
+var _per_round_timer: float = 0.0
+var _per_round_total: int = 0
+var _per_round_done: int = 0
+
 # ==================== 节点引用 ====================
 @onready var _camera: Camera3D = $"../Head/Camera3D"
 @onready var _muzzle: Marker3D = $"../Head/Camera3D/MuzzlePoint"
@@ -268,6 +274,9 @@ func _switch_to(index: int) -> void:
 
 	# 两段式换弹：切走前保存当前段剩余时间
 	_stash_reload_stage()
+
+	# 逐发装填：切枪直接取消（已装进去的子弹保留）
+	_cancel_per_round_reload()
 
 	# 重置状态
 	_state = State.IDLE
@@ -718,7 +727,12 @@ func _try_reload() -> void:
 	# 记录这次能填多少
 	var reload_amount: int = mini(needed, available_ammo)
 	var was_empty := _current_state.magazine_ammo <= 0
-	
+
+	# 逐发装填：弹匣高于阈值时一发一发压，低于阈值走一次多装
+	if _should_load_per_round(reload_amount):
+		_start_per_round_reload(ammo_id)
+		return
+
 	# 扣子弹
 	if player.inventory.remove_item(ammo_id, reload_amount):
 		# 弹匣先补上；换弹动画/阶段只是表现与状态
@@ -750,6 +764,103 @@ func _stage_one_time() -> float:
 func _stage_two_time() -> float:
 	var total := maxf(_current_data.reload_time * float(_limb_penalties()["reload"]), 0.1)
 	return maxf(0.05, total - _stage_one_time())
+
+
+# ==================== 逐发装填 ====================
+# 弹匣 >= bulk_reload_below 时逐发装填；低于阈值则一次装多枚
+func _should_load_per_round(reload_amount: int) -> bool:
+	if _current_data == null or _current_state == null:
+		return false
+	if not _current_data.per_round_reload or reload_amount <= 1:
+		return false
+	var threshold := _current_data.bulk_reload_below
+	if threshold <= 0:
+		return true
+	return _current_state.magazine_ammo >= threshold
+
+
+func _per_round_step_time() -> float:
+	var t := _current_data.per_round_load_time * float(_limb_penalties()["reload"])
+	return maxf(0.05, t)
+
+
+func _start_per_round_reload(ammo_id: String) -> void:
+	_state = State.RELOADING
+	_reload_is_two_stage = false
+	_per_round_active = true
+	_current_state.loaded_ammo_id = _current_state.loaded_ammo_id if _current_state.loaded_ammo_id != "" else ammo_id
+	_current_state.preferred_ammo_id = ammo_id
+	var capacity := AttachmentService.get_effective_mag_capacity(_current_data, _current_state)
+	_per_round_total = mini(capacity - _current_state.magazine_ammo, count_inventory_ammo(ammo_id))
+	_per_round_done = 0
+	_per_round_timer = _per_round_step_time()
+	_current_state.reload_stage = 0
+	_current_state.reload_stage_remaining = 0.0
+	if _weapon_view != null:
+		_weapon_view.play_reload(_per_round_step_time(), _current_data.per_round_animation)
+	_play_per_round_sound()
+
+
+func _play_per_round_sound() -> void:
+	var sound := _current_data.per_round_sound
+	if sound == null:
+		sound = _current_data.reload_sound
+	if sound != null and _reload_player != null:
+		_reload_player.stream = sound
+		_reload_player.play()
+
+
+# 装一发：扣 1 发备弹、弹匣 +1
+func _load_one_round() -> bool:
+	if _current_data == null or _current_state == null:
+		return false
+	var ammo_id := _current_state.preferred_ammo_id
+	if ammo_id == "":
+		ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
+	var player := get_parent()
+	if player == null or player.inventory == null:
+		return false
+	if ammo_id == "" or not player.inventory.remove_item(ammo_id, 1):
+		return false
+	_current_state.magazine_ammo += 1
+	if _current_state.loaded_ammo_id == "":
+		_current_state.loaded_ammo_id = ammo_id
+	_per_round_done += 1
+	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
+	return true
+
+
+func _advance_per_round(delta: float) -> void:
+	_per_round_timer -= delta
+	if _per_round_timer > 0.0:
+		return
+	if not _load_one_round():
+		_finish_reload()
+		return
+	var capacity := AttachmentService.get_effective_mag_capacity(_current_data, _current_state)
+	var ammo_id := _current_state.preferred_ammo_id
+	var reserve := count_inventory_ammo(ammo_id) if ammo_id != "" else 0
+	if _current_state.magazine_ammo >= capacity or reserve <= 0 or _per_round_done >= _per_round_total:
+		_finish_reload()
+		return
+	_per_round_timer = _per_round_step_time()
+	if _weapon_view != null:
+		_weapon_view.play_reload(_per_round_step_time(), _current_data.per_round_animation)
+	_play_per_round_sound()
+
+
+func _cancel_per_round_reload() -> void:
+	if not _per_round_active:
+		return
+	_per_round_active = false
+	_per_round_timer = 0.0
+	_per_round_total = 0
+	_per_round_done = 0
+	_state = State.IDLE
+
+
+func is_per_round_reloading() -> bool:
+	return _per_round_active and _state == State.RELOADING
 
 
 func _start_two_stage_reload() -> void:
@@ -805,15 +916,28 @@ func is_reloading() -> bool:
 # active / two_stage / stage / stage_progress / overall / split
 func get_reload_progress() -> Dictionary:
 	if _current_data == null or _state != State.RELOADING:
-		return {"active": false, "two_stage": false, "stage": 0,
-			"stage_progress": 0.0, "overall": 0.0, "split": 0.5}
+		return {"active": false, "mode": "none", "two_stage": false, "stage": 0,
+			"stage_progress": 0.0, "overall": 0.0, "split": 0.5,
+			"rounds_total": 0, "rounds_done": 0}
+	if _per_round_active:
+		var step := _per_round_step_time()
+		var step_progress := clampf(1.0 - _per_round_timer / maxf(step, 0.01), 0.0, 1.0)
+		var done := float(_per_round_done)
+		var total_rounds := maxi(_per_round_total, 1)
+		return {
+			"active": true, "mode": "per_round", "two_stage": false, "stage": 0,
+			"stage_progress": step_progress,
+			"overall": clampf((done + step_progress) / float(total_rounds), 0.0, 1.0),
+			"split": 1.0,
+			"rounds_total": total_rounds, "rounds_done": _per_round_done,
+		}
 	var total := maxf(_current_data.reload_time * float(_limb_penalties()["reload"]), 0.05)
 	if not _reload_is_two_stage:
 		return {
-			"active": true, "two_stage": false, "stage": 0,
+			"active": true, "mode": "single", "two_stage": false, "stage": 0,
 			"stage_progress": clampf(1.0 - _reload_timer / total, 0.0, 1.0),
 			"overall": clampf(1.0 - _reload_timer / total, 0.0, 1.0),
-			"split": 1.0,
+			"split": 1.0, "rounds_total": 0, "rounds_done": 0,
 		}
 	var s1 := _stage_one_time()
 	var s2 := _stage_two_time()
@@ -823,14 +947,18 @@ func get_reload_progress() -> Dictionary:
 	var elapsed_before := 0.0 if stage == 1 else s1
 	var overall := clampf((elapsed_before + stage_total * stage_progress) / total, 0.0, 1.0)
 	return {
-		"active": true, "two_stage": true, "stage": stage,
+		"active": true, "mode": "two_stage", "two_stage": true, "stage": stage,
 		"stage_progress": stage_progress, "overall": overall,
 		"split": clampf(s1 / total, 0.05, 0.95),
+		"rounds_total": 0, "rounds_done": 0,
 	}
 
 
 func _advance_reload(delta: float) -> void:
 	if _state != State.RELOADING:
+		return
+	if _per_round_active:
+		_advance_per_round(delta)
 		return
 	_reload_timer -= delta
 	if _current_state != null and _reload_is_two_stage:
@@ -847,6 +975,10 @@ func _advance_reload(delta: float) -> void:
 func _finish_reload() -> void:
 	_state = State.IDLE
 	_reload_is_two_stage = false
+	_per_round_active = false
+	_per_round_timer = 0.0
+	_per_round_total = 0
+	_per_round_done = 0
 	if _current_state != null:
 		_current_state.reload_stage = 0
 		_current_state.reload_stage_remaining = 0.0

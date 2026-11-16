@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.60（精简版）
+# Project: Zero-G · 开发文档 v1.61（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -68,7 +68,7 @@
 
 ### 1.5 测试
 
-33 个套件，691 项，全部通过。详见第 8 节。
+34 个套件，714 项，全部通过。详见第 8 节。
 
 ---
 
@@ -91,7 +91,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 33 套件，691 项 |
+| 自动化测试 | ✅ | 34 套件，714 项 |
 
 ---
 
@@ -1082,6 +1082,27 @@ WeaponController.get_reload_progress()
   → { active, two_stage, stage, stage_progress, overall, split }
 ```
 
+### 5.32 逐发装填（v1.61）
+
+```gdscript
+per_round_reload = true
+per_round_load_time = 0.55
+per_round_animation = &"reload_stage_2"
+bulk_reload_below = 0       # 弹匣低于该值时一次多装；0 = 永远逐发
+```
+
+- 每完成一发才扣 1 发备弹、弹匣 +1（前两种换弹是一次补满）
+- 每发播放自己的动画与音效，HUD 读条按 **每发一段** 分割
+- 切枪会取消逐发装填，但已装进去的子弹保留
+- 栓动步枪：`bulk_reload_below = 3`，残弹 <3 时一次多装，≥3 时逐发
+
+`get_reload_progress()` 增加：
+
+```gdscript
+mode: "single" | "two_stage" | "per_round"
+rounds_total / rounds_done
+```
+
 ---
 
 ## 6. 核心数据类
@@ -1089,7 +1110,7 @@ WeaponController.get_reload_progress()
 | 类 | 关键字段 |
 |---|---|
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
-| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, spread_angle, projectile_visual, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
+| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, spread_angle, projectile_visual, two_stage_reload, per_round_reload, per_round_load_time, bulk_reload_below, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, attachment_parents, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability |
 | `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, status_resistance, covered_slots, extra_capacity |
@@ -1146,7 +1167,7 @@ WeaponController.get_reload_progress()
 
 ## 8. 测试与验收
 
-### 8.1 套件（33 个，691 项）
+### 8.1 套件（34 个，714 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1183,6 +1204,7 @@ WeaponController.get_reload_progress()
 | 武器详情/转接口 | 12 |
 | 霰弹枪/多弹丸 | 25 |
 | 换弹读条/两段式 | 25 |
+| 逐发装填 | 23 |
 
 ### 8.2 运行方式
 
@@ -1285,6 +1307,7 @@ _testbed/project.godot
 | 武器详情/转接口 | `docs/武器详情与转接口.md` |
 | 投射物外观 | `docs/投射物外观.md` |
 | 换弹动画/读条 | `docs/武器标签、技能与换弹动画.md` |
+| 逐发装填 | `docs/逐发装填.md` |
 | 霰弹枪/多发弹丸 | `docs/霰弹枪与多弹丸.md` |
 | 太空天空盒 | `docs/太空天空盒.md` |
 | 素材来源/授权 | `docs/素材来源与授权.md` |
@@ -1317,5 +1340,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.60  
-最后更新：2026-11-16，新增换弹读条（两段式分段），换弹动画与阶段可在 .tres 配置。
+文档版本：v1.61  
+最后更新：2026-11-16，新增逐发装填（每发一段读条），栓动步枪按残弹阈值切换多装/逐发。

@@ -45,6 +45,8 @@ var _reload_seg1: ProgressBar = null
 var _reload_seg2: ProgressBar = null
 var _reload_label: Label = null
 var _reload_root: VBoxContainer = null
+var _reload_rounds_box: HBoxContainer = null
+var _reload_round_bars: Array[ProgressBar] = []
 
 
 func _ready() -> void:
@@ -254,6 +256,14 @@ func _build_reload_ui() -> void:
 	_reload_box.add_child(_reload_seg1)
 	_reload_box.add_child(_reload_seg2)
 
+	# 逐发装填：每发一根小读条
+	_reload_rounds_box = HBoxContainer.new()
+	_reload_rounds_box.name = "Rounds"
+	_reload_rounds_box.add_theme_constant_override("separation", 3)
+	_reload_rounds_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reload_rounds_box.visible = false
+	_reload_root.add_child(_reload_rounds_box)
+
 	_reload_label = Label.new()
 	_reload_label.add_theme_font_size_override("font_size", 12)
 	_reload_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -285,6 +295,19 @@ func _make_reload_segment(color: Color) -> ProgressBar:
 	return bar
 
 
+func _ensure_round_bars(count: int) -> void:
+	if _reload_rounds_box == null:
+		return
+	var want := clampi(count, 1, 12)
+	while _reload_round_bars.size() < want:
+		var bar := _make_reload_segment(Color(0.55, 0.9, 1.0))
+		bar.custom_minimum_size = Vector2(18, 8)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_stretch_ratio = 1.0
+		_reload_rounds_box.add_child(bar)
+		_reload_round_bars.append(bar)
+
+
 func _update_reload_ui() -> void:
 	if _reload_root == null or _weapon_controller == null:
 		return
@@ -293,11 +316,34 @@ func _update_reload_ui() -> void:
 		_reload_root.visible = false
 		return
 	_reload_root.visible = true
-	var two_stage := bool(info.get("two_stage", false))
+	var mode := str(info.get("mode", "single"))
 	var stage := int(info.get("stage", 0))
 	var stage_progress := float(info.get("stage_progress", 0.0))
 
-	if two_stage:
+	if mode == "per_round":
+		_reload_box.visible = false
+		_reload_rounds_box.visible = true
+		var total_rounds := int(info.get("rounds_total", 1))
+		var done := int(info.get("rounds_done", 0))
+		_ensure_round_bars(total_rounds)
+		for i in range(_reload_round_bars.size()):
+			var bar := _reload_round_bars[i]
+			bar.visible = i < total_rounds
+			if i < done:
+				bar.value = 1.0
+				bar.modulate = Color(1, 1, 1, 0.75)
+			elif i == done:
+				bar.value = stage_progress
+				bar.modulate = Color(1, 1, 1, 1)
+			else:
+				bar.value = 0.0
+				bar.modulate = Color(1, 1, 1, 0.35)
+		_reload_label.text = "装填 %d / %d" % [done, total_rounds]
+		return
+
+	_reload_box.visible = true
+	_reload_rounds_box.visible = false
+	if mode == "two_stage":
 		var split := clampf(float(info.get("split", 0.5)), 0.05, 0.95)
 		_reload_seg2.visible = true
 		_reload_seg1.size_flags_stretch_ratio = split

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Texture2D" path="res://sprites/items/shotgun_icon.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/entities/projectile.tscn" id="3_projectile"]
+[ext_resource type="Resource" path="res://data/projectiles/visual_shotgun.tres" id="4_visual"]
+[ext_resource type="AudioStream" path="res://audio/sfx/shotgun_shot.wav" id="5_shoot"]
+[ext_resource type="AudioStream" path="res://audio/sfx/shotgun_reload.mp3" id="6_reload"]
+[ext_resource type="AudioStream" path="res://audio/sfx/shotgun_rack.mp3" id="7_bolt"]
+[ext_resource type="SpriteFrames" path="res://data/weapons/frames/shotgun_frames.tres" id="8_frames"]
+
+[resource]
+script = ExtResource("1_weapon")
+weapon_class = 0
+fire_rate = 0.45
+max_ammo = 2
+reload_time = 2.6
+auto_fire = false
+max_durability = 100.0
+durability_loss_per_shot = 1.2
+durability_accuracy_threshold = 0.6
+durability_max_spread_multiplier = 2.2
+spread_angle = 7.5
+two_stage_reload = true
+reload_stage_split = 0.45
+reload_stage_1_animation = &"reload_stage_1"
+reload_stage_2_animation = &"reload_stage_2"
+projectile_scene = ExtResource("3_projectile")
+projectile_visual = ExtResource("4_visual")
+sprite_frames = ExtResource("8_frames")
+shoot_sound = ExtResource("5_shoot")
+reload_sound = ExtResource("6_reload")
+bolt_sound = ExtResource("7_bolt")
+bolt_action = true
+ergonomics = 58.0
+tags = Array[String](["shotgun"])
+recoil_pitch = 5.0
+recoil_yaw = 1.4
+recoil_max_pitch = 18.0
+recoil_recovery = 7.0
+recoil_view_kick = 18.0
+id = "double_barrel"
+display_name = "双管霰弹枪"
+description = "双管撅把式：换弹分两段，先退壳再装填。"
+icon = ExtResource("2_icon")
+volume = 5.5
+weight = 3.2
+base_value = 240
+item_type = 4
+caliber = "12ga"

@@ -224,6 +224,13 @@ func _create_default_profile() -> Profile:
 	var shells := _make_item_stack("ammo_12ga", 24)
 	if shells != null:
 		p.stash.append(shells)
+	# 逐发装填演示：栓动步枪 + 7.62
+	var bolt := _make_weapon_stack("bolt_rifle")
+	if bolt != null:
+		p.stash.append(bolt)
+	var rifle_ammo := _make_item_stack("ammo_762", 30)
+	if rifle_ammo != null:
+		p.stash.append(rifle_ammo)
 
 	var medkit := _make_item_stack("medkit", 1)
 	if medkit != null:
