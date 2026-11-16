@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ProjectileVisualData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/projectile_visual_data.gd" id="1_vis"]
+
+[resource]
+script = ExtResource("1_vis")
+radius = 0.016
+core_color = Color(1, 0.93, 0.68, 1)
+emission_energy = 5.0
+trail_enabled = true
+trail_color = Color(1, 0.82, 0.36, 0.7)
+trail_length = 0.45
+trail_width = 0.012
+light_enabled = false

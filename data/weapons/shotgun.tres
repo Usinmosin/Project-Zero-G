@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_weapon"]
 [ext_resource type="Texture2D" path="res://sprites/items/shotgun_icon.png" id="2_icon"]
 [ext_resource type="PackedScene" path="res://scenes/entities/projectile.tscn" id="3_projectile"]
+[ext_resource type="Resource" path="res://data/projectiles/visual_shotgun.tres" id="8_visual"]
 [ext_resource type="AudioStream" path="res://audio/sfx/shotgun_shot.wav" id="4_shoot"]
 [ext_resource type="AudioStream" path="res://audio/sfx/shotgun_reload.mp3" id="5_reload"]
 [ext_resource type="AudioStream" path="res://audio/sfx/shotgun_rack.mp3" id="6_rack"]
@@ -19,9 +20,9 @@ max_durability = 100.0
 durability_loss_per_shot = 1.5
 durability_accuracy_threshold = 0.6
 durability_max_spread_multiplier = 2.2
-pellets_per_shot = 8
 spread_angle = 6.5
 projectile_scene = ExtResource("3_projectile")
+projectile_visual = ExtResource("8_visual")
 sprite_frames = ExtResource("7_frames")
 shoot_sound = ExtResource("4_shoot")
 reload_sound = ExtResource("5_reload")

@@ -508,7 +508,12 @@ func _spawn_enemy_projectile(wd: WeaponData, ws: WeaponState) -> void:
 		container = get_tree().current_scene
 
 	# 敌人的子弹只打玩家(1)和地形(4)，不会打到自己人
-	GunfireService.spawn_projectile(container, wd.projectile_scene, origin, dir, stats, Vector3.ZERO, true, 5)
+	var pellets := maxi(int(stats.get("pellets", 1)), 1)
+	for i in range(pellets):
+		var shot_dir := dir
+		if i > 0:
+			shot_dir = GunfireService.apply_spread(dir, wd.spread_angle)
+		GunfireService.spawn_projectile(container, wd.projectile_scene, origin, shot_dir, stats, Vector3.ZERO, true, 5, wd.projectile_visual)
 
 
 # ==================== 受伤 / 死亡 ====================

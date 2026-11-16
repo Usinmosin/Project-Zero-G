@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.58（精简版）
+# Project: Zero-G · 开发文档 v1.59（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -68,7 +68,7 @@
 
 ### 1.5 测试
 
-32 个套件，657 项，全部通过。详见第 8 节。
+32 个套件，666 项，全部通过。详见第 8 节。
 
 ---
 
@@ -91,7 +91,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 32 套件，657 项 |
+| 自动化测试 | ✅ | 32 套件，666 项 |
 
 ---
 
@@ -1011,13 +1011,42 @@ data/weapons/frames/shotgun_frames.tres
 data/items/ammo_12ga.tres
 ```
 
-- `pellets_per_shot = 8`、`spread_angle = 6.5`，一次开火消耗 1 发弹匣弹药
-- 每颗弹丸独立随机方向与命中判定，伤害来自 12ga 弹药（9/颗）
+- `AmmoData.pellets_per_shot = 8`（弹丸数写在**子弹**里）、`WeaponData.spread_angle = 6.5`
+- 一次开火消耗 1 发弹匣弹药；每颗弹丸独立随机方向与命中判定，伤害来自 12ga 弹药（9/颗）
 - 泵动：`bolt_action = true` + 拉栓音效；换弹 3.2 秒
 - 新档仓库自带霰弹枪 + 24 发 12ga，武器补给箱也会刷
 
-多发弹丸是**数据驱动**的：任何武器填 `pellets_per_shot / spread_angle` 即可，
-`WeaponController._spawn_projectile()` 不需要改动。
+多发弹丸是**数据驱动**的：换个弹种（如独头弹 `pellets_per_shot = 1`）即可切换，
+武器侧只负责 `spread_angle`，`WeaponController._spawn_projectile()` 不需要改动。
+
+### 5.30 投射物外观（v1.59）
+
+原来的灰模小球（半径 0.05、默认材质）换成小型曳光弹：
+
+```text
+弹芯：0.02 自发光小球（unshaded + emission）
+拖尾：加色混合细长盒，沿飞行方向向后
+光源：可选点光源，按武器开关
+```
+
+每把枪可指定样式：
+
+```gdscript
+WeaponData.projectile_visual: ProjectileVisualData   # 空 = 默认样式
+ProjectileVisualData: radius / core_color / emission_energy
+                      trail_* / light_*
+```
+
+现有配置：
+
+| 武器 | 特点 |
+|---|---|
+| 手枪 M9 | 小、暖黄、短拖尾、无光 |
+| AK-47 | 橙红、长拖尾、弱光 |
+| 泵动霰弹枪 | 亮黄白、粗短拖尾、稍强光 |
+| 未配置 | 默认暖白小曳光 |
+
+敌人用同一套数据，弹丸外观与玩家一致。
 
 ---
 
@@ -1026,7 +1055,7 @@ data/items/ammo_12ga.tres
 | 类 | 关键字段 |
 |---|---|
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
-| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, pellets_per_shot, spread_angle, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
+| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, spread_angle, projectile_visual, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, attachment_parents, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability |
 | `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, status_resistance, covered_slots, extra_capacity |
@@ -1034,7 +1063,7 @@ data/items/ammo_12ga.tres
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, status_resistance, requires_medical_terminal, required_skill_id/level, required_items |
 | `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
-| `AmmoData` | damage, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, bleed/burn/poison/emp 效果, projectile_speed, gravity, whiz_sound |
+| `AmmoData` | damage, pellets_per_shot, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, bleed/burn/poison/emp 效果, projectile_speed, gravity, whiz_sound |
 | `ConsumableData` | heal_amount, use_time, restore_blacked_parts, cure_bleed/burn/poison/emp |
 | `CraftIngredientData` | item_id, count |
 | `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, output_count, disassemble_yield |
@@ -1083,7 +1112,7 @@ data/items/ammo_12ga.tres
 
 ## 8. 测试与验收
 
-### 8.1 套件（32 个，657 项）
+### 8.1 套件（32 个，666 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1118,7 +1147,7 @@ data/items/ammo_12ga.tres
 | 伤害控制器/武器耐久 | 23 |
 | 物资刷新/容器 | 11 |
 | 武器详情/转接口 | 12 |
-| 霰弹枪/多弹丸 | 16 |
+| 霰弹枪/多弹丸 | 25 |
 
 ### 8.2 运行方式
 
@@ -1219,6 +1248,7 @@ _testbed/project.godot
 | 制造台/改枪台 | `docs/制造台与改枪台.md` |
 | 武器改名/详情 | `docs/武器改名与详情.md` |
 | 武器详情/转接口 | `docs/武器详情与转接口.md` |
+| 投射物外观 | `docs/投射物外观.md` |
 | 霰弹枪/多发弹丸 | `docs/霰弹枪与多弹丸.md` |
 | 太空天空盒 | `docs/太空天空盒.md` |
 | 素材来源/授权 | `docs/素材来源与授权.md` |
@@ -1251,5 +1281,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.58  
-最后更新：2026-11-16，敌人换成 CC0 立绘占位，新增泵动霰弹枪（8 颗弹丸/发）与 12 号霰弹。
+文档版本：v1.59  
+最后更新：2026-11-16，弹丸数移入弹药数据，投射物改为每把枪可指定的小型曳光样式。

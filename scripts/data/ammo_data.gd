@@ -2,6 +2,7 @@ extends ItemData
 class_name AmmoData
 
 @export var damage: float = 10.0          # 单发伤害（取决于子弹）
+@export var pellets_per_shot: int = 1     # 这发子弹内含几颗弹丸（霰弹 8，独头弹 1）
 @export var is_default: bool = false      # 同口径的默认弹种（换弹/初始优先）
 @export var damage_vs_biological: float = 1.0 # 对生物部位倍率
 @export var damage_vs_mechanical: float = 1.0 # 对机械部位倍率

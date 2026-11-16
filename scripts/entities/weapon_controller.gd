@@ -655,12 +655,13 @@ func _spawn_projectile() -> void:
 	# 从玩家背包中提取当前装填的子弹数据（找不到用默认值）
 	var stats := GunfireService.resolve_ammo(_current_state.loaded_ammo_id)
 
-	# 循环生成弹丸（普通枪 1 发，霰弹枪多颗）
+	# 循环生成弹丸：弹丸数由弹药决定（霰弹 8 颗，普通弹 1 颗）
 	var spread_mult := float(_limb_penalties()["spread"])
 	var durability_spread := 1.0
 	if _current_state != null:
 		durability_spread = _current_data.get_durability_spread_multiplier(_current_state.current_durability)
-	for i in range(_current_data.pellets_per_shot):
+	var pellets := maxi(int(stats.get("pellets", 1)), 1)
+	for i in range(pellets):
 		var dir := GunfireService.apply_spread(base_dir, _current_data.spread_angle * spread_mult * durability_spread)
 		GunfireService.spawn_projectile(
 			_projectiles,
@@ -669,6 +670,9 @@ func _spawn_projectile() -> void:
 			dir,
 			stats,
 			shooter_velocity,
+			false,
+			0,
+			_current_data.projectile_visual,
 		)
 
 

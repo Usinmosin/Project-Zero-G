@@ -26,8 +26,7 @@ enum WeaponClass {
 @export var jam_threshold: float = 0.2       # 占位：未来卡壳阈值
 @export var jam_chance: float = 0.0          # 占位：未来每发卡壳率
 
-# 霰弹枪专用（默认单发就填 1 和 0）
-@export var pellets_per_shot: int = 1      # 一次射击射出几发子弹
+# 霰弹枪等“多发”由 AmmoData.pellets_per_shot 决定，武器只负责散布
 @export var spread_angle: float = 0.0      # 散布角度（0表示绝对精准，霰弹枪可填 5.0 ~ 10.0）
 
 @export_group("近战")
@@ -37,6 +36,7 @@ enum WeaponClass {
 
 # 资源引用
 @export var projectile_scene: PackedScene
+@export var projectile_visual: ProjectileVisualData   # 空 = 用默认弹丸样式
 @export var sprite_frames: SpriteFrames
 @export var shoot_sound: AudioStream
 @export var reload_sound: AudioStream

@@ -11,6 +11,7 @@ static func resolve_ammo(loaded_ammo_id: String) -> Dictionary:
 			"damage": ammo.damage,
 			"speed": ammo.projectile_speed,
 			"gravity": ammo.gravity,
+			"pellets": maxi(ammo.pellets_per_shot, 1),
 			"whiz": ammo.whiz_sound,
 			"damage_vs_biological": ammo.damage_vs_biological,
 			"damage_vs_mechanical": ammo.damage_vs_mechanical,
@@ -22,7 +23,7 @@ static func resolve_ammo(loaded_ammo_id: String) -> Dictionary:
 				"emp": {"chance": ammo.emp_chance, "damage": ammo.emp_damage, "duration": ammo.emp_duration},
 			},
 		}
-	return {"damage": 10.0, "speed": 60.0, "gravity": 9.8, "whiz": null,
+	return {"damage": 10.0, "speed": 60.0, "gravity": 9.8, "pellets": 1, "whiz": null,
 		"damage_vs_biological": 1.0, "damage_vs_mechanical": 1.0, "damage_vs_armor": 1.0,
 		"effects": {}}
 
@@ -48,6 +49,7 @@ static func spawn_projectile(
 	extra_velocity: Vector3 = Vector3.ZERO,
 	whiz_for_player: bool = false,
 	collision_mask: int = 0,
+	visual: ProjectileVisualData = null,
 ) -> Projectile:
 	if container == null or scene == null:
 		return null
@@ -70,5 +72,6 @@ static func spawn_projectile(
 			"armor": float(stats.get("damage_vs_armor", 1.0)),
 			"effects": stats.get("effects", {}),
 		},
+		visual,
 	)
 	return bullet

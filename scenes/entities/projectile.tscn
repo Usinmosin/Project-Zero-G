@@ -3,11 +3,32 @@
 [ext_resource type="Script" uid="uid://bs7wkxotdcwk4" path="res://scripts/entities/projectile.gd" id="1_c8fcr"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_wxsdv"]
-radius = 0.05
+radius = 0.02
 
-[sub_resource type="SphereMesh" id="SphereMesh_wxsdv"]
-radius = 0.05
-height = 0.1
+[sub_resource type="SphereMesh" id="SphereMesh_core"]
+radius = 0.02
+height = 0.04
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+shading_mode = 0
+albedo_color = Color(1, 0.95, 0.72, 1)
+emission_enabled = true
+emission = Color(1, 0.95, 0.72, 1)
+emission_energy_multiplier = 5.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_trail"]
+size = Vector3(0.014, 0.014, 0.55)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trail"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.32, 0.75)
+emission_enabled = true
+emission = Color(1, 0.82, 0.32, 1)
+emission_energy_multiplier = 2.5
 
 [node name="Projectile" type="CharacterBody3D" unique_id=1851630820]
 collision_layer = 8
@@ -17,8 +38,16 @@ script = ExtResource("1_c8fcr")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1998810396]
 shape = SubResource("SphereShape3D_wxsdv")
 
+[node name="Trail" type="MeshInstance3D" parent="." unique_id=990022001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.275)
+mesh = SubResource("BoxMesh_trail")
+surface_material_override/0 = SubResource("StandardMaterial3D_trail")
+cast_shadow = 0
+
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1166345319]
-mesh = SubResource("SphereMesh_wxsdv")
+mesh = SubResource("SphereMesh_core")
+surface_material_override/0 = SubResource("StandardMaterial3D_core")
+cast_shadow = 0
 
 [node name="LifetimeTimer" type="Timer" parent="." unique_id=1041087334]
 wait_time = 3.0

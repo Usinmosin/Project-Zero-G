@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bcni0qtr2pcej" path="res://sprites/weapons/rifle/Rifle0.png" id="1_c7q8m"]
 [ext_resource type="PackedScene" uid="uid://b4k5vg6qjsg4e" path="res://scenes/entities/projectile.tscn" id="1_inqph"]
+[ext_resource type="Resource" path="res://data/projectiles/visual_rifle.tres" id="8_visual"]
 [ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="2_eb2cf"]
 [ext_resource type="AudioStream" uid="uid://c1mn1oywyqbid" path="res://audio/sfx/rifle_shot.mp3" id="3_eb2cf"]
 [ext_resource type="SpriteFrames" uid="uid://0jmawevl3tff" path="res://data/weapons/frames/rifle_frames.tres" id="4_c7q8m"]
@@ -52,6 +53,7 @@ script = ExtResource("2_eb2cf")
 durability_loss_per_shot = 0.3
 durability_accuracy_threshold = 0.55
 projectile_scene = ExtResource("1_inqph")
+projectile_visual = ExtResource("8_visual")
 sprite_frames = ExtResource("4_c7q8m")
 shoot_sound = ExtResource("3_eb2cf")
 reload_sound = ExtResource("6_reload")

@@ -83,7 +83,18 @@ func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
 	_add_stat("换弹时间", "%.2f 秒" % wd.reload_time)
 	_add_stat("射击模式", "全自动" if AttachmentService.get_effective_auto_fire(wd, stack.weapon_state) else "半自动")
 	_add_stat("散布", "%.2f°" % wd.spread_angle)
-	_add_stat("弹丸数", str(wd.pellets_per_shot))
+	var pellet_count := 1
+	var loaded_id: String = ""
+	if stack.weapon_state != null:
+		loaded_id = stack.weapon_state.preferred_ammo_id
+		if loaded_id == "":
+			loaded_id = stack.weapon_state.loaded_ammo_id
+	if loaded_id == "":
+		loaded_id = ContentRegistry.find_ammo_id_for_caliber(wd.caliber)
+	var loaded_ammo := ContentRegistry.get_item(loaded_id) as AmmoData
+	if loaded_ammo != null:
+		pellet_count = maxi(loaded_ammo.pellets_per_shot, 1)
+	_add_stat("弹丸数", str(pellet_count))
 
 	var ammo_id: String = ContentRegistry.find_ammo_id_for_caliber(wd.caliber)
 	if stack.weapon_state != null and stack.weapon_state.preferred_ammo_id != "":

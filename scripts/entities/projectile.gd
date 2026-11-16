@@ -42,7 +42,7 @@ func _ready() -> void:
 # ==================== 外部注入接口 ====================
 # 发射方（WeaponController）在 add_child 之后立刻调用这个方法
 # p_extra_velocity：叠加给子弹的外部速度（目前用于补偿玩家移动，y 分量会被忽略）
-func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_gravity: float = 9.8, p_extra_velocity: Vector3 = Vector3.ZERO, p_whiz_sound: AudioStream = null, p_whiz_for_player: bool = false, p_damage_profile: Dictionary = {}) -> void:
+func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_gravity: float = 9.8, p_extra_velocity: Vector3 = Vector3.ZERO, p_whiz_sound: AudioStream = null, p_whiz_for_player: bool = false, p_damage_profile: Dictionary = {}, p_visual: ProjectileVisualData = null) -> void:
 	# 防止零向量导致 look_at 报错
 	if direction.length() < 0.001:
 		return
@@ -65,6 +65,59 @@ func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_
 	var look_dir := _velocity.normalized()
 	if look_dir.length() > 0.001:
 		look_at(global_position + look_dir, Vector3.UP)
+
+	_apply_visual(p_visual)
+
+
+# 应用武器指定的弹丸样式；为空时用默认暖白曳光
+func _apply_visual(visual: ProjectileVisualData) -> void:
+	var style := visual if visual != null else ProjectileVisualData.default_visual()
+
+	var core := get_node_or_null("MeshInstance3D") as MeshInstance3D
+	if core != null:
+		var sphere := SphereMesh.new()
+		sphere.radius = maxf(style.radius, 0.004)
+		sphere.height = sphere.radius * 2.0
+		sphere.radial_segments = 8
+		sphere.rings = 4
+		core.mesh = sphere
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = style.core_color
+		mat.emission_enabled = true
+		mat.emission = style.core_color
+		mat.emission_energy_multiplier = maxf(style.emission_energy, 0.0)
+		core.material_override = mat
+		core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	var trail := get_node_or_null("Trail") as MeshInstance3D
+	if trail != null:
+		trail.visible = style.trail_enabled
+		if style.trail_enabled:
+			var box := BoxMesh.new()
+			box.size = Vector3(style.trail_width, style.trail_width, maxf(style.trail_length, 0.05))
+			trail.mesh = box
+			trail.position = Vector3(0.0, 0.0, box.size.z * 0.5)
+			var tmat := StandardMaterial3D.new()
+			tmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			tmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			tmat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			tmat.albedo_color = style.trail_color
+			tmat.emission_enabled = true
+			tmat.emission = style.trail_color
+			tmat.emission_energy_multiplier = 2.5
+			trail.material_override = tmat
+			trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	if style.light_enabled:
+		var light := get_node_or_null("BulletLight") as OmniLight3D
+		if light == null:
+			light = OmniLight3D.new()
+			light.name = "BulletLight"
+			add_child(light)
+		light.light_color = style.light_color
+		light.light_energy = style.light_energy
+		light.omni_range = style.light_range
 
 
 func _physics_process(delta: float) -> void:
