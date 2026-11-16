@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Texture2D" path="res://sprites/items/shotgun_icon.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/entities/projectile.tscn" id="3_projectile"]
+[ext_resource type="AudioStream" path="res://audio/sfx/shotgun_shot.wav" id="4_shoot"]
+[ext_resource type="AudioStream" path="res://audio/sfx/shotgun_reload.mp3" id="5_reload"]
+[ext_resource type="AudioStream" path="res://audio/sfx/shotgun_rack.mp3" id="6_rack"]
+[ext_resource type="SpriteFrames" path="res://data/weapons/frames/shotgun_frames.tres" id="7_frames"]
+
+[resource]
+script = ExtResource("1_weapon")
+weapon_class = 0
+fire_rate = 0.8
+max_ammo = 6
+reload_time = 3.2
+auto_fire = false
+max_durability = 100.0
+durability_loss_per_shot = 1.5
+durability_accuracy_threshold = 0.6
+durability_max_spread_multiplier = 2.2
+pellets_per_shot = 8
+spread_angle = 6.5
+projectile_scene = ExtResource("3_projectile")
+sprite_frames = ExtResource("7_frames")
+shoot_sound = ExtResource("4_shoot")
+reload_sound = ExtResource("5_reload")
+bolt_sound = ExtResource("6_rack")
+bolt_action = true
+ergonomics = 52.0
+tags = Array[String](["shotgun"])
+skill_exp_per_shot = 1.0
+recoil_pitch = 4.2
+recoil_yaw = 1.1
+recoil_max_pitch = 16.0
+recoil_recovery = 8.0
+recoil_view_kick = 16.0
+id = "shotgun_pump"
+display_name = "泵动霰弹枪"
+description = "12 号泵动霰弹枪：一次射出 8 颗弹丸，近距离压制力极强，远距离散布大。"
+icon = ExtResource("2_icon")
+volume = 6.0
+weight = 3.4
+base_value = 260
+item_type = 4
+caliber = "12ga"

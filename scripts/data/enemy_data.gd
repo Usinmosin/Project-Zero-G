@@ -17,6 +17,12 @@ enum Behavior {
 @export var tint_color: Color = Color(0.62, 0.18, 0.72, 1)   # 胶囊颜色：紫色近战 / 黄色远程
 @export var corpse_volume: float = 20.0
 
+@export_group("外观（临时精灵图）")
+@export var sprite: Texture2D                # 世界内的立绘；为空则用场景默认占位图
+@export var sprite_modulate: Color = Color.WHITE  # 染色：近战偏红 / 远程偏黄
+@export var sprite_height: float = 1.85      # 立绘在世界里的高度（米）
+@export var hide_mesh: bool = true           # 有立绘时隐藏胶囊网格
+
 @export_group("行为")
 @export var behavior: Behavior = Behavior.MELEE
 @export var squad_id: String = ""                 # 同 id 的敌人共享战术角色

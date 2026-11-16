@@ -217,6 +217,14 @@ func _create_default_profile() -> Profile:
 	if ammo != null:
 		p.backpack.append(ammo)
 
+	# 新内容试玩：泵动霰弹枪 + 12 号霰弹放仓库
+	var shotgun := _make_weapon_stack("shotgun_pump")
+	if shotgun != null:
+		p.stash.append(shotgun)
+	var shells := _make_item_stack("ammo_12ga", 24)
+	if shells != null:
+		p.stash.append(shells)
+
 	var medkit := _make_item_stack("medkit", 1)
 	if medkit != null:
 		p.stash.append(medkit)

@@ -1,0 +1,60 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/weapons/shotgun_pump/shotgun1.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/shotgun_pump/shotgun2.png" id="2_fire1"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/shotgun_pump/shotgun3.png" id="3_fire2"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/shotgun_pump/shotgun4.png" id="4_fire3"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/shotgun_pump/shotgun5.png" id="5_pump"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_fire1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_fire2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_fire3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_pump")
+}],
+"loop": false,
+"name": &"fire",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_pump")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_fire3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_fire1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}],
+"loop": false,
+"name": &"reload",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}],
+"loop": true,
+"name": &"reload_tactical",
+"speed": 5.0
+}]

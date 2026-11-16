@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.57（精简版）
+# Project: Zero-G · 开发文档 v1.58（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -68,7 +68,7 @@
 
 ### 1.5 测试
 
-31 个套件，638 项，全部通过。详见第 8 节。
+32 个套件，657 项，全部通过。详见第 8 节。
 
 ---
 
@@ -91,7 +91,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 31 套件，638 项 |
+| 自动化测试 | ✅ | 32 套件，657 项 |
 
 ---
 
@@ -990,6 +990,35 @@ Tab 面板高度收窄到 548，底部与快捷栏之间留出空隙，不再遮
 环境同时设置冷色环境光（`ambient_light_source=COLOR`，能量 0.55），
 避免星空变暗后关卡也看不清。
 
+### 5.29 敌人立绘 / 霰弹枪（v1.58）
+
+敌人立绘（临时占位）：
+
+```text
+sprites/enemies/scifi_marine.png   # CC0 科幻陆战队员
+```
+
+- `enemy.tscn` 新增 `BodySprite`（`Sprite3D`，billboard，始终朝向镜头）
+- 有立绘时自动隐藏胶囊网格；受击闪红改为立绘染色
+- 死亡时立绘放倒并贴近地面
+- `EnemyData.sprite / sprite_modulate / sprite_height / hide_mesh` 可按种类覆盖
+
+霰弹枪：
+
+```text
+data/weapons/shotgun.tres        # shotgun_pump
+data/weapons/frames/shotgun_frames.tres
+data/items/ammo_12ga.tres
+```
+
+- `pellets_per_shot = 8`、`spread_angle = 6.5`，一次开火消耗 1 发弹匣弹药
+- 每颗弹丸独立随机方向与命中判定，伤害来自 12ga 弹药（9/颗）
+- 泵动：`bolt_action = true` + 拉栓音效；换弹 3.2 秒
+- 新档仓库自带霰弹枪 + 24 发 12ga，武器补给箱也会刷
+
+多发弹丸是**数据驱动**的：任何武器填 `pellets_per_shot / spread_angle` 即可，
+`WeaponController._spawn_projectile()` 不需要改动。
+
 ---
 
 ## 6. 核心数据类
@@ -997,7 +1026,7 @@ Tab 面板高度收窄到 548，底部与快捷栏之间留出空隙，不再遮
 | 类 | 关键字段 |
 |---|---|
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
-| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
+| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, pellets_per_shot, spread_angle, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, attachment_parents, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability |
 | `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, status_resistance, covered_slots, extra_capacity |
@@ -1012,7 +1041,7 @@ Tab 面板高度收窄到 548，底部与快捷栏之间留出空隙，不再遮
 | `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL）, qualities |
 | `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, workbench_tier, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats, quick_items[10] |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
-| `EnemyData` | id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落 |
+| `EnemyData` | id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落, sprite, sprite_modulate, sprite_height, hide_mesh |
 | `EnemyTacticsData` | enabled, squad_radius, cover_search_radius, flank_distance, use_cover_markers |
 | `MapData` | id, display_name, scene, min_level, enemy_roster, music |
 | `LootPoolData` | loot_table, valuable_table, valuable_chance, count_multiplier, max_total_stacks, empty_chance |
@@ -1054,13 +1083,13 @@ Tab 面板高度收窄到 548，底部与快捷栏之间留出空隙，不再遮
 
 ## 8. 测试与验收
 
-### 8.1 套件（31 个，638 项）
+### 8.1 套件（32 个，657 项）
 
 | 套件 | 通过 |
 |---|---|
 | 集成 | 82 |
 | 手感 | 27 |
-| 敌人 | 27 |
+| 敌人 | 30 |
 | P9 | 21 |
 | NPC | 28 |
 | 物品 | 28 |
@@ -1089,6 +1118,7 @@ Tab 面板高度收窄到 548，底部与快捷栏之间留出空隙，不再遮
 | 伤害控制器/武器耐久 | 23 |
 | 物资刷新/容器 | 11 |
 | 武器详情/转接口 | 12 |
+| 霰弹枪/多弹丸 | 16 |
 
 ### 8.2 运行方式
 
@@ -1189,6 +1219,7 @@ _testbed/project.godot
 | 制造台/改枪台 | `docs/制造台与改枪台.md` |
 | 武器改名/详情 | `docs/武器改名与详情.md` |
 | 武器详情/转接口 | `docs/武器详情与转接口.md` |
+| 霰弹枪/多发弹丸 | `docs/霰弹枪与多弹丸.md` |
 | 太空天空盒 | `docs/太空天空盒.md` |
 | 素材来源/授权 | `docs/素材来源与授权.md` |
 | Tab 界面/快捷栏 | `docs/Tab界面与快捷栏.md` |
@@ -1220,5 +1251,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.57  
-最后更新：2026-11-16，天空盒加入火星景观（全地图共用同一份资源），Tab 面板收窄不再遮挡快捷栏。
+文档版本：v1.58  
+最后更新：2026-11-16，敌人换成 CC0 立绘占位，新增泵动霰弹枪（8 颗弹丸/发）与 12 号霰弹。

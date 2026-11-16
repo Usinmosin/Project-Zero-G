@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://b8f3na8p07f46" path="res://scripts/entities/enemy_tactics_component.gd" id="6_tactics"]
 [ext_resource type="Script" uid="uid://cw1c2x2m63frw" path="res://scripts/entities/enemy_hitbox.gd" id="7_hitbox"]
 [ext_resource type="Script" path="res://scripts/entities/damage_controller.gd" id="8_damage"]
+[ext_resource type="Texture2D" path="res://sprites/enemies/scifi_marine.png" id="9_sprite"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_muem4"]
 radius = 0.4
@@ -48,6 +49,16 @@ shape = SubResource("CapsuleShape3D_muem4")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_dp3eg")
 surface_material_override/0 = SubResource("StandardMaterial3D_dp3eg")
+
+[node name="BodySprite" type="Sprite3D" parent="." unique_id=990011001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.92, 0)
+pixel_size = 0.0041
+billboard = 1
+shaded = false
+double_sided = true
+no_depth_test = false
+texture_filter = 2
+texture = ExtResource("9_sprite")
 
 [node name="Label3D" type="Label3D" parent="." unique_id=1379875895]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)

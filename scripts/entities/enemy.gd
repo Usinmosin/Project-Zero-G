@@ -8,6 +8,7 @@ class_name Enemy
 # 装备栏由通用 EquipmentComponent 管理，尸体搜刮时可以拿走武器/护甲。
 
 @onready var _mesh: MeshInstance3D = $MeshInstance3D
+@onready var _body_sprite: Sprite3D = get_node_or_null("BodySprite") as Sprite3D
 @onready var _label: Label3D = $Label3D
 @onready var _state_machine: EnemyStateMachine = $StateMachine
 @onready var _equipment: EquipmentComponent = $EquipmentComponent
@@ -82,6 +83,27 @@ func _setup_visuals() -> void:
 
 	if _label != null:
 		_label.text = enemy_data.display_name if enemy_data != null else ""
+
+	# 临时立绘：有贴图就显示精灵、隐藏胶囊；否则保留胶囊
+	if _body_sprite != null and _body_sprite.texture != null:
+		var height := 1.85
+		var modulate := Color.WHITE
+		var hide_mesh := true
+		if enemy_data != null:
+			if enemy_data.sprite != null:
+				_body_sprite.texture = enemy_data.sprite
+			height = enemy_data.sprite_height
+			modulate = enemy_data.sprite_modulate
+			hide_mesh = enemy_data.hide_mesh
+		_body_sprite.modulate = modulate
+		var tex_size := _body_sprite.texture.get_size()
+		if tex_size.y > 0.0:
+			_body_sprite.pixel_size = height / tex_size.y
+		_body_sprite.position = Vector3(0.0, height * 0.5, 0.0)
+		_body_sprite.visible = true
+		_mesh.visible = not hide_mesh
+	else:
+		_body_sprite = null
 
 
 func _build_carried_items() -> void:
@@ -579,6 +601,11 @@ func _stop_and_drop_corpse() -> void:
 	set_physics_process(false)
 
 	_mesh.rotation_degrees.x = -90
+	if _body_sprite != null and _body_sprite.visible:
+		# 立绘尸体：放倒并贴近地面
+		_body_sprite.rotation_degrees.z = 90.0
+		_body_sprite.position = Vector3(0.0, 0.22, 0.0)
+		_body_sprite.modulate = Color(0.75, 0.75, 0.75, 1.0)
 	if _label != null:
 		_label.text = "尸体"
 
@@ -600,9 +627,15 @@ func _flash() -> void:
 		return
 	_is_flashing = true
 	_mesh.material_override = _flash_material
+	var sprite_was := Color.WHITE
+	if _body_sprite != null and _body_sprite.visible:
+		sprite_was = _body_sprite.modulate
+		_body_sprite.modulate = Color(1.0, 0.35, 0.35)
 	await get_tree().create_timer(0.08).timeout
 	if is_instance_valid(_mesh):
 		_mesh.material_override = _base_material
+	if _body_sprite != null and _body_sprite.visible:
+		_body_sprite.modulate = sprite_was
 	_is_flashing = false
 
 
