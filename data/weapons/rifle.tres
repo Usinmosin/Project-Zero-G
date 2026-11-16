@@ -2,12 +2,12 @@
 
 [ext_resource type="Texture2D" uid="uid://bcni0qtr2pcej" path="res://sprites/weapons/rifle/Rifle0.png" id="1_c7q8m"]
 [ext_resource type="PackedScene" uid="uid://b4k5vg6qjsg4e" path="res://scenes/entities/projectile.tscn" id="1_inqph"]
-[ext_resource type="Resource" path="res://data/projectiles/visual_rifle.tres" id="8_visual"]
 [ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="2_eb2cf"]
 [ext_resource type="AudioStream" uid="uid://c1mn1oywyqbid" path="res://audio/sfx/rifle_shot.mp3" id="3_eb2cf"]
 [ext_resource type="SpriteFrames" uid="uid://0jmawevl3tff" path="res://data/weapons/frames/rifle_frames.tres" id="4_c7q8m"]
 [ext_resource type="Script" uid="uid://dvq7iuyvmhc3s" path="res://scripts/data/weapon_mod_slot_data.gd" id="5_modslot"]
 [ext_resource type="AudioStream" uid="uid://evbtjb6jubvt" path="res://audio/sfx/reload_rifle.wav" id="6_reload"]
+[ext_resource type="Resource" path="res://data/projectiles/visual_rifle.tres" id="8_visual"]
 
 [sub_resource type="Resource" id="Mod_muzzle_rifle"]
 script = ExtResource("5_modslot")

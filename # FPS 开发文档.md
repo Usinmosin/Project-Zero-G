@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.62（精简版）
+# Project: Zero-G · 开发文档 v1.63（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -68,7 +68,7 @@
 
 ### 1.5 测试
 
-35 个套件，735 项，全部通过。详见第 8 节。
+36 个套件，762 项，全部通过。详见第 8 节。
 
 ---
 
@@ -91,7 +91,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 35 套件，735 项 |
+| 自动化测试 | ✅ | 36 套件，762 项 |
 
 ---
 
@@ -1127,6 +1127,30 @@ tools/build_spaceship_meshlib.gd               # 生成器（headless 运行）
 
 示例房间 `ShipInterior` 已实例到 `main.tscn`（悬空展示窗外天空盒）。
 
+### 5.34 穿着与容器（v1.63）
+
+CDDA 式穿着：
+
+```gdscript
+GearData.covers / layer / encumbrance / encumbrance_profile
+EquipmentComponent.get_encumbrance(part) / get_total_encumbrance()
+```
+
+- 累赘影响移速（最多 −35%）与散布（最多 ×1.6）
+
+每件衣服独立容器：
+
+```gdscript
+GearData.storage_volume / storage_max_weight / storage_accepts
+ItemStack.contents
+ItemContainerService.store / take_at / can_store
+```
+
+- 存在衣服里的东西不占背包容积
+- 丢弃/脱下时整个 ItemStack 带走内容
+- 地上的容器按 E 可搜刮，能逐件拿或「拿走整个容器」
+- 存读档递归序列化 contents
+
 ---
 
 ## 6. 核心数据类
@@ -1136,8 +1160,8 @@ tools/build_spaceship_meshlib.gd               # 生成器（headless 运行）
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
 | `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, spread_angle, projectile_visual, two_stage_reload, per_round_reload, per_round_load_time, bulk_reload_below, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
 | `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, attachment_parents, hotkey, custom_name |
-| `ItemStack` | item, count, weapon_state, durability |
-| `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, status_resistance, covered_slots, extra_capacity |
+| `ItemStack` | item, count, weapon_state, durability, contents（容器内物品） |
+| `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, status_resistance, covered_slots, covers, layer, encumbrance, encumbrance_profile, warmth, storage_volume, storage_max_weight, storage_accepts |
 | `AttachmentData` | slot_id, tags, granted_tags, adapter_slot_id, adapter_allowed_tags, weapon_overlay, visuals, fire_mode_override, 属性修正, requires_workbench, required_skill_id/level, required_items |
 | `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, status_resistance, requires_medical_terminal, required_skill_id/level, required_items |
@@ -1191,7 +1215,7 @@ tools/build_spaceship_meshlib.gd               # 生成器（headless 运行）
 
 ## 8. 测试与验收
 
-### 8.1 套件（35 个，735 项）
+### 8.1 套件（36 个，762 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1230,6 +1254,7 @@ tools/build_spaceship_meshlib.gd               # 生成器（headless 运行）
 | 换弹读条/两段式 | 25 |
 | 逐发装填 | 23 |
 | 太空船内部模块 | 21 |
+| 穿着与容器 | 27 |
 
 ### 8.2 运行方式
 
@@ -1334,6 +1359,7 @@ _testbed/project.godot
 | 换弹动画/读条 | `docs/武器标签、技能与换弹动画.md` |
 | 逐发装填 | `docs/逐发装填.md` |
 | 太空船内部模块 | `docs/太空船内部模块.md` |
+| 穿着与容器（CDDA） | `docs/穿着与容器.md` |
 | 霰弹枪/多发弹丸 | `docs/霰弹枪与多弹丸.md` |
 | 太空天空盒 | `docs/太空天空盒.md` |
 | 素材来源/授权 | `docs/素材来源与授权.md` |
@@ -1366,5 +1392,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.62  
-最后更新：2026-11-16，新增太空船内部 GridMap 模块（地板/墙/落地窗/门框/楼梯/天花板，二战工业风）。
+文档版本：v1.63  
+最后更新：2026-11-16，穿着改为 CDDA 部位/层/累赘，每件衣物独立容器且丢地可搜刮。

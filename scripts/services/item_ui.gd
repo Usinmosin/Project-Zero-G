@@ -21,6 +21,8 @@ const LABELS := {
 	"repair": "修理",
 	"change_ammo": "更改弹种",
 	"bind_quick": "绑定快捷栏",
+	"store_container": "放进容器",
+	"open_container": "查看容器",
 }
 
 var _menu: PopupMenu

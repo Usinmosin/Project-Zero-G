@@ -1,6 +1,6 @@
-[gd_resource type="Sky" format=3]
+[gd_resource type="Sky" format=3 uid="uid://mdxpu00k4rdt"]
 
-[ext_resource type="Shader" path="res://data/sky/space_sky.gdshader" id="1_shader"]
+[ext_resource type="Shader" uid="uid://bh6pmmkh1mfta" path="res://data/sky/space_sky.gdshader" id="1_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_space"]
 shader = ExtResource("1_shader")
@@ -24,4 +24,3 @@ shader_parameter/sun_direction = Vector3(-0.15, 0.22, -0.96)
 
 [resource]
 sky_material = SubResource("ShaderMaterial_space")
-radiance_size = 3

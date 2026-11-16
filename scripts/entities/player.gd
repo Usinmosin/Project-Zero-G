@@ -125,7 +125,13 @@ func _handle_interact() -> void:
 	if target == null or not is_instance_valid(target):
 		return
 	if target is PickupItem:
-		_collect_pickup(target)
+		# 容器类掉落物：先打开搜刮窗口，而不是整堆捡起
+		if target.is_searchable():
+			target.open_loot()
+			get_viewport().set_input_as_handled()
+			_clear_interact_hud()
+		else:
+			_collect_pickup(target)
 		return
 	if target.has_method("open_loot"):
 		target.open_loot()
@@ -154,7 +160,7 @@ func _collect_pickup(pickup: PickupItem) -> void:
 				else:
 					print("武器槽和背包都满了！")
 	else:
-		if inventory.add(item_stack.item, item_stack.count, item_stack.weapon_state) == 0:
+		if inventory.add_stack(item_stack) == 0:
 			print("物品放入背包：", item_stack.item.display_name)
 			pickup.queue_free()
 			_clear_interact_hud()
@@ -283,7 +289,7 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	var speed := move_speed * float(limb["move_speed"])
+	var speed := move_speed * float(limb["move_speed"]) * _encumbrance_speed_multiplier()
 
 	var horizontal_velocity := Vector3(velocity.x, 0, velocity.z)
 	if direction:
@@ -349,3 +355,11 @@ func _die() -> void:
 
 func _on_sensitivity_changed(value: float) -> void:
 	mouse_sensitivity = value
+
+
+# 穿着累赘：越重越慢（最多 -35%）
+func _encumbrance_speed_multiplier() -> float:
+	var equipment := get_node_or_null("EquipmentComponent")
+	if equipment == null or not equipment.has_method("get_encumbrance_penalty"):
+		return 1.0
+	return 1.0 - float(equipment.get_encumbrance_penalty()) * 0.7

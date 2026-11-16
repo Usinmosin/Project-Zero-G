@@ -106,6 +106,12 @@ func _serialize_stack(s: ItemStack) -> Dictionary:
 	if s.weapon_state != null:
 		d["weapon_state"] = s.weapon_state.to_dict()
 		d["weapon_state"]["loaded_ammo_id"] = ContentRegistry.canonical_id(str(d["weapon_state"]["loaded_ammo_id"]))
+	if not s.contents.is_empty():
+		var inner: Array = []
+		for child in s.contents:
+			if child != null and child.item != null:
+				inner.append(_serialize_stack(child))
+		d["contents"] = inner
 	return d
 
 
@@ -248,4 +254,11 @@ func _deserialize_stack(d: Dictionary) -> ItemStack:
 		ws.from_dict(d["weapon_state"])
 		ws.loaded_ammo_id = ContentRegistry.canonical_id(ws.loaded_ammo_id)
 		s.weapon_state = ws
+	if d.has("contents") and typeof(d["contents"]) == TYPE_ARRAY:
+		for entry in d["contents"]:
+			if typeof(entry) != TYPE_DICTIONARY or entry.is_empty():
+				continue
+			var child := _deserialize_stack(entry)
+			if child != null:
+				s.contents.append(child)
 	return s

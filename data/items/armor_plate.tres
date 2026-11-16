@@ -14,3 +14,6 @@ base_value = 350
 item_type = 5
 gear_slot = "armor"
 armor_value = 20.0
+covers = Array[String](["torso"])
+layer = 2
+encumbrance = 5

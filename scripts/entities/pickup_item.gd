@@ -71,3 +71,49 @@ func setup(stack: ItemStack) -> void:
 	# 给它一个随机的初始力（丢出去的感觉）
 	var throw_force := Vector3(randf_range(-1.5, 1.5), randf_range(1.0, 2.0), randf_range(-1.5, 1.5))
 	apply_central_impulse(throw_force)
+
+# ==================== 可搜刮（容器）====================
+# 穿戴容器丢到地上后，蹲下来能翻里面的东西
+func is_searchable() -> bool:
+	return item_stack != null and item_stack.is_container()
+
+
+func open_loot() -> void:
+	var ui = get_tree().get_first_node_in_group("loot_window")
+	if ui != null and ui.has_method("open_loot"):
+		ui.open_loot(self)
+
+
+func get_display_name() -> String:
+	return item_stack.get_display_name() if item_stack != null else "物品"
+
+
+func get_loot_items() -> Array[ItemStack]:
+	if item_stack == null:
+		return []
+	return item_stack.contents
+
+
+func get_equipment_loot() -> Array:
+	return []
+
+
+func take_item(index: int, amount: int = 1) -> int:
+	if item_stack == null or index < 0 or index >= item_stack.contents.size():
+		return 0
+	var taken := ItemContainerService.take_at(item_stack, index, amount)
+	return taken.count if taken != null else 0
+
+
+func add_loot_item(item: ItemData, count: int = 1) -> void:
+	if item_stack == null or item == null or count <= 0:
+		return
+	ItemContainerService.store(item_stack, item, count)
+
+
+# 把容器本体（连同里面的东西）交出去
+func take_container() -> ItemStack:
+	var stack := item_stack
+	item_stack = null
+	queue_free()
+	return stack

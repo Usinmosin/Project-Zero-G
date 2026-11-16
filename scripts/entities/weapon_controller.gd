@@ -665,7 +665,7 @@ func _spawn_projectile() -> void:
 	var stats := GunfireService.resolve_ammo(_current_state.loaded_ammo_id)
 
 	# 循环生成弹丸：弹丸数由弹药决定（霰弹 8 颗，普通弹 1 颗）
-	var spread_mult := float(_limb_penalties()["spread"])
+	var spread_mult := float(_limb_penalties()["spread"]) * _encumbrance_spread_multiplier()
 	var durability_spread := 1.0
 	if _current_state != null:
 		durability_spread = _current_data.get_durability_spread_multiplier(_current_state.current_durability)
@@ -1163,3 +1163,14 @@ func take_slot(index: int) -> ItemStack:
 	_ensure_default_hotkeys()
 
 	return stack
+
+
+# 穿着累赘放大散布（最多 ×1.6）
+func _encumbrance_spread_multiplier() -> float:
+	var body := get_parent()
+	if body == null:
+		return 1.0
+	var equipment := body.get_node_or_null("EquipmentComponent")
+	if equipment == null or not equipment.has_method("get_encumbrance_penalty"):
+		return 1.0
+	return 1.0 + float(equipment.get_encumbrance_penalty()) * 1.2

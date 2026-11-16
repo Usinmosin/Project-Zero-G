@@ -235,7 +235,7 @@ func _unequip_gear_to_stash(slot_id: String) -> void:
 	if stack == null:
 		return
 	GameState.profile.equipment.erase(slot_id)
-	_add_to_stash(stack.item, stack.count, stack.weapon_state)
+	GameState.profile.stash.append(stack)
 	_set_status("已卸下 %s 到仓库。" % stack.item.display_name)
 	_persist()
 

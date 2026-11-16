@@ -73,6 +73,14 @@ func _refresh() -> void:
 	for entry in equipped:
 		_add_equipment_button(entry)
 
+	# 容器本体（玩家丢在地上的裤子等）
+	if current_corpse.has_method("take_container"):
+		var take_all_btn := Button.new()
+		take_all_btn.text = "拿走整个容器（含内容）"
+		take_all_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		take_all_btn.pressed.connect(_on_take_container)
+		corpse_list.add_child(take_all_btn)
+
 	# 尸体携带的物品
 	var corpse_items = current_corpse.get_loot_items()
 	for i in range(corpse_items.size()):
@@ -158,8 +166,12 @@ func _take_from_corpse(index: int, take_all: bool) -> void:
 	var stack = corpse_items[index]
 	var want = stack.count if take_all else 1
 
-	# 使用你的 Inventory 接口：add(item, count, weapon_state)
-	var err = player_inventory.add(stack.item, want, stack.weapon_state)
+	# 整堆转移时保留容器内容 / 耐久 / 武器状态
+	var err := 1
+	if want >= stack.count:
+		err = player_inventory.add_stack(stack)
+	else:
+		err = player_inventory.add(stack.item, want, stack.weapon_state)
 	if err == 0: # 返回 0 代表添加成功
 		
 		current_corpse.take_item(index, want)
@@ -181,3 +193,21 @@ func _put_back_to_corpse(index: int, put_all: bool) -> void:
 	var success = player_inventory.remove_item(stack.item.id, want)
 	if success:
 		current_corpse.add_loot_item(stack.item, want)
+
+# 把整个容器（连同里面的东西）拿走
+func _on_take_container() -> void:
+	if current_corpse == null or player_inventory == null:
+		return
+	if not current_corpse.has_method("take_container"):
+		return
+	# 先看背包能不能放下（容器体积 + 内容体积）
+	var probe = current_corpse
+	var stack: ItemStack = probe.item_stack if "item_stack" in probe else null
+	if stack != null and not player_inventory.can_add_stack(stack):
+		return
+	var taken: ItemStack = current_corpse.take_container()
+	current_corpse = null
+	if taken != null:
+		player_inventory.add_stack(taken)
+		EventBus.skill_exp_gained.emit("looting", 10.0)
+	close_loot()

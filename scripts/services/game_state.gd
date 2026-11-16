@@ -363,6 +363,9 @@ func _copy_stack(s: ItemStack) -> ItemStack:
 	dst.durability = s.durability
 	if s.weapon_state != null:
 		dst.weapon_state = s.weapon_state.copy()
+	for child in s.contents:
+		if child != null:
+			dst.contents.append(_copy_stack(child))
 	return dst
 
 

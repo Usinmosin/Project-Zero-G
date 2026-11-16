@@ -16,3 +16,6 @@ gear_slot = "armor"
 armor_value = 35.0
 status_resistance = {"burn": 0.25, "bleed": 0.1}
 covered_slots = Array[String](["head", "hands", "legs"])
+covers = Array[String](["head", "torso", "arms", "legs"])
+layer = 2
+encumbrance = 12

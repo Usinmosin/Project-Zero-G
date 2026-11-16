@@ -183,3 +183,26 @@ func load_from_dict(data: Dictionary) -> void:
 func _notify(slot_id: String) -> void:
 	slot_changed.emit(slot_id, get_slot_stack(slot_id))
 	equipment_changed.emit()
+
+# ==================== CDDA 累赘度 ====================
+# 单个部位受到的累赘：所有覆盖该部位的装备相加
+func get_encumbrance(part_id: String) -> int:
+	var total := 0
+	for stack in get_equipped_stacks():
+		var gear := stack.item as GearData
+		if gear != null:
+			total += gear.get_encumbrance_for(part_id)
+	return total
+
+
+# 全身累赘（各部位相加，UI/惩罚用）
+func get_total_encumbrance() -> int:
+	var total := 0
+	for part_id in ["head", "torso", "arms", "legs", "feet", "hands"]:
+		total += get_encumbrance(part_id)
+	return total
+
+
+# 0.0 ~ 1.0：累赘带来的动作惩罚系数
+func get_encumbrance_penalty() -> float:
+	return clampf(float(get_total_encumbrance()) / 60.0, 0.0, 0.5)

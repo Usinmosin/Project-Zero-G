@@ -166,3 +166,52 @@ func remove_item(item_id: String, count: int) -> bool:
 				return true # 全扣完了
 				
 	return false # 背包里的数量不够扣
+
+# ==================== 整堆转移（保留容器内容/耐久/武器状态）====================
+func can_add_stack(stack: ItemStack) -> bool:
+	if stack == null or stack.item == null:
+		return false
+	if container_type == ContainerType.GROUND_DROP:
+		return true
+	if get_total_volume() + stack.item.volume * float(stack.count) > max_volume:
+		return false
+	if container_type == ContainerType.PLAYER_BACKPACK:
+		if get_total_weight() + stack.item.weight * float(stack.count) > max_weight:
+			return false
+	return true
+
+
+# 把一整堆（连同 contents / weapon_state / durability）放进背包
+func add_stack(stack: ItemStack) -> int:
+	if stack == null or stack.item == null:
+		return 1
+	if not can_add_stack(stack):
+		return 1
+	# 容器/有状态的堆不合并，直接放进去，避免内容丢失
+	if stack.is_container() or not stack.contents.is_empty() or stack.weapon_state != null or stack.durability >= 0.0:
+		items.append(stack)
+		inventory_changed.emit()
+		return 0
+	if stack.item.max_stack > 1:
+		for existing in items:
+			if existing.item == stack.item and existing.count < existing.item.max_stack and existing.contents.is_empty():
+				var space: int = existing.item.max_stack - existing.count
+				var moved: int = mini(space, stack.count)
+				existing.count += moved
+				stack.count -= moved
+				if stack.count <= 0:
+					inventory_changed.emit()
+					return 0
+	items.append(stack)
+	inventory_changed.emit()
+	return 0
+
+
+# 取出某一整堆（保留内容），调用方负责把它放去别处
+func take_stack_at(index: int) -> ItemStack:
+	if index < 0 or index >= items.size():
+		return null
+	var stack := items[index]
+	items.remove_at(index)
+	inventory_changed.emit()
+	return stack

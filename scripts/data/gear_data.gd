@@ -16,6 +16,18 @@ class_name GearData
 @export var covered_slots: Array[String] = [] # 仅 body：["helmet","hands","legs"]
 @export var extra_capacity: float = 0.0     # 预留：弹挂增加的背包容积
 
+@export_group("CDDA 穿着")
+@export var covers: Array[String] = []       # 覆盖部位：head/torso/arms/legs/feet/hands
+@export var layer: int = 1                   # 0 贴身 / 1 基础 / 2 外套 / 3 挂载（腰带、背包）
+@export var encumbrance: int = 0             # 每个覆盖部位的累赘度
+@export var encumbrance_profile: Dictionary = {}  # 可选：{"legs": 6, "torso": 2}
+@export var warmth: float = 0.0              # 保暖（预留）
+
+@export_group("容器")
+@export var storage_volume: float = 0.0      # >0 表示是可装东西的容器
+@export var storage_max_weight: float = 0.0  # 容器承重上限，0 = 不限
+@export var storage_accepts: Array[int] = [] # 允许放入的 ItemType，空 = 全部允许
+
 
 func is_body_armor() -> bool:
 	return gear_slot == "armor"
@@ -40,6 +52,15 @@ func covers_slot(slot_id: String) -> bool:
 
 
 func covers_part(part_id: String) -> bool:
+	# CDDA 风格：优先用显式 covers 列表（CDDA 部位名映射到命中盒部位）
+	if not covers.is_empty():
+		if covers.has(part_id):
+			return true
+		for c in covers:
+			if _cdda_part_covers(c, part_id):
+				return true
+		return false
+
 	var slots: Array[String] = []
 	for slot_id in get_covered_slots():
 		slots.append(slot_id)
@@ -75,3 +96,37 @@ func get_armor_for_part(part_id: String) -> float:
 	if armor_profile.has(part_id):
 		return float(armor_profile[part_id])
 	return armor_value
+
+# ==================== 累赘度 ====================
+# 该部位受到的累赘（同一部位多件叠加）
+func get_encumbrance_for(part_id: String) -> int:
+	if not covers_part(part_id):
+		return 0
+	if encumbrance_profile.has(part_id):
+		return maxi(int(encumbrance_profile[part_id]), 0)
+	return maxi(encumbrance, 0)
+
+
+# ==================== 容器 ====================
+func is_container() -> bool:
+	return storage_volume > 0.0
+
+
+func accepts_item(item: ItemData) -> bool:
+	if item == null:
+		return false
+	if storage_accepts.is_empty():
+		return true
+	return storage_accepts.has(int(item.item_type))
+# CDDA 部位名 -> 命中盒部位
+func _cdda_part_covers(cdda_part: String, part_id: String) -> bool:
+	match cdda_part:
+		"torso":
+			return part_id in ["thorax", "stomach"]
+		"arms", "hands":
+			return part_id in ["left_arm", "right_arm"]
+		"legs", "feet":
+			return part_id in ["left_leg", "right_leg"]
+		"head":
+			return part_id == "head"
+	return false

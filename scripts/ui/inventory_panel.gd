@@ -37,6 +37,10 @@ var _info_page: String = ""
 var _quick_menu: PopupMenu = null
 var _quick_bind_index: int = -1
 var _quick_bind_slot: int = -1
+var _container_proxy: GearContainerProxy = null
+var _container_picker: PopupMenu = null
+var _store_targets: Array = []
+var _store_item_index: int = -1
 
 
 func _ready() -> void:
@@ -612,6 +616,10 @@ func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index
 			actions = ["equip", "unload", "reload", "change_ammo", "rename", "view", "drop"]
 	elif stack.item is GearData:
 		actions = ["equip", "view", "drop"]
+		if stack.is_container():
+			actions.insert(1, "open_container")
+		elif _worn_container_stacks().size() > 0:
+			actions.insert(1, "store_container")
 	elif stack.item is ConsumableData:
 		actions = ["use", "view", "drop"]
 		if UiState.is_raid():
@@ -673,7 +681,10 @@ func _on_gear_slot_context(slot_id: String) -> void:
 	var stack := _equipment.get_slot_stack(slot_id)
 	if stack == null:
 		return
-	ItemUI.open_context(stack, ["unequip", "view", "drop"], _on_context_action.bind("gear:" + slot_id, -1))
+	var gear_actions: Array = ["unequip", "view", "drop"]
+	if stack.is_container():
+		gear_actions.insert(1, "open_container")
+	ItemUI.open_context(stack, gear_actions, _on_context_action.bind("gear:" + slot_id, -1))
 
 
 func _on_context_action(action: String, _stack: ItemStack, source: String, index: int) -> void:
@@ -693,6 +704,14 @@ func _on_context_action(action: String, _stack: ItemStack, source: String, index
 		"bind_quick":
 			if source == "backpack":
 				_open_quick_bind(index)
+		"open_container":
+			if source == "backpack":
+				_open_gear_container_from_backpack(index)
+			elif source.begins_with("gear:"):
+				_open_gear_container(source.substr(5))
+		"store_container":
+			if source == "backpack":
+				_open_store_picker(index)
 		"install_body":
 			if source == "backpack":
 				_install_body_mod(index)
@@ -1181,7 +1200,7 @@ func _unequip_gear(slot_id: String) -> void:
 	var stack := _equipment.get_slot_stack(slot_id)
 	if stack == null:
 		return
-	if _player.inventory.add(stack.item, 1, stack.weapon_state) != 0:
+	if _player.inventory.add_stack(stack) != 0:
 		_status("背包放不下，装备仍在身上。")
 		return
 	_equipment.unequip(slot_id)
@@ -1329,3 +1348,89 @@ func _spawn_dropped(stack: ItemStack) -> void:
 
 func _status(text: String) -> void:
 	_capacity_label.text = text
+
+# ==================== 穿戴容器 ====================
+func _worn_container_stacks() -> Array:
+	var out: Array = []
+	if _equipment == null:
+		return out
+	for slot in _equipment.get_slots():
+		var stack := _equipment.get_slot_stack(slot.id)
+		if stack != null and stack.is_container():
+			out.append(stack)
+	return out
+
+
+func _open_gear_container(slot_id: String) -> void:
+	if _equipment == null:
+		return
+	var stack := _equipment.get_slot_stack(slot_id)
+	if stack == null or not stack.is_container():
+		_status("这件装备没有储物空间。")
+		return
+	_open_container_stack(stack)
+
+
+func _open_gear_container_from_backpack(index: int) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or not stack.is_container():
+		return
+	_open_container_stack(stack)
+
+
+func _open_container_stack(stack: ItemStack) -> void:
+	if _container_proxy == null:
+		_container_proxy = GearContainerProxy.new()
+		add_child(_container_proxy)
+	_container_proxy.setup(stack)
+	var loot = get_tree().get_first_node_in_group("loot_window")
+	if loot != null and loot.has_method("open_loot"):
+		loot.open_loot(_container_proxy)
+
+
+func _open_store_picker(index: int) -> void:
+	if _player == null or index < 0 or index >= _player.inventory.items.size():
+		return
+	var stack: ItemStack = _player.inventory.items[index]
+	if stack == null or stack.item == null:
+		return
+	var containers := _worn_container_stacks()
+	var usable: Array = []
+	for c in containers:
+		if ItemContainerService.can_store(c, stack.item, stack.count):
+			usable.append(c)
+	if usable.is_empty():
+		_status("没有能放下它的容器（容积不足或类型不允许）。")
+		return
+	if _container_picker == null:
+		_container_picker = PopupMenu.new()
+		_container_picker.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_container_picker)
+		_container_picker.id_pressed.connect(_on_store_container_selected)
+	_container_picker.clear()
+	_store_targets = usable
+	for i in range(usable.size()):
+		var c: ItemStack = usable[i]
+		_container_picker.add_item("%s  %s" % [c.get_display_name(), ItemContainerService.describe(c)], i)
+	_container_picker.popup(Rect2i(Vector2i(get_viewport().get_mouse_position()), Vector2i(240, 12 * 28)))
+	_store_item_index = index
+
+
+func _on_store_container_selected(id: int) -> void:
+	if _store_item_index < 0 or _store_item_index >= _player.inventory.items.size():
+		return
+	if id < 0 or id >= _store_targets.size():
+		return
+	var target: ItemStack = _store_targets[id]
+	var stack: ItemStack = _player.inventory.items[_store_item_index]
+	if stack == null or stack.item == null:
+		return
+	if ItemContainerService.store(target, stack.item, stack.count, stack.weapon_state) == 0:
+		_player.inventory.items.remove_at(_store_item_index)
+		_player.inventory.inventory_changed.emit()
+		_refresh_all()
+		_status("已放进 %s。" % target.get_display_name())
+	else:
+		_status("放不进去，检查容积和类型限制。")

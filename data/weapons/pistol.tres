@@ -6,8 +6,8 @@
 [ext_resource type="AudioStream" uid="uid://c0ww8numrhwqw" path="res://audio/sfx/pistol_shot.mp3" id="3_rosya"]
 [ext_resource type="SpriteFrames" uid="uid://dwl8k6we83utk" path="res://data/weapons/frames/pistol_frames.tres" id="4_urlix"]
 [ext_resource type="Script" uid="uid://dvq7iuyvmhc3s" path="res://scripts/data/weapon_mod_slot_data.gd" id="5_modslot"]
-[ext_resource type="Resource" path="res://data/projectiles/visual_pistol.tres" id="7_visual"]
 [ext_resource type="AudioStream" uid="uid://ojf2fqwfcymg" path="res://audio/sfx/reload_pistol.wav" id="6_reload"]
+[ext_resource type="Resource" path="res://data/projectiles/visual_pistol.tres" id="7_visual"]
 
 [sub_resource type="Resource" id="Mod_muzzle_pistol"]
 script = ExtResource("5_modslot")
