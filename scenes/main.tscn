@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/loot/pools/pool_basic_supplies.tres" id="10_basic"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_medical_supplies.tres" id="11_medical"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_weapon_supplies.tres" id="12_weapon"]
+[ext_resource type="PackedScene" path="res://scenes/map_kit/spaceship_interior_demo.tscn" id="14_ship"]
 [ext_resource type="Sky" path="res://data/sky/space_sky.tres" id="13_sky"]
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
@@ -163,6 +164,9 @@ shape = SubResource("BoxShape3D_sgp6g")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Wall2/Wall2" unique_id=1187739334]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45665252, 0, -0.0038614273)
 mesh = SubResource("BoxMesh_o5qli")
+
+[node name="ShipInterior" parent="." instance=ExtResource("14_ship")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 6, 10)
 
 [node name="LootTest" type="Node3D" parent="." unique_id=190000]
 
