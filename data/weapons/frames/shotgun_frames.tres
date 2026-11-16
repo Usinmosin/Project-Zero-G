@@ -57,4 +57,35 @@ animations = [{
 "loop": true,
 "name": &"reload_tactical",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_fire3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_pump")
+}],
+"loop": false,
+"name": &"reload_stage_1",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_pump")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_fire3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_fire1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}],
+"loop": false,
+"name": &"reload_stage_2",
+"speed": 6.0
 }]

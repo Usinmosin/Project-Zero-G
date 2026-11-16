@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v1.59（精简版）
+# Project: Zero-G · 开发文档 v1.60（精简版）
 
 最后更新：2026-11-14  
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -68,7 +68,7 @@
 
 ### 1.5 测试
 
-32 个套件，666 项，全部通过。详见第 8 节。
+33 个套件，691 项，全部通过。详见第 8 节。
 
 ---
 
@@ -91,7 +91,7 @@
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 32 套件，666 项 |
+| 自动化测试 | ✅ | 33 套件，691 项 |
 
 ---
 
@@ -1048,6 +1048,40 @@ ProjectileVisualData: radius / core_color / emission_energy
 
 敌人用同一套数据，弹丸外观与玩家一致。
 
+### 5.31 换弹读条 / 两段式（v1.60）
+
+HUD 底部（快捷栏上方）新增换弹读条：
+
+| 情况 | 表现 |
+|---|---|
+| 普通换弹 | 一条读条，标签“换弹” |
+| 两段式第一段 | 左段（琥珀）推进，标签“退壳” |
+| 两段式第二段 | 左段满格 + 右段（青色）推进，标签“装填” |
+
+分段宽度按 `WeaponData.reload_stage_split` 分配（霰弹枪 0.4）。
+
+武器 `.tres` 可配置：
+
+```gdscript
+two_stage_reload = true
+reload_stage_split = 0.4
+reload_animation / reload_empty_animation / reload_tactical_animation
+reload_stage_1_animation / reload_stage_2_animation
+```
+
+切枪保留阶段：
+
+- 第一段/第二段中途切枪 → 阶段与剩余时间写入 `WeaponState`
+- 切回来从保存的阶段继续（第二段就播第二段动画）
+- 两段读完 → 清空阶段、读条隐藏
+
+读取接口：
+
+```gdscript
+WeaponController.get_reload_progress()
+  → { active, two_stage, stage, stage_progress, overall, split }
+```
+
 ---
 
 ## 6. 核心数据类
@@ -1112,7 +1146,7 @@ ProjectileVisualData: radius / core_color / emission_energy
 
 ## 8. 测试与验收
 
-### 8.1 套件（32 个，666 项）
+### 8.1 套件（33 个，691 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1148,6 +1182,7 @@ ProjectileVisualData: radius / core_color / emission_energy
 | 物资刷新/容器 | 11 |
 | 武器详情/转接口 | 12 |
 | 霰弹枪/多弹丸 | 25 |
+| 换弹读条/两段式 | 25 |
 
 ### 8.2 运行方式
 
@@ -1249,6 +1284,7 @@ _testbed/project.godot
 | 武器改名/详情 | `docs/武器改名与详情.md` |
 | 武器详情/转接口 | `docs/武器详情与转接口.md` |
 | 投射物外观 | `docs/投射物外观.md` |
+| 换弹动画/读条 | `docs/武器标签、技能与换弹动画.md` |
 | 霰弹枪/多发弹丸 | `docs/霰弹枪与多弹丸.md` |
 | 太空天空盒 | `docs/太空天空盒.md` |
 | 素材来源/授权 | `docs/素材来源与授权.md` |
@@ -1281,5 +1317,5 @@ _testbed/project.godot
 
 ---
 
-文档版本：v1.59  
-最后更新：2026-11-16，弹丸数移入弹药数据，投射物改为每把枪可指定的小型曳光样式。
+文档版本：v1.60  
+最后更新：2026-11-16，新增换弹读条（两段式分段），换弹动画与阶段可在 .tres 配置。

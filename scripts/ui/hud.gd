@@ -40,6 +40,11 @@ var _status_timer: float = 0.0
 var _ammo_switch_btn: Button = null
 var _ammo_popup: PopupMenu = null
 var _quick_bar: QuickUseBar = null
+var _reload_box: HBoxContainer = null
+var _reload_seg1: ProgressBar = null
+var _reload_seg2: ProgressBar = null
+var _reload_label: Label = null
+var _reload_root: VBoxContainer = null
 
 
 func _ready() -> void:
@@ -53,6 +58,7 @@ func _ready() -> void:
 	_build_health_parts_ui()
 	_build_status_ui()
 	_build_ammo_switch_ui()
+	_build_reload_ui()
 	_quick_bar = QuickUseBar.new()
 	add_child(_quick_bar)
 	_quick_bar.z_index = 20
@@ -219,6 +225,96 @@ func _update_status_ui() -> void:
 		_status_box.add_child(label)
 
 
+# ==================== 换弹读条 ====================
+func _build_reload_ui() -> void:
+	_reload_root = VBoxContainer.new()
+	_reload_root.name = "ReloadUI"
+	_reload_root.anchor_left = 0.5
+	_reload_root.anchor_right = 0.5
+	_reload_root.anchor_top = 1.0
+	_reload_root.anchor_bottom = 1.0
+	_reload_root.offset_left = -150.0
+	_reload_root.offset_right = 150.0
+	_reload_root.offset_top = -112.0
+	_reload_root.offset_bottom = -70.0
+	_reload_root.add_theme_constant_override("separation", 3)
+	_reload_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reload_root.z_index = 21
+	_reload_root.visible = false
+	add_child(_reload_root)
+
+	_reload_box = HBoxContainer.new()
+	_reload_box.name = "Segments"
+	_reload_box.add_theme_constant_override("separation", 3)
+	_reload_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_reload_root.add_child(_reload_box)
+
+	_reload_seg1 = _make_reload_segment(Color(1.0, 0.72, 0.3))
+	_reload_seg2 = _make_reload_segment(Color(0.42, 0.85, 1.0))
+	_reload_box.add_child(_reload_seg1)
+	_reload_box.add_child(_reload_seg2)
+
+	_reload_label = Label.new()
+	_reload_label.add_theme_font_size_override("font_size", 12)
+	_reload_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reload_label.modulate = Color(0.9, 0.95, 1.0, 0.85)
+	_reload_root.add_child(_reload_label)
+
+
+func _make_reload_segment(color: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 8)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.max_value = 1.0
+	bar.step = 0.001
+	bar.value = 0.0
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.05, 0.06, 0.08, 0.85)
+	bg.border_color = Color(0.25, 0.3, 0.38, 0.9)
+	bg.set_border_width_all(1)
+	bg.set_corner_radius_all(2)
+	bar.add_theme_stylebox_override("background", bg)
+
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	fill.set_corner_radius_all(2)
+	bar.add_theme_stylebox_override("fill", fill)
+	return bar
+
+
+func _update_reload_ui() -> void:
+	if _reload_root == null or _weapon_controller == null:
+		return
+	var info: Dictionary = _weapon_controller.get_reload_progress()
+	if not bool(info.get("active", false)):
+		_reload_root.visible = false
+		return
+	_reload_root.visible = true
+	var two_stage := bool(info.get("two_stage", false))
+	var stage := int(info.get("stage", 0))
+	var stage_progress := float(info.get("stage_progress", 0.0))
+
+	if two_stage:
+		var split := clampf(float(info.get("split", 0.5)), 0.05, 0.95)
+		_reload_seg2.visible = true
+		_reload_seg1.size_flags_stretch_ratio = split
+		_reload_seg2.size_flags_stretch_ratio = 1.0 - split
+		_reload_seg1.value = stage_progress if stage == 1 else 1.0
+		_reload_seg2.value = stage_progress if stage == 2 else 0.0
+		_reload_label.text = "退壳" if stage == 1 else "装填"
+		_reload_seg1.modulate = Color(1, 1, 1, 1) if stage == 1 else Color(1, 1, 1, 0.55)
+		_reload_seg2.modulate = Color(1, 1, 1, 1) if stage == 2 else Color(1, 1, 1, 0.35)
+	else:
+		_reload_seg2.visible = false
+		_reload_seg1.size_flags_stretch_ratio = 1.0
+		_reload_seg1.value = stage_progress
+		_reload_seg1.modulate = Color(1, 1, 1, 1)
+		_reload_label.text = "换弹"
+
+
 func _build_ammo_switch_ui() -> void:
 	_ammo_switch_btn = Button.new()
 	_ammo_switch_btn.name = "AmmoSwitchButton"
@@ -356,6 +452,8 @@ func _process(_delta: float) -> void:
 		_raid_status_label.text = "撤离中… %.1f / %.0f 秒" % [zone.get_hold_elapsed(), zone.get_hold_time()]
 	elif _raid_status_label.text != "":
 		_raid_status_label.text = ""
+
+	_update_reload_ui()
 
 
 # ==================== 武器 / 血量 ====================

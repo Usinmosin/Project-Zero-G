@@ -46,6 +46,11 @@ enum WeaponClass {
 @export_group("换弹动画")
 @export var two_stage_reload: bool = false     # 两段式换弹（单管霰弹枪等）
 @export_range(0.1, 0.9, 0.05) var reload_stage_split: float = 0.45  # 第一段占总换弹时间的比例
+@export var reload_animation: StringName = &"reload"                 # 通用换弹
+@export var reload_empty_animation: StringName = &"reload_empty"     # 空仓换弹
+@export var reload_tactical_animation: StringName = &"reload_tactical" # 战术换弹
+@export var reload_stage_1_animation: StringName = &"reload_stage_1" # 第一段：退壳
+@export var reload_stage_2_animation: StringName = &"reload_stage_2" # 第二段：装填
 
 # 视觉区分
 @export var tint_color: Color = Color.WHITE

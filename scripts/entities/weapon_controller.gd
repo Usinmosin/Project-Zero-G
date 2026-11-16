@@ -734,7 +734,7 @@ func _try_reload() -> void:
 			_reload_timer = reload_time
 			_current_state.reload_stage = 0
 			_current_state.reload_stage_remaining = 0.0
-			var anim := &"reload_empty" if was_empty else &"reload_tactical"
+			var anim: StringName = _current_data.reload_empty_animation if was_empty else _current_data.reload_tactical_animation
 			if _weapon_view != null:
 				_weapon_view.play_reload(reload_time, anim)
 			_play_reload_sound()
@@ -760,7 +760,7 @@ func _start_two_stage_reload() -> void:
 	_current_state.reload_stage_remaining = t
 	_reload_timer = t
 	if _weapon_view != null:
-		_weapon_view.play_reload(t, &"reload_stage_1")
+		_weapon_view.play_reload(t, _current_data.reload_stage_1_animation)
 	_play_reload_sound()
 
 
@@ -774,7 +774,7 @@ func _start_reload_stage_two() -> void:
 	_current_state.reload_stage_remaining = t
 	_reload_timer = t
 	if _weapon_view != null:
-		_weapon_view.play_reload(t, &"reload_stage_2")
+		_weapon_view.play_reload(t, _current_data.reload_stage_2_animation)
 
 
 func _resume_two_stage_reload() -> void:
@@ -787,7 +787,7 @@ func _resume_two_stage_reload() -> void:
 	if remaining <= 0.0:
 		remaining = _stage_one_time() if stage == 1 else _stage_two_time()
 	_reload_timer = remaining
-	var anim := &"reload_stage_1" if stage == 1 else &"reload_stage_2"
+	var anim: StringName = _current_data.reload_stage_1_animation if stage == 1 else _current_data.reload_stage_2_animation
 	if _weapon_view != null:
 		_weapon_view.play_reload(remaining, anim)
 
@@ -795,6 +795,38 @@ func _resume_two_stage_reload() -> void:
 func _stash_reload_stage() -> void:
 	if _state == State.RELOADING and _reload_is_two_stage and _current_state != null:
 		_current_state.reload_stage_remaining = maxf(_reload_timer, 0.0)
+
+
+# ==================== 换弹进度（给 HUD 读条用）====================
+func is_reloading() -> bool:
+	return _state == State.RELOADING
+
+
+# active / two_stage / stage / stage_progress / overall / split
+func get_reload_progress() -> Dictionary:
+	if _current_data == null or _state != State.RELOADING:
+		return {"active": false, "two_stage": false, "stage": 0,
+			"stage_progress": 0.0, "overall": 0.0, "split": 0.5}
+	var total := maxf(_current_data.reload_time * float(_limb_penalties()["reload"]), 0.05)
+	if not _reload_is_two_stage:
+		return {
+			"active": true, "two_stage": false, "stage": 0,
+			"stage_progress": clampf(1.0 - _reload_timer / total, 0.0, 1.0),
+			"overall": clampf(1.0 - _reload_timer / total, 0.0, 1.0),
+			"split": 1.0,
+		}
+	var s1 := _stage_one_time()
+	var s2 := _stage_two_time()
+	var stage := clampi(_current_state.reload_stage, 1, 2) if _current_state != null else 1
+	var stage_total := s1 if stage == 1 else s2
+	var stage_progress := clampf(1.0 - _reload_timer / maxf(stage_total, 0.01), 0.0, 1.0)
+	var elapsed_before := 0.0 if stage == 1 else s1
+	var overall := clampf((elapsed_before + stage_total * stage_progress) / total, 0.0, 1.0)
+	return {
+		"active": true, "two_stage": true, "stage": stage,
+		"stage_progress": stage_progress, "overall": overall,
+		"split": clampf(s1 / total, 0.05, 0.95),
+	}
 
 
 func _advance_reload(delta: float) -> void:
