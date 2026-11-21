@@ -13,6 +13,8 @@ static func resolve_ammo(loaded_ammo_id: String) -> Dictionary:
 			"gravity": ammo.gravity,
 			"pellets": maxi(ammo.pellets_per_shot, 1),
 			"whiz": ammo.whiz_sound,
+			"impact": ammo.impact_sound,
+			"impact_flesh": ammo.impact_flesh_sound,
 			"damage_vs_biological": ammo.damage_vs_biological,
 			"damage_vs_mechanical": ammo.damage_vs_mechanical,
 			"damage_vs_armor": ammo.damage_vs_armor,
@@ -24,6 +26,7 @@ static func resolve_ammo(loaded_ammo_id: String) -> Dictionary:
 			},
 		}
 	return {"damage": 10.0, "speed": 60.0, "gravity": 9.8, "pellets": 1, "whiz": null,
+		"impact": null, "impact_flesh": null,
 		"damage_vs_biological": 1.0, "damage_vs_mechanical": 1.0, "damage_vs_armor": 1.0,
 		"effects": {}}
 
@@ -73,5 +76,7 @@ static func spawn_projectile(
 			"effects": stats.get("effects", {}),
 		},
 		visual,
+		stats.get("impact") as AudioStream,
+		stats.get("impact_flesh") as AudioStream,
 	)
 	return bullet

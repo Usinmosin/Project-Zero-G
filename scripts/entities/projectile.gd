@@ -20,6 +20,9 @@ var _damage_profile: Dictionary = {"biological": 1.0, "mechanical": 1.0, "armor"
 
 # 命中特效场景，preload 会在脚本加载时就准备好，避免运行时卡顿
 const IMPACT_SCENE := preload("res://scenes/entities/impact.tscn")
+# 命中音效默认值；AmmoData 里可按弹种覆盖
+const IMPACT_HARD_SOUND := preload("res://audio/sfx/impact_hard.wav")
+const IMPACT_FLESH_SOUND := preload("res://audio/sfx/impact_flesh.wav")
 
 # ==================== 节点引用 ====================
 @onready var _lifetime_timer: Timer = $LifetimeTimer
@@ -28,6 +31,8 @@ const IMPACT_SCENE := preload("res://scenes/entities/impact.tscn")
 var _whiz_sound: AudioStream = null
 var _whiz_for_player: bool = false
 var _whiz_played: bool = false
+var _impact_sound: AudioStream = null
+var _impact_flesh_sound: AudioStream = null
 
 
 func _ready() -> void:
@@ -42,7 +47,7 @@ func _ready() -> void:
 # ==================== 外部注入接口 ====================
 # 发射方（WeaponController）在 add_child 之后立刻调用这个方法
 # p_extra_velocity：叠加给子弹的外部速度（目前用于补偿玩家移动，y 分量会被忽略）
-func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_gravity: float = 9.8, p_extra_velocity: Vector3 = Vector3.ZERO, p_whiz_sound: AudioStream = null, p_whiz_for_player: bool = false, p_damage_profile: Dictionary = {}, p_visual: ProjectileVisualData = null) -> void:
+func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_gravity: float = 9.8, p_extra_velocity: Vector3 = Vector3.ZERO, p_whiz_sound: AudioStream = null, p_whiz_for_player: bool = false, p_damage_profile: Dictionary = {}, p_visual: ProjectileVisualData = null, p_impact_sound: AudioStream = null, p_impact_flesh_sound: AudioStream = null) -> void:
 	# 防止零向量导致 look_at 报错
 	if direction.length() < 0.001:
 		return
@@ -57,6 +62,8 @@ func setup(direction: Vector3, p_damage: float = 10.0, p_speed: float = 60.0, p_
 	_velocity = _direction * p_speed
 	_whiz_sound = p_whiz_sound
 	_whiz_for_player = p_whiz_for_player
+	_impact_sound = p_impact_sound
+	_impact_flesh_sound = p_impact_flesh_sound
 	# 只叠加水平方向：跳/落不应该把子弹往上下带
 	_velocity.x += p_extra_velocity.x
 	_velocity.z += p_extra_velocity.z
@@ -144,6 +151,7 @@ func _try_play_whiz() -> void:
 		return
 	_whiz_played = true
 	_whiz_player.stream = _whiz_sound
+	_whiz_player.pitch_scale = randf_range(0.95, 1.06)
 	_whiz_player.play()
 
 
@@ -151,6 +159,7 @@ func _try_play_whiz() -> void:
 func _on_hit(collision: KinematicCollision3D) -> void:
 	# 取出被撞到的物体
 	var collider := collision.get_collider()
+	var flesh := collider != null and collider.has_method("take_damage_typed")
 
 	# 如果对方实现了 take_damage_typed 接口，就带上子弹类型系数
 	if collider and collider.has_method("take_damage_typed"):
@@ -158,11 +167,36 @@ func _on_hit(collision: KinematicCollision3D) -> void:
 	elif collider and collider.has_method("take_damage"):
 		collider.take_damage(damage, collision.get_position(), _direction)
 
-	# 生成命中粒子特效
+	# 命中音效和粒子分开：声音挂在命中点，粒子走 Impact 场景
+	_spawn_impact_sound(collision.get_position(), flesh)
 	_spawn_impact(collision.get_position(), collision.get_normal())
 
 	# 无论撞到什么都销毁自己
 	queue_free()
+
+
+# 命中点一次性 3D 音效；子弹马上销毁，所以做成独立节点
+func _spawn_impact_sound(pos: Vector3, flesh: bool) -> void:
+	if get_tree().get_nodes_in_group("impact_sfx").size() >= 24:
+		return
+	var root := get_tree().current_scene
+	if root == null:
+		return
+	var stream := _impact_flesh_sound if flesh else _impact_sound
+	if stream == null:
+		stream = IMPACT_FLESH_SOUND if flesh else IMPACT_HARD_SOUND
+	var player := AudioStreamPlayer3D.new()
+	player.stream = stream
+	player.bus = &"SFX"
+	player.unit_size = 6.0
+	player.max_distance = 60.0
+	player.volume_db = -3.0
+	player.pitch_scale = randf_range(0.9, 1.1)
+	player.add_to_group("impact_sfx")
+	root.add_child(player)
+	player.global_position = pos
+	player.finished.connect(player.queue_free)
+	player.play()
 
 
 func _spawn_impact(pos: Vector3, normal: Vector3) -> void:

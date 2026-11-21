@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v2.14（精简版）
+# Project: Zero-G · 开发文档 v2.15（精简版）
 
 最后更新：2026-11-19
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -1777,6 +1777,15 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 测试：全量 50 套件 / 1137 项通过；UI 快照 3 项 0.00% 差异。
 
+### 5.82 子弹命中音效与呼啸（v2.15）
+
+- 命中音效不放粒子：`Projectile._on_hit` 按命中目标选硬表面/血肉，在命中点生成一次性 `AudioStreamPlayer3D`（同时最多 24 个）；粒子仍由 `impact.tscn` 负责
+- `AmmoData` 新增 `impact_sound` / `impact_flesh_sound`，留空走默认 `impact_hard.wav` / `impact_flesh.wav`（自制合成，CC0）
+- 呼啸沿用 `AmmoData.whiz_sound` + `Projectile/WhizSound`：敌人子弹靠近玩家 3m 内播一次并随机音高；玩家自己的子弹不播
+- 新增套件 `impact_sound`（10 项）
+
+测试：全量 51 套件 / 1147 项。
+
 ---
 
 ## 6. 核心数据类
@@ -1841,7 +1850,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 ## 8. 测试与验收
 
-### 8.1 套件（50 个，1137 项）
+### 8.1 套件（51 个，1147 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1895,6 +1904,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 | 装备分层 | 37 |
 | 换弹隐藏 | 15 |
 | 性能烟测 | 9 |
+| 命中音效 | 10 |
 
 ### 8.2 运行方式
 
@@ -2067,6 +2077,6 @@ _tools\run_ui_snapshots.ps1 -Update   # 改完 UI 确认无误后重生基线
 
 ---
 
-文档版本：v2.14
-最后更新：2026-11-21，测试保障（阶段 6：性能烟测 + UI 快照）。
+文档版本：v2.15
+最后更新：2026-11-21，子弹命中音效与呼啸。
 

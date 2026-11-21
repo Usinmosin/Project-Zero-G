@@ -11,6 +11,10 @@ class_name AmmoData
 @export var gravity: float = 9.8          # 下坠重力
 @export var whiz_sound: AudioStream       # 子弹掠过玩家附近时的呼啸声
 
+@export_group("命中音效")
+@export var impact_sound: AudioStream        # 打中墙/地面等硬表面；留空用默认
+@export var impact_flesh_sound: AudioStream  # 打中生物；留空用默认
+
 @export_group("命中效果")
 @export_range(0.0, 1.0, 0.05) var bleed_chance: float = 0.0
 @export var bleed_damage: float = 1.0      # 每秒伤害
