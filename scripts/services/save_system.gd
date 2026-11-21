@@ -199,7 +199,29 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 	if quick.size() > 10:
 		quick.resize(10)
 	p.quick_items = quick
+	# v3 -> v4：武器耐久上限从 100 提到 1000，旧存档的当前耐久同步放大 10 倍
+	if p.version < 4:
+		_migrate_weapon_durability(p)
+		p.version = Profile.VERSION
 	return p
+
+
+func _migrate_weapon_durability(profile: Profile) -> void:
+	var stacks: Array = []
+	stacks.append_array(profile.stash)
+	stacks.append_array(profile.backpack)
+	stacks.append_array(profile.equipped_weapons)
+	for stack in profile.equipment.values():
+		stacks.append(stack)
+	for stack in stacks:
+		if stack == null or stack.weapon_state == null or stack.item == null:
+			continue
+		var weapon := stack.item as WeaponData
+		if weapon == null:
+			continue
+		stack.weapon_state.current_durability = clampf(
+			stack.weapon_state.current_durability * 10.0, 0.0, weapon.max_durability
+		)
 
 
 func _deserialize_equipment(data) -> Dictionary:

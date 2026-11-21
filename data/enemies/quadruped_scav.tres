@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/loot/loot_basic_supplies.tres" id="2_loot"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "quadruped_scav"
+display_name = "四足拾荒兽"
+max_health = 70.0
+move_speed = 3.2
+tint_color = Color(0.55, 0.32, 0.16, 1)
+corpse_volume = 40.0
+body_plan = 1
+is_biological = true
+body_radius = 0.55
+body_height = 1.0
+body_offset_y = 0.5
+behavior = 0
+sight_range = 25.0
+sight_angle_deg = 140.0
+hearing_range = 20.0
+search_duration = 4.0
+patrol_wait = 1.5
+attack_range = 1.8
+attack_interval = 1.1
+attack_damage = 14.0
+loot_table = ExtResource("2_loot")

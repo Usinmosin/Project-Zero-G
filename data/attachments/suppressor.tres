@@ -2,6 +2,36 @@
 
 [ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
 
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_suppressor_0"]
+script = ExtResource("craft_ing")
+item_id = "steel_plate"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_suppressor_1"]
+script = ExtResource("craft_ing")
+item_id = "rubber"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_suppressor_2"]
+script = ExtResource("craft_ing")
+item_id = "spring"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_suppressor"]
+script = ExtResource("craft_recipe")
+required_skill_id = "automatic_rifle"
+required_skill_level = 2
+required_crafting_level = 3
+base_success_chance = 0.45
+success_chance_per_level = 0.10
+station_tier = 3
+required_qualities = Array[String](["cutting:2"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_suppressor_0"), SubResource("Ingredient_suppressor_1"), SubResource("Ingredient_suppressor_2")])
+output_count = 1
+
 [resource]
 script = ExtResource("1_att")
 id = "suppressor"
@@ -9,6 +39,7 @@ display_name = "消音器"
 description = "降低枪口上抬，略微提升操控。"
 slot_id = "muzzle"
 tags = Array[String](["suppressor", "muzzle_brake"])
+spread_mult = 0.9
 ergonomics_delta = 5.0
 recoil_pitch_mult = 0.85
 volume = 0.6
@@ -16,3 +47,4 @@ weight = 0.4
 max_stack = 1
 base_value = 200
 item_type = 6
+craft_recipe = SubResource("Recipe_suppressor")

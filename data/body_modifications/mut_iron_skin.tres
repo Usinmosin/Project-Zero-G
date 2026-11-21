@@ -1,8 +1,7 @@
-[gd_resource type="Resource" script_class="BodyModifierData" format=3]
+[gd_resource type="Resource" script_class="BodyModifierData" format=3 uid="uid://cj7pqo6p3k177"]
 
-[ext_resource type="Script" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
-[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="2_ing"]
-[ext_resource type="Resource" path="res://data/items/bandage.tres" id="3_bandage"]
+[ext_resource type="Script" uid="uid://op5kpfmqutuw" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
+[ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="2_ing"]
 
 [sub_resource type="Resource" id="Ingredient_bandage"]
 script = ExtResource("2_ing")
@@ -11,20 +10,19 @@ count = 2
 
 [resource]
 script = ExtResource("1_mod")
+part_id = "thorax"
+health_bonus = 15.0
+damage_multiplier = 0.9
+tags = Array[String](["mutation"])
+status_resistance = {
+"bleed": 0.35,
+"poison": 0.2
+}
+required_items = Array[ExtResource("2_ing")]([SubResource("Ingredient_bandage")])
 id = "mut_iron_skin"
 display_name = "铁皮变异"
 description = "皮肤角质化，胸腔更耐打。需要医疗官在终端完成植入。"
 volume = 2.0
 weight = 0.5
-max_stack = 1
 base_value = 800
 item_type = 7
-category = 0
-part_id = "thorax"
-health_bonus = 15.0
-damage_multiplier = 0.9
-status_resistance = {"bleed": 0.35, "poison": 0.2}
-tags = Array[String](["mutation"])
-required_skill_id = "medical"
-required_skill_level = 1
-required_items = Array[ExtResource("2_ing")]([SubResource("Ingredient_bandage")])

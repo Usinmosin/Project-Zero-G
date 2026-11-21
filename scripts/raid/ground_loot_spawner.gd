@@ -6,7 +6,7 @@ extends Node3D
 const PICKUP_SCENE := preload("res://scenes/entities/pickup_item.tscn")
 
 @export var weapon_id: String = "pistol_m9"
-@export var ammo_id: String = "ammo_9mm"
+@export var ammo_id: String = "ammo_9x19"
 @export var ammo_count: int = 60
 @export var weapon_offset: Vector3 = Vector3(2.0, 0.6, -2.0)
 @export var ammo_offset: Vector3 = Vector3(2.8, 0.6, -2.6)

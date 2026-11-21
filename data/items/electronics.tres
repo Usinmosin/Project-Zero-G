@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_electronics_0"]
+script = ExtResource("craft_ing")
+item_id = "copper_wire"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_electronics_1"]
+script = ExtResource("craft_ing")
+item_id = "scrap_metal"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_electronics"]
+script = ExtResource("craft_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 2
+base_success_chance = 0.80
+success_chance_per_level = 0.10
+station_tier = 2
+required_qualities = Array[String](["cutting:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_electronics_0"), SubResource("Ingredient_electronics_1")])
+output_count = 1
+
+[resource]
+script = ExtResource("1_item")
+id = "electronics"
+display_name = "电子元件"
+description = "电路板、传感器和瞄具的核心零件。"
+volume = 0.4
+weight = 0.08
+max_stack = 15
+base_value = 45
+item_type = 0
+craft_recipe = SubResource("Recipe_electronics")

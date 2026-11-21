@@ -70,7 +70,7 @@ func _ready() -> void:
 
 # 用 CC0 星空背景 + 石材面板美化主菜单
 func _apply_skin() -> void:
-	UiSkin.add_background(self, UiSkin.MENU_BG, 0.85)
+	var bg := UiSkin.add_background(self, UiSkin.MENU_BG, 0.85)
 	var overlay := get_node_or_null("Background") as ColorRect
 	UiSkin.fade_color_rect(overlay, 0.45)
 	var accent := get_node_or_null("Accent") as ColorRect
@@ -78,6 +78,29 @@ func _apply_skin() -> void:
 		accent.color = Color(0.05, 0.09, 0.14, 0.35)
 	var panel := get_node_or_null("Center/Panel") as PanelContainer
 	UiSkin.style_panel(panel, Color(0.2, 0.24, 0.31))
+
+	# 标题：白字 + 暖色辉光，分隔线改成强调色
+	var title := get_node_or_null("Center/Panel/Margin/VBox/Title") as Label
+	if title != null:
+		title.add_theme_color_override("font_color", Color(0.96, 0.97, 1.0))
+		title.add_theme_color_override("font_shadow_color", Color(0.85, 0.62, 0.25, 0.55))
+		title.add_theme_constant_override("shadow_offset_y", 3)
+		title.add_theme_constant_override("shadow_outline_size", 10)
+	var separator := get_node_or_null("Center/Panel/Margin/VBox/HSeparator") as HSeparator
+	if separator != null:
+		var line := StyleBoxLine.new()
+		line.color = Color(0.85, 0.62, 0.25, 0.55)
+		line.thickness = 2
+		separator.add_theme_stylebox_override("separator", line)
+
+	# 背景缓慢推镜，让静态星空有呼吸感
+	if bg != null:
+		bg.pivot_offset = get_viewport().get_visible_rect().size * 0.5
+		var tween := create_tween().set_loops()
+		tween.tween_property(bg, "scale", Vector2(1.05, 1.05), 26.0) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(bg, "scale", Vector2.ONE, 26.0) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _on_start_pressed() -> void:

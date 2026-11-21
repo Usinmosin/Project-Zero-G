@@ -1,13 +1,18 @@
 extends CanvasLayer
 
+var _god_toggle: CheckBox = null
+var _fly_toggle: CheckBox = null
+var _speed_toggle: CheckBox = null
+
+
 func _ready() -> void:
 	# 默认隐藏
 	add_to_group("debug_panel")
 	hide()
 	
 	# 绑定按钮
-	$PanelContainer/VBoxContainer/Btn_9mm.pressed.connect(func(): _give_item("ammo_9mm", 60))
-	$PanelContainer/VBoxContainer/Btn_762.pressed.connect(func(): _give_item("ammo_762", 60))
+	$PanelContainer/VBoxContainer/Btn_9mm.pressed.connect(func(): _give_item("ammo_9x19", 60))
+	$PanelContainer/VBoxContainer/Btn_762.pressed.connect(func(): _give_item("ammo_762x39", 60))
 	$PanelContainer/VBoxContainer/Btn_Medkit.pressed.connect(func(): _give_item("medkit", 2))
 	$PanelContainer/VBoxContainer/Btn_Pistol.pressed.connect(func(): _give_item("pistol_m9", 1))
 	$PanelContainer/VBoxContainer/Btn_Rifle.pressed.connect(func(): _give_item("rifle_ak", 1))
@@ -25,6 +30,73 @@ func _ready() -> void:
 	$PanelContainer/VBoxContainer.add_child(refresh_button)
 	$PanelContainer/VBoxContainer.move_child(refresh_button, $PanelContainer/VBoxContainer/Btn_Close.get_index())
 
+	_build_test_toggles()
+
+
+# 地图测试开关：上帝模式 / 飞行 / 加速，全部可随时开关
+func _build_test_toggles() -> void:
+	var box: VBoxContainer = $PanelContainer/VBoxContainer
+	var close_index: int = $PanelContainer/VBoxContainer/Btn_Close.get_index()
+
+	var group := VBoxContainer.new()
+	group.name = "TestToggles"
+	group.add_theme_constant_override("separation", 2)
+	box.add_child(group)
+	box.move_child(group, close_index)
+
+	var header := Label.new()
+	header.text = "—— 测试开关 ——"
+	header.add_theme_font_size_override("font_size", 12)
+	header.modulate = Color(1, 1, 1, 0.6)
+	group.add_child(header)
+
+	_god_toggle = _make_toggle("上帝模式（无敌，敌人无视你）")
+	_god_toggle.toggled.connect(_on_god_toggled)
+	group.add_child(_god_toggle)
+
+	_fly_toggle = _make_toggle("飞行（无重力 / 穿墙）")
+	_fly_toggle.toggled.connect(_on_fly_toggled)
+	group.add_child(_fly_toggle)
+
+	_speed_toggle = _make_toggle("加速移动")
+	_speed_toggle.toggled.connect(_on_speed_toggled)
+	group.add_child(_speed_toggle)
+
+	var hint := Label.new()
+	hint.text = "飞行：空格上升，C / 蹲键下降。开关立即生效。"
+	hint.add_theme_font_size_override("font_size", 11)
+	hint.modulate = Color(1, 1, 1, 0.5)
+	group.add_child(hint)
+
+
+func _make_toggle(text: String) -> CheckBox:
+	var toggle := CheckBox.new()
+	toggle.text = text
+	toggle.add_theme_font_size_override("font_size", 13)
+	return toggle
+
+
+func _player() -> Node:
+	return get_tree().get_first_node_in_group("player")
+
+
+func _on_god_toggled(pressed: bool) -> void:
+	var player := _player()
+	if player != null and player.has_method("set_god_mode"):
+		player.set_god_mode(pressed)
+
+
+func _on_fly_toggled(pressed: bool) -> void:
+	var player := _player()
+	if player != null and player.has_method("set_flying"):
+		player.set_flying(pressed)
+
+
+func _on_speed_toggled(pressed: bool) -> void:
+	var player := _player()
+	if player != null and player.has_method("set_debug_speed"):
+		player.set_debug_speed(pressed)
+
 
 func _refresh_enemies() -> void:
 	var session = get_tree().get_first_node_in_group("raid_session")
@@ -33,8 +105,22 @@ func _refresh_enemies() -> void:
 
 
 func open() -> void:
+	_sync_toggles()
 	show()
 	UiState.push(self)
+
+
+# 打开面板时同步玩家的实际状态（例如玩家用其他方式改过）
+func _sync_toggles() -> void:
+	var player := _player()
+	if player == null:
+		return
+	if _god_toggle != null:
+		_god_toggle.set_pressed_no_signal(player.is_god_mode() if player.has_method("is_god_mode") else false)
+	if _fly_toggle != null:
+		_fly_toggle.set_pressed_no_signal(player.is_flying() if player.has_method("is_flying") else false)
+	if _speed_toggle != null:
+		_speed_toggle.set_pressed_no_signal(player.is_debug_speed() if player.has_method("is_debug_speed") else false)
 
 
 func close() -> void:

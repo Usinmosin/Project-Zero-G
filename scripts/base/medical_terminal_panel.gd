@@ -10,7 +10,11 @@ var _base: Node
 var _content: VBoxContainer = null
 var _status: Label = null
 var _title: Label = null
-var _tool_picker: OptionButton = null
+var _tool_slot: StationToolSlot = null
+var _tool_tray: HFlowContainer = null
+var _tool_popup: PopupMenu = null
+var _choose_type: String = ""
+var _choose_ids: Array[String] = []
 
 
 func _init(base: Node) -> void:
@@ -91,6 +95,7 @@ func _build_ui() -> void:
 	header.add_child(hint)
 
 	vbox.add_child(HSeparator.new())
+	_build_tool_section(vbox)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -122,7 +127,7 @@ func _refresh() -> void:
 	var med_level := _skill_level("medical")
 	_content.add_child(_label("医疗等级：%d" % med_level, 16, Color(0.55, 0.85, 0.8)))
 	_content.add_child(_label("安装会消耗器官/变异本身与需求物品；卸下会退回仓库。", 13, Color(1, 1, 1, 0.55)))
-	_build_tool_row()
+	_refresh_tool_section()
 	if _current_tool() == "":
 		_content.add_child(_label("未安装医疗工具，无法进行器官改造。", 13, Color(1, 0.5, 0.4)))
 
@@ -130,57 +135,144 @@ func _refresh() -> void:
 		_build_mod_card(mod, med_level)
 
 
-func _build_tool_row() -> void:
+func _build_tool_section(parent: VBoxContainer) -> void:
+	parent.add_child(_label("医疗工具（拖到槽位安装，点击槽位卸下）", 12, Color(0.7, 0.8, 0.9)))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.add_child(_label("医疗工具", 12, Color(0.7, 0.8, 0.9)))
-	_tool_picker = OptionButton.new()
-	_tool_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var ids: Array[String] = [""]
-	_tool_picker.add_item("（空）")
-	var current := _current_tool()
+	parent.add_child(row)
+	for spec in StationToolLayout.slots_for("medical"):
+		_tool_slot = StationToolSlot.new()
+		row.add_child(_tool_slot)
+		_tool_slot.setup(str(spec["type"]), str(spec["label"]))
+		_tool_slot.uninstall_requested.connect(_uninstall_tool)
+		_tool_slot.choose_requested.connect(_choose_tool)
+		_tool_slot.drop_received.connect(_on_tool_dropped)
+
+	parent.add_child(_label("可用工具（拖动 / 双击安装）", 11, Color(1, 1, 1, 0.5)))
+	_tool_tray = HFlowContainer.new()
+	_tool_tray.add_theme_constant_override("h_separation", 6)
+	_tool_tray.add_theme_constant_override("v_separation", 4)
+	parent.add_child(_tool_tray)
+
+
+func _refresh_tool_section() -> void:
+	if _tool_slot == null:
+		return
+	var tool_id := _current_tool()
+	var data := ContentRegistry.get_item(tool_id)
+	var tool := data as ToolData
+	var display := data.display_name if data != null else tool_id
+	var tip := ""
+	if tool != null:
+		tip = "%s\n品质：%s\n点击卸下" % [display, tool.qualities_text()]
+	_tool_slot.set_installed(tool_id, display, tip)
+
+	if _tool_tray == null:
+		return
+	for child in _tool_tray.get_children():
+		_tool_tray.remove_child(child)
+		child.queue_free()
 	for stack in _all_stacks():
 		if stack == null or not (stack.item is ToolData):
 			continue
-		var tool := stack.item as ToolData
-		if tool.type_id() != "medical":
+		var owned := stack.item as ToolData
+		if owned.type_id() != "medical":
 			continue
-		_tool_picker.add_item(tool.display_name)
-		ids.append(tool.id)
-	if current != "" and not ids.has(current):
-		var data := ContentRegistry.get_item(current)
-		_tool_picker.add_item((data.display_name if data != null else current) + "（已装）")
-		ids.append(current)
-	var selected := 0
-	for i in range(ids.size()):
-		if ids[i] == current:
-			selected = i
-	_tool_picker.select(selected)
-	_tool_picker.item_selected.connect(_on_tool_selected.bind(ids))
-	row.add_child(_tool_picker)
-	_content.add_child(row)
+		var chip := StationToolChip.new()
+		_tool_tray.add_child(chip)
+		chip.setup(owned)
+		chip.activated.connect(_install_tool)
 
 
-func _on_tool_selected(index: int, ids: Array[String]) -> void:
-	var current := _current_tool()
-	var target := ids[index] if index >= 0 and index < ids.size() else ""
-	if target == current:
+func _owns_tool(tool_id: String) -> bool:
+	for stack in _all_stacks():
+		if stack != null and stack.item != null and stack.item.id == tool_id:
+			return true
+	return false
+
+
+func _install_tool(tool_id: String, tool_type: String) -> void:
+	if GameState.profile == null or tool_id == "":
 		return
-	if current != "":
-		var old_data := ContentRegistry.get_item(current)
-		if old_data != null:
-			var old_stack := ItemStack.new()
-			old_stack.item = old_data
-			old_stack.count = 1
-			GameState.profile.stash.append(old_stack)
-	if target != "":
-		_consume_item(target, 1)
-		GameState.profile.medical_tool = target
-	else:
-		GameState.profile.medical_tool = ""
+	var data := ContentRegistry.get_item(tool_id) as ToolData
+	if data == null or data.type_id() != tool_type:
+		_status.text = "工具类型和槽位不匹配，不能安装。"
+		return
+	if _current_tool() == tool_id:
+		_status.text = "这件工具已经装在医疗终端上了。"
+		return
+	if not _owns_tool(tool_id):
+		_status.text = "仓库/背包里没有这件工具。"
+		return
+	var old := _current_tool()
+	if old != "":
+		_return_tool(old)
+	_consume_item(tool_id, 1)
+	GameState.profile.medical_tool = tool_id
+	_persist()
+	_refresh()
+	_status.text = "已安装 %s。" % data.display_name
+
+
+func _uninstall_tool(_tool_type: String) -> void:
+	if GameState.profile == null:
+		return
+	var tool_id := _current_tool()
+	if tool_id == "":
+		return
+	_return_tool(tool_id)
+	GameState.profile.medical_tool = ""
+	_persist()
+	_refresh()
+	_status.text = "医疗工具已卸下并放回仓库。"
+
+
+func _on_tool_dropped(_tool_type: String, data: Dictionary) -> void:
+	_install_tool(str(data.get("tool_id", "")), "medical")
+
+
+func _choose_tool(_tool_type: String) -> void:
+	var owned: Array[ToolData] = []
+	for stack in _all_stacks():
+		if stack != null and stack.item is ToolData:
+			var t := stack.item as ToolData
+			if t.type_id() == "medical":
+				owned.append(t)
+	if owned.is_empty():
+		_status.text = "仓库/背包里没有医疗工具。"
+		return
+	if _tool_popup == null:
+		_tool_popup = PopupMenu.new()
+		add_child(_tool_popup)
+		_tool_popup.id_pressed.connect(_on_choose_id)
+	_tool_popup.clear()
+	_choose_ids.clear()
+	for t in owned:
+		_tool_popup.add_item("%s（%s）" % [t.display_name, t.qualities_text()])
+		_choose_ids.append(t.id)
+	_choose_type = "medical"
+	_tool_popup.position = get_viewport().get_mouse_position()
+	_tool_popup.popup()
+
+
+func _on_choose_id(index: int) -> void:
+	if index >= 0 and index < _choose_ids.size():
+		_install_tool(_choose_ids[index], _choose_type)
+
+
+func _return_tool(tool_id: String) -> void:
+	var data := ContentRegistry.get_item(tool_id)
+	if data == null:
+		return
+	var stack := ItemStack.new()
+	stack.item = data
+	stack.count = 1
+	GameState.profile.stash.append(stack)
+
+
+func _persist() -> void:
 	if _base != null and _base.has_method("_persist"):
 		_base._persist()
-	_refresh()
 
 
 func _current_tool() -> String:

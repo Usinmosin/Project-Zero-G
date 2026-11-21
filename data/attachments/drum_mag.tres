@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "drum_mag"
+display_name = "弹鼓"
+description = "45 发扩容弹鼓：弹容大幅提升，但很重、人机功效下降。"
+slot_id = "magazine"
+tags = Array[String](["drum_mag"])
+magazine_ammo_bonus = 45
+ergonomics_delta = -8.0
+weight_delta = 1.2
+volume = 1.6
+weight = 1.0
+max_stack = 1
+base_value = 300
+item_type = 6

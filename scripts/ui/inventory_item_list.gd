@@ -18,11 +18,11 @@ func _ready() -> void:
 func _get_drag_data(at_position: Vector2) -> Variant:
 	if _panel == null:
 		return null
-	var index := get_item_at_position(at_position)
-	if index < 0:
+	var row := get_item_at_position(at_position)
+	if row < 0:
 		return null
-	var data = _panel.make_backpack_drag_data(index)
-	if data == null:
+	var data = _panel.make_backpack_drag_data(_panel.row_to_item_index(row))
+	if data == null or typeof(data) != TYPE_DICTIONARY or data.is_empty():
 		return null
 	var preview := Label.new()
 	preview.text = "  %s  " % str(data.get("stack").item.display_name)
@@ -34,7 +34,7 @@ func _get_drag_data(at_position: Vector2) -> Variant:
 func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 	if _panel == null:
 		return false
-	var index := get_item_at_position(at_position)
+	var index: int = _panel.row_to_item_index(get_item_at_position(at_position))
 	if _panel.can_reload_backpack_at(index, data):
 		return true
 	return _panel.can_drop_on_backpack(data)
@@ -43,7 +43,7 @@ func _can_drop_data(at_position: Vector2, data: Variant) -> bool:
 func _drop_data(at_position: Vector2, data: Variant) -> void:
 	if _panel == null:
 		return
-	var index := get_item_at_position(at_position)
+	var index: int = _panel.row_to_item_index(get_item_at_position(at_position))
 	if _panel.can_reload_backpack_at(index, data):
 		_panel.reload_backpack_at(index, data)
 		return

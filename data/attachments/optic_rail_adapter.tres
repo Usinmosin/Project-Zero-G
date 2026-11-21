@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "optic_rail_adapter"
+display_name = "瞄具导轨转接"
+description = "滑套/机匣上的导轨转接座：内部可再装红点或瞄准镜。"
+slot_id = "optic"
+tags = Array[String](["rail_adapter"])
+adapter_slot_id = "optic"
+adapter_allowed_tags = Array[String](["red_dot", "scope"])
+ergonomics_delta = -2.0
+volume = 0.3
+weight = 0.2
+max_stack = 1
+base_value = 150
+item_type = 6

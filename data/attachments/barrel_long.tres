@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "barrel_long"
+display_name = "长枪管"
+description = "加长枪管：散布明显收紧，但更重、人机功效下降。"
+slot_id = "barrel"
+tags = Array[String](["barrel_long"])
+requires_workbench = true
+spread_mult = 0.7
+ergonomics_delta = -3.0
+weight_delta = 0.7
+recoil_pitch_mult = 0.95
+volume = 1.2
+weight = 0.8
+max_stack = 1
+base_value = 260
+item_type = 6

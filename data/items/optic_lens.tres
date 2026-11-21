@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_optic_lens_0"]
+script = ExtResource("craft_ing")
+item_id = "electronics"
+count = 1
+
+[sub_resource type="Resource" id="Ingredient_optic_lens_1"]
+script = ExtResource("craft_ing")
+item_id = "chemicals"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_optic_lens"]
+script = ExtResource("craft_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 2
+base_success_chance = 0.60
+success_chance_per_level = 0.10
+station_tier = 2
+required_qualities = Array[String](["electronics:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_optic_lens_0"), SubResource("Ingredient_optic_lens_1")])
+output_count = 1
+
+[resource]
+script = ExtResource("1_item")
+id = "optic_lens"
+display_name = "光学镜片"
+description = "红点和倍镜的镜片组件。"
+volume = 0.2
+weight = 0.03
+max_stack = 10
+base_value = 65
+item_type = 0
+craft_recipe = SubResource("Recipe_optic_lens")

@@ -10,6 +10,12 @@ enum WeaponClass {
 	MELEE = 2,  # 近战武器
 }
 
+enum FireMode {
+	SEMI = 0,   # 单发 / 半自动
+	AUTO = 1,   # 连发 / 全自动
+	DOUBLE = 2, # 双击发：一次扣 2 发，两发弹丸同时出膛（双管）
+}
+
 @export var weapon_class: WeaponClass = WeaponClass.LONG
 
 # 射击参数
@@ -19,14 +25,21 @@ enum WeaponClass {
 #@export var damage: float = 10.0 #已经通过子弹决定伤害。
 @export var auto_fire: bool = true
 
-@export var max_durability: float = 100.0     # 最大耐久
-@export var durability_loss_per_shot: float = 0.5 # 每发消耗
+@export_group("射击模式")
+@export var has_special_fire_mode: bool = false   # 总开关：是否允许 B 切换特殊射击模式
+@export var can_toggle_single_auto: bool = false  # 是否允许 单发 <-> 连发
+@export var can_toggle_single_double: bool = false # 是否允许 单发 <-> 双击发（双管）
+
+@export var max_durability: float = 1000.0    # 最大耐久
+@export var durability_loss_per_shot: float = 5.0 # 每发消耗
 @export_range(0.0, 1.0, 0.05) var durability_accuracy_threshold: float = 0.6 # 低于该比例开始掉精度
 @export var durability_max_spread_multiplier: float = 2.0 # 耐久为 0 时的散布倍率
 @export var jam_threshold: float = 0.2       # 占位：未来卡壳阈值
 @export var jam_chance: float = 0.0          # 占位：未来每发卡壳率
 
 # 霰弹枪等“多发”由 AmmoData.pellets_per_shot 决定，武器只负责散布
+# 基础散布（度）：0 = 绝对精准；配件（枪管/枪口/握把等）会在它基础上加减
+# 实际值 = (spread_angle + Σ配件 spread_delta) × Π配件 spread_mult
 @export var spread_angle: float = 0.0      # 散布角度（0表示绝对精准，霰弹枪可填 5.0 ~ 10.0）
 
 @export_group("近战")
@@ -62,6 +75,9 @@ enum WeaponClass {
 
 # 视觉区分
 @export var tint_color: Color = Color.WHITE
+@export var screen_offset: Vector2 = Vector2.ZERO  # 武器在屏幕上的像素偏移（正 y 向下）
+@export var screen_scale: float = 0.0             # 武器视图缩放；0 = 使用 HUD 默认 2.475
+@export var sprite_offset: Vector2 = Vector2.ZERO # 贴图内部偏移（纹理像素），用于透明边距很大的图
 
 # ==================== 人机功效 / 改装（参考塔科夫）====================
 @export_group("人机功效")
@@ -75,6 +91,12 @@ enum WeaponClass {
 @export var tags: Array[String] = []                         # 武器本身的标签（手枪/自动步枪...）
 @export_range(0.0, 1.0, 0.05) var mod_tag_exp_multiplier: float = 0.6  # 改装标签的经验收益系数
 @export var skill_exp_per_shot: float = 0.5                  # 每发给标签技能的经验（基础值）
+
+@export_group("右键瞄准")
+@export var aim_fov: float = 50.0                # 瞄准时的相机 FOV（越小越近），默认 75 → 50
+@export var aim_transition_speed: float = 14.0   # 开镜/收镜过渡速度，越大越快
+@export var aim_animation: StringName = &"aim"   # 瞄准时播放的动画名；SpriteFrames 里没有这个动画就只缩放画面
+@export_range(0.0, 2.0, 0.05) var aim_spread_multiplier: float = 0.6  # 瞄准时散布倍率（1 = 不变）
 
 
 # 武器基础标签；改装获得的标签由 AttachmentService 按 WeaponState 计算

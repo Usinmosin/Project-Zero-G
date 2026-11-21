@@ -61,6 +61,8 @@ var part_types: Dictionary = {} # BodyPart -> "biological"/"mechanical"
 var current_health: float = 0.0
 var is_dead: bool = false
 var _death_emitted: bool = false
+var _limb_cache_key: int = -1
+var _limb_cache: Dictionary = {}
 var _base_max_health: float = 100.0
 
 var _armor_provider: EquipmentComponent = null
@@ -102,6 +104,31 @@ func configure_max_health(total: float) -> void:
 	max_health = _base_max_health
 	_rebuild_parts()
 	_emit_all()
+
+
+# 非人形敌人：只保留少数部位，比例按体型重排（传 7 个，未用部位传 0）
+func set_part_ratios(ratios: Array[float]) -> void:
+	var total := maxf(max_health, 1.0)
+	parts.clear()
+	var sum := 0.0
+	for i in range(PART_IDS.size()):
+		var ratio := clampf(ratios[i] if i < ratios.size() else 0.0, 0.0, 1.0)
+		var pmax := total * ratio
+		parts[i] = {"health": pmax, "max": pmax, "blacked": pmax <= 0.0}
+		sum += pmax
+	max_health = maxf(sum, 1.0)
+	_base_max_health = max_health
+	current_health = get_total_health()
+	is_dead = false
+	_death_emitted = false
+	_apply_part_types()
+	_emit_all()
+
+
+# 整具身体统一材质类型：生物 / 机械
+func set_all_part_types(type: String) -> void:
+	for i in range(PART_IDS.size()):
+		part_types[i] = type
 
 
 func _apply_part_types() -> void:
@@ -329,6 +356,11 @@ func get_limb_penalties() -> Dictionary:
 		black_arms += 1
 	if is_part_blacked(BodyPart.RIGHT_ARM):
 		black_arms += 1
+	# 黑肢状态不变时直接复用上次结果，避免开火/移动热路径每帧 new Dictionary
+	var cache_key := black_legs * 10 + black_arms
+	if cache_key == _limb_cache_key and not _limb_cache.is_empty():
+		return _limb_cache
+	_limb_cache_key = cache_key
 
 	var move := 1.0
 	var jump := 1.0
@@ -356,13 +388,15 @@ func get_limb_penalties() -> Dictionary:
 			move *= mod.limb_speed_multiplier
 			jump *= mod.limb_jump_multiplier
 
-	return {
+	var result := {
 		"move_speed": move,
 		"jump": jump,
 		"spread": spread,
 		"reload": reload,
 		"recoil": recoil,
 	}
+	_limb_cache = result
+	return result
 
 
 # 手术：恢复一个黑肢到最大生命的 ratio 比例

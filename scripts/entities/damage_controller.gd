@@ -9,7 +9,7 @@ signal effect_applied(effect_id: String)
 signal effects_changed
 
 const TICK_INTERVAL := 0.5
-const BIOLOGICAL_EFFECTS := ["bleed", "poison"]
+const BIOLOGICAL_EFFECTS := ["bleed", "poison", "burn"]
 const MECHANICAL_EFFECTS := ["emp"]
 
 var _health: HealthComponent = null

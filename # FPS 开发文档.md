@@ -1,6 +1,6 @@
-# Project: Zero-G · 开发文档 v1.64（精简版）
+# Project: Zero-G · 开发文档 v2.13（精简版）
 
-最后更新：2026-11-14  
+最后更新：2026-11-19
 项目路径：`D:\doomlike\Project Zero-G`  
 引擎：Godot 4.7.2（Forward+ / Jolt / Windows）
 
@@ -68,7 +68,7 @@
 
 ### 1.5 测试
 
-36 个套件，768 项，全部通过。详见第 8 节。
+49 个套件，1128 项，全部通过。详见第 8 节。
 
 ---
 
@@ -78,7 +78,7 @@
 |---|---|---|
 | 移动/射击/换弹 | ✅ | 摄像机、后坐力、武器摆动、弹道、弹匣/备弹 |
 | 武器槽 | ✅ | 4 槽：0/1 长枪、2 手枪、3 近战；1~0 可配置 |
-| 武器改装 | ✅ | 接口数据、属性修正、标签、配件 2D 图层 |
+| 武器改装 | ✅ | 接口数据、属性修正、标签、配件 2D 图层；配件库拖拽、兼容红/绿高亮、转接口内部槽 |
 | 生命系统 | ✅ | 7 部位、黑肢惩罚、手术包、头/胸致死、按部位护甲 |
 | 装备覆盖 | ✅ | 头/身体/手/腿/弹挂；body 可覆盖并锁定其他槽 |
 | 身体改造 | ✅ | 数据、存档、生命修正、医疗终端安装/卸下、技能限制 |
@@ -87,11 +87,11 @@
 | 搜刮/互动 | ✅ | E 提示、多目标滚轮选择、尸体/掉落物 |
 | 基地 | ✅ | 仓库/背包/装备/商人/改枪/地图/存档 |
 | 角色档案 | ✅ | 基地等级+技能+身体改造；局内只看身体改造 |
-| 地图 | ✅ | GridMap 调色板、模板、导航、刷怪点、撤离 |
+| 地图 | ✅ | 模板、导航、刷怪点、撤离（模型/CSG 地形） |
 | 经济/NPC | ✅ | 商人物品/好感度、价格、撤离津贴 |
 | 音乐/音效 | ✅ | 基地/菜单/战斗音乐、交叉淡化、循环修复 |
 | 存档 | ✅ | 3 栏位、备份、技能/装备/身体改造 |
-| 自动化测试 | ✅ | 36 套件，768 项 |
+| 自动化测试 | ✅ | 49 套件，1128 项 |
 
 ---
 
@@ -106,8 +106,7 @@ D:\doomlike\Project Zero-G\
 ├── scenes/
 │   ├── main.tscn / base.tscn
 │   ├── entities/               # player / enemy / pickup / projectile
-│   ├── maps/                   # map_1 / map_2 / map_template
-│   ├── map_kit/                # GridMap 调色板
+│   ├── maps/                   # map_template / 正式地图
 │   └── ui/                     # HUD / inventory / menus / gear_slot
 ├── scripts/
 │   ├── base/                   # 基地 UI
@@ -196,8 +195,11 @@ ItemStack = item + count + weapon_state
 
 | 输入 | 行为 |
 |---|---|
-| WASD / Space | 移动 / 跳跃 |
+| WASD / Space | 移动 / 跳跃（跳跃消耗 8 点体力） |
+| Shift（按住） | 奔跑（消耗体力） |
+| C（按住，可改键） | 下蹲（降低视角 / 移速减半） |
 | 左键 | 射击 / 近战 |
+| 右键（按住 / 切换） | 瞄准：FOV 拉近，武器/配件切瞄准动画 |
 | R | 换弹 |
 | G | 丢弃/放置（按上下文） |
 | E | 互动/搜刮 |
@@ -223,14 +225,16 @@ Raid 界面由 `UiState` 管理：
 - 武器槽 4 个：0/1 长枪、2 手枪、3 近战
 - 武器 hotkey 存在 `WeaponState.hotkey`，同一键互斥
 - 弹匣与备弹分离：`magazine_ammo` + 同口径备弹
+- 口径按实际弹种命名：`9x19` / `7.62x39` / `7.62x51` / `12ga`（见 5.41）
 - HUD 显示武器图标、弹匣/备弹；近战显示“近战”
 
 ### 5.3 武器改装
 
 - `WeaponData.modding_enabled` + `mod_slots`
 - `WeaponModSlotData`：接口 id、显示名、`enabled`、`allowed_tags`
-- `AttachmentData`：槽、标签、属性修正、`visuals`
+- `AttachmentData`：槽、标签、属性修正、`visuals`；`spread_delta/spread_mult` 加减散布
 - 安装/卸下由 `AttachmentService` 统一处理
+- 有效散布：`AttachmentService.get_effective_spread()`，见 5.40
 - 配件 2D 图层：
   - `AttachmentVisualData`：`frames` / `texture` / offset / scale / z / behind / hide_on_animations
   - `WeaponView` 支持多个 `AnimatedSprite2D` / `Sprite2D` 层
@@ -337,14 +341,14 @@ required_items: Array[CraftIngredientData]
 
 ### 5.8 地图
 
-- GridMap 调色板 + MeshLibrary
+- 地形用模型 / CSG / 场景实例拼装
 - `map_template.tscn` 复制
 - 导航烘焙、玩家出生、敌人巡逻点、撤离点
 - `MapData`：地图 id/显示名/场景/等级/敌人池/音乐
 - 地图解锁只看等级要求
 - 导出必须 `all_resources`，动态资源 `.remap` 已处理
 
-详见 `docs/地图制作指南.md`、`docs/导出地图与资源.md`。
+详见 `docs/开发参考/地图制作指南.md`、`docs/开发参考/导出地图与资源.md`。
 
 ### 5.9 基地 / 经济 / NPC
 
@@ -596,7 +600,7 @@ Head / Thorax / Stomach / LeftArm / RightArm / LeftLeg / RightLeg
 - `HealthComponent.take_damage()` 新增可选 `part_id`
 - 死亡后命中盒关闭，主胶囊切到 Interactable 层供搜刮
 
-详见 `docs/敌人命中盒.md`。
+详见 `docs/开发参考/敌人命中盒.md`。
 
 ### 5.18 难度 / 机械肢体 / 弹药类型（v1.43）
 
@@ -658,8 +662,8 @@ Projectile → EnemyHitbox/Player
 
 - 生物/机械按部位类型取系数
 - 护甲系数乘到护甲耐久损失
-- 9mm：生物 1.0 / 机械 0.65 / 护甲 0.8
-- 7.62：生物 1.15 / 机械 1.0 / 护甲 1.25
+- 9×19mm：生物 1.0 / 机械 0.65 / 护甲 0.8
+- 7.62×39mm：生物 1.15 / 机械 1.0 / 护甲 1.25
 
 ### 5.19 制造深度 / 残废占位（v1.44）
 
@@ -725,8 +729,8 @@ GameFeatures.MUTATIONS_ENABLED = false
 特殊弹药：
 
 ```text
-9mm 穿甲弹：T2 / cutting:1 / 标准9mm10+废旧金属1 -> 10发
-7.62 穿甲弹：T3 / cutting:2 / 标准7.62 10+废旧金属2 -> 10发
+9×19mm 穿甲弹：T2 / cutting:1 / 标准 9×19mm ×10 + 废旧金属 ×1 -> 10发
+7.62×39mm 穿甲弹：T3 / cutting:2 / 标准 7.62×39mm ×10 + 废旧金属 ×2 -> 10发
 ```
 
 弹种切换：
@@ -773,8 +777,8 @@ AmmoData 效果
 新增弹种：
 
 ```text
-9mm 空尖弹：流血
-7.62 燃烧弹：燃烧
+9×19mm 空尖弹：流血
+7.62×39mm 燃烧弹：燃烧
 ```
 
 伤害链仍保持：
@@ -811,8 +815,8 @@ EMP 干扰 2.1s
 新增弹种：
 
 ```text
-9mm 毒素弹：中毒
-7.62 EMP 弹：EMP
+9×19mm 毒素弹：中毒
+7.62×39mm EMP 弹：EMP
 ```
 
 新增治疗道具：
@@ -907,13 +911,15 @@ WeaponState.attachment_parents
 - 卸下父配件会连带子配件
 - 手枪枪托不能直接装步枪，必须经过转接口
 
+拖拽/高亮/新转接类型见 5.39。
+
 ### 5.26 Tab 界面 / 快捷栏（v1.53→v1.54）
 
 Tab 面板：
 
 ```text
 顶部：技能 / 改造情况 / 日志（3 个紧凑按钮）
-左侧：装备 + 健康状态（可滚动）
+左侧：装备 + 健康状态（部位血条，和 HUD 同款；可滚动）
 右侧：背包
 ```
 
@@ -983,7 +989,6 @@ data/sky/space_sky.tres       # Sky 资源，直接拖进 WorldEnvironment
 
 - `scenes/main.tscn`（灰盒关卡）
 - `scenes/maps/map_template.tscn`（地图模板）
-- `scenes/maps/map_1.tscn`（模板实例）
 
 Tab 面板高度收窄到 548，底部与快捷栏之间留出空隙，不再遮挡。
 
@@ -1103,30 +1108,6 @@ mode: "single" | "two_stage" | "per_round"
 rounds_total / rounds_done
 ```
 
-### 5.33 太空船内部 GridMap 模块（v1.62）
-
-```text
-data/gridmap/spaceship_interior_meshlib.tres   # 6 个图块
-scenes/map_kit/spaceship_interior_palette.tscn # 调色板预览
-scenes/map_kit/spaceship_interior_demo.tscn    # 示例房间
-tools/build_spaceship_meshlib.gd               # 生成器（headless 运行）
-```
-
-| 图块 | 说明 |
-|---|---|
-| `floor_plate` | 橄榄绿钢板 + 钢压条 + 防滑橡胶 + 黄铜铆钉 |
-| `wall_panel` | 墙板 + 双面加强筋 + 管线 + 铆钉 |
-| `wall_window` | **落地窗**：钢框 + 中挺 + 透明玻璃 + 黄铜窗台 |
-| `door_frame` | 门柱 + 门楣 + 门槛，中间留 1.4×1.7m 洞口 |
-| `stairs` | 4 级台阶（0.5m/级）+ 钢踏面 + 扶手柱 |
-| `ceiling_panel` | 深橄榄顶板 + 自发光灯板 |
-
-- 格子 2m，模块按「占据本格 -1~+1m」建模：地板/墙/门框同层（y=0），天花板在 y=1
-- 二战工业风：军漆绿 + 裸钢 + 黄铜 + 橡胶
-- 风格/尺寸改完重跑生成器即可，不用手改 `.tres`
-
-示例房间 `ShipInterior` 已实例到 `main.tscn`（悬空展示窗外天空盒）。
-
 ### 5.34 穿着与容器（v1.63）
 
 CDDA 式穿着：
@@ -1151,6 +1132,642 @@ ItemContainerService.store / take_at / can_store
 - 地上的容器按 E 可搜刮，能逐件拿或「拿走整个容器」
 - 存读档递归序列化 contents
 
+### 5.35 奔跑 / 体力 / 跳跃（v1.65→v1.66）
+
+```gdscript
+sprint_speed_base = 1.55      # 1 级奔跑倍率
+stamina_max_base = 100.0
+stamina_drain = 16.0          # 每秒消耗
+stamina_regen_base = 11.0
+stamina_regen_delay = 0.7
+sprint_min_stamina = 15.0     # 起跑门槛，防体力见底后反复起跑
+```
+
+- Shift 奔跑：地面 + 有移动输入时生效，持续消耗体力
+- 体力耗尽自动停止；重新起跑要回到 15 点以上（已在跑就只看是否耗尽）
+- 停下 0.7 秒后按耐力等级恢复
+- 奔跑脚步声更响（半径 14m，间隔 0.32s）
+
+跳跃：
+
+```gdscript
+jump_stamina_cost = 8.0    # 每次跳跃消耗；不够就跳不起来
+```
+
+- Space 起跳走 `player.try_jump()`（输入与测试同一入口）
+- 奔跑中起跳保持冲刺状态，空中不扣体力，落地继续跑
+- 跳跃消耗同样计入耐力经验（每 5 点 1 经验）
+
+技能：
+
+| 技能 | 触发 | 效果 |
+|---|---|---|
+| `sprinting` 奔跑 | 奔跑每秒 +4 经验 | 倍率 `1.55 + 0.03×(lv-1)` |
+| `endurance` 耐力 | 每累计消耗 5 体力 +1 经验（任何来源，零头保留） | 上限 `100 + 6×(lv-1)`；恢复 `11×(1+0.08×(lv-1))` |
+
+HUD 血条下方新增体力条（奔跑橙 / 低体力红）。
+
+### 5.36 右键瞄准（v1.66）
+
+```gdscript
+# WeaponData（每把枪自己的 .tres）
+aim_fov = 50.0                 # 瞄准 FOV（基础 75）
+aim_transition_speed = 14.0
+aim_animation = &"aim"         # SpriteFrames 没这个动画就只缩放
+aim_spread_multiplier = 0.6
+
+# AttachmentVisualData（每个配件自己的 .tres）
+aim_animation = &"aim"         # 配件瞄准贴图；没有 frames/texture 就不建图层
+```
+
+- 按住右键：相机 FOV 平滑拉近；松开回正
+- 设置里可切「瞄准方式 = 右键切换」：点一次开镜、再点一次收镜
+- 武器 2D 视图收枪（`WeaponSway.aim_offset`），开镜时摆动/后坐 ×0.45
+- 武器/配件各自播自己的 `aim` 动画；**没有贴图就纯缩放**，不出现占位图
+- 换弹时可保持瞄准；切近战/空手、打开界面自动收镜
+- 接口：`weapon_controller.is_aiming() / toggle_aim() / get_aim_target_fov()`、`aim_changed` 信号
+
+### 5.37 技能升级提示（v1.66）
+
+- `EventBus.skill_leveled_up` → HUD 上方中央弹条：
+  ```text
+  技能提升
+  奔跑  Lv.3
+  ```
+- 0.18s 淡入 → 1.7s 停留 → 0.45s 淡出；连续升级重新计时
+- 手动接口 `hud.show_skill_toast(text)`
+
+### 5.38 按键自定义 / 瞄准方式（v1.67）
+
+设置菜单（主菜单 / 基地 / 暂停共用）新增：
+
+- 瞄准方式：按住右键 / 右键切换
+- 按键：「修改按键…」打开面板，14 个动作可改（含下蹲）；撞键自动交换，可恢复默认
+
+```gdscript
+Settings.BINDABLE_ACTIONS              # [{id, label}, ...]
+Settings.get_action_binding_text(id)   # "Space"
+Settings.set_action_binding(id, event) # 改键 + 写盘 + 撞键交换
+Settings.reset_keybindings()
+Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
+```
+
+- 绑定存 `user://settings.cfg`：`[input] bind_<action>="key:32" / "mouse:2"`、`aim_mode=0/1`
+- 启动时 `Settings._ready()` 抓项目默认 → 套用覆盖（不动 `project.godot`）
+- 只改运行时 `InputMap`；键码用 `physical_keycode`，换键盘布局不跑偏
+
+### 5.39 改枪体验深化（v1.68）
+
+`WeaponInfoPanel` 右侧新增「配件库」（`AttachmentTray`），列出背包/仓库里的配件：
+
+- **拖拽到接口**：`TrayChip`（拖拽源）→ `SlotDropCard`（接口卡片，`_can_drop_data`）
+  - 卡片里的下拉框/安装/卸下按钮也转发拖拽（`_enable_card_drop`），拖到卡片中间也能装
+  - 规则与下拉框一致：接口/标签匹配、占用、`requires_workbench`、技能要求
+- **兼容性高亮**：拖拽中每帧读 `Viewport.gui_is_dragging()` + `gui_get_drag_data()`
+  - 可装接口绿色边框，不兼容红色边框，松开恢复
+  - 配件库里在这把武器上完全装不上的配件显示红字
+- **转接口内部槽**：缩进卡片、默认青色边框（`INNER_BORDER`），同样可拖拽投放
+- **新转接类型**：
+  - `optic_rail_adapter`（瞄具导轨转接）→ 内部红点/4 倍镜；手枪滑套瞄具口只收这个
+  - `magazine_adapter`（弹匣井转接）→ 内部弹鼓；步枪弹匣井开放
+  - `scope_4x`（4 倍镜，`aim_fov_override = 28`）、`drum_mag`（弹容 +45）
+- 倍镜 FOV：`AttachmentService.get_effective_aim_fov()` 取已装配件里最小的 FOV，开镜自动拉近
+
+### 5.40 武器散布与配件修正（v1.69）
+
+每把武器 `.tres` 自己配基础散布（`WeaponData.spread_angle`），配件在它基础上加减：
+
+```text
+有效散布 = (基础散布 + Σ配件 spread_delta) × Π配件 spread_mult
+```
+
+- `AttachmentData.spread_delta`（度，负=更准）、`spread_mult`（倍率，<1 更准）
+- `AttachmentService.get_effective_spread()` 统一计算；父子配件都计入
+- 出弹：`WeaponController._spawn_projectile()` 用 `get_current_spread_angle()`，再乘移动/黑肢/累赘/瞄准/耐久倍率；敌人多弹丸同样读有效值
+- UI：武器详情 / 改枪面板显示 `散布 0.91°（基础 1.30°）`
+
+基础值：AK 1.30°、手枪 1.80°、泵动 6.50°、双管 7.50°、栓动 0.35°。
+
+新配件：长枪管（步枪「枪管」接口，×0.7）、短枪管（×1.45）、补偿器（枪口，delta −0.1、×0.9）；消音器补 ×0.9。
+
+### 5.41 口径命名（v1.70）
+
+统一改用真实弹种命名，方便以后增加新口径：
+
+| 原 | 现 | 用在哪 |
+|---|---|---|
+| `9mm` | `9x19` | 手枪 |
+| `7.62` | `7.62x39` | AK-47 等步枪弹 |
+| —（新增） | `7.62x51` | 栓动步枪专用弹 `ammo_762x51` |
+| `12ga` | `12ga` | 霰弹枪（暂不改，等确定是否分口径） |
+
+- 弹药 id / 文件名跟着口径：`ammo_9x19`、`ammo_9x19_ap`、`_hollow`、`_toxic`；`ammo_762x39`、`_ap`、`_emp`、`_incendiary`；`ammo_762x51`
+- 显示名写完整口径：`9×19mm 穿甲弹`、`7.62×39mm 步枪弹`、`7.62×51mm 步枪弹`
+- 栓动步枪不再和 AK 共用 7.62：各自 `find_ammo_id_for_caliber()` 找自己的默认弹
+- 老存档兼容：`ContentRegistry.LEGACY_ITEM_ALIASES` 把旧 id（`ammo_9mm`、`ammo_762` 等）注册成别名，仍能解析到新物品
+- 新加口径：加一份 AmmoData（`caliber` 写口径）→ 武器 `.tres` 的 `caliber` 对齐即可
+
+### 5.42 物品分类与排序（v1.71）
+
+仓库、背包、局内 Tab 都加了分类条：
+
+```text
+分类 [全部 ▾]   排序 [按分类 ▾]      显示 12 / 34
+```
+
+- 分类：全部 / 武器 / 弹药 / 医疗 / 装备 / 配件 / 材料 / 工具 / 改造 / 战利品（按 `item_type`）
+- 排序：按分类 / 按名称 / 按价值（`base_value × count`）/ 按重量 / 按数量
+- 分类和排序写进 `settings.cfg` 的 `[ui]`，所有列表通过 `Settings.inventory_view_changed` 同步
+- 行首带分类标签（`[武器] AK-47`），行色按分类区分
+- 商人货架也有分类条：**独立**于仓库偏好，同时过滤「商品」和「收购」两份列表
+- 两个商人（军需官 / 医疗官）已配 CC0 开源立绘：`sprites/npcs/quartermaster.png`、`medic.png`（Hyptosis · Cyberpunk Portraits · CC0）
+
+关键点：只改变**显示顺序**，不动真实数组。`ItemCatalog.build_order()` 返回原数组下标；局内 `ItemList` 用 `set_item_metadata(row, real_index)` + `row_to_item_index()` 映射，拖拽/装填/转移的 index 仍然有效。
+
+实现：`scripts/services/item_catalog.gd`、`scripts/ui/item_filter_bar.gd`；基地 `BaseScreen._refresh_stash/_refresh_backpack`、局内 `InventoryPanel._refresh_list`。
+
+### 5.43 UI 主题与界面美化（v1.72 → v1.73）
+
+统一主题：`ui/game_theme.tres`（由 `UiSkin.build_theme()` 生成），`project.godot` 的 `gui/theme/custom` 指向它。
+
+- 调色板：深色钢铁底 `#0A0D12` / 卡片 `#13181F` / 边框 `#29333F` / 强调色琥珀 `#EDA640` / 正文 `#D9E3F0`
+- 覆盖：Button / OptionButton / CheckBox / Panel / ProgressBar / ItemList / HSlider / PopupMenu / LineEdit / 滚动条 / 分隔线 / Tooltip
+- 复选框图标：`sprites/ui/checkbox_*.png`（深底可见）
+- HUD：左上状态区半透明底板、倒计时底板、受击屏幕边缘泛红（`DamageVignette`）
+- HUD 生命显示：**移除总生命血条**，改为 7 个部位各自一条血条（名字 + 当前/上限 + 颜色：>60% 绿 / 30%~60% 黄 / <30% 红，黑肢显示「黑肢」+ 暗红空条）；体力条移到部位血条下方；`UiSkin.build_health_part_row()` 两处共用（HUD 两列 / Tab 面板单列）
+- 菜单：主菜单星空缓慢推镜 + 标题辉光 + 琥珀分隔线；基地顶栏标题/资金/等级配色；设置/商人/武器详情标题统一
+- 改主题流程：改 `UiSkin` → `--import` → `--script res://tools/make_ui_theme.gd` 重新生成 `ui/game_theme.tres`
+
+### 5.44 下蹲与地图测试开关（v1.74）
+
+**下蹲**（`C` 按住，可在设置里改键）：
+
+- 胶囊从 1.8m 缩到 1.2m，碰撞体下移保持脚底位置；镜头从 0.9 → 0.25 平滑过渡
+- 移速 ×0.5，蹲下不能奔跑；脚步声更轻（半径 4.5m，间隔 0.55s）
+- 头顶有障碍时不能站起（`can_stand()` 用 `test_move` 向上 0.6m 检测）
+- `main.tscn` 的 `Map/CrouchTest` 是测试墙：开口 1.35m，站立 1.8m 过不去，蹲下能过
+
+**F1 调试开关**（`DebugPanel` 底部）：
+
+| 开关 | 效果 |
+|---|---|
+| 上帝模式 | 玩家免伤；敌人 `can_see_player/has_target_in_sight` 返回 false、听不到脚步/枪声，已有目标会被 `force_calm()` 清掉 |
+| 飞行 | 关闭碰撞（可穿墙）、无重力；空格上升，C/蹲键下降，速度 12 |
+| 加速移动 | 移速 ×2.5（`get_move_speed_multiplier()`） |
+
+三者都能随时开/关，关掉立即恢复；`player.set_god_mode/set_flying/set_debug_speed` 是统一入口，测试面板和自动化测试都走这里。
+
+### 5.45 装备栏分层 UI（v1.75）
+
+基地「穿着」区从 5 个固定槽位改成 **6 个身体部位**（头/躯干/手臂/腿/脚/手），按 CDDA 的 `covers + layer` 显示：
+
+- 每张部位卡：部位名 + `N 层` + `累赘 X`（该部位所有衣服的 `get_encumbrance_for()` 相加；≥4 黄、≥8 红）
+- 卡里每件衣服一行，按层从外到内排序（挂载 > 外套 > 基础 > 贴身），行首是层名
+- **悬停**：行内显示名字，tooltip 给名字/层/覆盖/护甲/耐久/累赘；悬停高亮
+- **左键拖动**：拖回仓库/背包/另一个部位（复用 `gear` 拖拽数据）
+- **双击**：直接卸下到仓库
+- **右键**：`ItemUI.open_context` 二级菜单（卸下装备 / 修理 / 查看 / 丢弃，容器还会多「打开容器」）
+- **拖到部位卡片**：按 `GearData.gear_slot` 自动进对应槽，不覆盖该部位的衣服/弹药会被拒绝
+
+实现：`scripts/base/gear_part_view.gd`（部位卡）、`scripts/base/gear_layer_chip.gd`（物品行）、`scenes/ui/gear_part.tscn`；`BaseScreen._build_gear_slots/_refresh_gear` 重建，`_on_gear_part_dropped` 负责落槽。旧 `gear_slot.tscn` 保留但基地不再使用。
+
+### 5.46 工位工具槽 + 商人独立标签（v1.76）
+
+**工具槽（像武器配件一样装到工位）**：
+
+- 工作台：制造工具 / 改枪工具两个槽；医疗终端：医疗工具一个槽
+- 槽位显示 `工具名 + 品质`，空槽提示「拖工具进来 · 点击选择」
+- 下方「可用工具」架把仓库/背包里同类工具列成可拖动条目：
+  - 拖到对应槽 → 安装（从仓库/背包扣 1 件，旧工具退回仓库）
+  - 双击工具 → 直接安装
+  - 点空槽 → 弹出列表选择；点已装槽 → 卸下退回仓库
+- 数据仍是 `Profile.workbench_tools` / `medical_tool`，旧存档兼容
+- 共用组件：`scripts/base/station_tool_slot.gd`、`station_tool_chip.gd`
+
+**商人独立标签**：
+
+- 顶栏「设施」菜单只保留：角色 / 医疗终端 / 工作台 / 音乐
+- 「商人」恢复成顶栏独立按钮，不再藏在设施菜单里
+
+制造功能的进一步改造见 `docs/制造功能改进研究-CDDA.md`。
+
+### 5.47 制造：工具槽配置化 / 材料替代 / 即时完成（v1.77）
+
+**工具槽改为配置驱动、对号入座**：
+
+- `scripts/base/station_tool_layout.gd` 定义每个工位的槽位：
+  - 工作台：`crafting` / `gunsmithing`
+  - 医疗终端：`medical`
+- 新增工具类型时只加一行配置，面板自动生成槽位；**类型不匹配拒绝安装**
+- 不做通用槽，也不做工具充能
+
+**材料替代组（机制先行，不新增替代材料数据）**：
+
+- `CraftIngredientData.alternatives: Array[String]`
+- `option_ids()` 返回主材料 + 替代项；`CraftingService.count_available()` 按组累加
+- 制造消耗时优先主材料，不够再用替代项（`_consume_ingredient`）
+- 配方卡显示「任一材料：A / B 2/2」，缺料红色
+- 测试里用临时配方验证，没有往 `data/items` 加替代材料
+
+**即时制造（贴合本项目节奏）**：
+
+- 制造点击即完成，一次一件，产出 `output_count` 件
+- 移除读条、批量数量框、`_crafting_busy` 与等待时间
+- `craft_time` / `batch_max` 字段保留但标记为弃用，旧数据不报错
+- 拆解同样是即时完成
+
+### 5.49 没有换弹动画时的隐藏表现（v1.81）
+
+- `WeaponView.play_reload()` 先检查 `has_reload_animation(anim_name)`：
+  - `.tres` 动画名为空，或 SpriteFrames 里没有该动画（`reload_*` 变体允许回退到 `reload`）→ 进入隐藏模式
+  - 隐藏 = 把整个 `WeaponView` 向下移出屏幕（0.18 秒缓动），武器和配件层一起移动
+- 恢复时机：
+  - `WeaponController._finish_reload()` / `_cancel_per_round_reload()` → `play_idle()` 移回
+  - 切枪 `set_weapon_frames()`、取消换弹、播 idle 也会恢复
+  - 隐藏期间切换瞄准不会提前把枪拉回来（`_is_playing_action()` 把隐藏视为进行中）
+- 有动画的武器行为不变；不再对缺失动画刷 `push_warning`
+
+测试：`WeaponReloadHideRunner`（15 项）覆盖空动画名、不存在的动画、隐藏/恢复坐标、瞄准不打断、有动画不隐藏。
+
+### 5.50 武器耐久 1000 制（v1.82）
+
+- `WeaponData.max_durability` 默认 **1000**，五把武器全部显式配 1000
+- 每发损耗按原比例 ×10：手枪 4 / 步枪 3 / 栓动 8 / 霰弹 15 / 双管 12（总寿命不变）
+- `WeaponState.current_durability` 默认 1000；旧存档（`Profile.VERSION < 4`）读档时 ×10 并 clamp 到新上限
+- 维修费用改为 `缺失耐久 × 0.2`，和旧 100 制 `×2` 等价
+- 护甲耐久仍是 100 制，未改
+
+### 5.51 FuncGodot / TrenchBroom（v1.83 → v1.86）
+
+- 安装 **FuncGodot 2025.12** 到 `addons/func_godot/`，MIT，来源 https://github.com/func-godot/func_godot_plugin/releases/tag/2025.12
+- `project.godot` 的 `[editor_plugins]` 启用 `res://addons/func_godot/plugin.cfg`
+- 已用 Godot 4.7.2 headless editor 验证插件加载无报错
+- 后续地图流程：TrenchBroom 画 `.map` → FuncGodot 导入 → 实例进地图场景；`MapData` 继续指向场景
+- 首次使用需要在 Godot 里配置 Local Config、项目 FGD、TrenchBroom Game Config，详见 `docs/开发参考/FuncGodot与TrenchBroom.md`
+
+- 已配置：TB 游戏名 `Project: Zero-G`，配置输出 `D:\TrenchBroom\games\ProjectZeroG`，Game Path 为项目根目录
+- 项目资源：`data/func_godot/project_zero_g_fgd.tres`（worldspawn/func_geo 碰撞层 4）、`project_zero_g_trenchbroom.tres`、`project_zero_g_map_settings.tres`
+- 贴图目录 `textures/`（含 `dev_grid.png` 和 `palette.lmp`）；重新导出用 `tools/export_func_godot_config.gd`
+
+### 5.52 两段式换弹切枪规则（v1.84）
+
+- 切枪时 `_stash_reload_stage()` 只保存「完成到第几段」，**不再保存半段进度**
+  - 还在第一段 → `reload_stage = 1`，`reload_stage_remaining = 完整第一段时长`
+  - 已进第二段 → `reload_stage = 2`，`reload_stage_remaining = 完整第二段时长`
+- 切回来 `_resume_two_stage_reload()`：按保存的段从该段**开头**重新开始，不会续半段
+- 两段都完成 → 清空阶段、弹匣更新、加换弹经验（原逻辑不变）
+- 单段换弹 / 逐发装填切枪行为不变
+
+测试：`ReloadRunner` 27 项（新增切走后/切回后的完整段时长断言），`ReloadBarRunner` 25 项（更新为“第二段从头开始”）。
+
+### 5.53 换弹补弹时机与音效（v1.85）
+
+- 单段 / 两段式换弹**不再在开始时扣备弹、补弹匣**：
+  - `_try_reload()` 只把 `pending_reload_ammo_id` / `pending_reload_amount` 写进 `WeaponState`
+  - 换弹期间 HUD 弹药数保持旧值，读条走完才变满
+- `_finish_reload()` → `_apply_pending_reload()`：按「容量缺口 / 待补数量 / 现有备弹」取最小，扣备弹、补弹匣、发 `ammo_changed`
+- 切枪立即 `_reload_player.stop()`；两段式 pending 跟 `WeaponState` 保留，单段切枪视为取消并清空 pending
+- 逐发装填不变：每装一发扣一发、HUD 每发更新
+
+测试：`WeaponReloadRunner` 34 项、`WeaponAmmoRunner` 30 项、`PerRoundRunner` 24 项。
+
+### 5.55 非人形 / 非生物敌人（v1.88）
+
+两个独立维度：
+
+- `EnemyData.body_plan`：`HUMANOID` / `QUADRUPED` / `DRONE` / `TURRET`
+  - 决定碰撞体、占位网格、命中盒布局、移动方式、生命集中部位
+  - 四足：头/胸/腹，80% 生命在胸部，NavMesh 地面
+  - 无人机：头/胸，85% 在胸部，直线悬浮、无重力
+  - 炮塔：头/胸，90% 在胸部，固定不移动、可转向
+- `EnemyData.is_biological = false`：全身机械部位，免疫流血/中毒/燃烧，吃 EMP
+- 非人形默认用带色占位网格；以后设 `sprite` 可换回立绘
+
+新增示例：
+
+| id | 体型 | 生物 | 行为 |
+|---|---|---|---|
+| `quadruped_scav` | 四足 | 是 | 近战 |
+| `drone_scav` | 无人机 | 否 | 悬浮远程 |
+| `turret_scav` | 炮塔 | 否 | 固定远程 |
+
+已加入 `graybox` 地图阵容和 `RaidSession.DEFAULT_ROSTER`；详细加敌流程见 `docs/开发参考/非人形与非生物敌人.md`。
+
+测试：`EnemyBodyPlanRunner` 16 项。
+
+### 5.56 main 场景敌人图鉴（v1.89）
+
+- `scenes/main.tscn` 新增 `EnemyShowcase` 节点，位置 `(-30, 0, 10)`，脚本 `scripts/ui/enemy_showcase.gd`
+- 启动时自动读取 `ContentRegistry.all_enemies()`，每个敌人生成一个展示台 + 名称/体型/生物属性/HP 标签
+- 展示敌人：
+  - `process_mode = DISABLED`，不跑 AI/物理
+  - 移出 `enemy` 组，不参与索敌/战术/命中统计
+  - 命中盒与本体碰撞全部关闭，不会被玩家打到
+- 加新敌人只需放 `data/enemies/*.tres`，重进 main 场景自动出现，无需改图鉴脚本
+- 当前展示 7 个：4 个人形 + 四足 + 无人机 + 炮塔
+
+测试：`EnemyBodyPlanRunner` 19 项（新增图鉴存在、展示全部敌人、不参与战斗三项）。
+
+### 5.57 B 键射击模式（v1.90）
+
+- `WeaponData.FireMode`：`SEMI` / `AUTO` / `DOUBLE`
+- 新字段：
+  - `has_special_fire_mode`：总开关，false 时 B 无效
+  - `can_toggle_single_auto`：允许单发 ↔ 连发
+  - `can_toggle_single_double`：允许单发 ↔ 双击发
+- 每把武器模式存 `WeaponState.fire_mode`，切枪/存档保留
+- B 键（可重绑，动作 id `fire_mode`）在允许模式里循环
+- 双击发：一次扣 2 发、2 组弹丸同方向出膛、耐久 ×2；剩 1 发时只打 1 发
+- 配件 `fire_mode_override` 仍优先于武器模式
+- HUD 右下角 + 武器详情显示 `半自动 / 全自动 / 双击发`
+- AK 配单发/连发，双管配单发/双击发
+
+测试：`FireModeRunner` 17 项。
+
+### 5.58 栓动步枪逐发装填修复（v1.91）
+
+- 问题：`bolt_rifle.tres` 配了 `bulk_reload_below = 3`，残弹 <3（含空仓）时走“一次多装”，看起来像没有逐发装填
+- 修复：`bulk_reload_below = 0`，栓动从空仓到 5 发全部逐发压弹
+- `bulk_reload_below` 机制保留，供以后需要“低弹量一次多装”的武器使用
+- HUD 每发一段读条、每发扣 1 备弹、切枪取消但保留已装子弹均不变
+
+测试：`PerRoundRunner` 26 项（新增低弹量 2 发、空仓 0 发仍逐发）。
+
+### 5.59 制造技能 / 成功率 / 丧尸（v1.92）
+
+**制造技能**
+
+- 新技能 `crafting`（制造），数据在 `data/skills/crafting.tres`
+- 配方新增：
+  - `required_crafting_level`：制造技能最低等级
+  - `base_success_chance`：刚达到最低等级时的成功率
+  - `success_chance_per_level`：每高一级增加的成功率
+- 武器/配件：对应武器标签技能 + 制造技能；医疗：医疗技能 + 制造技能
+- 有效等级取两者较低值，双门槛都达标才能制造
+- 成功率 = 基础 + (有效等级 - 最低等级) × 每级加成；100% 门槛不在 UI 显示
+- 失败也消耗材料；成功/失败都给制造经验（直接写入 Profile，基地没有 SkillSystem 节点）
+- 现有高门槛：手术包制造2/60%、穿甲弹制造3/35%~40%、EMP 3/30%
+- 特殊弹战利品大幅减少：高级池 AP 从 10–20 发降到 4–8 发、权重降低
+
+**丧尸**
+
+- `data/enemies/zombie_scav.tres`：人形近战、生物体、无枪、无弹药掉落
+- 沿用现有 Marine 立绘，绿色调
+- 掉落只含废金属/绷带，不提供子弹
+- 已加入灰盒图阵容和默认阵容；敌人图鉴自动展示
+
+**地图命名**
+
+- 三张图定为 **行政区 / 军事区 / 医疗区**
+- `min_level` 默认 1，由你自己设置门槛
+- 规划文档已同步：`docs/经济与区域开发规划.md`
+
+测试：`CraftingSkillRunner` 33 项（制造技能、双门槛、成功率、经验、特殊弹、丧尸不产弹药、材料/配方引用完整性）。
+
+### 5.60 材料 / 工具 / 配方内容扩充（v1.93）
+
+**材料（17 种新）**
+
+```text
+碎布 / 聚合物 / 橡胶 / 铜线 / 电子元件 / 化学品 / 火药
+铅 / 黄铜 / 钢板 / 弹簧 / 枪管毛坯 / 光学镜片
+医疗耗材 / 生物样本 / 稀有合金 / 诱变剂
+```
+
+**工具（6 种新，共 12 种）**
+
+- 高级枪匠工具（gunsmithing 2 / precision 2）
+- 高级医疗工具（medical 2 / surgery 2）
+- 装填台（reloading 2 / cutting 1）
+- 化学台（chemistry 2 / cutting 1）
+- 电子工作台（electronics 2 / cutting 1）
+- 手术台（medical 3 / surgery 3）
+
+**配方（42 个物品配方 + 4 个配件配方）**
+
+- 材料链：废料 → 钢板/铜线/铅 → 黄铜/弹簧/枪管毛坯
+- 化学品 → 火药/聚合物/橡胶 → 标准弹
+- 电子件 → 红点/4 倍镜/电子工作台
+- 医疗耗材 → 绷带/止血带/急救针/医疗包/手术包
+- 工具链：基础工具 → 精密切割/高级枪匠/高级医疗 → 手术台
+- 配件：红点、前握把、消音器、4 倍镜
+- 护甲：轻型防弹衣
+
+**门槛**
+
+- 标准弹/基础药：主技能 1 + 制造 1，成功率 100%
+- 中级材料/工具/医疗：制造 2，成功率 70%–100%
+- 高级材料/配件/手术台：制造 3，成功率 40%–60%
+- 所有配方保持即时、一次一件、材料替代组、工具槽对号入座
+
+测试：`CraftingSkillRunner` 33 项（含材料/工具注册、配方引用完整性、标准弹可制造、电子工具品质）。
+
+### 5.61 盒子炮 / 7.62×25mm / 文档整理（v1.94）
+
+- 新武器 `data/weapons/pistol_box_canno.tres`：短枪槽、10 发、半自动、使用 `7.62x25` 口径
+- 新弹药 `data/items/ammo_762x25.tres`：默认弹、伤害 13、穿甲略高；黄铜+火药+铅配方，20 发/次
+- SpriteFrames 目前只有 `idle`；没有 reload/aim 动画时，换弹走“移出屏幕”兜底
+- 军需官新增盒子炮与 7.62×25 货架条目
+- 修复替换当前手中武器时 `_switch_to(-1)` 无效的问题；现在会先清空再重新初始化
+- 操作类文档统一收进 `docs/操作指南/`；日志、设计讨论、规划、素材/授权文档留在 `docs/`
+
+测试：`PistolBoxRunner` 12 项（含 screen_offset）。
+
+
+### 5.62 武器屏幕位置与文档分层（v1.95）
+
+- `WeaponData.screen_offset: Vector2`：单把武器在屏幕上的像素偏移（正 y 向下）
+- `WeaponView.set_weapon_frames(..., screen_offset)` 统一应用；换弹隐藏结束回到偏移后的基准位置
+- HUD/WeaponSprite 的 scale、WeaponSway.aim_offset 仍是全局表现，改它们会影响所有武器
+- 文档重新分层：`docs/操作指南/` 只放“怎么加/怎么调”的短指南；`docs/开发参考/` 放功能细节；日志/规划留 `docs/`
+- 新增操作指南：新增武器、武器数值与屏幕位置、新增物品与配方、新增敌人、新增地图与掉落、新增配件与医疗、调试与测试
+
+测试：`PistolBoxRunner` 14 项。
+
+### 5.63 旧地图清理与可维护性第一阶段（v1.96）
+
+- 删除 `data/maps/tb_1.tres`、`tools/build_map1.gd`、`tools/make_map1_scene.gd`、`tools/check_enemies.gd`
+- 清理主文档 5.54、FuncGodot 3.1、地图指南/天空盒里的 `1.map` / `map_1` 旧引用
+- 删除 `weapon_controller` 里“耐久已关闭”的过期注释
+- `HealthComponent.get_limb_penalties()` 按黑肢状态缓存，热路径不再每帧 new Dictionary
+- `WeaponController` 缓存 `player`；`HUD` 缓存 `player` / `raid_session` / `extraction_zone`
+- 修复音乐测试的随机阵容依赖：没有带枪敌人时兜底生成 `ranged_scav_rifle`
+- 重构计划：`docs/开发参考/可维护性重构计划.md`
+
+测试：全量 49 套件 / 1121 项（v1.96 时）。
+
+### 5.64 武器详情共用统计行（v1.97）
+
+- 新增 `scripts/ui/weapon_stat_formatter.gd`
+- `item_info_panel` 和 `weapon_info_panel` 共用核心行：口径、弹匣、当前弹匣、耐久、耐久散布、射速、换弹、射击模式、散布、单发伤害、后坐力、人机功效
+- 两个面板保留各自特有内容：物品面板保留弹丸数/弹速/后坐力上限/改装接口；武器面板保留弹种/瞄准 FOV/改装后弹匣
+- `weapon_info_runner` 增加 7 项共用行断言
+- 可维护性阶段 2.1 完成；下一步 2.2 面板基类
+
+测试：`WeaponInfoRunner` 19 项；全量 49 套件 / 1128 项。
+
+### 5.65 信息面板基类（v1.98）
+
+- 新增 `scripts/ui/info_panel_base.gd`
+- `item_info_panel` / `weapon_info_panel` / `merchant_panel` 改为继承 `InfoPanelBase`
+- 统一：
+  - 关闭按钮接线
+  - Esc 关闭 / `UiState` 出栈
+  - `_clear_children()` 清空容器
+- 各面板只保留自己的标题、内容和数据逻辑
+
+测试：`UI` / `WeaponInfo` / `WeaponAmmo` / `NPC` / `Item` / `InventoryUI` / `Drag` 全部通过；全量 49 套件 / 1128 项。
+
+### 5.66 阶段 3.1a：武器纯逻辑服务（v1.99）
+
+从 `weapon_controller.gd` 抽出：
+
+- `scripts/entities/weapon_ammo_service.gd`
+  - 弹种选择 / 兼容弹种 / 备弹统计 / 换弹种
+- `scripts/entities/weapon_reload_service.gd`
+  - 换弹总时间、两段拆时、逐发判定、逐发步长
+
+`weapon_controller` 只保留场景节点/输入/槽位/换弹流程编排；纯计算可单独测试，不再和 UI 节点绑死。
+
+测试：`reload` / `reload_bar` / `per_round` / `shotgun` / `weapon_ammo` / `pistol_box` 全部通过；全量 49 套件 / 1128 项。
+
+### 5.67 阶段 3.1b：逐发装填节点组件（v2.00）
+
+- 新增 `scripts/entities/weapon_per_round_control.gd`（`WeaponPerRoundControl`）
+- 逐发装填的计时、装一发、备弹检查、切枪取消、进度字典全部迁移到组件
+- `weapon_controller` 只保留 `_start_per_round_reload` / `_cancel_per_round_reload` / `is_per_round_reloading` 包装
+- `get_reload_progress()` 的 per-round 分支直接读组件进度
+- `weapon_controller.gd` 从 1146 行降到约 1074 行
+
+测试：`per_round` / `reload` / `reload_bar` / `shotgun` / `weapon_ammo` 全过；全量 49 套件 / 1128 项。
+
+### 5.68 阶段 3.1c：普通/两段式换弹节点组件（v2.01）
+
+- 新增 `scripts/entities/weapon_reload_control.gd`（`WeaponReloadControl`）
+- 普通换弹/两段式换弹的启动、stage 切换、切枪保存/恢复、pending 补弹、完成结算迁移到组件
+- `weapon_controller` 只保留 `_start_two_stage_reload` / `_start_reload_stage_two` / `_resume_two_stage_reload` / `_stash_reload_stage` / `_apply_pending_reload` / `_clear_pending_reload` / `_finish_reload` 包装
+- `weapon_controller.gd` 从 1074 行降到约 1011 行
+- 开火流程仍留在控制器，下一步 3.1d
+
+测试：`reload` / `reload_bar` / `per_round` / `shotgun` / `weapon_ammo` / `pistol_box` 全过；全量 49 套件 / 1128 项。
+
+### 5.69 阶段 3.1d：开火节点组件（v2.02）
+
+- 新增 `scripts/entities/weapon_fire_control.gd`（`WeaponFireControl`）
+- 开火、近战扇形、弹丸生成、后坐力、抛壳、栓动延迟、武器标签经验迁移到组件
+- `weapon_controller` 只保留 `_try_fire` / `_melee_attack` / `_apply_recoil` / `_spawn_projectile` 包装
+- `weapon_controller.gd` 从约 1011 行降到约 850 行
+
+阶段 3.1 完成：武器控制器现在只负责槽位、切枪、输入分发和对外查询。
+
+测试：`feel` / `fire_mode` / `shotgun` / `melee` / `damage_durability` / `tag` / `pistol_box` 全过；全量 49 套件 / 1128 项。
+
+### 5.70 阶段 3.2：背包信息页拆分（v2.03）
+
+- 新增 `scripts/ui/inventory_info_tabs.gd`（`InventoryInfoTabs`）
+- 健康页、技能页、身体改造页、日志页的构建逻辑从 `inventory_panel.gd` 迁出
+- `inventory_panel` 只保留 `_refresh_health` / `_refresh_skills` / `_refresh_mods` / `_refresh_log` 包装
+- `inventory_panel.gd` 从 1376 行降到约 1292 行
+
+测试：`inventory_ui` / `drag` / `character` / `ui` 全过；全量 49 套件 / 1128 项。
+
+### 5.71 阶段 3.2b：背包容器页拆分（v2.04）
+
+- 新增 `scripts/ui/inventory_container_tab.gd`（`InventoryContainerTab`）
+- 背包列表、容器 Tab、当前容器物品列表、容量/负重文本、从容器取出逻辑迁出
+- `inventory_panel` 只保留 `_refresh_list` / `_active_items` / `_refresh_container_tabs` / `_select_container` / `_take_out_from_container` 包装
+- `inventory_panel.gd` 从 1292 行降到约 1210 行
+
+测试：`inventory_ui` / `drag` / `character` / `ui` / `item` 全过；全量 49 套件 / 1128 项。
+
+### 5.72 阶段 3.2c：装备槽拆分（v2.05）
+
+- 新增 `scripts/ui/inventory_equipment_tab.gd`（`InventoryEquipmentTab`）
+- 4 个武器槽 + 装备栏槽位的构建、信号接线、栈/热键/阻挡状态刷新迁出
+- `inventory_panel` 只保留 `_build_slots` / `_refresh_equipment` 包装
+- `inventory_panel.gd` 从约 1210 行降到约 1170 行
+
+测试：`inventory_ui` / `drag` / `character` / `ui` / `equipment_layers` 全过；全量 49 套件 / 1128 项。
+
+### 5.73 阶段 3.2d：装备动作拆分（v2.06）
+
+- 新增 `scripts/ui/inventory_equip_actions.gd`（`InventoryEquipActions`）
+- 装备武器到指定槽、双击装备、卸下护甲、武器槽互换、拖到背包、拖到武器/护甲槽动作迁出
+- `inventory_panel` 只保留 `_equip_weapon_at_slot` / `_swap_weapon_slots` / `_equip_from_backpack_index` / `_unequip_gear` / 拖放回调包装
+- `inventory_panel.gd` 从约 1210 行降到约 1044 行
+
+测试：`inventory_ui` / `drag` / `equipment_layers` / `character` / `ui` 全过；全量 49 套件 / 1128 项。
+
+### 5.74 阶段 3.2e：背包弹药/消耗品动作拆分（v2.07）
+
+- 新增 `scripts/ui/inventory_ammo_actions.gd`（`InventoryAmmoActions`）
+  - 弹种选择、弹匣装填/退出、拖拽弹药装填、备弹统计
+- 新增 `scripts/ui/inventory_use_actions.gd`（`InventoryUseActions`）
+  - 消耗品治疗、解除状态、手术恢复黑肢
+- `inventory_panel` 只保留对应包装方法
+- `inventory_panel.gd` 从约 1044 行降到约 773 行
+
+测试：`weapon_ammo` / `inventory_ui` / `drag` / `item` / `ui` / `equipment_layers` 全过；全量 49 套件 / 1128 项。
+
+### 5.75 阶段 3.2f：背包浮层/菜单拆分（v2.08）
+
+- 新增 `scripts/ui/inventory_info_overlay.gd`（`InventoryInfoOverlay`）
+  - 技能/改造/日志二级浮层、标题、关闭按钮、页面构建
+- 新增 `scripts/ui/inventory_menu_actions.gd`（`InventoryMenuActions`）
+  - 背包右键菜单、武器槽右键菜单、快捷绑定、热键菜单、动作分发
+- `inventory_panel.gd` 从约 773 行降到约 566 行
+- 阶段 3.2 完成：父面板只负责布局、Tab 切换、信号接线和共享状态
+
+测试：`inventory_ui` / `item` / `drag` / `ui` 全过；全量 49 套件 / 1128 项。
+
+### 5.76 阶段 3.3a：基地仓库/背包视图拆分（v2.09）
+
+- 新增 `scripts/base/base_stash_view.gd`（`BaseStashView`）
+- 仓库/背包列表、分类条、行构建、容量/负重文本迁出
+- `base_screen` 只保留 `_refresh_stash` / `_refresh_backpack` / `_build_item_filters` / `_add_row` / `_clear_rows` 包装
+- `base_screen.gd` 从 1198 行降到约 1144 行
+
+测试：`character` / `recovery` / `mod_drag` / `npc` 全过；全量 49 套件 / 1128 项。
+
+### 5.77 阶段 3.3b：基地装备视图拆分（v2.10）
+
+- 新增 `scripts/base/base_equipment_view.gd`（`BaseEquipmentView`）
+- 武器槽刷新、部位卡片构建、装备层排序/遮挡/负重显示迁出
+- `base_screen` 只保留 `_refresh_slots` / `_build_gear_slots` / `_refresh_gear` 和层回调包装
+- `base_screen.gd` 从约 1144 行降到约 1091 行
+
+测试：`character` / `recovery` / `mod_drag` / `npc` 全过；全量 49 套件 / 1128 项。
+
+### 5.78 阶段 3.3c：基地地图/存档/导航拆分（v2.11）
+
+- 新增 `scripts/base/base_map_launch.gd`：地图列表、解锁、地图信息、出击
+- 新增 `scripts/base/base_save_slots.gd`：保存/读取栏位
+- 新增 `scripts/base/base_navigation.gd`：设施入口、商人、设置、退出
+- `base_screen` 只保留对应包装
+- `base_screen.gd` 从约 1091 行降到约 1004 行
+
+测试：`character` / `recovery` / `mod_drag` / `npc` 全过；全量 49 套件 / 1128 项。
+
+### 5.79 阶段 3.3d：基地装备/丢弃/容器动作拆分（v2.12）
+
+- 新增 `scripts/base/base_equipment_actions.gd`（`BaseEquipmentActions`）
+  - 装备/卸下、武器槽分配与交换、拖拽落点、右键丢弃
+- 新增 `scripts/base/base_container_actions.gd`（`BaseContainerActions`）
+  - 穿着容器取出/放入、容器菜单与源物品定位
+- `base_screen` 只保留信号/动作包装，行数 1222 → 928
+- 顺带修复：取出容器与放入容器原本共用一个 `PopupMenu`，先创建哪个就只接哪个处理函数；现在拆成 `_container_menu` / `_store_menu`
+
+测试：`character` / `recovery` / `mod_drag` / `npc` 全过；全量 49 套件 / 1128 项。
+
+### 5.80 阶段 4：数据层缓存（v2.13）
+
+- `ContentRegistry`：物品/敌人/地图/NPC/掉落表/装备布局/技能/身体改造的排序结果缓存；`register_item` / `register_content` 按类型置脏；返回副本，调用方排序不会污染缓存
+- `EquipmentComponent.get_armor_for_part()`：按部位缓存；换装、受伤掉耐久、读档、`clear()` 时清空
+- `AttachmentService`：新增 `_stats()` 一次算完标签/人机工效/散布/后坐力/射速/射击模式/弹匣/FOV/重量，按 `(weapon 实例, 配件列表, 射击模式)` 缓存；`install` / `uninstall` 清空，`clear_cache()` 供 Mod 使用
+- 配件缓存上限 256 条，超出整体清空，避免无限增长
+
+测试：`spread` / `mod_drag` / `weapon_info` / `item` / `crafting_workbench` / `equipment_layers` / `armor_auto` / `npc` / `category` / `enemy_body_plan` / `fire_mode` 全过；全量 49 套件 / 1128 项。
+
 ---
 
 ## 6. 核心数据类
@@ -1158,22 +1775,22 @@ ItemContainerService.store / take_at / can_store
 | 类 | 关键字段 |
 |---|---|
 | `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
-| `WeaponData` | weapon_class, fire_rate, max_ammo, reload_time, auto_fire, spread_angle, projectile_visual, two_stage_reload, per_round_reload, per_round_load_time, bulk_reload_below, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, 近战参数 |
-| `WeaponState` | magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, attachment_parents, hotkey, custom_name |
+| `WeaponData` | FireMode, has_special_fire_mode, can_toggle_single_auto, can_toggle_single_double, weapon_class, fire_rate, max_ammo, reload_time, auto_fire, spread_angle, projectile_visual, two_stage_reload, per_round_reload, per_round_load_time, bulk_reload_below, max_durability, durability_loss_per_shot, durability_accuracy_threshold, durability_max_spread_multiplier, 卡壳占位, projectile_scene, sprite_frames, 音效, 后坐力, ergonomics, mod_slots, tags, aim_fov, aim_transition_speed, aim_animation, aim_spread_multiplier, screen_offset, screen_scale, sprite_offset, 近战参数 |
+| `WeaponState` | fire_mode, magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, attachment_parents, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability, contents（容器内物品） |
 | `GearData` | gear_slot, armor_value, armor_profile, max_durability, durability_loss_mult, status_resistance, covered_slots, covers, layer, encumbrance, encumbrance_profile, warmth, storage_volume, storage_max_weight, storage_accepts |
-| `AttachmentData` | slot_id, tags, granted_tags, adapter_slot_id, adapter_allowed_tags, weapon_overlay, visuals, fire_mode_override, 属性修正, requires_workbench, required_skill_id/level, required_items |
-| `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations |
+| `AttachmentData` | slot_id, tags, granted_tags, adapter_slot_id, adapter_allowed_tags, weapon_overlay, visuals, fire_mode_override, 属性修正（ergonomics_delta / spread_delta / spread_mult / recoil / weight / mag / fire_rate）, aim_fov_override（倍镜）, requires_workbench, required_skill_id/level, required_items |
+| `AttachmentVisualData` | weapon_id, frames, texture, offset, scale, rotation, z_index, behind, hide_on_animations, aim_animation |
 | `BodyModifierData` | id, display_name, description, category, part_id, health_bonus, damage_multiplier, tags, replace_limb, limb_type, install_risk, status_resistance, requires_medical_terminal, required_skill_id/level, required_items |
 | `DifficultySettings` | preset, loot_multiplier, enemy_accuracy_multiplier, enemy_aim_time_multiplier, modification_failure_multiplier, permanent_loss_recovery_multiplier |
 | `AmmoData` | damage, pellets_per_shot, is_default, damage_vs_biological, damage_vs_mechanical, damage_vs_armor, bleed/burn/poison/emp 效果, projectile_speed, gravity, whiz_sound |
 | `ConsumableData` | heal_amount, use_time, restore_blacked_parts, cure_bleed/burn/poison/emp |
 | `CraftIngredientData` | item_id, count |
-| `CraftRecipeData` | required_skill_id, required_skill_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, output_count, disassemble_yield |
+| `CraftRecipeData` | required_skill_id, required_skill_level, required_crafting_level, base_success_chance, success_chance_per_level, requires_known_recipe, ingredients, station_tier, required_qualities, craft_time, batch_max, output_count, disassemble_yield |
 | `ToolData` | tool_type（CRAFTING/GUNSMITHING/MEDICAL）, qualities |
 | `Profile` | stash, equipped_weapons[4], backpack, equipment, skills, body_modifications, known_recipes, workbench_tools, workbench_tier, medical_tool, npc_affinity, unlocked_maps, currency, death_drop_mode, stats, quick_items[10] |
 | `EquipmentSlotData` | id, display_name, kind（WEAPON_LONG/WEAPON_SIDEARM/GEAR/CYBERWARE）, gear_slot, order |
-| `EnemyData` | id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落, sprite, sprite_modulate, sprite_height, hide_mesh |
+| `EnemyData` | body_plan, is_biological, hover_height, body_radius, body_height, body_offset_y, id, display_name, max_health, behavior, squad_id, tactics, 感知/攻击/巡逻, 装备, 掉落, sprite, sprite_modulate, sprite_height, hide_mesh |
 | `EnemyTacticsData` | enabled, squad_radius, cover_search_radius, flank_distance, use_cover_markers |
 | `MapData` | id, display_name, scene, min_level, enemy_roster, music |
 | `LootPoolData` | loot_table, valuable_table, valuable_chance, count_multiplier, max_total_stacks, empty_chance |
@@ -1215,7 +1832,7 @@ ItemContainerService.store / take_at / can_store
 
 ## 8. 测试与验收
 
-### 8.1 套件（36 个，768 项）
+### 8.1 套件（49 个，1128 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1223,38 +1840,51 @@ ItemContainerService.store / take_at / can_store
 | 手感 | 27 |
 | 敌人 | 30 |
 | P9 | 21 |
+| 非人形/非生物 | 19 |
 | NPC | 28 |
+| 射击模式 | 17 |
 | 物品 | 28 |
 | 标签 | 23 |
-| 换弹 | 23 |
-| 界面 | 25 |
+| 换弹 | 34 |
+| 界面 | 35 |
 | 恢复 | 7 |
 | 音乐 | 23 |
 | 拖拽 | 10 |
-| 武器 UI | 29 |
-| Tab 界面/快捷栏 | 33 |
+| 武器 UI | 30 |
+| Tab 界面/快捷栏 | 34 |
 | 近战 | 18 |
 | 互动 | 11 |
 | 配件图层 | 9 |
 | 生命装备 | 28 |
 | 角色档案 | 23 |
-| 医疗终端 | 24 |
+| 医疗终端 | 28 |
 | 黑肢/手术 | 11 |
-| 制造/工作台 | 25 |
-| 武器改名/详情 | 12 |
+| 制造/工作台 | 39 |
+| 武器改名 | 13 |
+| 制造技能 | 33 |
 | 护甲耐久/连发覆盖 | 10 |
+| 盒子炮 | 14 |
 | 敌人战术 | 4 |
 | AI 导演/测试场 | 7 |
 | 敌人命中盒 | 8 |
 | 难度/肢体/弹药类型 | 19 |
-| 伤害控制器/武器耐久 | 23 |
+| 伤害控制器/武器耐久 | 27 |
 | 物资刷新/容器 | 11 |
-| 武器详情/转接口 | 12 |
+| 武器详情/转接口 | 19 |
 | 霰弹枪/多弹丸 | 25 |
 | 换弹读条/两段式 | 25 |
-| 逐发装填 | 23 |
-| 太空船内部模块 | 21 |
+| 逐发装填 | 26 |
 | 穿着与容器 | 30 |
+| 奔跑/体力 | 24 |
+| 右键瞄准 | 15 |
+| 按键自定义 | 16 |
+| 改枪拖拽 | 31 |
+| 散布与配件 | 14 |
+| 口径命名 | 14 |
+| 物品分类 | 30 |
+| 下蹲/调试 | 46 |
+| 装备分层 | 37 |
+| 换弹隐藏 | 15 |
 
 ### 8.2 运行方式
 
@@ -1317,6 +1947,8 @@ _testbed/project.godot
 31. **新存档字段**要同时改 `Profile`、`SaveSystem`、`GameState._deep_copy`。
 32. **新内容类型**要同时改 `ContentRegistry._content` 三张表、scan、register match。
 33. **生产前冷导入 + 导出启动**，不要只跑编辑器。
+34. **改完 `UiSkin.build_theme()` 要重新生成 `ui/game_theme.tres`**（`tools/make_ui_theme.gd`），否则运行观感不变。
+35. **别用 Windows PowerShell 5.1 的 `Set-Content -Encoding utf8` 改 `project.godot`**：会写 UTF-8 BOM，项目管理器会提示「没有指定 Godot 版本」并要求转换；用 `[System.IO.File]::WriteAllText(path, text, UTF8Encoding($false))` 或编辑器改。BOM 在该文件上还会让 `config/features` 读不到。
 
 ---
 
@@ -1349,48 +1981,67 @@ _testbed/project.godot
 
 | 主题 | 文档 |
 |---|---|
-| 身体部位/护甲/装备覆盖 | `docs/部位生命与装备覆盖.md` |
-| 黑肢后果/手术 | `docs/黑肢后果与手术.md` |
-| 身体改造与医疗终端 | `docs/身体改造与医疗终端.md` |
-| 制造台/改枪台 | `docs/制造台与改枪台.md` |
-| 武器改名/详情 | `docs/武器改名与详情.md` |
-| 武器详情/转接口 | `docs/武器详情与转接口.md` |
-| 投射物外观 | `docs/投射物外观.md` |
-| 换弹动画/读条 | `docs/武器标签、技能与换弹动画.md` |
-| 逐发装填 | `docs/逐发装填.md` |
-| 太空船内部模块 | `docs/太空船内部模块.md` |
-| 穿着与容器（CDDA） | `docs/穿着与容器.md` |
-| 霰弹枪/多发弹丸 | `docs/霰弹枪与多弹丸.md` |
-| 太空天空盒 | `docs/太空天空盒.md` |
+| 身体部位/护甲/装备覆盖 | `docs/开发参考/部位生命与装备覆盖.md` |
+| 操作指南索引 | `docs/操作指南/README.md` |
+| 黑肢后果/手术 | `docs/开发参考/黑肢后果与手术.md` |
+| 可维护性重构计划 | `docs/开发参考/可维护性重构计划.md` |
+| 身体改造与医疗终端 | `docs/开发参考/身体改造与医疗终端.md` |
+| 制造台/改枪台 | `docs/开发参考/制造台与改枪台.md` |
+| 武器改名/详情 | `docs/开发参考/武器改名与详情.md` |
+| 盒子炮 / 7.62×25mm | `docs/操作指南/盒子炮与7.62x25.md` |
+| 武器详情/转接口 | `docs/开发参考/武器详情与转接口.md` |
+| 武器屏幕位置/数值 | `docs/操作指南/武器数值与屏幕位置.md` |
+| 投射物外观 | `docs/开发参考/投射物外观.md` |
+| 换弹动画/读条 | `docs/开发参考/武器标签、技能与换弹动画.md` |
+| 逐发装填 | `docs/开发参考/逐发装填.md` |
+| 穿着与容器（CDDA） | `docs/开发参考/穿着与容器.md` |
+| 奔跑与体力 | `docs/开发参考/奔跑与体力.md` |
+| 右键瞄准/缩放 | `docs/开发参考/右键瞄准与缩放.md` |
+| 武器散布/配件修正 | `docs/开发参考/武器散布与配件.md` |
+| 物品分类/排序 | `docs/开发参考/物品分类与排序.md` |
+| UI 主题/美化 | `docs/开发参考/UI主题与界面美化.md` |
+| FuncGodot/TrenchBroom | `docs/开发参考/FuncGodot与TrenchBroom.md` |
+| 下蹲/测试开关 | `docs/开发参考/下蹲与测试开关.md` |
+| 装备栏分层 UI | `docs/开发参考/装备栏分层UI.md` |
+| 制造功能研究（CDDA） | `docs/制造功能改进研究-CDDA.md` |
+| 按键自定义/瞄准方式 | `docs/开发参考/按键自定义与瞄准方式.md` |
+| 经济/区域/制造规划 | `docs/经济与区域开发规划.md` |
+| 技能升级提示 | `docs/开发参考/技能升级提示.md` |
+| 制造内容清单 | `docs/制造内容清单.md` |
+| 霰弹枪/多发弹丸 | `docs/开发参考/霰弹枪与多弹丸.md` |
+| 太空天空盒 | `docs/开发参考/太空天空盒.md` |
 | 素材来源/授权 | `docs/素材来源与授权.md` |
-| Tab 界面/快捷栏 | `docs/Tab界面与快捷栏.md` |
-| 弹种切换 | `docs/弹种切换.md` |
-| 伤害控制器/武器耐久 | `docs/伤害控制器与武器耐久.md` |
-| 物资刷新点/容器 | `docs/物资刷新点与容器.md` |
-| 护甲耐久/连发覆盖 | `docs/护甲耐久与连发覆盖.md` |
-| 角色档案 | `docs/角色档案.md` |
-| 物品/武器/TRES制作 | `docs/物品与武器TRES.md` |
-| 配件/2D图层 | `docs/配件与2D图层.md` |
-| 敌人战术 | `docs/敌人AI战术.md` |
-| AI 导演/测试场 | `docs/AI导演与战术测试场.md` |
-| 敌人命中盒 | `docs/敌人命中盒.md` |
-| 难度/机械肢体/弹药类型 | `docs/难度与肢体弹药.md` |
+| Tab 界面/快捷栏 | `docs/开发参考/Tab界面与快捷栏.md` |
+| 弹种切换 | `docs/开发参考/弹种切换.md` |
+| 伤害控制器/武器耐久 | `docs/开发参考/伤害控制器与武器耐久.md` |
+| 物资刷新点/容器 | `docs/开发参考/物资刷新点与容器.md` |
+| 护甲耐久/连发覆盖 | `docs/开发参考/护甲耐久与连发覆盖.md` |
+| 角色档案 | `docs/开发参考/角色档案.md` |
+| 物品/武器/TRES制作 | `docs/开发参考/物品与武器TRES.md` |
+| 配件/2D图层 | `docs/开发参考/配件与2D图层.md` |
+| 敌人战术 | `docs/开发参考/敌人AI战术.md` |
+| AI 导演/测试场 | `docs/开发参考/AI导演与战术测试场.md` |
+| 敌人命中盒 | `docs/开发参考/敌人命中盒.md` |
+| 难度/机械肢体/弹药类型 | `docs/开发参考/难度与肢体弹药.md` |
+| 非人形/非生物敌人 | `docs/开发参考/非人形与非生物敌人.md` |
 | 残废/变异占位 | `docs/残废与变异占位.md` |
+| 射击模式 / B 键 | `docs/开发参考/射击模式与B键.md` |
 | 设计讨论：制造/改造/变异 | `docs/设计讨论-制造改造变异.md` |
 | 设计讨论：内容/三区域 | `docs/设计讨论-内容与三区域.md` |
 | AI 美术工具 | `docs/AI美术工具清单.md` |
-| 武器标签/技能/换弹 | `docs/武器标签、技能与换弹动画.md` |
-| 武器快捷键/近战 | `docs/武器快捷键与近战.md` |
-| 物品/拖拽/医疗 | `docs/物品右键菜单与消耗品.md`、`docs/物品拖拽.md` |
-| 地图制作 | `docs/地图制作指南.md` |
-| 导出 | `docs/导出地图与资源.md` |
-| 音乐/音效 | `docs/音乐播放器与战斗音乐.md`、`docs/音效来源与许可.md` |
-| NPC/经济 | `docs/NPC商人与好感度.md`、`docs/经济与商店.md` |
+| 武器标签/技能/换弹 | `docs/开发参考/武器标签、技能与换弹动画.md` |
+| 武器快捷键/近战 | `docs/开发参考/武器快捷键与近战.md` |
+| 物品/拖拽/医疗 | `docs/开发参考/物品右键菜单与消耗品.md`、`docs/开发参考/物品拖拽.md` |
+| 地图制作 | `docs/开发参考/地图制作指南.md` |
+| 导出 | `docs/开发参考/导出地图与资源.md` |
+| 音乐/音效 | `docs/开发参考/音乐播放器与战斗音乐.md`、`docs/音效来源与许可.md` |
+| NPC/经济 | `docs/开发参考/NPC商人与好感度.md`、`docs/开发参考/经济与商店.md` |
 | 内容注册/Mod | `docs/ContentRegistry 与命名空间.md`、`docs/Mod 支持规划.md` |
-| 互动 | `docs/互动提示与多物体选择.md` |
-| 存档/主菜单 | `docs/主菜单与存档.md` |
+| 互动 | `docs/开发参考/互动提示与多物体选择.md` |
+| 存档/主菜单 | `docs/开发参考/主菜单与存档.md` |
 
 ---
 
-文档版本：v1.64  
-最后更新：2026-11-17，衣物改为纯容积容器（重量可超、超重扣移速），Tab 与仓库界面加入 PZ 式容器栏位。
+文档版本：v2.13
+最后更新：2026-11-21，数据层缓存（阶段 4）。
+

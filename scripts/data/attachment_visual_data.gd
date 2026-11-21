@@ -13,6 +13,7 @@ class_name AttachmentVisualData
 @export var z_index: int = 0                # 相对底枪的层级
 @export var behind: bool = false            # 画在底枪后面（枪托/背带等）
 @export var hide_on_animations: Array[String] = []  # 例如 ["reload"] 时暂时隐藏
+@export var aim_animation: StringName = &"aim"      # 瞄准时播放的动画名；该配件的 frames 里没有就跟随底枪（没有贴图则只缩放）
 
 
 func has_art() -> bool:

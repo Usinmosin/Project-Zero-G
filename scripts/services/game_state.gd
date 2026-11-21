@@ -213,7 +213,7 @@ func _create_default_profile() -> Profile:
 	if melee != null:
 		p.equipped_weapons[3] = melee
 
-	var ammo := _make_item_stack("ammo_9mm", 60)
+	var ammo := _make_item_stack("ammo_9x19", 60)
 	if ammo != null:
 		p.backpack.append(ammo)
 
@@ -224,11 +224,11 @@ func _create_default_profile() -> Profile:
 	var shells := _make_item_stack("ammo_12ga", 24)
 	if shells != null:
 		p.stash.append(shells)
-	# 逐发装填演示：栓动步枪 + 7.62
+	# 逐发装填演示：栓动步枪 + 7.62×51
 	var bolt := _make_weapon_stack("bolt_rifle")
 	if bolt != null:
 		p.stash.append(bolt)
-	var rifle_ammo := _make_item_stack("ammo_762", 30)
+	var rifle_ammo := _make_item_stack("ammo_762x51", 30)
 	if rifle_ammo != null:
 		p.stash.append(rifle_ammo)
 
@@ -236,7 +236,7 @@ func _create_default_profile() -> Profile:
 	if medkit != null:
 		p.stash.append(medkit)
 
-	var spare_ammo := _make_item_stack("ammo_9mm", 60)
+	var spare_ammo := _make_item_stack("ammo_9x19", 60)
 	if spare_ammo != null:
 		p.stash.append(spare_ammo)
 

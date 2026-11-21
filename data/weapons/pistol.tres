@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bw1mquwt1r0jw"]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://cymrpa4f2v3hy"]
 
 [ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="1_f1n8n"]
 [ext_resource type="Texture2D" uid="uid://bxwyfm21ta58t" path="res://sprites/weapons/pistol_1911/Pistol0.png" id="1_ldxvb"]
@@ -28,8 +28,9 @@ description = "M9 暂不开放扩容弹匣。"
 script = ExtResource("5_modslot")
 id = "optic"
 display_name = "瞄具"
-allowed_tags = Array[String](["red_dot"])
-description = "手枪滑套没有光学接口。"
+enabled = true
+allowed_tags = Array[String](["rail_adapter"])
+description = "滑套导轨接口：只能先装导轨转接座，再在转接座里装红点/瞄准镜。"
 
 [sub_resource type="Resource" id="Mod_stock_pistol"]
 script = ExtResource("5_modslot")
@@ -54,9 +55,10 @@ fire_rate = 0.35
 max_ammo = 12
 reload_time = 1.5
 auto_fire = false
-durability_loss_per_shot = 0.4
+durability_loss_per_shot = 4.0
 durability_accuracy_threshold = 0.65
 durability_max_spread_multiplier = 2.5
+spread_angle = 1.8
 projectile_scene = ExtResource("1_wsttc")
 projectile_visual = ExtResource("7_visual")
 sprite_frames = ExtResource("4_urlix")
@@ -78,5 +80,5 @@ volume = 2.0
 weight = 1.0
 base_value = 50
 item_type = 4
-caliber = "9mm"
+caliber = "9x19"
 metadata/_custom_type_script = "uid://d3ux6m0otycn3"

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FuncGodotFGDFile" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://addons/func_godot/src/fgd/func_godot_fgd_file.gd" id="1_fgd"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/phong_base.tres" id="2_phong"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/vertex_merge_distance_base.tres" id="3_merge"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/cull_interior_faces.tres" id="4_cull"]
+[ext_resource type="Resource" path="res://data/func_godot/worldspawn.tres" id="5_world"]
+[ext_resource type="Resource" path="res://data/func_godot/func_geo.tres" id="6_geo"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/func_detail.tres" id="7_detail"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/func_detail_illusionary.tres" id="8_detail_ill"]
+[ext_resource type="Resource" path="res://addons/func_godot/fgd/func_illusionary.tres" id="9_ill"]
+
+[resource]
+script = ExtResource("1_fgd")
+target_map_editor = 1
+fgd_name = "project_zero_g"
+entity_definitions = Array[Resource]([ExtResource("2_phong"), ExtResource("3_merge"), ExtResource("4_cull"), ExtResource("5_world"), ExtResource("6_geo"), ExtResource("7_detail"), ExtResource("8_detail_ill"), ExtResource("9_ill")])

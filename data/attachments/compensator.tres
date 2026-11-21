@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "compensator"
+display_name = "补偿器"
+description = "枪口补偿器：收一点散布，主要压左右后坐。"
+slot_id = "muzzle"
+tags = Array[String](["compensator"])
+spread_delta = -0.1
+spread_mult = 0.9
+recoil_yaw_mult = 0.6
+ergonomics_delta = 4.0
+volume = 0.4
+weight = 0.25
+max_stack = 1
+base_value = 170
+item_type = 6

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="AmmoData" format=3]
+
+[ext_resource type="Script" uid="uid://cr57ka3lqt1ek" path="res://scripts/data/ammo_data.gd" id="1_ammo"]
+[ext_resource type="Texture2D" uid="uid://c35mvel4l1mta" path="res://sprites/items/7.62.png" id="2_icon"]
+[ext_resource type="AudioStream" uid="uid://cb80a0femhwv4" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
+
+[resource]
+script = ExtResource("1_ammo")
+damage = 28.0
+is_default = true
+damage_vs_biological = 1.2
+damage_vs_mechanical = 1.1
+damage_vs_armor = 1.35
+projectile_speed = 82.0
+gravity = 4.0
+whiz_sound = ExtResource("3_whiz")
+id = "ammo_762x51"
+display_name = "7.62×51mm 步枪弹"
+description = "全威力步枪弹：弹速和穿甲更高，后坐与下坠更小，栓动步枪专用。"
+icon = ExtResource("2_icon")
+volume = 0.035
+weight = 0.018
+max_stack = 60
+base_value = 30
+item_type = 1
+caliber = "7.62x51"

@@ -13,7 +13,7 @@
 
 ```
 core:pistol_m9
-core:ammo_9mm
+core:ammo_9x19
 modid:my_rifle
 ```
 
@@ -94,7 +94,7 @@ EventBus -> Settings -> SaveSystem -> ContentRegistry
   "item_id": "core:pistol_m9",
   "count": 1,
   "weapon_state": {
-	"loaded_ammo_id": "core:ammo_9mm"
+	"loaded_ammo_id": "core:ammo_9x19"
   }
 }
 ```

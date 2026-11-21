@@ -1,7 +1,7 @@
 extends NavigationRegion3D
 
 # 灰盒/模板地图的简易导航区域：在运行时生成一块矩形 NavigationMesh。
-# 正式 GridMap 地图建议在编辑器里烘焙（NavigationRegion3D -> Bake NavigationMesh）。
+# 正式地图建议在编辑器里烘焙（NavigationRegion3D -> Bake NavigationMesh）。
 
 @export var nav_size: Vector2 = Vector2(36.0, 36.0)
 @export var nav_center: Vector2 = Vector2.ZERO

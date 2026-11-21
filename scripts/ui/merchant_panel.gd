@@ -1,4 +1,4 @@
-extends CanvasLayer
+extends InfoPanelBase
 
 # 基地商人面板：NPC 立绘/好感度 + 该 NPC 的商品/收购。
 # 所有 NPC 和货架都是 data/npcs/*.tres（NpcData / NpcShopEntryData）。
@@ -22,12 +22,34 @@ signal closed
 
 var _current: NpcData = null
 var _buttons: Dictionary = {}          # npc_id -> Button
+var _buy_filter: ItemFilterBar = null
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	hide()
-	_close_button.pressed.connect(close)
+	_init_panel_base(_close_button)
+	UiSkin.style_title(get_node_or_null("Center/Panel/Margin/VBox/Header/Title") as Label)
+	UiSkin.style_title(_npc_name)
+	_build_filter_bar()
+
+
+# 货架分类条：独立于仓库/背包的分类偏好
+func _build_filter_bar() -> void:
+	var scroll := _buy_list.get_parent()
+	var right := scroll.get_parent()
+	_buy_filter = ItemFilterBar.new()
+	_buy_filter.persist_to_settings = false
+	right.add_child(_buy_filter)
+	var title := right.get_node_or_null("BuyTitle")
+	if title != null:
+		right.move_child(_buy_filter, title.get_index())
+	_buy_filter.changed.connect(_on_filter_changed)
+
+
+func _on_filter_changed(_category: String, _sort_mode: String) -> void:
+	if _current == null:
+		return
+	_build_buy_rows()
+	_build_sell_rows()
 
 
 func open(npc_id: String = "") -> void:
@@ -121,7 +143,16 @@ func _refresh_buttons() -> void:
 func _build_buy_rows() -> void:
 	_clear(_buy_list)
 	var profile: Profile = GameState.profile
+	var items: Array = []
 	for entry in _current.shop_entries:
+		items.append(entry.item if entry != null else null)
+	var category := _buy_filter.category if _buy_filter != null else "all"
+	var sort_mode := _buy_filter.sort_mode if _buy_filter != null else "category"
+	var order := ItemCatalog.build_item_order(items, category, sort_mode)
+
+	var shown := 0
+	for idx in order:
+		var entry: NpcShopEntryData = _current.shop_entries[idx]
 		if entry == null or entry.item == null:
 			continue
 		var item := entry.item
@@ -138,7 +169,8 @@ func _build_buy_rows() -> void:
 		info.add_theme_constant_override("separation", 0)
 
 		var name_label := Label.new()
-		name_label.text = item.display_name + (" ×%d" % amount if amount > 1 else "")
+		name_label.text = ItemCatalog.tag(item) + item.display_name + (" ×%d" % amount if amount > 1 else "")
+		name_label.add_theme_color_override("font_color", ItemCatalog.category_color(ItemCatalog.category_of(item)))
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		info.add_child(name_label)
 
@@ -162,9 +194,12 @@ func _build_buy_rows() -> void:
 		row.add_child(buy_button)
 
 		_buy_list.add_child(row)
+		shown += 1
 
-	if _current.shop_entries.is_empty():
-		_buy_list.add_child(_make_hint("这个商人暂时没有商品"))
+	if _buy_filter != null:
+		_buy_filter.set_counts(shown, _current.shop_entries.size())
+	if shown == 0:
+		_buy_list.add_child(_make_hint("这个分类下没有商品" if not _current.shop_entries.is_empty() else "这个商人暂时没有商品"))
 
 
 func _build_sell_rows() -> void:
@@ -173,7 +208,10 @@ func _build_sell_rows() -> void:
 	var stash: Array = profile.stash
 	var shown := 0
 
-	for i in range(stash.size()):
+	var category := _buy_filter.category if _buy_filter != null else "all"
+	var sort_mode := _buy_filter.sort_mode if _buy_filter != null else "category"
+	var order := ItemCatalog.build_order(stash, category, sort_mode)
+	for i in order:
 		var stack: ItemStack = stash[i]
 		if stack == null or stack.item == null:
 			continue
@@ -185,8 +223,9 @@ func _build_sell_rows() -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.gui_input.connect(_on_row_gui_input.bind(stack))
 		var name_label := Label.new()
-		name_label.text = "%s ×%d" % [stack.item.display_name, stack.count]
+		name_label.text = ItemCatalog.tag(stack.item) + "%s ×%d" % [stack.item.display_name, stack.count]
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_label.add_theme_color_override("font_color", ItemCatalog.category_color(ItemCatalog.category_of(stack.item)))
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(name_label)
 
@@ -212,7 +251,7 @@ func _build_sell_rows() -> void:
 		_sell_list.add_child(row)
 
 	if shown == 0:
-		_sell_list.add_child(_make_hint("这个商人不收购你仓库里的东西"))
+		_sell_list.add_child(_make_hint("这个分类下没有可收购物品"))
 
 
 func _on_buy_pressed(entry: NpcShopEntryData) -> void:
@@ -330,9 +369,7 @@ func _make_hint(text: String) -> Label:
 
 
 func _clear(node: Node) -> void:
-	for child in node.get_children():
-		node.remove_child(child)
-		child.queue_free()
+	_clear_children(node)
 
 
 func _set_status(text: String) -> void:

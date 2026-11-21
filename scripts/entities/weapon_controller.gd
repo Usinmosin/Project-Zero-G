@@ -4,6 +4,8 @@ extends Node3D
 signal ammo_changed(current: int, maximum: int)
 signal weapon_changed(weapon_name: String)
 signal hotkeys_changed
+signal aim_changed(active: bool)
+signal fire_mode_changed(mode: int)
 
 # ==================== 配置 ====================
 # 武器槽位：0/1 长枪，2 手枪（标签带 pistol/手枪），3 近战
@@ -23,10 +25,14 @@ var _reload_timer: float = 0.0
 var _reload_is_two_stage: bool = false
 
 # 逐发装填
-var _per_round_active: bool = false
-var _per_round_timer: float = 0.0
-var _per_round_total: int = 0
-var _per_round_done: int = 0
+var _per_round_control: WeaponPerRoundControl = null
+var _reload_control: WeaponReloadControl = null
+var _fire_control: WeaponFireControl = null
+
+# 右键瞄准
+var _aiming: bool = false
+var _aim_toggle_active: bool = false
+var _base_fov: float = 75.0
 
 # ==================== 节点引用 ====================
 @onready var _camera: Camera3D = $"../Head/Camera3D"
@@ -39,6 +45,7 @@ var _per_round_done: int = 0
 var _weapon_view: Node = null
 var _projectiles: Node3D = null
 var _recoil: Node = null
+var _player_cache: Node = null
 
 @export var shell_drop_delay: float = 0.45
 @export var shell_drop_delay_variance: float = 0.15
@@ -49,10 +56,31 @@ var _recoil: Node = null
 @export_range(0.0, 1.0, 0.05) var inherit_player_velocity: float = 0.0
 
 
+func _get_player() -> Node:
+	if _player_cache != null and is_instance_valid(_player_cache):
+		return _player_cache
+	_player_cache = get_tree().get_first_node_in_group("player")
+	return _player_cache
+
+
 func _ready() -> void:
+	_per_round_control = WeaponPerRoundControl.new()
+	_per_round_control.name = "PerRoundReload"
+	add_child(_per_round_control)
+	_per_round_control.setup(self)
+	_reload_control = WeaponReloadControl.new()
+	_reload_control.name = "ReloadControl"
+	add_child(_reload_control)
+	_reload_control.setup(self)
+	_fire_control = WeaponFireControl.new()
+	_fire_control.name = "FireControl"
+	add_child(_fire_control)
+	_fire_control.setup(self)
 	_weapon_view = get_tree().get_first_node_in_group("weapon_view")
 	_projectiles = get_tree().get_first_node_in_group("projectiles")
 	_recoil = get_node_or_null("../RecoilComponent")
+	if _camera != null:
+		_base_fov = _camera.fov
 
 	if _weapon_view == null:
 		push_warning("WeaponController: 没找到 weapon_view 组节点")
@@ -105,9 +133,16 @@ func _process(delta: float) -> void:
 	if _state == State.RELOADING:
 		_advance_reload(delta)
 
+	# 右键瞄准（换弹时也可以保持）
+	_update_aiming(delta)
+
 	# R：换弹。换弹种走 X 弹种 UI。
 	if Input.is_action_just_pressed("reload"):
 		_try_reload()
+
+	# B：切换射击模式（单发 / 连发 / 双击发）
+	if Input.is_action_just_pressed("fire_mode"):
+		toggle_fire_mode()
 
 	# 换弹中不允许开火
 	if _state == State.RELOADING:
@@ -119,13 +154,91 @@ func _process(delta: float) -> void:
 	if _current_data == null:
 		return
 
-	# 连发/单发处理（改件可覆盖武器 tres 的 auto_fire）
-	if AttachmentService.get_effective_auto_fire(_current_data, _current_state):
+	# 射击模式：AUTO 按住连发，SEMI / DOUBLE 点一下
+	if get_effective_fire_mode() == WeaponData.FireMode.AUTO:
 		if Input.is_action_pressed("fire"):
 			_try_fire()
 	else:
 		if Input.is_action_just_pressed("fire"):
 			_try_fire()
+
+
+# ==================== 右键瞄准 ====================
+func is_aiming() -> bool:
+	return _aiming
+
+
+func get_base_fov() -> float:
+	return _base_fov
+
+
+# 当前武器瞄准时应达到的 FOV（近战/空手 = 基础 FOV；倍镜可覆盖）
+func get_aim_target_fov() -> float:
+	if _current_data != null and not _current_data.is_melee():
+		return AttachmentService.get_effective_aim_fov(_current_data, _current_state)
+	return _base_fov
+
+
+func _update_aiming(delta: float) -> void:
+	if _aim_blocked():
+		_aim_toggle_active = false
+		set_aiming(false)
+		_update_aim_fov(delta)
+		return
+
+	if Settings.aim_mode == Settings.AimMode.TOGGLE:
+		if Input.is_action_just_pressed("aim"):
+			toggle_aim()
+		set_aiming(_aim_toggle_active)
+	else:
+		set_aiming(Input.is_action_pressed("aim"))
+	_update_aim_fov(delta)
+
+
+# 右键“切换”模式：进/出瞄准。输入和测试都走这里。
+func toggle_aim() -> void:
+	if Settings.aim_mode != Settings.AimMode.TOGGLE:
+		return
+	_aim_toggle_active = not _aim_toggle_active
+	set_aiming(_aim_toggle_active)
+
+
+# 瞄准是否被环境挡住：没枪/近战/界面打开/鼠标没捕获
+func _aim_blocked() -> bool:
+	if _current_data == null or _current_data.is_melee():
+		return true
+	if get_tree().paused or UiState.is_open():
+		return true
+	# 无显示服务器（headless 测试 / 专用服务器）没有鼠标捕获，按可用处理
+	if DisplayServer.get_name() == "headless":
+		return false
+	return Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+
+
+func set_aiming(active: bool) -> void:
+	if _aiming == active:
+		return
+	_aiming = active
+	_sync_aim_to_view()
+	aim_changed.emit(_aiming)
+
+
+func _sync_aim_to_view() -> void:
+	if _weapon_view == null or not _weapon_view.has_method("set_aiming"):
+		return
+	var anim: StringName = _current_data.aim_animation if _current_data != null else &"aim"
+	_weapon_view.set_aiming(_aiming and _current_data != null and not _current_data.is_melee(), anim)
+
+
+func _update_aim_fov(delta: float) -> void:
+	if _camera == null:
+		return
+	var target := _base_fov
+	var speed := 14.0
+	if _aiming and _current_data != null and not _current_data.is_melee():
+		target = get_aim_target_fov()
+		speed = maxf(_current_data.aim_transition_speed, 0.1)
+	_camera.fov = lerpf(_camera.fov, target, clampf(speed * delta, 0.0, 1.0))
 
 
 # ==================== 快捷键 ====================
@@ -238,6 +351,19 @@ func _ensure_default_hotkeys() -> void:
 # ==================== 切换武器 ====================
 
 func _switch_to(index: int) -> void:
+	# -1 = 强制清空当前武器，用于“替换掉手里这把枪”时重新初始化
+	if index == -1:
+		if _reload_player != null:
+			_reload_player.stop()
+		_cancel_per_round_reload()
+		_state = State.IDLE
+		_reload_timer = 0.0
+		_reload_is_two_stage = false
+		_fire_cooldown = 0.0
+		_current_index = -1
+		_current_data = null
+		_current_state = null
+		return
 	# 边界检查
 	if index < 0 or index >= _slots.size():
 		return
@@ -272,8 +398,16 @@ func _switch_to(index: int) -> void:
 	if target_stack.weapon_state == null:
 		target_stack.weapon_state = WeaponState.new()
 
+	# 切枪立即停掉换弹音效
+	if _reload_player != null:
+		_reload_player.stop()
+
 	# 两段式换弹：切走前保存当前段剩余时间
 	_stash_reload_stage()
+
+	# 单段换弹切走 = 取消（不补弹），清掉待补弹记录
+	if _state == State.RELOADING and not _reload_is_two_stage and _current_state != null:
+		_clear_pending_reload()
 
 	# 逐发装填：切枪直接取消（已装进去的子弹保留）
 	_cancel_per_round_reload()
@@ -287,6 +421,11 @@ func _switch_to(index: int) -> void:
 	_current_index = index
 	_current_data = target_data
 	_current_state = target_stack.weapon_state
+	_ensure_fire_mode()
+	if _aiming and _current_data.is_melee():
+		_aiming = false
+		_aim_toggle_active = false
+		aim_changed.emit(false)
 
 	# 兼容旧档：没有选择弹种时用已装弹/默认弹
 	if _current_state.preferred_ammo_id == "":
@@ -304,10 +443,11 @@ func _switch_to(index: int) -> void:
 
 	# 通知视觉层更换动画
 	if _weapon_view != null:
-		_weapon_view.set_weapon_frames(_current_data.sprite_frames, _current_data.tint_color, _current_data.is_melee())
+		_weapon_view.set_weapon_frames(_current_data.sprite_frames, _current_data.tint_color, _current_data.is_melee(), _current_data.screen_offset, _current_data.screen_scale, _current_data.sprite_offset)
 		_weapon_view.set_handling(AttachmentService.get_effective_ergonomics(_current_data, _current_state))
 		_refresh_attachment_overlay()
 		_weapon_view.play_idle()
+		_sync_aim_to_view()
 
 	# 切回来时继续未完成的两段式换弹
 	if _current_state.reload_stage > 0 and _current_data.two_stage_reload:
@@ -332,6 +472,13 @@ func get_current_weapon_state() -> WeaponState:
 	return _current_state
 
 
+# 当前武器有效散布（武器基础 + 配件修正，不含移动/耐久/瞄准等临时倍率）
+func get_current_spread_angle() -> float:
+	if _current_data == null:
+		return 0.0
+	return AttachmentService.get_effective_spread(_current_data, _current_state)
+
+
 func get_current_display_name() -> String:
 	if _current_data == null:
 		return "空手"
@@ -353,80 +500,37 @@ func get_current_reserve_ammo() -> int:
 # ==================== 弹种 ====================
 
 func get_selected_ammo_id() -> String:
-	if _current_state == null or _current_data == null:
-		return ""
-	var id := _current_state.preferred_ammo_id
-	if id == "":
-		id = _current_state.loaded_ammo_id
-	if id == "":
-		id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
-	return id
+	return WeaponAmmoService.selected_ammo_id(_current_data, _current_state)
 
 
 func get_selected_ammo_name() -> String:
-	var ammo := ContentRegistry.get_item(get_selected_ammo_id()) as AmmoData
-	return ammo.display_name if ammo != null else ""
+	return WeaponAmmoService.selected_ammo_name(_current_data, _current_state)
 
 
 func get_compatible_ammo_ids() -> Array[String]:
-	if _current_data == null:
-		return []
-	return ContentRegistry.get_ammo_ids_for_caliber(_current_data.caliber)
+	return WeaponAmmoService.compatible_ammo_ids(_current_data)
 
 
 func count_inventory_ammo(ammo_id: String) -> int:
-	var player := get_tree().get_first_node_in_group("player")
-	if player == null or player.inventory == null:
-		return 0
-	var total := 0
-	for stack in player.inventory.items:
-		if stack != null and stack.item != null and stack.item.id == ammo_id:
-			total += stack.count
-	return total
+	var player := _get_player()
+	return WeaponAmmoService.count_in_inventory(player.inventory if player != null else null, ammo_id)
 
 
 func get_owned_compatible_ammo_ids() -> Array[String]:
-	var out: Array[String] = []
-	for id in get_compatible_ammo_ids():
-		if count_inventory_ammo(id) > 0:
-			out.append(id)
-	var current := get_selected_ammo_id()
-	if current != "" and not out.has(current):
-		out.push_front(current)
-	return out
+	var player := _get_player()
+	return WeaponAmmoService.owned_compatible_ammo_ids(_current_data, _current_state, player.inventory if player != null else null)
 
 
 func change_ammo_type(ammo_id: String) -> bool:
 	if _current_data == null or _current_state == null or _state == State.RELOADING:
 		return false
-	var ammo := ContentRegistry.get_item(ammo_id) as AmmoData
-	if ammo == null or ammo.caliber != _current_data.caliber:
-		return false
 	# 已经是当前实际弹种，不重复卸装
 	if _current_state.loaded_ammo_id == ammo_id and _current_state.magazine_ammo > 0:
 		_current_state.preferred_ammo_id = ammo_id
 		return true
-	# 新弹种必须有备弹（当前弹匣里的旧弹不算新弹种备弹）
-	if _current_state.loaded_ammo_id != ammo_id and count_inventory_ammo(ammo_id) <= 0:
+	var player := _get_player()
+	if not WeaponAmmoService.switch_ammo_type(_current_data, _current_state, player.inventory if player != null else null, ammo_id):
 		return false
-
-	var player := get_tree().get_first_node_in_group("player")
-	if player == null or player.inventory == null:
-		return false
-
-	# 先把旧弹匣里的子弹退回背包；空间不够则取消整个切换
-	var old_id := _current_state.loaded_ammo_id
-	var old_count := _current_state.magazine_ammo
-	if old_count > 0 and old_id != "":
-		var old_ammo := ContentRegistry.get_item(old_id) as AmmoData
-		if old_ammo == null or not player.inventory.can_add(old_ammo, old_count):
-			return false
-		if player.inventory.add(old_ammo, old_count) != 0:
-			return false
-
-	_current_state.magazine_ammo = 0
-	_current_state.loaded_ammo_id = ""
-	_current_state.preferred_ammo_id = ammo_id
 	# 从背包装填新弹种（消耗新弹，不生成）
 	_try_reload()
 	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
@@ -435,104 +539,72 @@ func change_ammo_type(ammo_id: String) -> bool:
 
 # ==================== 开火 ====================
 
+# 当前武器允许的模式列表：默认模式排第一，方便切回来保持直觉
+func get_available_fire_modes() -> Array[int]:
+	var modes: Array[int] = []
+	if _current_data == null or _current_data.is_melee():
+		return modes
+	var default_mode := WeaponData.FireMode.AUTO if _current_data.auto_fire else WeaponData.FireMode.SEMI
+	modes.append(default_mode)
+	if _current_data.has_special_fire_mode:
+		if _current_data.can_toggle_single_auto:
+			_add_unique_mode(modes, WeaponData.FireMode.AUTO)
+			_add_unique_mode(modes, WeaponData.FireMode.SEMI)
+		if _current_data.can_toggle_single_double:
+			_add_unique_mode(modes, WeaponData.FireMode.DOUBLE)
+			_add_unique_mode(modes, WeaponData.FireMode.SEMI)
+	return modes
+
+
+func _add_unique_mode(modes: Array[int], mode: int) -> void:
+	if not modes.has(mode):
+		modes.append(mode)
+
+
+func _ensure_fire_mode() -> void:
+	if _current_data == null or _current_state == null:
+		return
+	var modes := get_available_fire_modes()
+	if modes.is_empty():
+		_current_state.fire_mode = -1
+		return
+	if not modes.has(_current_state.fire_mode):
+		_current_state.fire_mode = modes[0]
+
+
+func get_effective_fire_mode() -> int:
+	return AttachmentService.get_effective_fire_mode(_current_data, _current_state)
+
+
+func get_fire_mode_display_name() -> String:
+	return AttachmentService.get_fire_mode_display_name(_current_data, _current_state)
+
+
+# B 键：在允许的模式里循环；返回是否真的切换了
+func toggle_fire_mode() -> bool:
+	if _current_data == null or _current_state == null or _current_data.is_melee():
+		return false
+	if not _current_data.has_special_fire_mode:
+		return false
+	var modes := get_available_fire_modes()
+	if modes.size() < 2:
+		return false
+	var index := modes.find(_current_state.fire_mode)
+	index = 0 if index < 0 else (index + 1) % modes.size()
+	_current_state.fire_mode = modes[index]
+	fire_mode_changed.emit(get_effective_fire_mode())
+	return true
+
+
 func _try_fire() -> void:
-	if _fire_cooldown > 0.0:
-		return
-	if _current_data == null:
-		return
-	# 近战：不消耗子弹，走扇形挥砍
-	if _current_data.is_melee():
-		_melee_attack()
-		return
-	# 如果没子弹了，自动尝试换弹
-	if _current_state.magazine_ammo <= 0:
-		_try_reload()
-		return
-		
-		
-	# --- 耐久度消耗占位 ---
-	# 目前关闭，以后把注释删掉即可
-	# _current_state.current_durability -= _current_data.durability_loss_per_shot
-	# if _current_state.current_durability <= 0:
-	# 	print("武器损坏！")
-	# 	return
-	
-	
-	_fire_cooldown = AttachmentService.get_effective_fire_rate(_current_data, _current_state)
-	_current_state.magazine_ammo -= 1 # 扣子弹
-	_current_state.current_durability = maxf(
-		_current_state.current_durability - maxf(_current_data.durability_loss_per_shot, 0.0), 0.0
-	)
-	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
-
-	if _current_data.shoot_sound != null and _shoot_player != null:
-		_shoot_player.stream = _current_data.shoot_sound
-		_shoot_player.play()
-	# 【新增】开火加经验（因为射速快，每次只加 0.5，打一整个弹匣升一级）
-	EventBus.skill_exp_gained.emit("shooting", 0.5)
-	_award_weapon_tag_exp()
-	_schedule_shell_drop()
-	_schedule_bolt_action()
-
-	if _weapon_view != null:
-		_weapon_view.play_fire()
-
-	_spawn_projectile()
-
-	# 后坐力在子弹生成之后应用：本发子弹按开火瞬间的准星飞，下一发才吃后坐
-	_apply_recoil()
-
-	# 枪声会吸引敌人（听觉范围由敌人的 hearing_range 再限制一次）
-	var owner_node := get_parent() as Node3D
-	if owner_node != null:
-		EventBus.noise_emitted.emit(owner_node.global_position, 35.0, "gunshot")
+	if _fire_control != null:
+		_fire_control.try_fire()
 
 
 # 近战攻击：相机前方扇形，命中的敌人按近战技能等级加伤
 func _melee_attack() -> void:
-	if _current_data == null or not _current_data.is_melee():
-		return
-	_fire_cooldown = maxf(_current_data.fire_rate, 0.1)
-	_award_weapon_tag_exp()
-
-	var level := 1
-	var player := get_parent()
-	var skill_system = player.get_node_or_null("SkillSystem")
-	if skill_system != null and skill_system.has_method("get_skill_level"):
-		level = int(skill_system.get_skill_level("melee"))
-	var damage: float = _current_data.melee_damage * (1.0 + 0.10 * maxi(level - 1, 0))
-
-	var origin: Vector3 = _camera.global_position if _camera != null else player.global_position + Vector3.UP * 1.5
-	var forward: Vector3 = -_camera.global_transform.basis.z if _camera != null else -player.global_transform.basis.z
-	forward = forward.normalized()
-	var half_arc := deg_to_rad(_current_data.melee_arc_deg * 0.5)
-	var space := get_world_3d().direct_space_state
-
-	for enemy in get_tree().get_nodes_in_group("enemy"):
-		if enemy == null or not is_instance_valid(enemy) or enemy.is_dead():
-			continue
-		var target: Vector3 = enemy.global_position + Vector3.UP * 1.0
-		var to := target - origin
-		if to.length() > _current_data.melee_range:
-			continue
-		if forward.dot(to.normalized()) < cos(half_arc):
-			continue
-		var query := PhysicsRayQueryParameters3D.create(origin, target, 4)
-		var hit := space.intersect_ray(query)
-		if not hit.is_empty():
-			continue
-		enemy.take_damage(damage, target, forward)
-		# 命中音效/红光由 Enemy.take_damage 的 EventBus.enemy_hit 统一处理
-
-	if _weapon_view != null:
-		_weapon_view.kick_recoil(3.0)
-		if _current_data.sprite_frames != null:
-			_weapon_view.play_fire()
-	var noise_origin: Vector3 = origin
-	var player_3d := player as Node3D
-	if player_3d != null:
-		noise_origin = player_3d.global_position
-	EventBus.noise_emitted.emit(noise_origin, 8.0, "melee")
+	if _fire_control != null:
+		_fire_control.melee_attack()
 
 
 # 黑肢/受伤惩罚：移动、散布、换弹、后坐
@@ -547,49 +619,12 @@ func _limb_penalties() -> Dictionary:
 
 # 后坐力：相机（RecoilComponent）与 2D 武器视觉（WeaponView）分开处理
 func _apply_recoil() -> void:
-	if _current_data == null:
-		return
-	var limb := _limb_penalties()
-	if _recoil != null and _recoil.has_method("apply_recoil_stats"):
-		var r := AttachmentService.get_effective_recoil(_current_data, _current_state)
-		var ergo := AttachmentService.get_effective_ergonomics(_current_data, _current_state)
-		_recoil.apply_recoil_stats(
-			r.pitch * float(limb["recoil"]),
-			r.yaw * float(limb["recoil"]),
-			_current_data.recoil_max_pitch,
-			r.recovery,
-			ergo
-		)
-	if _weapon_view != null and _weapon_view.has_method("kick_recoil"):
-		_weapon_view.kick_recoil(_current_data.recoil_view_kick * float(limb["recoil"]))
+	if _fire_control != null:
+		_fire_control.apply_recoil()
 
 
-func _schedule_shell_drop() -> void:
-	if _shell_drop_player == null or _shell_drop_player.stream == null:
-		return
-	var delay := shell_drop_delay + randf_range(-shell_drop_delay_variance, shell_drop_delay_variance)
-	get_tree().create_timer(delay).timeout.connect(
-		func():
-			if is_instance_valid(_shell_drop_player):
-				_shell_drop_player.play()
-	)
 
 
-func _award_weapon_tag_exp() -> void:
-	if _current_data == null:
-		return
-	var player := get_parent()
-	if player == null:
-		return
-	var skill_system = player.get_node_or_null("SkillSystem")
-	if skill_system == null or not skill_system.has_method("add_weapon_tag_exp"):
-		return
-	for tag in AttachmentService.get_effective_tags(_current_data, _current_state):
-		skill_system.add_weapon_tag_exp(
-			tag,
-			_current_data.skill_exp_per_shot,
-			AttachmentService.get_tag_exp_multiplier(_current_data, _current_state, tag)
-		)
 
 
 # 配件安装/卸载后由改装面板调用：刷新手感、美术覆盖层和 HUD 弹匣
@@ -628,69 +663,22 @@ func _play_reload_sound() -> void:
 
 
 # 栓动武器：开火后短暂延迟再拉栓
-func _schedule_bolt_action() -> void:
-	if _current_data == null or not _current_data.bolt_action or _current_data.bolt_sound == null:
-		return
-	var sound := _current_data.bolt_sound
-	get_tree().create_timer(0.28).timeout.connect(
-		func():
-			if is_instance_valid(_bolt_player) and sound != null:
-				_bolt_player.stream = sound
-				_bolt_player.play()
-	)
-
 
 
 func _spawn_projectile() -> void:
-	if _current_data == null or _current_data.projectile_scene == null:
-		return
-		
-	# 检查容器是否有效
-	if not is_instance_valid(_projectiles):
-		_projectiles = get_tree().get_first_node_in_group("projectiles")
-		if _projectiles == null:
-			return
-
-	# 获取准星射出的基准方向
-	var base_dir := -_camera.global_transform.basis.z
-
-	# 移动射击补偿：把玩家的水平速度叠进子弹，屏幕上就不会出现“子弹被甩在准星后面”的横向拖影
-	var shooter_velocity := Vector3.ZERO
-	var body := get_parent()
-	if body is CharacterBody3D and inherit_player_velocity > 0.0:
-		shooter_velocity = (body as CharacterBody3D).velocity * inherit_player_velocity
-		shooter_velocity.y = 0.0
-
-	# 从玩家背包中提取当前装填的子弹数据（找不到用默认值）
-	var stats := GunfireService.resolve_ammo(_current_state.loaded_ammo_id)
-
-	# 循环生成弹丸：弹丸数由弹药决定（霰弹 8 颗，普通弹 1 颗）
-	var spread_mult := float(_limb_penalties()["spread"]) * _encumbrance_spread_multiplier()
-	var durability_spread := 1.0
-	if _current_state != null:
-		durability_spread = _current_data.get_durability_spread_multiplier(_current_state.current_durability)
-	var pellets := maxi(int(stats.get("pellets", 1)), 1)
-	for i in range(pellets):
-		var dir := GunfireService.apply_spread(base_dir, _current_data.spread_angle * spread_mult * durability_spread)
-		GunfireService.spawn_projectile(
-			_projectiles,
-			_current_data.projectile_scene,
-			_camera.global_position,
-			dir,
-			stats,
-			shooter_velocity,
-			false,
-			0,
-			_current_data.projectile_visual,
-		)
-
-
-
-
+	if _fire_control != null:
+		_fire_control.spawn_projectile()
 
 
 # ==================== 换弹 ====================
 # 尝试换弹
+# 武器 .tres 的主换弹动画为空 => 所有换弹都不播动画（用隐藏表现）
+func _reload_anim_or_empty(anim: StringName) -> StringName:
+	if _current_data == null or _current_data.reload_animation == &"":
+		return &""
+	return anim
+
+
 func _try_reload() -> void:
 	if _state == State.RELOADING:
 		return
@@ -733,179 +721,75 @@ func _try_reload() -> void:
 		_start_per_round_reload(ammo_id)
 		return
 
-	# 扣子弹
-	if player.inventory.remove_item(ammo_id, reload_amount):
-		# 弹匣先补上；换弹动画/阶段只是表现与状态
-		_current_state.magazine_ammo += reload_amount
-		_current_state.loaded_ammo_id = ammo_id
-		
-		if _current_data.two_stage_reload:
-			_start_two_stage_reload()
-		else:
-			_state = State.RELOADING
-			_reload_is_two_stage = false
-			var reload_time := _current_data.reload_time * float(_limb_penalties()["reload"])
-			_reload_timer = reload_time
-			_current_state.reload_stage = 0
-			_current_state.reload_stage_remaining = 0.0
-			var anim: StringName = _current_data.reload_empty_animation if was_empty else _current_data.reload_tactical_animation
-			if _weapon_view != null:
-				_weapon_view.play_reload(reload_time, anim)
-			_play_reload_sound()
+	# 换弹期间不扣备弹、不补弹匣：先记录，换弹真正完成时再结算（HUD 弹药数保持旧值）
+	_current_state.pending_reload_ammo_id = ammo_id
+	_current_state.pending_reload_amount = reload_amount
+
+	if _current_data.two_stage_reload:
+		_start_two_stage_reload()
 	else:
-		print("扣除子弹失败！")
+		_state = State.RELOADING
+		_reload_is_two_stage = false
+		var reload_time := WeaponReloadService.total_time(_current_data, float(_limb_penalties()["reload"]))
+		_reload_timer = reload_time
+		_current_state.reload_stage = 0
+		_current_state.reload_stage_remaining = 0.0
+		var anim: StringName = &"" if _current_data.reload_animation == &"" else (_current_data.reload_empty_animation if was_empty else _current_data.reload_tactical_animation)
+		if _weapon_view != null:
+			_weapon_view.play_reload(reload_time, anim)
+		_play_reload_sound()
 
 
 func _stage_one_time() -> float:
-	var total := maxf(_current_data.reload_time * float(_limb_penalties()["reload"]), 0.1)
-	return maxf(0.05, total * clampf(_current_data.reload_stage_split, 0.1, 0.9))
+	return WeaponReloadService.stage_one_time(_current_data, float(_limb_penalties()["reload"]))
 
 
 func _stage_two_time() -> float:
-	var total := maxf(_current_data.reload_time * float(_limb_penalties()["reload"]), 0.1)
-	return maxf(0.05, total - _stage_one_time())
+	return WeaponReloadService.stage_two_time(_current_data, float(_limb_penalties()["reload"]))
 
 
 # ==================== 逐发装填 ====================
 # 弹匣 >= bulk_reload_below 时逐发装填；低于阈值则一次装多枚
 func _should_load_per_round(reload_amount: int) -> bool:
-	if _current_data == null or _current_state == null:
-		return false
-	if not _current_data.per_round_reload or reload_amount <= 1:
-		return false
-	var threshold := _current_data.bulk_reload_below
-	if threshold <= 0:
-		return true
-	return _current_state.magazine_ammo >= threshold
+	return WeaponReloadService.should_load_per_round(_current_data, _current_state, reload_amount)
 
 
 func _per_round_step_time() -> float:
-	var t := _current_data.per_round_load_time * float(_limb_penalties()["reload"])
-	return maxf(0.05, t)
+	return WeaponReloadService.per_round_step_time(_current_data, float(_limb_penalties()["reload"]))
 
 
 func _start_per_round_reload(ammo_id: String) -> void:
-	_state = State.RELOADING
-	_reload_is_two_stage = false
-	_per_round_active = true
-	_current_state.loaded_ammo_id = _current_state.loaded_ammo_id if _current_state.loaded_ammo_id != "" else ammo_id
-	_current_state.preferred_ammo_id = ammo_id
-	var capacity := AttachmentService.get_effective_mag_capacity(_current_data, _current_state)
-	_per_round_total = mini(capacity - _current_state.magazine_ammo, count_inventory_ammo(ammo_id))
-	_per_round_done = 0
-	_per_round_timer = _per_round_step_time()
-	_current_state.reload_stage = 0
-	_current_state.reload_stage_remaining = 0.0
-	if _weapon_view != null:
-		_weapon_view.play_reload(_per_round_step_time(), _current_data.per_round_animation)
-	_play_per_round_sound()
-
-
-func _play_per_round_sound() -> void:
-	var sound := _current_data.per_round_sound
-	if sound == null:
-		sound = _current_data.reload_sound
-	if sound != null and _reload_player != null:
-		_reload_player.stream = sound
-		_reload_player.play()
-
-
-# 装一发：扣 1 发备弹、弹匣 +1
-func _load_one_round() -> bool:
-	if _current_data == null or _current_state == null:
-		return false
-	var ammo_id := _current_state.preferred_ammo_id
-	if ammo_id == "":
-		ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
-	var player := get_parent()
-	if player == null or player.inventory == null:
-		return false
-	if ammo_id == "" or not player.inventory.remove_item(ammo_id, 1):
-		return false
-	_current_state.magazine_ammo += 1
-	if _current_state.loaded_ammo_id == "":
-		_current_state.loaded_ammo_id = ammo_id
-	_per_round_done += 1
-	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
-	return true
-
-
-func _advance_per_round(delta: float) -> void:
-	_per_round_timer -= delta
-	if _per_round_timer > 0.0:
-		return
-	if not _load_one_round():
-		_finish_reload()
-		return
-	var capacity := AttachmentService.get_effective_mag_capacity(_current_data, _current_state)
-	var ammo_id := _current_state.preferred_ammo_id
-	var reserve := count_inventory_ammo(ammo_id) if ammo_id != "" else 0
-	if _current_state.magazine_ammo >= capacity or reserve <= 0 or _per_round_done >= _per_round_total:
-		_finish_reload()
-		return
-	_per_round_timer = _per_round_step_time()
-	if _weapon_view != null:
-		_weapon_view.play_reload(_per_round_step_time(), _current_data.per_round_animation)
-	_play_per_round_sound()
-
-
-func _cancel_per_round_reload() -> void:
-	if not _per_round_active:
-		return
-	_per_round_active = false
-	_per_round_timer = 0.0
-	_per_round_total = 0
-	_per_round_done = 0
-	_state = State.IDLE
+	if _per_round_control != null:
+		_per_round_control.start(ammo_id)
 
 
 func is_per_round_reloading() -> bool:
-	return _per_round_active and _state == State.RELOADING
+	return _per_round_control != null and _per_round_control.is_active()
+
+
+func _cancel_per_round_reload() -> void:
+	if _per_round_control != null:
+		_per_round_control.cancel()
 
 
 func _start_two_stage_reload() -> void:
-	_state = State.RELOADING
-	_reload_is_two_stage = true
-	_current_state.reload_stage = 1
-	var t := _stage_one_time()
-	_current_state.reload_stage_remaining = t
-	_reload_timer = t
-	if _weapon_view != null:
-		_weapon_view.play_reload(t, _current_data.reload_stage_1_animation)
-	_play_reload_sound()
+	if _reload_control != null:
+		_reload_control.start_two_stage()
 
 
 func _start_reload_stage_two() -> void:
-	if _current_data == null or _current_state == null:
-		return
-	_state = State.RELOADING
-	_reload_is_two_stage = true
-	_current_state.reload_stage = 2
-	var t := _stage_two_time()
-	_current_state.reload_stage_remaining = t
-	_reload_timer = t
-	if _weapon_view != null:
-		_weapon_view.play_reload(t, _current_data.reload_stage_2_animation)
+	if _reload_control != null:
+		_reload_control.start_stage_two()
 
 
 func _resume_two_stage_reload() -> void:
-	if _current_state == null or _current_state.reload_stage <= 0:
-		return
-	_state = State.RELOADING
-	_reload_is_two_stage = true
-	var stage := _current_state.reload_stage
-	var remaining := _current_state.reload_stage_remaining
-	if remaining <= 0.0:
-		remaining = _stage_one_time() if stage == 1 else _stage_two_time()
-	_reload_timer = remaining
-	var anim: StringName = _current_data.reload_stage_1_animation if stage == 1 else _current_data.reload_stage_2_animation
-	if _weapon_view != null:
-		_weapon_view.play_reload(remaining, anim)
+	if _reload_control != null:
+		_reload_control.resume_two_stage()
 
 
 func _stash_reload_stage() -> void:
-	if _state == State.RELOADING and _reload_is_two_stage and _current_state != null:
-		_current_state.reload_stage_remaining = maxf(_reload_timer, 0.0)
+	if _reload_control != null:
+		_reload_control.stash_stage()
 
 
 # ==================== 换弹进度（给 HUD 读条用）====================
@@ -919,19 +803,9 @@ func get_reload_progress() -> Dictionary:
 		return {"active": false, "mode": "none", "two_stage": false, "stage": 0,
 			"stage_progress": 0.0, "overall": 0.0, "split": 0.5,
 			"rounds_total": 0, "rounds_done": 0}
-	if _per_round_active:
-		var step := _per_round_step_time()
-		var step_progress := clampf(1.0 - _per_round_timer / maxf(step, 0.01), 0.0, 1.0)
-		var done := float(_per_round_done)
-		var total_rounds := maxi(_per_round_total, 1)
-		return {
-			"active": true, "mode": "per_round", "two_stage": false, "stage": 0,
-			"stage_progress": step_progress,
-			"overall": clampf((done + step_progress) / float(total_rounds), 0.0, 1.0),
-			"split": 1.0,
-			"rounds_total": total_rounds, "rounds_done": _per_round_done,
-		}
-	var total := maxf(_current_data.reload_time * float(_limb_penalties()["reload"]), 0.05)
+	if _per_round_control != null and _per_round_control.is_active():
+		return _per_round_control.progress()
+	var total := WeaponReloadService.total_time(_current_data, float(_limb_penalties()["reload"]))
 	if not _reload_is_two_stage:
 		return {
 			"active": true, "mode": "single", "two_stage": false, "stage": 0,
@@ -957,36 +831,29 @@ func get_reload_progress() -> Dictionary:
 func _advance_reload(delta: float) -> void:
 	if _state != State.RELOADING:
 		return
-	if _per_round_active:
-		_advance_per_round(delta)
+	if _per_round_control != null and _per_round_control.is_active():
+		_per_round_control.tick(delta)
 		return
-	_reload_timer -= delta
-	if _current_state != null and _reload_is_two_stage:
-		_current_state.reload_stage_remaining = maxf(_reload_timer, 0.0)
-	if _reload_timer > 0.0:
-		return
-	if _reload_is_two_stage and _current_state != null and _current_state.reload_stage == 1:
-		_start_reload_stage_two()
-	else:
-		_finish_reload()
+	if _reload_control != null:
+		_reload_control.advance(delta)
 
 
 # 换弹完成
+# 换弹完成：扣备弹、补弹匣（换弹中不提前扣）
+func _apply_pending_reload() -> void:
+	if _reload_control != null:
+		_reload_control.apply_pending()
+
+
+func _clear_pending_reload() -> void:
+	if _reload_control != null:
+		_reload_control.clear_pending()
+
+
 func _finish_reload() -> void:
-	_state = State.IDLE
-	_reload_is_two_stage = false
-	_per_round_active = false
-	_per_round_timer = 0.0
-	_per_round_total = 0
-	_per_round_done = 0
-	if _current_state != null:
-		_current_state.reload_stage = 0
-		_current_state.reload_stage_remaining = 0.0
-	# 上面的 _try_reload 已经把子弹加过了，这里只需要更新 UI
-	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
-	
-	# 【新增】换弹完成加经验
-	EventBus.skill_exp_gained.emit("reloading", 5.0)
+	if _reload_control != null:
+		_reload_control.finish()
+
 # ==================== 交互：丢弃 ====================
 
 func drop_current_weapon() -> void:

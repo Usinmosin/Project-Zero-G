@@ -17,11 +17,11 @@ layout_mode = 2
 
 [node name="Btn_9mm" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1016850587]
 layout_mode = 2
-text = "获得9mm子弹"
+text = "获得 9×19mm 子弹"
 
 [node name="Btn_762" type="Button" parent="PanelContainer/VBoxContainer" unique_id=262109620]
 layout_mode = 2
-text = "获得762"
+text = "获得 7.62×39mm 子弹"
 
 [node name="Btn_Medkit" type="Button" parent="PanelContainer/VBoxContainer" unique_id=715776076]
 layout_mode = 2

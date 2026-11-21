@@ -11,6 +11,17 @@ extends Node
 
 const CORE_NAMESPACE := "core"
 const ITEM_DIRS := ["res://data/items/", "res://data/weapons/", "res://data/attachments/", "res://data/body_modifications/"]
+# 旧口径 id → 新口径 id（老存档/旧 Mod 引用兼容；9mm→9x19、762→762x39）
+const LEGACY_ITEM_ALIASES := {
+	"ammo_9mm": "ammo_9x19",
+	"ammo_9mm_ap": "ammo_9x19_ap",
+	"ammo_9mm_hollow": "ammo_9x19_hollow",
+	"ammo_9mm_toxic": "ammo_9x19_toxic",
+	"ammo_762": "ammo_762x39",
+	"ammo_762_ap": "ammo_762x39_ap",
+	"ammo_762_emp": "ammo_762x39_emp",
+	"ammo_762_incendiary": "ammo_762x39_incendiary",
+}
 const ENEMY_DIR := "res://data/enemies/"
 const MAP_DIR := "res://data/maps/"
 const NPC_DIR := "res://data/npcs/"
@@ -38,10 +49,22 @@ var _content_aliases: Dictionary = {"enemies": {}, "maps": {}, "npcs": {}, "loot
 var _content_ids: Dictionary = {"enemies": {}, "maps": {}, "npcs": {}, "loot": {}, "equipment": {}, "skills": {}, "body_mods": {}}
 var _content_ambiguous: Dictionary = {"enemies": [], "maps": [], "npcs": [], "loot": [], "equipment": [], "skills": [], "body_mods": []}
 
+# 排序结果缓存：kind -> 已排好的 Array。内容只在启动扫描/Mod 注册时变化，
+# 图鉴/商人/背包反复打开不需要每次重排。注册新内容时按 kind 置脏。
+var _sorted_cache: Dictionary = {}
+
+
+func _invalidate_sorted_cache(kind: String = "") -> void:
+	if kind == "":
+		_sorted_cache.clear()
+	else:
+		_sorted_cache.erase(kind)
+
 
 func _ready() -> void:
 	for path in ITEM_DIRS:
 		_scan_dir(path, CORE_NAMESPACE)
+	_register_legacy_item_aliases()
 	_scan_content_dir(ENEMY_DIR, "enemies")
 	_scan_content_dir(MAP_DIR, "maps")
 	_scan_content_dir(NPC_DIR, "npcs")
@@ -91,7 +114,17 @@ func register_item(item: ItemData, p_namespace: String = CORE_NAMESPACE) -> bool
 		elif not _ambiguous.has(base_id):
 			_aliases[base_id] = full_id
 
+	_invalidate_sorted_cache("items")
 	return true
+
+
+# 旧口径 id 注册成别名，老存档里的 ammo_9mm 之类仍能查到新物品
+func _register_legacy_item_aliases() -> void:
+	for old_id in LEGACY_ITEM_ALIASES.keys():
+		var new_id: String = LEGACY_ITEM_ALIASES[old_id]
+		var full := CORE_NAMESPACE + ":" + new_id
+		if _items.has(full):
+			register_alias(old_id, full)
 
 
 # 给一个完整 id 增加别名（未来 Mod 兼容旧 id 用）
@@ -186,11 +219,15 @@ func get_ammo_ids_for_caliber(caliber: String) -> Array[String]:
 
 
 func get_all_items() -> Array[ItemData]:
+	if not _sorted_cache.has("items"):
+		var built: Array[ItemData] = []
+		for item in _items.values():
+			if item is ItemData:
+				built.append(item)
+		built.sort_custom(func(a: ItemData, b: ItemData): return a.display_name < b.display_name)
+		_sorted_cache["items"] = built
 	var out: Array[ItemData] = []
-	for item in _items.values():
-		if item is ItemData:
-			out.append(item)
-	out.sort_custom(func(a: ItemData, b: ItemData): return a.display_name < b.display_name)
+	out.assign(_sorted_cache["items"])
 	return out
 
 
@@ -236,6 +273,7 @@ func register_content(kind: String, resource: Resource, base_id: String, p_names
 	_content_aliases[kind] = aliases
 	_content_ids[kind] = ids
 	_content_ambiguous[kind] = ambiguous
+	_invalidate_sorted_cache(kind)
 	return true
 
 
@@ -296,15 +334,19 @@ func get_map(id: String) -> MapData:
 
 
 func all_maps() -> Array[MapData]:
+	if not _sorted_cache.has("maps"):
+		var built: Array[MapData] = []
+		for res in all_content("maps"):
+			if res is MapData:
+				built.append(res)
+		built.sort_custom(func(a: MapData, b: MapData) -> bool:
+			if a.min_level != b.min_level:
+				return a.min_level < b.min_level
+			return a.id < b.id
+		)
+		_sorted_cache["maps"] = built
 	var out: Array[MapData] = []
-	for res in all_content("maps"):
-		if res is MapData:
-			out.append(res)
-	out.sort_custom(func(a: MapData, b: MapData) -> bool:
-		if a.min_level != b.min_level:
-			return a.min_level < b.min_level
-		return a.id < b.id
-	)
+	out.assign(_sorted_cache["maps"])
 	return out
 
 
@@ -313,11 +355,15 @@ func get_enemy(id: String) -> EnemyData:
 
 
 func all_enemies() -> Array[EnemyData]:
+	if not _sorted_cache.has("enemies"):
+		var built: Array[EnemyData] = []
+		for res in all_content("enemies"):
+			if res is EnemyData:
+				built.append(res)
+		built.sort_custom(func(a: EnemyData, b: EnemyData): return a.id < b.id)
+		_sorted_cache["enemies"] = built
 	var out: Array[EnemyData] = []
-	for res in all_content("enemies"):
-		if res is EnemyData:
-			out.append(res)
-	out.sort_custom(func(a: EnemyData, b: EnemyData): return a.id < b.id)
+	out.assign(_sorted_cache["enemies"])
 	return out
 
 
@@ -326,15 +372,19 @@ func get_npc(id: String) -> NpcData:
 
 
 func all_npcs() -> Array[NpcData]:
+	if not _sorted_cache.has("npcs"):
+		var built: Array[NpcData] = []
+		for res in all_content("npcs"):
+			if res is NpcData:
+				built.append(res)
+		built.sort_custom(func(a: NpcData, b: NpcData) -> bool:
+			if a.order != b.order:
+				return a.order < b.order
+			return a.id < b.id
+		)
+		_sorted_cache["npcs"] = built
 	var out: Array[NpcData] = []
-	for res in all_content("npcs"):
-		if res is NpcData:
-			out.append(res)
-	out.sort_custom(func(a: NpcData, b: NpcData) -> bool:
-		if a.order != b.order:
-			return a.order < b.order
-		return a.id < b.id
-	)
+	out.assign(_sorted_cache["npcs"])
 	return out
 
 
@@ -352,11 +402,15 @@ func get_loot_table(id: String) -> LootTableData:
 
 
 func all_loot_tables() -> Array[LootTableData]:
+	if not _sorted_cache.has("loot"):
+		var built: Array[LootTableData] = []
+		for res in all_content("loot"):
+			if res is LootTableData:
+				built.append(res)
+		built.sort_custom(func(a: LootTableData, b: LootTableData): return a.id < b.id)
+		_sorted_cache["loot"] = built
 	var out: Array[LootTableData] = []
-	for res in all_content("loot"):
-		if res is LootTableData:
-			out.append(res)
-	out.sort_custom(func(a: LootTableData, b: LootTableData): return a.id < b.id)
+	out.assign(_sorted_cache["loot"])
 	return out
 
 
@@ -365,10 +419,14 @@ func get_equipment_layout(id: String) -> EquipmentLayoutData:
 
 
 func all_equipment_layouts() -> Array[EquipmentLayoutData]:
+	if not _sorted_cache.has("equipment"):
+		var built: Array[EquipmentLayoutData] = []
+		for res in all_content("equipment"):
+			if res is EquipmentLayoutData:
+				built.append(res)
+		_sorted_cache["equipment"] = built
 	var out: Array[EquipmentLayoutData] = []
-	for res in all_content("equipment"):
-		if res is EquipmentLayoutData:
-			out.append(res)
+	out.assign(_sorted_cache["equipment"])
 	return out
 
 
@@ -377,11 +435,15 @@ func get_skill(id: String) -> SkillData:
 
 
 func all_skills() -> Array[SkillData]:
+	if not _sorted_cache.has("skills"):
+		var built: Array[SkillData] = []
+		for res in all_content("skills"):
+			if res is SkillData:
+				built.append(res)
+		built.sort_custom(func(a: SkillData, b: SkillData): return a.id < b.id)
+		_sorted_cache["skills"] = built
 	var out: Array[SkillData] = []
-	for res in all_content("skills"):
-		if res is SkillData:
-			out.append(res)
-	out.sort_custom(func(a: SkillData, b: SkillData): return a.id < b.id)
+	out.assign(_sorted_cache["skills"])
 	return out
 
 
@@ -390,11 +452,15 @@ func get_body_mod(id: String) -> BodyModifierData:
 
 
 func all_body_mods() -> Array[BodyModifierData]:
+	if not _sorted_cache.has("body_mods"):
+		var built: Array[BodyModifierData] = []
+		for res in all_content("body_mods"):
+			if res is BodyModifierData:
+				built.append(res)
+		built.sort_custom(func(a: BodyModifierData, b: BodyModifierData): return a.id < b.id)
+		_sorted_cache["body_mods"] = built
 	var out: Array[BodyModifierData] = []
-	for res in all_content("body_mods"):
-		if res is BodyModifierData:
-			out.append(res)
-	out.sort_custom(func(a: BodyModifierData, b: BodyModifierData): return a.id < b.id)
+	out.assign(_sorted_cache["body_mods"])
 	return out
 
 

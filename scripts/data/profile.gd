@@ -4,7 +4,7 @@ class_name Profile
 # 玩家所有持久数据的唯一真相源。只存 item_id，反序列化时通过 ContentRegistry 查回 ItemData。
 # 由 GameState 持有，由 SaveSystem 序列化到 user://profile.json。
 
-const VERSION := 3
+const VERSION := 4
 
 @export var version: int = VERSION
 @export var stash: Array[ItemStack] = []

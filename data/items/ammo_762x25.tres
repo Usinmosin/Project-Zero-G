@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="AmmoData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ammo_data.gd" id="1_ammo"]
+[ext_resource type="Texture2D" path="res://sprites/items/7.62.png" id="2_icon"]
+[ext_resource type="AudioStream" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_ammo_762x25_0"]
+script = ExtResource("craft_ing")
+item_id = "brass"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_ammo_762x25_1"]
+script = ExtResource("craft_ing")
+item_id = "gunpowder"
+
+[sub_resource type="Resource" id="Ingredient_ammo_762x25_2"]
+script = ExtResource("craft_ing")
+item_id = "lead"
+count = 2
+
+[sub_resource type="Resource" id="Recipe_ammo_762x25"]
+script = ExtResource("craft_recipe")
+required_skill_id = "pistol"
+required_skill_level = 1
+required_crafting_level = 1
+base_success_chance = 1.00
+success_chance_per_level = 0.10
+station_tier = 2
+required_qualities = Array[String](["cutting:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_ammo_762x25_0"), SubResource("Ingredient_ammo_762x25_1"), SubResource("Ingredient_ammo_762x25_2")])
+output_count = 20
+
+[resource]
+script = ExtResource("1_ammo")
+damage = 13.0
+is_default = true
+damage_vs_biological = 0.9
+damage_vs_mechanical = 1.0
+damage_vs_armor = 1.1
+projectile_speed = 75.0
+gravity = 6.0
+whiz_sound = ExtResource("3_whiz")
+id = "ammo_762x25"
+display_name = "7.62×25mm 手枪弹"
+description = "高速窄弹，弹道平直、穿甲略好；盒子炮与部分冲锋枪使用。"
+icon = ExtResource("2_icon")
+volume = 0.02
+weight = 0.01
+max_stack = 60
+base_value = 8
+item_type = 1
+caliber = "7.62x25"
+craft_recipe = SubResource("Recipe_ammo_762x25")

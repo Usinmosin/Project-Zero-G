@@ -18,6 +18,12 @@ signal back_pressed()
 @onready var _sens_value: Label = $Dim/Center/Panel/Margin/VBox/SensRow/SensValue
 
 var _level_music_check: CheckBox = null
+var _aim_option: OptionButton = null
+var _keybind_button: Button = null
+var _keybind_panel: Control = null
+var _bind_buttons: Dictionary = {}
+var _capturing_action: String = ""
+var _capturing_button: Button = null
 
 
 func _ready() -> void:
@@ -47,12 +53,24 @@ func _ready() -> void:
 	if hint != null:
 		vbox.move_child(row, hint.get_index())
 
+	UiSkin.style_title(get_node_or_null("Dim/Center/Panel/Margin/VBox/Title") as Label)
+	_build_aim_mode_row()
+	_build_keybind_entry_row()
+	_build_keybind_panel()
+	_refresh_keybind_buttons()
+
 	_refresh_values()
 
 
 func _on_visibility_changed() -> void:
 	if visible:
 		_refresh_values()
+		_refresh_keybind_buttons()
+		_refresh_aim_option()
+	else:
+		_cancel_capture()
+		if _keybind_panel != null:
+			_keybind_panel.visible = false
 
 
 # 从 Settings 拉取当前值（不触发 value_changed，避免打开面板就写盘）
@@ -64,6 +82,7 @@ func _refresh_values() -> void:
 	_full_check.set_pressed_no_signal(Settings.fullscreen)
 	if _level_music_check != null:
 		_level_music_check.set_pressed_no_signal(Settings.level_music_enabled)
+	_refresh_aim_option()
 	_update_value_labels()
 
 
@@ -104,3 +123,227 @@ func _on_level_music_toggled(enabled: bool) -> void:
 
 func _on_back_pressed() -> void:
 	back_pressed.emit()
+
+
+# ==================== 瞄准方式 / 按键自定义 ====================
+
+func _build_aim_mode_row() -> void:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "瞄准方式"
+	label.custom_minimum_size = Vector2(120, 0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	_aim_option = OptionButton.new()
+	_aim_option.add_item("按住右键", Settings.AimMode.HOLD)
+	_aim_option.add_item("右键切换", Settings.AimMode.TOGGLE)
+	_aim_option.item_selected.connect(_on_aim_mode_selected)
+	row.add_child(_aim_option)
+	_insert_before_hint(row)
+
+
+func _on_aim_mode_selected(index: int) -> void:
+	Settings.set_aim_mode(index)
+	_refresh_aim_option()
+
+
+func _refresh_aim_option() -> void:
+	if _aim_option != null:
+		_aim_option.select(Settings.aim_mode)
+
+
+func _build_keybind_entry_row() -> void:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = "按键"
+	label.custom_minimum_size = Vector2(120, 0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	_keybind_button = Button.new()
+	_keybind_button.text = "修改按键…"
+	_keybind_button.custom_minimum_size = Vector2(180, 34)
+	_keybind_button.pressed.connect(_open_keybinds)
+	row.add_child(_keybind_button)
+	_insert_before_hint(row)
+
+
+func _insert_before_hint(node: Control) -> void:
+	var vbox := $Dim/Center/Panel/Margin/VBox
+	var hint := vbox.get_node_or_null("Hint")
+	vbox.add_child(node)
+	if hint != null:
+		vbox.move_child(node, hint.get_index())
+
+
+# 按键设置面板（动态生成，盖在设置面板上）
+func _build_keybind_panel() -> void:
+	var root := ColorRect.new()
+	root.name = "KeybindPanelRoot"
+	root.color = Color(0, 0, 0, 0.8)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.visible = false
+	add_child(root)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(620, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.065, 0.085, 1)
+	style.border_color = Color(0.2, 0.24, 0.3, 1)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 26)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_right", 26)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "按键设置"
+	title.add_theme_font_size_override("font_size", 28)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+
+	var hint := Label.new()
+	hint.text = "点一个按键，再按新键；Esc 取消。撞键会自动交换。"
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.modulate = Color(1, 1, 1, 0.6)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(hint)
+
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 400)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vbox.add_child(scroll)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(grid)
+
+	for entry in Settings.BINDABLE_ACTIONS:
+		var action: String = entry["id"]
+		var label := Label.new()
+		label.text = entry["label"]
+		label.custom_minimum_size = Vector2(200, 0)
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		grid.add_child(label)
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(300, 34)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.pressed.connect(_begin_capture.bind(action, btn))
+		grid.add_child(btn)
+		_bind_buttons[action] = btn
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	vbox.add_child(buttons)
+	var reset := Button.new()
+	reset.text = "恢复默认按键"
+	reset.custom_minimum_size = Vector2(0, 42)
+	reset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	reset.pressed.connect(_on_reset_keybinds)
+	buttons.add_child(reset)
+	var back := Button.new()
+	back.text = "返回"
+	back.custom_minimum_size = Vector2(0, 42)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	back.pressed.connect(_close_keybinds)
+	buttons.add_child(back)
+
+	_keybind_panel = root
+
+
+func _open_keybinds() -> void:
+	if _keybind_panel == null:
+		return
+	_refresh_keybind_buttons()
+	_refresh_aim_option()
+	_keybind_panel.visible = true
+
+
+func _close_keybinds() -> void:
+	_cancel_capture()
+	if _keybind_panel != null:
+		_keybind_panel.visible = false
+
+
+func _on_reset_keybinds() -> void:
+	Settings.reset_keybindings()
+	_refresh_keybind_buttons()
+
+
+func _begin_capture(action: String, btn: Button) -> void:
+	_cancel_capture()
+	_capturing_action = action
+	_capturing_button = btn
+	btn.text = "按新按键…（Esc 取消）"
+	btn.modulate = Color(1.0, 0.85, 0.4)
+
+
+func _cancel_capture() -> void:
+	if _capturing_action == "":
+		return
+	var action := _capturing_action
+	_capturing_action = ""
+	_capturing_button = null
+	_refresh_bind_button(action)
+
+
+func _refresh_bind_button(action: String) -> void:
+	if not _bind_buttons.has(action):
+		return
+	var btn: Button = _bind_buttons[action]
+	if btn != null and is_instance_valid(btn):
+		btn.text = Settings.get_action_binding_text(action)
+		btn.modulate = Color.WHITE
+
+
+func _refresh_keybind_buttons() -> void:
+	for action in _bind_buttons.keys():
+		_refresh_bind_button(str(action))
+
+
+# 捕获新按键：任意键 / 鼠标按键；Esc 取消
+func _input(event: InputEvent) -> void:
+	if not visible:
+		return
+	if _capturing_action == "":
+		if _keybind_panel != null and _keybind_panel.visible and event.is_action_pressed("ui_cancel"):
+			_close_keybinds()
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key := event as InputEventKey
+		if key.keycode == KEY_ESCAPE:
+			_cancel_capture()
+			get_viewport().set_input_as_handled()
+			return
+		Settings.set_action_binding(_capturing_action, key)
+		_capturing_action = ""
+		_capturing_button = null
+		_refresh_keybind_buttons()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton and event.pressed:
+		var mb := event as InputEventMouseButton
+		if mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]:
+			Settings.set_action_binding(_capturing_action, mb)
+			_capturing_action = ""
+			_capturing_button = null
+			_refresh_keybind_buttons()
+			get_viewport().set_input_as_handled()

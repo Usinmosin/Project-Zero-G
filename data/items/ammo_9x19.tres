@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="AmmoData" format=3 uid="uid://b2y6tgxaxatnp"]
+
+[ext_resource type="Script" uid="uid://cr57ka3lqt1ek" path="res://scripts/data/ammo_data.gd" id="1_4cvyy"]
+[ext_resource type="Texture2D" uid="uid://bf3xjmpt0onii" path="res://sprites/items/9mm.png" id="1_jsxwy"]
+[ext_resource type="AudioStream" uid="uid://cb80a0femhwv4" path="res://audio/sfx/bullet_whiz.mp3" id="2_whiz"]
+[ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+[ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+
+[sub_resource type="Resource" id="Ingredient_ammo_9x19_0"]
+script = ExtResource("craft_ing")
+item_id = "brass"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_ammo_9x19_1"]
+script = ExtResource("craft_ing")
+item_id = "gunpowder"
+
+[sub_resource type="Resource" id="Ingredient_ammo_9x19_2"]
+script = ExtResource("craft_ing")
+item_id = "lead"
+count = 2
+
+[sub_resource type="Resource" id="Recipe_ammo_9x19"]
+script = ExtResource("craft_recipe")
+required_skill_id = "pistol"
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_ammo_9x19_0"), SubResource("Ingredient_ammo_9x19_1"), SubResource("Ingredient_ammo_9x19_2")])
+station_tier = 2
+required_qualities = Array[String](["cutting:1"])
+output_count = 20
+
+[resource]
+script = ExtResource("1_4cvyy")
+is_default = true
+damage_vs_mechanical = 0.65
+damage_vs_armor = 0.8
+whiz_sound = ExtResource("2_whiz")
+id = "ammo_9x19"
+display_name = "9×19mm 手枪弹"
+icon = ExtResource("1_jsxwy")
+volume = 0.02
+weight = 0.01
+max_stack = 60
+item_type = 1
+caliber = "9x19"
+craft_recipe = SubResource("Recipe_ammo_9x19")
+metadata/_custom_type_script = "uid://muq6sskpekny"

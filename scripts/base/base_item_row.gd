@@ -12,6 +12,7 @@ var source: String = ""
 var index: int = 0
 var stack: ItemStack = null
 var drop_zone: ItemDropZone = null   # 拖到这一行上时，转发给所属容器
+var show_category: bool = true       # 行首显示 [武器] / [弹药] 之类
 
 
 func setup(p_source: String, p_index: int, p_stack: ItemStack) -> void:
@@ -31,6 +32,8 @@ func _line_text() -> String:
 	if stack == null or stack.item == null:
 		return ""
 	var line := stack.get_display_name()
+	if show_category:
+		line = ItemCatalog.tag(stack.item) + line
 	if stack.count > 1:
 		line += "  ×%d" % stack.count
 	if stack.item is WeaponData:
@@ -65,9 +68,9 @@ func _build_tooltip() -> String:
 
 
 func _line_color() -> Color:
-	if stack != null and stack.item is WeaponData:
-		return Color(0.82, 0.9, 1.0)
-	return Color(0.92, 0.92, 0.92)
+	if stack == null or stack.item == null:
+		return Color(0.92, 0.92, 0.92)
+	return ItemCatalog.category_color(ItemCatalog.category_of(stack.item))
 
 
 func _pressed() -> void:

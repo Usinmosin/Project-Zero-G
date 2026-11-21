@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/loot/loot_zombie.tres" id="2_loot"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "zombie_scav"
+display_name = "感染拾荒者"
+max_health = 55.0
+move_speed = 1.7
+tint_color = Color(0.45, 0.62, 0.38, 1)
+corpse_volume = 30.0
+sprite_modulate = Color(0.62, 0.82, 0.55, 1)
+body_plan = 0
+is_biological = true
+behavior = 0
+sight_range = 20.0
+sight_angle_deg = 140.0
+hearing_range = 24.0
+search_duration = 6.0
+patrol_wait = 2.0
+attack_range = 1.7
+attack_interval = 1.0
+attack_damage = 12.0
+loot_table = ExtResource("2_loot")
+ammo_drop_count = 0

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "cloth_scrap"
+display_name = "碎布"
+description = "从衣物和织物上撕下的布片，可用于绷带与护甲内衬。"
+volume = 0.3
+weight = 0.05
+max_stack = 30
+base_value = 3
+item_type = 0

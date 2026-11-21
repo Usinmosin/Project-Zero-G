@@ -23,6 +23,8 @@ count = 1
 
 [sub_resource type="Resource" id="Recipe_sewing"]
 script = ExtResource("2_recipe")
+required_crafting_level = 3
+base_success_chance = 0.50
 required_skill_id = ""
 required_skill_level = 1
 ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_scrap"), SubResource("Ingredient_bandage")])

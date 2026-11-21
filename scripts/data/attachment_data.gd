@@ -32,12 +32,15 @@ enum FireModeOverride {
 
 @export_group("属性修正")
 @export var ergonomics_delta: float = 0.0        # 人机功效增减
+@export var spread_delta: float = 0.0            # 散布增减（度）：正=更散，负=更准
+@export var spread_mult: float = 1.0             # 散布倍率（<1 更准，>1 更散）
 @export var recoil_pitch_mult: float = 1.0       # 后坐上抬倍率
 @export var recoil_yaw_mult: float = 1.0         # 后坐左右倍率
 @export var recoil_recovery_mult: float = 1.0    # 后坐回正倍率
 @export var weight_delta: float = 0.0            # 重量增减（kg）
 @export var magazine_ammo_bonus: int = 0         # 弹匣容量增减
 @export var fire_rate_mult: float = 1.0          # 射速倍率（<1 更快）
+@export var aim_fov_override: float = 0.0        # >0：装上去后瞄准 FOV 取这个值（倍镜）
 
 
 func fits_slot(target_slot_id: String) -> bool:

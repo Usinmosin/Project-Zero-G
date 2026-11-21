@@ -1,4 +1,4 @@
-extends Resource
+﻿extends Resource
 class_name CraftRecipeData
 
 # 制造配方（未来制造台使用）。
@@ -8,12 +8,15 @@ class_name CraftRecipeData
 
 @export var required_skill_id: String = ""
 @export var required_skill_level: int = 1
+@export var required_crafting_level: int = 1   # 制造技能最低等级；和主技能取更严格的一项
 @export var requires_known_recipe: bool = false
 @export var ingredients: Array[CraftIngredientData] = []
 @export var station_tier: int = 1
 @export var required_qualities: Array[String] = []  # ["cutting:1"]
-@export var craft_time: float = 0.0
-@export var batch_max: int = 1
+@export var craft_time: float = 0.0        # 已弃用：制造改为即时完成
+@export var batch_max: int = 1            # 已弃用：一次一件，不做批量
 @export var output_count: int = 1
+@export var base_success_chance: float = 1.0   # 达到最低等级时的成功率；1.0 = 稳定成功
+@export_range(0.0, 1.0, 0.01) var success_chance_per_level: float = 0.1  # 每高一级增加的成功率
 @export var disassemble_yield: Array[CraftIngredientData] = []
 @export_multiline var note: String = ""

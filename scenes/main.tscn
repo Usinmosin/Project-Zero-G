@@ -12,9 +12,9 @@
 [ext_resource type="Resource" path="res://data/loot/pools/pool_basic_supplies.tres" id="10_basic"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_medical_supplies.tres" id="11_medical"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_weapon_supplies.tres" id="12_weapon"]
-[ext_resource type="PackedScene" path="res://scenes/map_kit/spaceship_interior_demo.tscn" id="14_ship"]
-[ext_resource type="Sky" path="res://data/sky/space_sky.tres" id="13_sky"]
+[ext_resource type="Sky" uid="uid://mdxpu00k4rdt" path="res://data/sky/space_sky.tres" id="13_sky"]
 
+[ext_resource type="Script" path="res://scripts/ui/enemy_showcase.gd" id="14_showcase"]
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 2
 sky = ExtResource("13_sky")
@@ -41,6 +41,24 @@ size = Vector3(2, 1.8, 0.6)
 
 [sub_resource type="BoxMesh" id="BoxMesh_cover"]
 size = Vector3(2, 1.8, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crouch_pillar"]
+size = Vector3(0.4, 2.05, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crouch_pillar"]
+size = Vector3(0.4, 2.05, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crouch_lintel"]
+size = Vector3(2.8, 0.7, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crouch_lintel"]
+size = Vector3(2.8, 0.7, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crouch_side"]
+size = Vector3(1.8, 2.05, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crouch_side"]
+size = Vector3(1.8, 2.05, 0.4)
 
 [node name="Main" type="Node3D" unique_id=1528218427]
 
@@ -165,8 +183,69 @@ shape = SubResource("BoxShape3D_sgp6g")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45665252, 0, -0.0038614273)
 mesh = SubResource("BoxMesh_o5qli")
 
-[node name="ShipInterior" parent="." instance=ExtResource("14_ship")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 6, 10)
+[node name="CrouchTest" type="Node3D" parent="Map" unique_id=1754522622]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="PillarLeft" type="StaticBody3D" parent="Map/CrouchTest" unique_id=1921659851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.025, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/CrouchTest/PillarLeft" unique_id=1042671421]
+shape = SubResource("BoxShape3D_crouch_pillar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/CrouchTest/PillarLeft" unique_id=1998896926]
+mesh = SubResource("BoxMesh_crouch_pillar")
+
+[node name="PillarRight" type="StaticBody3D" parent="Map/CrouchTest" unique_id=989344232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.025, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/CrouchTest/PillarRight" unique_id=1980094965]
+shape = SubResource("BoxShape3D_crouch_pillar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/CrouchTest/PillarRight" unique_id=1335459325]
+mesh = SubResource("BoxMesh_crouch_pillar")
+
+[node name="Lintel" type="StaticBody3D" parent="Map/CrouchTest" unique_id=1807866699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/CrouchTest/Lintel" unique_id=760293494]
+shape = SubResource("BoxShape3D_crouch_lintel")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/CrouchTest/Lintel" unique_id=474945481]
+mesh = SubResource("BoxMesh_crouch_lintel")
+
+[node name="SideLeft" type="StaticBody3D" parent="Map/CrouchTest" unique_id=355924103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 1.025, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/CrouchTest/SideLeft" unique_id=308178880]
+shape = SubResource("BoxShape3D_crouch_side")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/CrouchTest/SideLeft" unique_id=2048553026]
+mesh = SubResource("BoxMesh_crouch_side")
+
+[node name="SideRight" type="StaticBody3D" parent="Map/CrouchTest" unique_id=1307466406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 1.025, 0)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/CrouchTest/SideRight" unique_id=88867338]
+shape = SubResource("BoxShape3D_crouch_side")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/CrouchTest/SideRight" unique_id=473628591]
+mesh = SubResource("BoxMesh_crouch_side")
+
+[node name="Sign" type="Label3D" parent="Map/CrouchTest" unique_id=803480113]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.3, 0.12)
+pixel_size = 0.0032
+text = "下蹲测试 · C 蹲下通过"
+font_size = 64
 
 [node name="LootTest" type="Node3D" parent="." unique_id=190000]
 
@@ -202,6 +281,10 @@ count_multiplier_override = 1.6
 
 [node name="Player" parent="." unique_id=2036528264 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="EnemyShowcase" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 10)
+script = ExtResource("14_showcase")
 
 [node name="GroundLoot" type="Node3D" parent="." unique_id=1859517421]
 script = ExtResource("6_ground")

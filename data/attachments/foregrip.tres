@@ -2,6 +2,31 @@
 
 [ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
 
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_foregrip_0"]
+script = ExtResource("craft_ing")
+item_id = "polymer"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_foregrip_1"]
+script = ExtResource("craft_ing")
+item_id = "steel_plate"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_foregrip"]
+script = ExtResource("craft_recipe")
+required_skill_id = "automatic_rifle"
+required_skill_level = 1
+required_crafting_level = 2
+base_success_chance = 0.80
+success_chance_per_level = 0.10
+station_tier = 2
+required_qualities = Array[String](["cutting:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_foregrip_0"), SubResource("Ingredient_foregrip_1")])
+output_count = 1
+
 [resource]
 script = ExtResource("1_att")
 id = "foregrip"
@@ -16,3 +41,4 @@ weight = 0.5
 max_stack = 1
 base_value = 180
 item_type = 6
+craft_recipe = SubResource("Recipe_foregrip")

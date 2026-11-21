@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = "bio_sample"
+display_name = "生物样本"
+description = "从生物体上取下的组织，用于器官培养和诱变剂。"
+volume = 0.3
+weight = 0.10
+max_stack = 20
+base_value = 130
+item_type = 0

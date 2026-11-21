@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/equipment/humanoid_layout.tres" id="2_layout"]
+[ext_resource type="Resource" path="res://data/weapons/pistol.tres" id="3_pistol"]
+[ext_resource type="Resource" path="res://data/loot/loot_scav_pistol.tres" id="4_loot"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "drone_scav"
+display_name = "侦察无人机"
+max_health = 45.0
+move_speed = 4.0
+tint_color = Color(0.35, 0.75, 0.9, 1)
+corpse_volume = 15.0
+body_plan = 2
+is_biological = false
+hover_height = 2.0
+body_radius = 0.35
+body_height = 0.65
+body_offset_y = 0.6
+behavior = 1
+sight_range = 32.0
+sight_angle_deg = 180.0
+hearing_range = 26.0
+search_duration = 5.0
+patrol_wait = 2.0
+attack_range = 1.7
+attack_interval = 1.0
+attack_damage = 8.0
+preferred_range = 7.0
+retreat_range = 2.5
+fire_interval = 0.9
+accuracy_spread_deg = 5.0
+aim_height = 0.8
+equipment_layout = ExtResource("2_layout")
+primary_weapon = ExtResource("3_pistol")
+loot_table = ExtResource("4_loot")
+ammo_drop_count = 8

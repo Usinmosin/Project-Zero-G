@@ -4,6 +4,15 @@ class_name AttachmentService
 # 配件是 AttachmentData（也是 ItemData），每把枪的已安装配件存 WeaponState.installed_attachments。
 # 纯静态函数；Mod 作者只需在 data/attachments/ 加 .tres（未来 user://mods）。
 
+# 有效属性缓存：同一把枪（data 实例）+ 同一配件列表 + 同一射击模式只算一次。
+# 换配件/切模式会生成新 key；install/uninstall 额外清空，避免缓存无限增长。
+static var _stats_cache: Dictionary = {}
+const STATS_CACHE_LIMIT := 256
+
+
+static func clear_cache() -> void:
+	_stats_cache.clear()
+
 
 static func get_attachment(id: String) -> AttachmentData:
 	return ContentRegistry.get_item(id) as AttachmentData
@@ -98,6 +107,7 @@ static func install(data: WeaponData, state: WeaponState, attachment: Attachment
 	state.installed_attachments.append(attachment.id)
 	if parent_id != "":
 		state.attachment_parents[attachment.id] = parent_id
+	clear_cache()
 	return true
 
 
@@ -112,6 +122,7 @@ static func uninstall_group(state: WeaponState, slot_id: String, parent_id: Stri
 	for att in removed:
 		state.installed_attachments.erase(att.id)
 		state.attachment_parents.erase(att.id)
+	clear_cache()
 	return removed
 
 
@@ -130,14 +141,7 @@ static func uninstall(state: WeaponState, slot_id: String, parent_id: String = "
 
 static func get_effective_tags(data: WeaponData, state: WeaponState) -> Array[String]:
 	var out: Array[String] = []
-	if data != null:
-		for tag in data.tags:
-			if tag != "" and not out.has(tag):
-				out.append(tag)
-	for att in get_installed(state):
-		for tag in att.granted_tags:
-			if tag != "" and not out.has(tag):
-				out.append(tag)
+	out.assign(_stats(data, state)["tags"])
 	return out
 
 
@@ -156,51 +160,136 @@ static func is_mod_tag(data: WeaponData, state: WeaponState, tag: String) -> boo
 
 # ==================== 属性修正 ====================
 
-static func get_effective_ergonomics(data: WeaponData, state: WeaponState) -> float:
-	var value := data.ergonomics if data != null else 50.0
-	for att in get_installed(state):
-		value += att.ergonomics_delta
-	return clampf(value, 0.0, 100.0)
+static func _cache_key(data: WeaponData, state: WeaponState) -> String:
+	var weapon_id := data.get_instance_id() if data != null else 0
+	var atts := str(state.installed_attachments) if state != null else "[]"
+	var mode := str(state.fire_mode) if state != null else "-1"
+	return "%d|%s|%s" % [weapon_id, atts, mode]
 
 
-static func get_effective_recoil(data: WeaponData, state: WeaponState) -> Dictionary:
+# 一次算完所有有效属性；同 key 的重复查询直接命中缓存
+static func _stats(data: WeaponData, state: WeaponState) -> Dictionary:
+	var key := _cache_key(data, state)
+	var cached: Dictionary = _stats_cache.get(key, {})
+	if not cached.is_empty():
+		return cached
+	if _stats_cache.size() >= STATS_CACHE_LIMIT:
+		_stats_cache.clear()
+
+	var installed := get_installed(state)
+
+	var tags: Array[String] = []
+	if data != null:
+		for tag in data.tags:
+			if tag != "" and not tags.has(tag):
+				tags.append(tag)
+	for att in installed:
+		for tag in att.granted_tags:
+			if tag != "" and not tags.has(tag):
+				tags.append(tag)
+
+	var ergonomics := data.ergonomics if data != null else 50.0
+	var spread := data.spread_angle if data != null else 0.0
+	var spread_mult := 1.0
 	var pitch := data.recoil_pitch if data != null else 1.8
 	var yaw := data.recoil_yaw if data != null else 0.4
 	var recovery := data.recoil_recovery if data != null else 9.0
-	for att in get_installed(state):
+	var fire_rate := data.fire_rate if data != null else 0.15
+	var capacity := data.max_ammo if data != null else 30
+	var aim_fov := data.aim_fov if data != null else 50.0
+	var weight := data.weight if data != null else 0.0
+	var mode := WeaponData.FireMode.AUTO if data != null and data.auto_fire else WeaponData.FireMode.SEMI
+	if data != null and state != null and state.fire_mode >= 0:
+		mode = clampi(state.fire_mode, WeaponData.FireMode.SEMI, WeaponData.FireMode.DOUBLE)
+	var forced := false
+
+	for att in installed:
+		ergonomics += att.ergonomics_delta
+		spread += att.spread_delta
+		spread_mult *= att.spread_mult
 		pitch *= att.recoil_pitch_mult
 		yaw *= att.recoil_yaw_mult
 		recovery *= att.recoil_recovery_mult
-	return {"pitch": pitch, "yaw": yaw, "recovery": recovery}
+		fire_rate *= att.fire_rate_mult
+		capacity += att.magazine_ammo_bonus
+		if att.aim_fov_override > 0.0:
+			aim_fov = minf(aim_fov, att.aim_fov_override)
+		weight += att.weight_delta
+		if data != null:
+			if att.fire_mode_override == AttachmentData.FireModeOverride.FULL_AUTO:
+				mode = WeaponData.FireMode.AUTO
+				forced = true
+			elif att.fire_mode_override == AttachmentData.FireModeOverride.SEMI:
+				mode = WeaponData.FireMode.SEMI
+				forced = true
+
+	# 数据没开放的模式回退到单发；改件强制覆盖不受此限制
+	if data != null and not forced:
+		if mode == WeaponData.FireMode.DOUBLE and not data.can_toggle_single_double:
+			mode = WeaponData.FireMode.SEMI
+		elif mode == WeaponData.FireMode.AUTO and not (data.auto_fire or data.can_toggle_single_auto):
+			mode = WeaponData.FireMode.SEMI
+
+	var stats := {
+		"tags": tags,
+		"ergonomics": clampf(ergonomics, 0.0, 100.0),
+		"spread": maxf(spread, 0.0) * maxf(spread_mult, 0.0),
+		"recoil": {"pitch": pitch, "yaw": yaw, "recovery": recovery},
+		"fire_rate": maxf(fire_rate, 0.01),
+		"fire_mode": mode,
+		"mag_capacity": maxi(capacity, 1),
+		"aim_fov": clampf(aim_fov, 5.0, 179.0),
+		"weight": maxf(weight, 0.0),
+	}
+	_stats_cache[key] = stats
+	return stats
+
+
+static func get_effective_ergonomics(data: WeaponData, state: WeaponState) -> float:
+	return float(_stats(data, state)["ergonomics"])
+
+
+# 有效散布（度）：武器基础值 + 各配件 spread_delta，再乘各配件 spread_mult
+static func get_effective_spread(data: WeaponData, state: WeaponState) -> float:
+	return float(_stats(data, state)["spread"])
+
+
+static func get_effective_recoil(data: WeaponData, state: WeaponState) -> Dictionary:
+	return (_stats(data, state)["recoil"] as Dictionary).duplicate()
 
 
 static func get_effective_fire_rate(data: WeaponData, state: WeaponState) -> float:
-	var rate := data.fire_rate if data != null else 0.15
-	for att in get_installed(state):
-		rate *= att.fire_rate_mult
-	return maxf(rate, 0.01)
+	return float(_stats(data, state)["fire_rate"])
 
 
-# 连发权：改件覆盖 > 武器 .tres 的 auto_fire
+# 射击模式：武器/存档模式 + 改件覆盖；双击发仅当武器允许时有效
+static func get_effective_fire_mode(data: WeaponData, state: WeaponState) -> int:
+	return int(_stats(data, state)["fire_mode"])
+
+
+static func get_fire_mode_display_name(data: WeaponData, state: WeaponState) -> String:
+	match get_effective_fire_mode(data, state):
+		WeaponData.FireMode.AUTO:
+			return "全自动"
+		WeaponData.FireMode.DOUBLE:
+			return "双击发"
+		_:
+			return "半自动"
+
+
+# 连发权：改件覆盖 > 武器 .tres 的 auto_fire；兼容旧调用
 static func get_effective_auto_fire(data: WeaponData, state: WeaponState) -> bool:
-	var auto := data.auto_fire if data != null else false
-	for att in get_installed(state):
-		if att.fire_mode_override == AttachmentData.FireModeOverride.FULL_AUTO:
-			auto = true
-		elif att.fire_mode_override == AttachmentData.FireModeOverride.SEMI:
-			auto = false
-	return auto
+	return get_effective_fire_mode(data, state) == WeaponData.FireMode.AUTO
 
 
 static func get_effective_mag_capacity(data: WeaponData, state: WeaponState) -> int:
-	var cap := data.max_ammo if data != null else 30
-	for att in get_installed(state):
-		cap += att.magazine_ammo_bonus
-	return maxi(cap, 1)
+	return int(_stats(data, state)["mag_capacity"])
+
+
+# 瞄准 FOV：配件（倍镜）可以覆盖武器默认值，取最小（最放大）的那个
+static func get_effective_aim_fov(data: WeaponData, state: WeaponState) -> float:
+	return float(_stats(data, state)["aim_fov"])
 
 
 static func get_effective_weight(data: WeaponData, state: WeaponState) -> float:
-	var w := data.weight if data != null else 0.0
-	for att in get_installed(state):
-		w += att.weight_delta
-	return maxf(w, 0.0)
+	return float(_stats(data, state)["weight"])

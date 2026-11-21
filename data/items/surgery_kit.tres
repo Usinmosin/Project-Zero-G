@@ -21,10 +21,12 @@ item_id = "stim_pack"
 script = ExtResource("2_recipe")
 required_skill_id = "medical"
 required_skill_level = 2
+required_crafting_level = 2
 ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_bandage"), SubResource("Ingredient_stim")])
 required_qualities = Array[String](["cutting:1"])
 craft_time = 1.5
 batch_max = 3
+base_success_chance = 0.6
 disassemble_yield = Array[ExtResource("3_ing")]([SubResource("Disassemble_bandage")])
 
 [resource]

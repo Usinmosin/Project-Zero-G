@@ -1,4 +1,4 @@
-extends CanvasLayer
+extends InfoPanelBase
 
 # 物品详情二级界面：数据全部从 ItemData / 子类的 .tres 读取。
 
@@ -10,14 +10,11 @@ extends CanvasLayer
 
 
 func _ready() -> void:
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	hide()
-	_close_button.pressed.connect(close)
+	_init_panel_base(_close_button)
 
 
 func close() -> void:
-	hide()
-	UiState.remove(self)
+	close_panel()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -63,50 +60,14 @@ func show_item(stack: ItemStack) -> void:
 func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
 	_add_stat("武器类型", wd.get_class_label())
 	_add_stat("原名", wd.display_name)
-	_add_stat("口径", wd.caliber if wd.caliber != "" else "—")
-	_add_stat("弹匣容量", str(wd.max_ammo))
+	for row in WeaponStatFormatter.core_rows(wd, stack.weapon_state, {
+		"include_pellets": true,
+		"include_speed": true,
+		"include_recoil_max": true,
+	}):
+		_add_stat(row["label"], row["value"])
 	if wd.is_melee():
-		_add_stat("近战伤害", "%.0f" % wd.melee_damage)
-		_add_stat("近战范围", "%.1f 米" % wd.melee_range)
-		_add_stat("攻击角度", "%.0f°" % wd.melee_arc_deg)
-		_add_stat("攻击间隔", "%.2f 秒" % wd.fire_rate)
 		return
-	if stack.weapon_state != null:
-		_add_stat("当前弹匣", "%d / %d" % [stack.weapon_state.magazine_ammo, wd.max_ammo])
-		_add_stat("耐久", "%.0f / %.0f" % [stack.weapon_state.current_durability, wd.max_durability])
-		var spread_mult := wd.get_durability_spread_multiplier(stack.weapon_state.current_durability)
-		if spread_mult > 1.01:
-			_add_stat("耐久散布", "×%.2f" % spread_mult)
-		if wd.jam_chance > 0.0:
-			_add_stat("卡壳率", "%.0f%%（占位）" % (wd.jam_chance * 100.0))
-	_add_stat("射速", "%.1f 发/秒" % (1.0 / maxf(wd.fire_rate, 0.01)))
-	_add_stat("换弹时间", "%.2f 秒" % wd.reload_time)
-	_add_stat("射击模式", "全自动" if AttachmentService.get_effective_auto_fire(wd, stack.weapon_state) else "半自动")
-	_add_stat("散布", "%.2f°" % wd.spread_angle)
-	var pellet_count := 1
-	var loaded_id: String = ""
-	if stack.weapon_state != null:
-		loaded_id = stack.weapon_state.preferred_ammo_id
-		if loaded_id == "":
-			loaded_id = stack.weapon_state.loaded_ammo_id
-	if loaded_id == "":
-		loaded_id = ContentRegistry.find_ammo_id_for_caliber(wd.caliber)
-	var loaded_ammo := ContentRegistry.get_item(loaded_id) as AmmoData
-	if loaded_ammo != null:
-		pellet_count = maxi(loaded_ammo.pellets_per_shot, 1)
-	_add_stat("弹丸数", str(pellet_count))
-
-	var ammo_id: String = ContentRegistry.find_ammo_id_for_caliber(wd.caliber)
-	if stack.weapon_state != null and stack.weapon_state.preferred_ammo_id != "":
-		ammo_id = stack.weapon_state.preferred_ammo_id
-	var ammo: AmmoData = ContentRegistry.get_item(ammo_id) as AmmoData
-	if ammo != null:
-		_add_stat("单发伤害", "%.1f" % ammo.damage)
-		_add_stat("弹速", "%.0f m/s" % ammo.projectile_speed)
-
-	_add_stat("后坐力", "上抬 %.2f° / 左右 %.2f°" % [wd.recoil_pitch, wd.recoil_yaw])
-	_add_stat("后坐力上限", "%.1f°" % wd.recoil_max_pitch)
-	_add_stat("人机功效", "%.0f / 100" % wd.ergonomics)
 
 	var eff_tags := AttachmentService.get_effective_tags(wd, stack.weapon_state)
 	var tag_names: PackedStringArray = PackedStringArray()
@@ -220,7 +181,7 @@ func _show_attachment(att: AttachmentData) -> void:
 
 func _slot_name(id: String) -> String:
 	var names := {
-		"muzzle": "枪口",
+		"muzzle": "枪口", "barrel": "枪管",
 		"optic": "瞄具",
 		"grip": "握把",
 		"magazine": "弹匣",
@@ -252,9 +213,7 @@ func _add_stat(label: String, value: String) -> void:
 
 
 func _clear_stats() -> void:
-	for child in _stats.get_children():
-		_stats.remove_child(child)
-		child.queue_free()
+	_clear_children(_stats)
 
 
 func _type_name(item: ItemData) -> String:

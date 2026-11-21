@@ -14,6 +14,10 @@ const DEFAULT_ROSTER := [
 	preload("res://data/enemies/melee_scav.tres"),
 	preload("res://data/enemies/ranged_scav_rifle.tres"),
 	preload("res://data/enemies/ranged_scav_pistol.tres"),
+	preload("res://data/enemies/quadruped_scav.tres"),
+	preload("res://data/enemies/drone_scav.tres"),
+	preload("res://data/enemies/turret_scav.tres"),
+	preload("res://data/enemies/zombie_scav.tres"),
 ]
 
 var _time_left: float = 0.0

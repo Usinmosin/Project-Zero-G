@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_item"]
+
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_tool_reloading_press_0"]
+script = ExtResource("craft_ing")
+item_id = "steel_plate"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_tool_reloading_press_1"]
+script = ExtResource("craft_ing")
+item_id = "spring"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_tool_reloading_press_2"]
+script = ExtResource("craft_ing")
+item_id = "scrap_metal"
+count = 2
+
+[sub_resource type="Resource" id="Recipe_tool_reloading_press"]
+script = ExtResource("craft_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 2
+base_success_chance = 1.00
+success_chance_per_level = 0.10
+station_tier = 2
+required_qualities = Array[String](["cutting:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_tool_reloading_press_0"), SubResource("Ingredient_tool_reloading_press_1"), SubResource("Ingredient_tool_reloading_press_2")])
+output_count = 1
+
+[resource]
+script = ExtResource("1_item")
+id = "tool_reloading_press"
+display_name = "装填台"
+description = "复装弹药的压机与量具，可稳定生产标准弹。"
+volume = 8.0
+weight = 5.00
+max_stack = 1
+base_value = 1600
+item_type = 8
+tool_type = 0
+qualities = Array[String](["reloading:2", "cutting:1"])
+craft_recipe = SubResource("Recipe_tool_reloading_press")

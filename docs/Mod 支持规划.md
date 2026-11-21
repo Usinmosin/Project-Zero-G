@@ -1,7 +1,7 @@
 # Mod 支持规划
 
 > 状态：**P10-A / P10-B 已实现（ContentRegistry 覆盖物品/敌人/地图/NPC/掉落/装备布局；基地地图列表与刷怪池走注册表）；ModLoader/内容包尚未实现**。
-> 当前版本的“加内容”方式见 `docs/物品与武器TRES.md`，注册表规则见 `docs/ContentRegistry 与命名空间.md`。
+> 当前版本的“加内容”方式见 `docs/开发参考/物品与武器TRES.md`，注册表规则见 `docs/ContentRegistry 与命名空间.md`。
 
 ---
 
@@ -9,7 +9,7 @@
 
 让玩家用**和官方一样的数据流程**扩展游戏：
 
-- 新地图（GridMap / 任意场景 + MapData）
+- 新地图（任意场景 + MapData）
 - 新武器（WeaponData + SpriteFrames + 音效 + 子弹）
 - 新敌人（EnemyData + 装备 + 掉落表；数据驱动行为）
 - 新物品 / 弹药 / 装备 / 掉落表
@@ -159,7 +159,7 @@ core -> 依赖链（拓扑排序） -> 其余按 manifest 声明 -> 未声明按
 
 ### 6.1 地图
 
-- 一个 Mod 地图 = `MapData.tres` + 场景（可含 GridMap/灯光/刷怪点/撤离点）
+- 一个 Mod 地图 = `MapData.tres` + 场景（可含模型/灯光/刷怪点/撤离点）
 - 场景内约定：
   - Marker3D 加入 `enemy_spawn` 组 → 动态刷怪
   - 撤离点用 `extraction_zone.tscn`
@@ -189,7 +189,7 @@ core -> 依赖链（拓扑排序） -> 其余按 manifest 声明 -> 未声明按
 
 ### 6.4 物品 / 装备 / 掉落
 
-- 与 `docs/物品与武器TRES.md` 完全一致
+- 与 `docs/开发参考/物品与武器TRES.md` 完全一致
 - Mod 物品 id 自动加前缀；UI 显示原名
 - 掉落表条目引用 Mod 物品时写完整 id（或同 Mod 短 id）
 
@@ -261,6 +261,6 @@ Godot 的 `.pck` 可以包含 GDScript，加载即执行，**没有可靠沙箱*
 
 ## 12. 相关文档
 
-- `docs/物品与武器TRES.md`：当前加内容流程
-- `docs/地图制作指南.md`：地图制作
+- `docs/开发参考/物品与武器TRES.md`：当前加内容流程
+- `docs/开发参考/地图制作指南.md`：地图制作
 - `# FPS 开发文档.md`：整体架构与路线

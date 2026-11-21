@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/equipment/humanoid_layout.tres" id="2_layout"]
+[ext_resource type="Resource" path="res://data/weapons/rifle.tres" id="3_rifle"]
+[ext_resource type="Resource" path="res://data/loot/loot_scav_rifle.tres" id="4_loot"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = "turret_scav"
+display_name = "自动炮塔"
+max_health = 90.0
+move_speed = 0.0
+tint_color = Color(0.45, 0.48, 0.52, 1)
+corpse_volume = 50.0
+body_plan = 3
+is_biological = false
+body_radius = 0.5
+body_height = 1.0
+body_offset_y = 0.5
+behavior = 1
+sight_range = 40.0
+sight_angle_deg = 360.0
+hearing_range = 30.0
+search_duration = 6.0
+patrol_wait = 2.0
+attack_range = 2.0
+attack_interval = 1.0
+attack_damage = 8.0
+preferred_range = 18.0
+retreat_range = 0.1
+fire_interval = 0.7
+accuracy_spread_deg = 2.5
+aim_height = 0.9
+equipment_layout = ExtResource("2_layout")
+primary_weapon = ExtResource("3_rifle")
+loot_table = ExtResource("4_loot")
+ammo_drop_count = 20

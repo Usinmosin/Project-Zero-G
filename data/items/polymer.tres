@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_polymer_0"]
+script = ExtResource("craft_ing")
+item_id = "cloth_scrap"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_polymer_1"]
+script = ExtResource("craft_ing")
+item_id = "chemicals"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_polymer"]
+script = ExtResource("craft_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 1
+base_success_chance = 1.00
+success_chance_per_level = 0.10
+station_tier = 1
+required_qualities = Array[String](["cutting:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_polymer_0"), SubResource("Ingredient_polymer_1")])
+output_count = 1
+
+[resource]
+script = ExtResource("1_item")
+id = "polymer"
+display_name = "聚合物"
+description = "轻质塑料与树脂，用于握把、弹壳和护甲部件。"
+volume = 0.4
+weight = 0.10
+max_stack = 20
+base_value = 12
+item_type = 0
+craft_recipe = SubResource("Recipe_polymer")

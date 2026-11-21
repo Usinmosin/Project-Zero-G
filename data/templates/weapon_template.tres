@@ -78,4 +78,4 @@ weight = 3.0
 max_stack = 1
 base_value = 100
 item_type = 4
-caliber = "9mm"
+caliber = "9x19"

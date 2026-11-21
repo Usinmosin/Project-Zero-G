@@ -89,7 +89,6 @@ text = "开始游戏"
 
 [node name="LoadButton" type="Button" parent="Center/Panel/Margin/VBox" unique_id=2105716691]
 unique_name_in_owner = true
-visible = false
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
@@ -111,7 +110,6 @@ text = "退出游戏"
 
 [node name="GameSubmenu" type="VBoxContainer" parent="Center/Panel/Margin/VBox" unique_id=159720511]
 unique_name_in_owner = true
-visible = false
 layout_mode = 2
 theme_override_constants/separation = 10
 

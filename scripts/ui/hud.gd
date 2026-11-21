@@ -15,8 +15,6 @@ extends CanvasLayer
 @onready var _weapon_name_label: Label = $WeaponNameLabel # 武器名字显示
 @onready var _weapon_icon: TextureRect = $WeaponIcon
 @onready var _reserve_ammo_label: Label = $ReserveAmmoLabel
-@onready var _health_bar: ProgressBar = $HealthBar
-@onready var _health_label: Label = $HealthBar/HealthLabel
 @onready var _timer_label: Label = $RaidTimerLabel
 @onready var _raid_status_label: Label = $RaidStatusLabel
 
@@ -33,7 +31,7 @@ var _interact_prompt: Label = null
 var _interact_panel: PanelContainer = null
 var _interact_list: VBoxContainer = null
 var _health_parts_grid: GridContainer = null
-var _health_part_labels: Array[Label] = []
+var _health_parts: Array[Control] = []
 var _status_box: VBoxContainer = null
 var _status_controller: DamageController = null
 var _status_timer: float = 0.0
@@ -44,9 +42,42 @@ var _reload_box: HBoxContainer = null
 var _reload_seg1: ProgressBar = null
 var _reload_seg2: ProgressBar = null
 var _reload_label: Label = null
+var _stamina_bar: ProgressBar = null
+var _stamina_label: Label = null
+var _stamina_fill: StyleBoxFlat = null
+var _skill_toast: PanelContainer = null
+var _skill_toast_label: Label = null
+var _skill_toast_tween: Tween = null
+var _damage_vignette: TextureRect = null
+var _vignette_tween: Tween = null
 var _reload_root: VBoxContainer = null
 var _reload_rounds_box: HBoxContainer = null
 var _reload_round_bars: Array[ProgressBar] = []
+var _fire_mode_label: Label = null
+var _player_cache: Node = null
+var _raid_session_cache: Node = null
+var _extraction_cache: Node = null
+
+
+func _get_player() -> Node:
+	if _player_cache != null and is_instance_valid(_player_cache):
+		return _player_cache
+	_player_cache = get_tree().get_first_node_in_group("player")
+	return _player_cache
+
+
+func _get_raid_session() -> Node:
+	if _raid_session_cache != null and is_instance_valid(_raid_session_cache):
+		return _raid_session_cache
+	_raid_session_cache = get_tree().get_first_node_in_group("raid_session")
+	return _raid_session_cache
+
+
+func _get_extraction_zone() -> Node:
+	if _extraction_cache != null and is_instance_valid(_extraction_cache):
+		return _extraction_cache
+	_extraction_cache = get_tree().get_first_node_in_group("extraction_zone")
+	return _extraction_cache
 
 
 func _ready() -> void:
@@ -60,7 +91,16 @@ func _ready() -> void:
 	_build_health_parts_ui()
 	_build_status_ui()
 	_build_ammo_switch_ui()
+	_build_fire_mode_label()
 	_build_reload_ui()
+	_build_stamina_ui()
+	_build_skill_toast_ui()
+	_style_ui()
+	_build_status_backdrop()
+	_build_timer_plate()
+	_build_damage_vignette()
+	if not EventBus.skill_leveled_up.is_connected(_on_skill_leveled_up):
+		EventBus.skill_leveled_up.connect(_on_skill_leveled_up)
 	_quick_bar = QuickUseBar.new()
 	add_child(_quick_bar)
 	_quick_bar.z_index = 20
@@ -77,13 +117,15 @@ func _ready() -> void:
 			weapon_controller.ammo_changed.connect(_on_ammo_changed)
 		if not weapon_controller.weapon_changed.is_connected(_on_weapon_changed):
 			weapon_controller.weapon_changed.connect(_on_weapon_changed)
+		if weapon_controller.has_signal("fire_mode_changed") and not weapon_controller.fire_mode_changed.is_connected(_on_fire_mode_changed):
+			weapon_controller.fire_mode_changed.connect(_on_fire_mode_changed)
 		_on_ammo_changed(weapon_controller.get_current_ammo(), weapon_controller.get_current_max_ammo())
 		if weapon_controller._current_data != null:
 			_on_weapon_changed(weapon_controller.get_current_display_name())
 		_update_weapon_visual()
 
 	# ---------- 玩家订阅（血量 UI + 受伤音效）----------
-	var player := get_tree().get_first_node_in_group("player")
+	var player := _get_player()
 	if player == null:
 		push_warning("HUD 没有找到 player 组的节点")
 	else:
@@ -436,42 +478,43 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _build_health_parts_ui() -> void:
+	# 每个部位一条自己的血条：名字 + 数值 + 进度
+	var title := Label.new()
+	title.name = "HealthPartsTitle"
+	title.text = "生命"
+	title.position = Vector2(20, 13)
+	title.add_theme_font_size_override("font_size", 11)
+	title.add_theme_color_override("font_color", Color(0.72, 0.8, 0.9, 0.8))
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(title)
+
 	_health_parts_grid = GridContainer.new()
 	_health_parts_grid.name = "HealthParts"
 	_health_parts_grid.columns = 2
-	_health_parts_grid.position = Vector2(20, 58)
-	_health_parts_grid.add_theme_constant_override("h_separation", 10)
-	_health_parts_grid.add_theme_constant_override("v_separation", 1)
+	_health_parts_grid.position = Vector2(18, 32)
+	_health_parts_grid.add_theme_constant_override("h_separation", 12)
+	_health_parts_grid.add_theme_constant_override("v_separation", 6)
 	_health_parts_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_health_parts_grid)
+
 	for i in range(7):
-		var label := Label.new()
-		label.add_theme_font_size_override("font_size", 12)
-		label.custom_minimum_size = Vector2(145, 0)
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_health_parts_grid.add_child(label)
-		_health_part_labels.append(label)
+		var row := UiSkin.build_health_part_row({}, 11, 7, 150)
+		_health_parts_grid.add_child(row)
+		_health_parts.append(row)
 
 
 func _update_health_parts() -> void:
-	if _health_part_labels.is_empty():
+	if _health_parts.is_empty():
 		return
-	var player := get_tree().get_first_node_in_group("player")
+	var player := _get_player()
 	var health: HealthComponent = null
 	if player != null:
 		health = player.get_node_or_null("HealthComponent") as HealthComponent
 	if health == null:
 		return
 	var snapshot := health.get_parts_snapshot()
-	for i in range(mini(snapshot.size(), _health_part_labels.size())):
-		var p: Dictionary = snapshot[i]
-		var label := _health_part_labels[i]
-		if bool(p["blacked"]):
-			label.text = "%s  黑肢" % String(p["name"])
-			label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.3))
-		else:
-			label.text = "%s  %d/%d" % [String(p["name"]), int(ceil(float(p["current"]))), int(ceil(float(p["max"])))]
-			label.add_theme_color_override("font_color", Color(0.82, 0.88, 0.92))
+	for i in range(mini(snapshot.size(), _health_parts.size())):
+		UiSkin.apply_health_part_row(_health_parts[i], snapshot[i])
 
 
 # ==================== 每帧：Raid 倒计时 / 撤离进度 ====================
@@ -483,7 +526,7 @@ func _process(_delta: float) -> void:
 		_refresh_ammo_switch_ui()
 		if _quick_bar != null:
 			_quick_bar.refresh()
-	var session = get_tree().get_first_node_in_group("raid_session")
+	var session = _get_raid_session()
 	if session != null and session.has_method("get_time_left"):
 		var left: float = session.get_time_left()
 		var total := int(ceil(left))
@@ -493,13 +536,99 @@ func _process(_delta: float) -> void:
 		else:
 			_timer_label.add_theme_color_override("font_color", Color(0.85, 0.9, 0.95))
 
-	var zone = get_tree().get_first_node_in_group("extraction_zone")
+	var zone = _get_extraction_zone()
 	if zone != null and zone.has_method("is_player_inside") and zone.is_player_inside():
 		_raid_status_label.text = "撤离中… %.1f / %.0f 秒" % [zone.get_hold_elapsed(), zone.get_hold_time()]
 	elif _raid_status_label.text != "":
 		_raid_status_label.text = ""
 
 	_update_reload_ui()
+	_update_stamina_ui()
+
+
+# 统一 HUD 配色：血量红、弹药暖白、武器名冷灰
+func _style_ui() -> void:
+	_ammo_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.66))
+	_weapon_name_label.add_theme_color_override("font_color", Color(0.84, 0.9, 0.97))
+	_timer_label.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0))
+
+
+# 左上角状态区半透明底板，保证 3D 背景下血条/体力/部位文字可读
+func _build_status_backdrop() -> void:
+	var panel := PanelContainer.new()
+	panel.name = "StatusBackdrop"
+	var style := UiSkin.card_style(Color(0.18, 0.22, 0.3, 0.55), 6)
+	style.bg_color = Color(0.02, 0.03, 0.05, 0.46)
+	style.content_margin_left = 0
+	style.content_margin_right = 0
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
+	panel.add_theme_stylebox_override("panel", style)
+	panel.position = Vector2(10, 8)
+	panel.size = Vector2(344, 178)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(panel)
+	move_child(panel, 0)
+
+
+# 顶部倒计时底板
+func _build_timer_plate() -> void:
+	var plate := PanelContainer.new()
+	plate.name = "TimerPlate"
+	var style := UiSkin.card_style(Color(0.18, 0.22, 0.3, 0.5), 6)
+	style.bg_color = Color(0.02, 0.03, 0.05, 0.4)
+	style.content_margin_left = 0
+	style.content_margin_right = 0
+	style.content_margin_top = 0
+	style.content_margin_bottom = 0
+	plate.add_theme_stylebox_override("panel", style)
+	plate.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	plate.offset_left = -152.0
+	plate.offset_right = 152.0
+	plate.offset_top = 8.0
+	plate.offset_bottom = 50.0
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(plate)
+	move_child(plate, _timer_label.get_index())
+
+
+# 受伤时屏幕边缘泛红（参考常见 FPS 的受击反馈）
+func _build_damage_vignette() -> void:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	grad.colors = PackedColorArray([
+		Color(0.55, 0.04, 0.04, 0.0),
+		Color(0.6, 0.05, 0.05, 0.0),
+		Color(0.75, 0.05, 0.05, 0.8),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 256
+	tex.height = 256
+	_damage_vignette = TextureRect.new()
+	_damage_vignette.name = "DamageVignette"
+	_damage_vignette.texture = tex
+	_damage_vignette.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_damage_vignette.stretch_mode = TextureRect.STRETCH_SCALE
+	_damage_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage_vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_damage_vignette.modulate.a = 0.0
+	add_child(_damage_vignette)
+	move_child(_damage_vignette, 0)
+
+
+func _flash_damage(ratio: float) -> void:
+	if _damage_vignette == null:
+		return
+	if _vignette_tween != null and _vignette_tween.is_valid():
+		_vignette_tween.kill()
+	_damage_vignette.modulate.a = 0.42 + 0.18 * (1.0 - clampf(ratio, 0.0, 1.0))
+	_vignette_tween = create_tween()
+	_vignette_tween.tween_property(_damage_vignette, "modulate:a", 0.0, 0.6) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 # ==================== 武器 / 血量 ====================
@@ -512,11 +641,45 @@ func _on_ammo_changed(current: int, maximum: int) -> void:
 			return
 	_ammo_label.text = "%d / %d" % [current, maximum]
 	_update_weapon_visual()
+	_refresh_fire_mode_label()
 
 
 func _on_weapon_changed(weapon_name: String) -> void:
 	_weapon_name_label.text = weapon_name
 	_update_weapon_visual()
+	_refresh_fire_mode_label()
+
+
+func _on_fire_mode_changed(_mode: int) -> void:
+	_refresh_fire_mode_label()
+
+
+func _build_fire_mode_label() -> void:
+	_fire_mode_label = Label.new()
+	_fire_mode_label.name = "FireModeLabel"
+	_fire_mode_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_fire_mode_label.offset_left = -340.0
+	_fire_mode_label.offset_top = 342.0
+	_fire_mode_label.offset_right = -24.0
+	_fire_mode_label.offset_bottom = 366.0
+	_fire_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_fire_mode_label.add_theme_font_size_override("font_size", 14)
+	_fire_mode_label.add_theme_color_override("font_color", Color(0.72, 0.86, 1.0, 0.92))
+	_fire_mode_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fire_mode_label.z_index = 20
+	_fire_mode_label.visible = false
+	add_child(_fire_mode_label)
+
+
+func _refresh_fire_mode_label() -> void:
+	if _fire_mode_label == null:
+		return
+	var weapon: WeaponData = _weapon_controller.get_current_weapon() if _weapon_controller != null else null
+	if weapon == null or weapon.is_melee() or not weapon.has_special_fire_mode:
+		_fire_mode_label.visible = false
+		return
+	_fire_mode_label.visible = true
+	_fire_mode_label.text = "%s  [B]" % _weapon_controller.get_fire_mode_display_name()
 
 
 # 当前武器 2D 贴图 + 备弹；没有贴图时保持空图标
@@ -537,18 +700,17 @@ func _update_weapon_visual() -> void:
 	_refresh_ammo_switch_ui()
 
 
-func _on_health_changed(current: float, maximum: float) -> void:
-	_health_bar.max_value = maximum
-	_health_bar.value = current
-	_health_label.text = "%d / %d" % [int(current), int(maximum)]
+func _on_health_changed(_current: float, _maximum: float) -> void:
 	_update_health_parts()
 
 
-func _on_health_changed_sound(current: float, _maximum: float) -> void:
-	# 只在血量减少时播放受伤音效
-	if current < _last_health and _hurt_sound.stream != null:
-		_hurt_sound.pitch_scale = randf_range(0.9, 1.0)
-		_hurt_sound.play()
+func _on_health_changed_sound(current: float, maximum: float) -> void:
+	# 只在血量减少时播放受伤音效 + 边缘泛红
+	if current < _last_health:
+		if _hurt_sound.stream != null:
+			_hurt_sound.pitch_scale = randf_range(0.9, 1.0)
+			_hurt_sound.play()
+		_flash_damage(current / maxf(maximum, 1.0))
 	# 无论是否播放，都要更新上一帧血量
 	_last_health = current
 
@@ -585,7 +747,7 @@ func _flash_crosshair(flash_color: Color, flash_scale: float) -> void:
 
 # ==================== 背包 UI 更新 ====================
 func _on_inventory_changed() -> void:
-	var player := get_tree().get_first_node_in_group("player")
+	var player := _get_player()
 	if player == null or player.inventory == null:
 		return
 
@@ -608,3 +770,116 @@ func _on_inventory_changed() -> void:
 
 	# 备弹会随拾取/装填/退出弹匣变化
 	_update_weapon_visual()
+
+# ==================== 体力条 ====================
+func _build_stamina_ui() -> void:
+	_stamina_bar = ProgressBar.new()
+	_stamina_bar.name = "StaminaBar"
+	_stamina_bar.offset_left = 18.0
+	_stamina_bar.offset_top = 150.0
+	_stamina_bar.offset_right = 322.0
+	_stamina_bar.offset_bottom = 170.0
+	_stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stamina_bar.show_percentage = false
+	_stamina_bar.max_value = 1.0
+	_stamina_bar.step = 0.001
+	_stamina_bar.z_index = 20
+
+	_stamina_bar.add_theme_stylebox_override("background", UiSkin.bar_bg_style())
+
+	_stamina_fill = StyleBoxFlat.new()
+	_stamina_fill.bg_color = Color(0.45, 0.78, 0.95)
+	_stamina_fill.set_corner_radius_all(3)
+	_stamina_bar.add_theme_stylebox_override("fill", _stamina_fill)
+	add_child(_stamina_bar)
+
+	_stamina_label = Label.new()
+	_stamina_label.name = "StaminaLabel"
+	_stamina_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_stamina_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stamina_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_stamina_label.add_theme_font_size_override("font_size", 11)
+	_stamina_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stamina_label.z_index = 21
+	_stamina_bar.add_child(_stamina_label)
+
+
+func _update_stamina_ui() -> void:
+	if _stamina_bar == null:
+		return
+	var player := _get_player()
+	if player == null or not player.has_method("get_stamina"):
+		_stamina_bar.visible = false
+		return
+	var current: float = player.get_stamina()
+	var maximum: float = player.get_stamina_max()
+	_stamina_bar.visible = true
+	_stamina_bar.value = clampf(current / maxf(maximum, 1.0), 0.0, 1.0)
+	_stamina_label.text = "体力 %.0f / %.0f" % [current, maximum]
+	var sprinting: bool = player.is_sprinting()
+	if _stamina_fill != null:
+		if current <= maximum * 0.2:
+			_stamina_fill.bg_color = Color(0.95, 0.35, 0.3)
+		elif sprinting:
+			_stamina_fill.bg_color = Color(1.0, 0.75, 0.35)
+		else:
+			_stamina_fill.bg_color = Color(0.45, 0.78, 0.95)
+
+
+# ==================== 技能升级提示 ====================
+func _build_skill_toast_ui() -> void:
+	_skill_toast = PanelContainer.new()
+	_skill_toast.name = "SkillToast"
+	_skill_toast.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_skill_toast.offset_left = -150.0
+	_skill_toast.offset_top = 104.0
+	_skill_toast.offset_right = 150.0
+	_skill_toast.offset_bottom = 166.0
+	_skill_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skill_toast.z_index = 30
+	_skill_toast.visible = false
+
+	var bg := UiSkin.card_style(Color(0.86, 0.7, 0.32, 0.95), 4)
+	bg.bg_color = Color(0.07, 0.09, 0.13, 0.9)
+	bg.content_margin_left = 12
+	bg.content_margin_right = 12
+	bg.content_margin_top = 8
+	bg.content_margin_bottom = 8
+	_skill_toast.add_theme_stylebox_override("panel", bg)
+	add_child(_skill_toast)
+
+	_skill_toast_label = Label.new()
+	_skill_toast_label.name = "SkillToastLabel"
+	_skill_toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_skill_toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_skill_toast_label.add_theme_font_size_override("font_size", 15)
+	_skill_toast_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.62))
+	_skill_toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skill_toast.add_child(_skill_toast_label)
+
+
+func _on_skill_leveled_up(skill_id: String, new_level: int) -> void:
+	var data := ContentRegistry.get_skill(skill_id)
+	var display := data.display_name if data != null else skill_id
+	show_skill_toast("技能提升\n%s  Lv.%d" % [display, new_level])
+
+
+# 显示一条技能升级提示（淡入 → 停留 → 淡出）；连续升级时重新计时
+func show_skill_toast(text: String) -> void:
+	if _skill_toast == null or _skill_toast_label == null:
+		return
+	_skill_toast_label.text = text
+	_skill_toast.visible = true
+	_skill_toast.modulate.a = 0.0
+	if _skill_toast_tween != null and _skill_toast_tween.is_valid():
+		_skill_toast_tween.kill()
+	_skill_toast_tween = create_tween()
+	_skill_toast_tween.tween_property(_skill_toast, "modulate:a", 1.0, 0.18)
+	_skill_toast_tween.tween_interval(1.7)
+	_skill_toast_tween.tween_property(_skill_toast, "modulate:a", 0.0, 0.45)
+	_skill_toast_tween.tween_callback(_hide_skill_toast)
+
+
+func _hide_skill_toast() -> void:
+	if _skill_toast != null:
+		_skill_toast.visible = false

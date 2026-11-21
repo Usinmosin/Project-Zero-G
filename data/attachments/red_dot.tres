@@ -2,6 +2,36 @@
 
 [ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
 
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_red_dot_0"]
+script = ExtResource("craft_ing")
+item_id = "electronics"
+count = 1
+
+[sub_resource type="Resource" id="Ingredient_red_dot_1"]
+script = ExtResource("craft_ing")
+item_id = "optic_lens"
+count = 1
+
+[sub_resource type="Resource" id="Ingredient_red_dot_2"]
+script = ExtResource("craft_ing")
+item_id = "scrap_metal"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_red_dot"]
+script = ExtResource("craft_recipe")
+required_skill_id = "shooting"
+required_skill_level = 1
+required_crafting_level = 2
+base_success_chance = 0.70
+success_chance_per_level = 0.10
+station_tier = 2
+required_qualities = Array[String](["electronics:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_red_dot_0"), SubResource("Ingredient_red_dot_1"), SubResource("Ingredient_red_dot_2")])
+output_count = 1
+
 [resource]
 script = ExtResource("1_att")
 id = "red_dot"
@@ -15,3 +45,4 @@ weight = 0.3
 max_stack = 1
 base_value = 220
 item_type = 6
+craft_recipe = SubResource("Recipe_red_dot")

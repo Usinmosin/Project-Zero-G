@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cjci1cgmbktt4"]
+﻿[gd_scene format=3 uid="uid://cjci1cgmbktt4"]
 
 [ext_resource type="Script" path="res://scripts/base/base_screen.gd" id="1_base"]
 [ext_resource type="Script" path="res://scripts/raid/inventory.gd" id="2_inv"]
@@ -237,17 +237,18 @@ modulate = Color(1, 1, 1, 0.55)
 [node name="GearTitle" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "服装 / 护甲"
+text = "穿着（按部位）"
 
-[node name="GearSlotsRow" type="HBoxContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
+[node name="GearSlotsRow" type="GridContainer" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
 unique_name_in_owner = true
+columns = 3
 layout_mode = 2
 theme_override_constants/separation = 6
 
 [node name="GearHint" type="Label" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "单击护甲槽卸下 · 从仓库/背包拖入对应类型的装备"
+text = "悬停看名字 · 左键拖动 · 双击卸下 · 右键菜单 · 可把衣服拖到部位上"
 modulate = Color(1, 1, 1, 0.55)
 
 [node name="LoadoutSep" type="HSeparator" parent="Margin/Layout/MainRow/LoadoutPanel/LoadoutMargin/LoadoutVBox"]

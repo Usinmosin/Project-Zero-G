@@ -1,8 +1,37 @@
-[gd_resource type="Resource" script_class="AmmoData" format=3]
+[gd_resource type="Resource" script_class="AmmoData" format=3 uid="uid://m2rr6at04yu1"]
 
-[ext_resource type="Script" path="res://scripts/data/ammo_data.gd" id="1_ammo"]
-[ext_resource type="Texture2D" path="res://sprites/items/12ga.png" id="2_icon"]
-[ext_resource type="AudioStream" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
+[ext_resource type="Script" uid="uid://cr57ka3lqt1ek" path="res://scripts/data/ammo_data.gd" id="1_ammo"]
+[ext_resource type="Texture2D" uid="uid://bxg8twbx24s15" path="res://sprites/items/12ga.png" id="2_icon"]
+[ext_resource type="AudioStream" uid="uid://cb80a0femhwv4" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
+[ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+[ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+
+[sub_resource type="Resource" id="Ingredient_ammo_12ga_0"]
+script = ExtResource("craft_ing")
+item_id = "brass"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_ammo_12ga_1"]
+script = ExtResource("craft_ing")
+item_id = "gunpowder"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_ammo_12ga_2"]
+script = ExtResource("craft_ing")
+item_id = "lead"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_ammo_12ga_3"]
+script = ExtResource("craft_ing")
+item_id = "polymer"
+
+[sub_resource type="Resource" id="Recipe_ammo_12ga"]
+script = ExtResource("craft_recipe")
+required_skill_id = "shotgun"
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_ammo_12ga_0"), SubResource("Ingredient_ammo_12ga_1"), SubResource("Ingredient_ammo_12ga_2"), SubResource("Ingredient_ammo_12ga_3")])
+station_tier = 2
+required_qualities = Array[String](["cutting:1"])
+output_count = 8
 
 [resource]
 script = ExtResource("1_ammo")
@@ -16,7 +45,6 @@ projectile_speed = 300.0
 gravity = 12.0
 whiz_sound = ExtResource("3_whiz")
 bleed_chance = 0.15
-bleed_damage = 1.0
 bleed_duration = 4.0
 id = "ammo_12ga"
 display_name = "12 号霰弹"
@@ -28,3 +56,4 @@ max_stack = 40
 base_value = 6
 item_type = 1
 caliber = "12ga"
+craft_recipe = SubResource("Recipe_ammo_12ga")

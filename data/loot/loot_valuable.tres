@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="LootTableData" format=3 uid="uid://h427oqhle10q"]
+[gd_resource type="Resource" script_class="LootTableData" format=3 uid="uid://i7ccfwbq3wr"]
 
 [ext_resource type="Script" uid="uid://c1gd12cfoeqwv" path="res://scripts/data/loot_table_data.gd" id="1_table"]
 [ext_resource type="Script" uid="uid://fhjmfse7uhfr" path="res://scripts/data/loot_entry_data.gd" id="2_entry"]
 [ext_resource type="Resource" uid="uid://d1mky2vhok1tr" path="res://data/items/tool_crafting_advanced.tres" id="3_tool"]
-[ext_resource type="Resource" uid="uid://beq70ptw8tsv8" path="res://data/items/ammo_9mm_ap.tres" id="4_ap9"]
-[ext_resource type="Resource" uid="uid://cyjs6i71dfbg0" path="res://data/items/ammo_762_ap.tres" id="5_ap762"]
+[ext_resource type="Resource" uid="uid://dpm7r06vyble7" path="res://data/items/ammo_9x19_ap.tres" id="4_ap9"]
+[ext_resource type="Resource" uid="uid://b15vlow1prory" path="res://data/items/ammo_762x39_ap.tres" id="5_ap762"]
 [ext_resource type="Resource" uid="uid://b8d2hco6mfgot" path="res://data/items/surgery_kit.tres" id="6_surgery"]
 
 [sub_resource type="Resource" id="Entry_tool"]
@@ -15,16 +15,16 @@ weight = 0.2
 [sub_resource type="Resource" id="Entry_ap9"]
 script = ExtResource("2_entry")
 item = ExtResource("4_ap9")
-weight = 0.5
-min_count = 10
-max_count = 20
+weight = 0.15
+min_count = 4
+max_count = 8
 
 [sub_resource type="Resource" id="Entry_ap762"]
 script = ExtResource("2_entry")
 item = ExtResource("5_ap762")
-weight = 0.5
-min_count = 10
-max_count = 20
+weight = 0.15
+min_count = 4
+max_count = 8
 
 [sub_resource type="Resource" id="Entry_surgery"]
 script = ExtResource("2_entry")

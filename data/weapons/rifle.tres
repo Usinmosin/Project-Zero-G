@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dsnr812xo4rmq"]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bh26te1eff8ce"]
 
 [ext_resource type="Texture2D" uid="uid://bcni0qtr2pcej" path="res://sprites/weapons/rifle/Rifle0.png" id="1_c7q8m"]
 [ext_resource type="PackedScene" uid="uid://b4k5vg6qjsg4e" path="res://scenes/entities/projectile.tscn" id="1_inqph"]
@@ -14,16 +14,24 @@ script = ExtResource("5_modslot")
 id = "muzzle"
 display_name = "枪口"
 enabled = true
-allowed_tags = Array[String](["suppressor", "muzzle_brake"])
+allowed_tags = Array[String](["suppressor", "muzzle_brake", "compensator"])
 description = "AK 枪口装置接口。"
+
+[sub_resource type="Resource" id="Mod_barrel_rifle"]
+script = ExtResource("5_modslot")
+id = "barrel"
+display_name = "枪管"
+enabled = true
+allowed_tags = Array[String](["barrel_long", "barrel_short"])
+description = "枪管接口：长枪管更准更重，短枪管更灵活但散布更大。"
 
 [sub_resource type="Resource" id="Mod_optic_rifle"]
 script = ExtResource("5_modslot")
 id = "optic"
 display_name = "瞄具"
 enabled = true
-allowed_tags = Array[String](["red_dot", "scope"])
-description = "机匣顶部光学接口。"
+allowed_tags = Array[String](["red_dot", "scope", "rail_adapter"])
+description = "机匣顶部光学接口；也可装导轨转接座再转接其他镜子。"
 
 [sub_resource type="Resource" id="Mod_grip_rifle"]
 script = ExtResource("5_modslot")
@@ -37,8 +45,9 @@ description = "护木前握把接口。"
 script = ExtResource("5_modslot")
 id = "magazine"
 display_name = "弹匣"
-allowed_tags = Array[String](["extended_mag"])
-description = "当前版本不开放扩容弹匣。"
+enabled = true
+allowed_tags = Array[String](["extended_mag", "mag_adapter"])
+description = "弹匣井接口：直装扩容弹匣，或先装弹匣井转接再上弹鼓。"
 
 [sub_resource type="Resource" id="Mod_stock_rifle"]
 script = ExtResource("5_modslot")
@@ -50,8 +59,11 @@ description = "固定枪托；可通过转接口安装手枪枪托。"
 
 [resource]
 script = ExtResource("2_eb2cf")
-durability_loss_per_shot = 0.3
+has_special_fire_mode = true
+can_toggle_single_auto = true
+durability_loss_per_shot = 3.0
 durability_accuracy_threshold = 0.55
+spread_angle = 1.3
 projectile_scene = ExtResource("1_inqph")
 projectile_visual = ExtResource("8_visual")
 sprite_frames = ExtResource("4_c7q8m")
@@ -60,7 +72,7 @@ reload_sound = ExtResource("6_reload")
 tint_color = Color(0.20233008, 0.29628766, 0.6845793, 1)
 ergonomics = 45.0
 modding_enabled = true
-mod_slots = Array[ExtResource("5_modslot")]([SubResource("Mod_muzzle_rifle"), SubResource("Mod_optic_rifle"), SubResource("Mod_grip_rifle"), SubResource("Mod_magazine_rifle"), SubResource("Mod_stock_rifle")])
+mod_slots = Array[ExtResource("5_modslot")]([SubResource("Mod_muzzle_rifle"), SubResource("Mod_barrel_rifle"), SubResource("Mod_optic_rifle"), SubResource("Mod_grip_rifle"), SubResource("Mod_magazine_rifle"), SubResource("Mod_stock_rifle")])
 tags = Array[String](["automatic_rifle"])
 recoil_pitch = 1.5
 recoil_yaw = 0.5
@@ -74,5 +86,5 @@ volume = 6.0
 weight = 3.0
 base_value = 120
 item_type = 4
-caliber = "7.62"
+caliber = "7.62x39"
 metadata/_custom_type_script = "uid://d3ux6m0otycn3"

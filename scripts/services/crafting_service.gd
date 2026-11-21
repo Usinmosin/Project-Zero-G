@@ -5,15 +5,95 @@ extends RefCounted
 # - RecipeData 检查技能等级、配方是否学会、材料
 # - 制造台 UI 只需要读这里的返回值
 
-static func recipe_unlocked(profile: Profile, item: ItemData, skill_level: int) -> bool:
+static func recipe_unlocked(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1) -> bool:
 	if profile == null or item == null or item.craft_recipe == null:
 		return false
 	var recipe := item.craft_recipe
-	if recipe.required_skill_id != "" and skill_level < recipe.required_skill_level:
+	var primary := _primary_level(profile, recipe, skill_level)
+	if recipe.required_skill_id != "" and primary < recipe.required_skill_level:
+		return false
+	var craft := _crafting_level(profile, crafting_level)
+	if recipe.required_crafting_level > 0 and craft < recipe.required_crafting_level:
 		return false
 	if recipe.requires_known_recipe and not profile.known_recipes.has(item.id):
 		return false
 	return true
+
+
+# 主技能等级：武器标签 / 医疗等；没有主技能时视为不受限
+static func _primary_level(profile: Profile, recipe: CraftRecipeData, override: int) -> int:
+	if recipe == null or recipe.required_skill_id == "":
+		return 99
+	if override >= 0:
+		return override
+	return _skill_level(profile, recipe.required_skill_id)
+
+
+static func _crafting_level(profile: Profile, override: int) -> int:
+	if override >= 0:
+		return override
+	return _skill_level(profile, "crafting")
+
+
+static func _skill_level(profile: Profile, skill_id: String) -> int:
+	if profile == null or skill_id == "":
+		return 1
+	var entry = profile.skills.get(skill_id, {})
+	if typeof(entry) == TYPE_DICTIONARY:
+		return int(entry.get("level", 1))
+	return 1
+
+
+# 达到最低等级后的成功率；低于门槛返回 0，1.0 = 必然成功
+static func get_success_chance(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1) -> float:
+	if profile == null or item == null or item.craft_recipe == null:
+		return 0.0
+	var recipe := item.craft_recipe
+	var required_primary := recipe.required_skill_level if recipe.required_skill_id != "" else 0
+	var required_craft := recipe.required_crafting_level
+	var min_level := maxi(required_primary, required_craft)
+	var effective_level := 99
+	if recipe.required_skill_id != "":
+		effective_level = mini(effective_level, _primary_level(profile, recipe, skill_level))
+	if required_craft > 0:
+		effective_level = mini(effective_level, _crafting_level(profile, crafting_level))
+	if effective_level < min_level:
+		return 0.0
+	if recipe.base_success_chance >= 1.0 or min_level <= 0:
+		return 1.0
+	var chance := recipe.base_success_chance + float(effective_level - min_level) * recipe.success_chance_per_level
+	return clampf(chance, 0.0, 1.0)
+
+
+# 基地没有 SkillSystem 节点，制造技能经验直接写进 Profile；下次进 Raid 时 SkillSystem 会恢复
+static func grant_skill_exp(profile: Profile, skill_id: String, amount: float) -> void:
+	if profile == null or skill_id == "" or amount <= 0.0:
+		return
+	var data := ContentRegistry.get_skill(skill_id)
+	if data == null:
+		return
+	var entry = profile.skills.get(skill_id, {})
+	var level := 1
+	var exp := 0.0
+	if typeof(entry) == TYPE_DICTIONARY:
+		level = clampi(int(entry.get("level", 1)), 1, data.max_level)
+		exp = maxf(float(entry.get("exp", 0.0)), 0.0)
+	exp += amount
+	while level < data.max_level:
+		var required := data.base_exp * pow(data.exp_multiplier, level - 1)
+		if exp < required:
+			break
+		exp -= required
+		level += 1
+	profile.skills[skill_id] = {"level": level, "exp": exp}
+
+
+static func roll_success(chance: float) -> bool:
+	if chance >= 1.0:
+		return true
+	if chance <= 0.0:
+		return false
+	return randf() < chance
 
 
 static func missing_ingredients(profile: Profile, recipe: CraftRecipeData) -> Array[Dictionary]:
@@ -21,16 +101,29 @@ static func missing_ingredients(profile: Profile, recipe: CraftRecipeData) -> Ar
 	if profile == null or recipe == null:
 		return out
 	for ing in recipe.ingredients:
-		if ing == null or ing.item_id == "":
+		if ing == null:
 			continue
-		var have := _count_item(profile, ing.item_id)
+		var ids := ing.option_ids()
+		if ids.is_empty():
+			continue
+		var have := count_available(profile, ing)
 		if have < ing.count:
-			out.append({"item_id": ing.item_id, "need": ing.count, "have": have})
+			out.append({"item_id": ing.item_id, "options": ids, "need": ing.count, "have": have})
 	return out
 
 
-static func can_craft(profile: Profile, item: ItemData, skill_level: int) -> bool:
-	if not recipe_unlocked(profile, item, skill_level):
+# 一件材料需求（含替代项）当前拥有的总数
+static func count_available(profile: Profile, ing: CraftIngredientData) -> int:
+	if profile == null or ing == null:
+		return 0
+	var total := 0
+	for option_id in ing.option_ids():
+		total += _count_item(profile, option_id)
+	return total
+
+
+static func can_craft(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1) -> bool:
+	if not recipe_unlocked(profile, item, skill_level, crafting_level):
 		return false
 	return missing_ingredients(profile, item.craft_recipe).is_empty()
 

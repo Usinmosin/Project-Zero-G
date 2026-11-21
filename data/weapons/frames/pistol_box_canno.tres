@@ -1,0 +1,14 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://cu3nxr5tnx3o1"]
+
+[ext_resource type="Texture2D" uid="uid://byoiibul80sif" path="res://sprites/weapons/box_canno/idle.png" id="1_m0jcs"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_m0jcs")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]

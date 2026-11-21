@@ -36,6 +36,11 @@ extends Node
 @export var recoil_recovery: float = 12.0                 # 视觉后坐回正速度
 @export var recoil_rotation_amount: float = 0.12          # 每像素后坐带来的随机倾斜（度）
 
+@export_group("瞄准")
+@export var aim_offset: Vector2 = Vector2(-70.0, -18.0)   # 瞄准时枪位偏移（像素，往屏幕中间/上方靠）
+@export var aim_offset_smoothing: float = 12.0            # 收枪/放枪过渡速度
+@export_range(0.0, 1.0, 0.05) var aim_sway_scale: float = 0.45  # 瞄准时摆动/后坐衰减
+
 var _target: Node2D = null
 var _base_position := Vector2.ZERO
 var _bob_time := 0.0
@@ -47,6 +52,8 @@ var _recoil_rotation := 0.0
 var _idle_time := 0.0
 var _player: Node = null
 var _handling_scale: float = 1.0
+var _aiming: bool = false
+var _aim_offset_current := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -61,6 +68,11 @@ func _ready() -> void:
 func set_ergonomics(value: float) -> void:
 	var t := clampf(value / 100.0, 0.0, 1.0)
 	_handling_scale = lerpf(1.3, 0.8, t)
+
+
+# 瞄准：枪往中间收，同时压住摆动/后坐
+func set_aiming(active: bool) -> void:
+	_aiming = active
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -108,12 +120,17 @@ func _process(delta: float) -> void:
 	_recoil_offset = _recoil_offset.lerp(Vector2.ZERO, recover)
 	_recoil_rotation = lerpf(_recoil_rotation, 0.0, recover)
 
+	# ---------- 瞄准收枪 ----------
+	var aim_target := aim_offset if _aiming else Vector2.ZERO
+	_aim_offset_current = _aim_offset_current.lerp(aim_target, 1.0 - exp(-aim_offset_smoothing * delta))
+	var swing_scale := aim_sway_scale if _aiming else 1.0
+
 	# ---------- 应用 ----------
-	_target.position = _base_position + bob + idle + _sway_offset + _recoil_offset
+	_target.position = _base_position + (bob + idle + _sway_offset + _recoil_offset) * swing_scale + _aim_offset_current
 	var sway_rotation := 0.0
 	if look_sway_max.x > 0.0:
 		sway_rotation = (_sway_offset.x / look_sway_max.x) * look_sway_rotation_deg
-	_target.rotation = deg_to_rad(sway_rotation + _recoil_rotation)
+	_target.rotation = deg_to_rad((sway_rotation + _recoil_rotation) * swing_scale)
 
 
 # 开火时由 WeaponView.kick_recoil() 调用：枪往上顶一下 + 一点随机倾斜

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_scope_4x_0"]
+script = ExtResource("craft_ing")
+item_id = "optic_lens"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_scope_4x_1"]
+script = ExtResource("craft_ing")
+item_id = "electronics"
+count = 1
+
+[sub_resource type="Resource" id="Ingredient_scope_4x_2"]
+script = ExtResource("craft_ing")
+item_id = "steel_plate"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_scope_4x"]
+script = ExtResource("craft_recipe")
+required_skill_id = "dmr"
+required_skill_level = 2
+required_crafting_level = 3
+base_success_chance = 0.50
+success_chance_per_level = 0.10
+station_tier = 3
+required_qualities = Array[String](["electronics:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_scope_4x_0"), SubResource("Ingredient_scope_4x_1"), SubResource("Ingredient_scope_4x_2")])
+output_count = 1
+
+[resource]
+script = ExtResource("1_att")
+id = "scope_4x"
+display_name = "4 倍瞄准镜"
+description = "高倍镜：开镜时视野拉到 4 倍左右，但人机功效下降、镜体较重。"
+slot_id = "optic"
+tags = Array[String](["scope"])
+aim_fov_override = 28.0
+ergonomics_delta = -6.0
+recoil_pitch_mult = 0.95
+volume = 0.6
+weight = 0.5
+max_stack = 1
+base_value = 320
+item_type = 6
+craft_recipe = SubResource("Recipe_scope_4x")

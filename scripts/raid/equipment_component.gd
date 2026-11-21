@@ -15,6 +15,8 @@ signal slot_changed(slot_id: String, stack: ItemStack)
 @export var load_from_profile: bool = false
 
 var slots: Dictionary = {}   # slot_id -> ItemStack（空槽为 null）
+# 部位 -> 护甲值缓存；装备/耐久变化时清空（换装、受伤掉耐久、读档、clear）
+var _armor_cache: Dictionary = {}
 
 
 func _ready() -> void:
@@ -73,6 +75,8 @@ func get_covering_slot(slot_id: String) -> String:
 
 # 按部位护甲值：由 GearData 的部位覆盖 + 当前耐久计算
 func get_armor_for_part(part_id: String) -> float:
+	if _armor_cache.has(part_id):
+		return float(_armor_cache[part_id])
 	var total := 0.0
 	for slot in get_slots():
 		var stack := get_slot_stack(slot.id)
@@ -81,6 +85,7 @@ func get_armor_for_part(part_id: String) -> float:
 		var gear := stack.item as GearData
 		if gear != null and gear.covers_part(part_id):
 			total += gear.get_armor_for_part(part_id) * stack.get_gear_durability_ratio(gear)
+	_armor_cache[part_id] = total
 	return total
 
 
@@ -113,6 +118,7 @@ func damage_armor_for_part(part_id: String, incoming_damage: float) -> void:
 		stack.durability = maxf(current - loss, 0.0)
 		changed = true
 	if changed:
+		_invalidate_armor_cache()
 		equipment_changed.emit()
 
 
@@ -181,8 +187,13 @@ func load_from_dict(data: Dictionary) -> void:
 
 
 func _notify(slot_id: String) -> void:
+	_invalidate_armor_cache()
 	slot_changed.emit(slot_id, get_slot_stack(slot_id))
 	equipment_changed.emit()
+
+
+func _invalidate_armor_cache() -> void:
+	_armor_cache.clear()
 
 # ==================== CDDA 累赘度 ====================
 # 单个部位受到的累赘：所有覆盖该部位的装备相加

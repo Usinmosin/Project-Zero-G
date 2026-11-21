@@ -19,10 +19,12 @@ count = 2
 
 [sub_resource type="Resource" id="Recipe_advanced"]
 script = ExtResource("2_recipe")
+required_crafting_level = 3
 ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_precision"), SubResource("Ingredient_sewing"), SubResource("Ingredient_scrap")])
 station_tier = 3
 required_qualities = Array[String](["cutting:2", "sewing:2"])
 craft_time = 5.0
+base_success_chance = 0.5
 
 [resource]
 script = ExtResource("1_tool")

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_mutagen_0"]
+script = ExtResource("craft_ing")
+item_id = "bio_sample"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_mutagen_1"]
+script = ExtResource("craft_ing")
+item_id = "chemicals"
+count = 2
+
+[sub_resource type="Resource" id="Recipe_mutagen"]
+script = ExtResource("craft_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 3
+base_success_chance = 0.40
+success_chance_per_level = 0.10
+station_tier = 3
+required_qualities = Array[String](["chemistry:2"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_mutagen_0"), SubResource("Ingredient_mutagen_1")])
+output_count = 1
+
+[resource]
+script = ExtResource("1_item")
+id = "mutagen"
+display_name = "诱变剂"
+description = "实验性生物制剂，用于高级器官和变异。"
+volume = 0.3
+weight = 0.05
+max_stack = 10
+base_value = 280
+item_type = 0
+craft_recipe = SubResource("Recipe_mutagen")

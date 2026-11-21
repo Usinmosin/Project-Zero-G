@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_item"]
+
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_tool_electronics_bench_0"]
+script = ExtResource("craft_ing")
+item_id = "steel_plate"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_tool_electronics_bench_1"]
+script = ExtResource("craft_ing")
+item_id = "copper_wire"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_tool_electronics_bench_2"]
+script = ExtResource("craft_ing")
+item_id = "scrap_metal"
+count = 2
+
+[sub_resource type="Resource" id="Recipe_tool_electronics_bench"]
+script = ExtResource("craft_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 2
+base_success_chance = 1.00
+success_chance_per_level = 0.10
+station_tier = 2
+required_qualities = Array[String](["cutting:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_tool_electronics_bench_0"), SubResource("Ingredient_tool_electronics_bench_1"), SubResource("Ingredient_tool_electronics_bench_2")])
+output_count = 1
+
+[resource]
+script = ExtResource("1_item")
+id = "tool_electronics_bench"
+display_name = "电子工作台"
+description = "焊接、测试和组装电子元件的平台。"
+volume = 7.0
+weight = 4.00
+max_stack = 1
+base_value = 1800
+item_type = 8
+tool_type = 0
+qualities = Array[String](["electronics:2", "cutting:1"])
+craft_recipe = SubResource("Recipe_tool_electronics_bench")

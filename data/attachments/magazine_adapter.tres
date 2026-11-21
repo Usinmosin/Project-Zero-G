@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+
+[resource]
+script = ExtResource("1_att")
+id = "magazine_adapter"
+display_name = "弹匣井转接"
+description = "弹匣井转接座：内部可再装弹鼓，普通弹匣不能穿过它。"
+slot_id = "magazine"
+tags = Array[String](["mag_adapter"])
+adapter_slot_id = "magazine"
+adapter_allowed_tags = Array[String](["drum_mag"])
+ergonomics_delta = -3.0
+weight_delta = 0.2
+volume = 0.4
+weight = 0.2
+max_stack = 1
+base_value = 160
+item_type = 6

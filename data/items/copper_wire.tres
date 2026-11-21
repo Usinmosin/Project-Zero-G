@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+
+[sub_resource type="Resource" id="Ingredient_copper_wire_0"]
+script = ExtResource("craft_ing")
+item_id = "scrap_metal"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_copper_wire"]
+script = ExtResource("craft_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 1
+base_success_chance = 1.00
+success_chance_per_level = 0.10
+station_tier = 1
+required_qualities = Array[String](["cutting:1"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ingredient_copper_wire_0")])
+output_count = 1
+
+[resource]
+script = ExtResource("1_item")
+id = "copper_wire"
+display_name = "铜线"
+description = "从电子废料里拆出的导线，电子件和弹壳的基础材料。"
+volume = 0.2
+weight = 0.05
+max_stack = 30
+base_value = 10
+item_type = 0
+craft_recipe = SubResource("Recipe_copper_wire")

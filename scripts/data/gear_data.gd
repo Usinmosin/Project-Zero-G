@@ -50,6 +50,30 @@ func covers_slot(slot_id: String) -> bool:
 	return false
 
 
+# ==================== 按身体部位显示（UI）====================
+# 基地装备栏按 CDDA 部位分组显示；没有 covers 的旧装备按 gear_slot 兜底
+const DISPLAY_PARTS: Array[String] = ["head", "torso", "arms", "legs", "feet", "hands"]
+
+
+func covers_display_part(part_id: String) -> bool:
+	if not covers.is_empty():
+		return covers.has(part_id)
+	match part_id:
+		"head":
+			return gear_slot == "helmet" or gear_slot == "armor"
+		"torso":
+			return gear_slot == "armor" or gear_slot == "rig"
+		"arms":
+			return gear_slot == "armor"
+		"hands":
+			return gear_slot == "hands"
+		"legs":
+			return gear_slot == "legs"
+		"feet":
+			return false
+	return false
+
+
 func covers_part(part_id: String) -> bool:
 	# CDDA 风格：优先用显式 covers 列表（CDDA 部位名映射到命中盒部位）
 	if not covers.is_empty():

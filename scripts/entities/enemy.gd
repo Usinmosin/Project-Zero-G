@@ -8,6 +8,7 @@ class_name Enemy
 # 装备栏由通用 EquipmentComponent 管理，尸体搜刮时可以拿走武器/护甲。
 
 @onready var _mesh: MeshInstance3D = $MeshInstance3D
+@onready var _collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var _body_sprite: Sprite3D = get_node_or_null("BodySprite") as Sprite3D
 @onready var _label: Label3D = $Label3D
 @onready var _state_machine: EnemyStateMachine = $StateMachine
@@ -55,6 +56,9 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	add_to_group("enemy")
 	_health_component.configure_max_health(_data_health())
+	_configure_body_plan()
+	if enemy_data != null and not enemy_data.is_biological:
+		_health_component.set_all_part_types("mechanical")
 	_health = _health_component.current_health
 	if not _health_component.health_changed.is_connected(_on_health_changed):
 		_health_component.health_changed.connect(_on_health_changed)
@@ -72,6 +76,90 @@ func _ready() -> void:
 
 
 # ==================== 初始化 ====================
+# 非人形体型：换碰撞/占位网格/命中盒，并把生命集中到核心部位
+func _configure_body_plan() -> void:
+	if enemy_data == null or enemy_data.is_humanoid():
+		return
+
+	var plan := enemy_data.body_plan
+	var radius := maxf(enemy_data.body_radius, 0.15)
+	var height := maxf(enemy_data.body_height, 0.3)
+	var offset_y := maxf(enemy_data.body_offset_y, height * 0.5)
+
+	var shape := CapsuleShape3D.new()
+	shape.radius = radius
+	shape.height = height
+	_collision_shape.shape = shape
+	_collision_shape.position = Vector3(0.0, offset_y, 0.0)
+
+	var mesh: Mesh
+	if plan == EnemyData.BodyPlan.TURRET:
+		var cylinder := CylinderMesh.new()
+		cylinder.top_radius = radius * 0.6
+		cylinder.bottom_radius = radius
+		cylinder.height = height
+		mesh = cylinder
+	else:
+		var capsule := CapsuleMesh.new()
+		capsule.radius = radius * 0.9
+		capsule.height = height * 0.9
+		mesh = capsule
+	_mesh.mesh = mesh
+	_mesh.position = Vector3(0.0, offset_y, 0.0)
+	_mesh.scale = Vector3.ONE
+	if plan == EnemyData.BodyPlan.QUADRUPED:
+		_mesh.scale = Vector3(1.35, 0.85, 2.0)
+	elif plan == EnemyData.BodyPlan.DRONE:
+		_mesh.scale = Vector3(1.0, 0.8, 1.0)
+	_mesh.visible = true
+
+	if _label != null:
+		_label.position = Vector3(0.0, offset_y + height * 0.5 + 0.35, 0.0)
+	if _body_sprite != null:
+		_body_sprite.visible = enemy_data.sprite != null
+
+	match plan:
+		EnemyData.BodyPlan.QUADRUPED:
+			_health_component.set_part_ratios([0.2, 0.8, 0.0, 0.0, 0.0, 0.0, 0.0])
+		EnemyData.BodyPlan.DRONE:
+			_health_component.set_part_ratios([0.15, 0.85, 0.0, 0.0, 0.0, 0.0, 0.0])
+		EnemyData.BodyPlan.TURRET:
+			_health_component.set_part_ratios([0.1, 0.9, 0.0, 0.0, 0.0, 0.0, 0.0])
+
+	_configure_hitboxes(plan, offset_y)
+
+
+func _configure_hitboxes(plan: int, offset_y: float) -> void:
+	var layout := {}
+	match plan:
+		EnemyData.BodyPlan.QUADRUPED:
+			layout = {
+				"Head": Vector3(0.0, offset_y, -0.62),
+				"Thorax": Vector3(0.0, offset_y, 0.0),
+				"Stomach": Vector3(0.0, offset_y, 0.58),
+			}
+		EnemyData.BodyPlan.DRONE:
+			layout = {
+				"Head": Vector3(0.0, offset_y + 0.15, -0.32),
+				"Thorax": Vector3(0.0, offset_y, 0.0),
+			}
+		EnemyData.BodyPlan.TURRET:
+			layout = {
+				"Head": Vector3(0.0, offset_y + 0.32, 0.0),
+				"Thorax": Vector3(0.0, offset_y, 0.0),
+			}
+
+	for part_name in ["Head", "Thorax", "Stomach", "LeftArm", "RightArm", "LeftLeg", "RightLeg"]:
+		var hitbox := _hitboxes.get_node_or_null(part_name) as StaticBody3D
+		if hitbox == null:
+			continue
+		var enabled := layout.has(part_name)
+		hitbox.visible = enabled
+		hitbox.collision_layer = 2 if enabled else 0
+		if enabled:
+			hitbox.position = layout[part_name]
+
+
 func _setup_visuals() -> void:
 	_base_material = StandardMaterial3D.new()
 	_base_material.albedo_color = _data_tint()
@@ -84,8 +172,9 @@ func _setup_visuals() -> void:
 	if _label != null:
 		_label.text = enemy_data.display_name if enemy_data != null else ""
 
-	# 临时立绘：有贴图就显示精灵、隐藏胶囊；否则保留胶囊
-	if _body_sprite != null and _body_sprite.texture != null:
+	# 临时立绘：有贴图就显示精灵、隐藏胶囊；非人形强制用占位网格
+	var force_mesh := enemy_data != null and not enemy_data.is_humanoid() and enemy_data.sprite == null
+	if _body_sprite != null and _body_sprite.texture != null and not force_mesh:
 		var height := 1.85
 		var modulate := Color.WHITE
 		var hide_mesh := true
@@ -199,6 +288,8 @@ func _setup_tactics() -> void:
 
 func _setup_patrol_points() -> void:
 	_patrol_points.clear()
+	if is_static_enemy():
+		return
 	for marker in get_tree().get_nodes_in_group("enemy_patrol"):
 		if marker is Node3D:
 			_patrol_points.append((marker as Node3D).global_position)
@@ -222,7 +313,7 @@ func _physics_process(delta: float) -> void:
 	if _player == null:
 		_player = get_tree().get_first_node_in_group("player")
 
-	if not is_on_floor():
+	if not is_flying_enemy() and not is_on_floor():
 		velocity.y -= _gravity * delta
 
 	_tick_timers(delta)
@@ -243,8 +334,20 @@ func _tick_timers(delta: float) -> void:
 
 
 # ==================== 状态机使用的接口 ====================
+# 玩家开上帝模式时，敌人完全无视他（不感知、不追、不攻击）
+func is_player_god() -> bool:
+	return _player != null and _player.has_method("is_god_mode") and _player.is_god_mode()
+
+
+func force_calm() -> void:
+	clear_last_known()
+	stop_moving()
+	if _state_machine != null:
+		_state_machine.change_state("patrol" if has_patrol_points() else "idle")
+
+
 func has_target_in_sight() -> bool:
-	if _is_dead or _player == null:
+	if _is_dead or _player == null or is_player_god():
 		return false
 
 	var visible := false
@@ -259,7 +362,7 @@ func has_target_in_sight() -> bool:
 
 
 func can_see_player() -> bool:
-	if _is_dead or _player == null:
+	if _is_dead or _player == null or is_player_god():
 		return false
 	if _perception != null:
 		return _perception.can_see_player()
@@ -304,14 +407,32 @@ func get_tactical_move_target(default_target: Vector3) -> Vector3:
 
 
 func move_away_from_player() -> void:
+	if is_static_enemy():
+		stop_moving()
+		return
 	var dir := get_flat_dir_to(_player.global_position if _player != null else global_position)
 	var speed := _data_move_speed() * float(_limb_penalties()["move_speed"])
 	velocity.x = -dir.x * speed
 	velocity.z = -dir.z * speed
 
 
-# 用 NavigationAgent3D 走路径；没有导航网格时退回直线移动
+# 固定炮塔：不移动；无人机：直线悬浮到目标上方；地面单位：NavMesh
 func move_to_position(target: Vector3) -> void:
+	if is_static_enemy():
+		stop_moving()
+		return
+	if is_flying_enemy():
+		var goal := target + Vector3.UP * maxf(enemy_data.hover_height, 0.3)
+		var to_goal := goal - global_position
+		var speed := _data_move_speed() * float(_limb_penalties()["move_speed"])
+		var flat := Vector3(to_goal.x, 0.0, to_goal.z)
+		if flat.length() > 0.01:
+			flat = flat.normalized() * speed
+		velocity.x = flat.x
+		velocity.z = flat.z
+		velocity.y = clampf(to_goal.y * 2.0, -speed, speed)
+		return
+
 	var next_position := target
 	if _agent != null:
 		_agent.target_position = target
@@ -339,6 +460,8 @@ func move_to_last_known() -> void:
 func stop_moving() -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
+	if is_flying_enemy():
+		velocity.y = 0.0
 
 
 func face_player() -> void:
@@ -425,7 +548,7 @@ func get_next_patrol_point() -> Vector3:
 
 # 听到枪声/脚步：记住位置并去查看（不直接知道玩家精确位置）
 func _on_noise(noise_position: Vector3, radius: float, kind: String) -> void:
-	if _is_dead:
+	if _is_dead or is_player_god():
 		return
 	var hearing := minf(radius, get_hearing_range())
 	if global_position.distance_to(noise_position) > hearing:
@@ -508,11 +631,12 @@ func _spawn_enemy_projectile(wd: WeaponData, ws: WeaponState) -> void:
 		container = get_tree().current_scene
 
 	# 敌人的子弹只打玩家(1)和地形(4)，不会打到自己人
+	var base_spread := AttachmentService.get_effective_spread(wd, ws)
 	var pellets := maxi(int(stats.get("pellets", 1)), 1)
 	for i in range(pellets):
 		var shot_dir := dir
 		if i > 0:
-			shot_dir = GunfireService.apply_spread(dir, wd.spread_angle)
+			shot_dir = GunfireService.apply_spread(dir, base_spread)
 		GunfireService.spawn_projectile(container, wd.projectile_scene, origin, shot_dir, stats, Vector3.ZERO, true, 5, wd.projectile_visual)
 
 
@@ -729,6 +853,14 @@ func get_display_name() -> String:
 
 
 # ==================== 数据兜底 ====================
+func is_flying_enemy() -> bool:
+	return enemy_data != null and enemy_data.is_flying()
+
+
+func is_static_enemy() -> bool:
+	return enemy_data != null and enemy_data.is_static()
+
+
 func _data_health() -> float:
 	return enemy_data.max_health if enemy_data != null else max_health
 
