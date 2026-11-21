@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v2.13（精简版）
+# Project: Zero-G · 开发文档 v2.14（精简版）
 
 最后更新：2026-11-19
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -1768,6 +1768,15 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 测试：`spread` / `mod_drag` / `weapon_info` / `item` / `crafting_workbench` / `equipment_layers` / `armor_auto` / `npc` / `category` / `enemy_body_plan` / `fire_mode` 全过；全量 49 套件 / 1128 项。
 
+### 5.81 阶段 6：测试保障（v2.14）
+
+- 新增 `perf_runner`（性能烟测，已并入全量套件）：进图后移动 + 每帧开火 300 帧，统计平均/P95/最长帧耗时、对象增长、静置泄漏、孤儿节点；阈值放宽，只拦明显退化
+- 新增 `ui_snapshot_runner` + `run_ui_snapshots.ps1`：工作台 / HUD / 背包各截一张，缩到 320×180 和基线比像素；首次运行写基线，变化超过 1.5% 失败；`-Update` 重生基线
+- UI 快照必须窗口模式运行（headless 没有渲染结果），基线存在 `user://ui_snapshots`
+- 大脚本拆分后的原有套件继续全过
+
+测试：全量 50 套件 / 1137 项通过；UI 快照 3 项 0.00% 差异。
+
 ---
 
 ## 6. 核心数据类
@@ -1832,7 +1841,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 ## 8. 测试与验收
 
-### 8.1 套件（49 个，1128 项）
+### 8.1 套件（50 个，1137 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1885,6 +1894,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 | 下蹲/调试 | 46 |
 | 装备分层 | 37 |
 | 换弹隐藏 | 15 |
+| 性能烟测 | 9 |
 
 ### 8.2 运行方式
 
@@ -1909,6 +1919,21 @@ _testbed/project.godot
 ```
 
 测试只清 `doomlike_devtest` 的 profile，不碰正式存档。
+
+### 8.3 性能与 UI 快照
+
+```powershell
+# 全量（含 perf_runner 性能烟测）
+_tools\run_all_suites.ps1
+_tools\run_all_suites.ps1 -Only perf
+
+# UI 截图对比（窗口模式，不能用 --headless）
+_tools\run_ui_snapshots.ps1           # 和基线比
+_tools\run_ui_snapshots.ps1 -Update   # 改完 UI 确认无误后重生基线
+```
+
+- 基线/截图在 `%APPDATA%\Godot\app_userdata\doomlike_devtest\ui_snapshots\`
+- 工作台 / HUD / 背包各一张；缩到 320×180 后比较，变化像素超过 1.5% 判失败
 
 ---
 
@@ -2042,6 +2067,6 @@ _testbed/project.godot
 
 ---
 
-文档版本：v2.13
-最后更新：2026-11-21，数据层缓存（阶段 4）。
+文档版本：v2.14
+最后更新：2026-11-21，测试保障（阶段 6：性能烟测 + UI 快照）。
 
