@@ -384,3 +384,17 @@ GDScript 的 `get`/`set` 属性可以直接写同名 `_slots` 吗？成员名不
 - [ ] 组件不再访问 `_c._xxx`（除兼容层）
 - [ ] `HUD` / `Player` / `GameState` 不改调用
 - [ ] 新增功能只改对应组件 + 数据，不需要在 1000 行文件里找位置
+
+---
+
+## 8. 实施进度（2026-11-22）
+
+- [x] 第 1 步：`WeaponContext` + 控制组件 `setup(controller, context)`（`4631fa3`）
+- [x] 第 2 步：`WeaponAimControl` + `WeaponFireModeService`（`4631fa3`）
+- [x] 第 3 步：`WeaponLoadout`（槽位/切枪/快捷键/拾取/装备/卸下，`2af4e31`）
+- [x] 第 4 步：`WeaponReloadCoordinator`（普通/两段式/逐发总控，`b7a4d4d`）
+- [ ] 第 5 步：`WeaponFireControl` 改用 context + `WeaponFeedback`
+- [ ] 第 6 步：`WeaponAttachmentView` + 门面收尾
+
+当前：`weapon_controller.gd` **1043 → 795 行**；全量 **51 套件 / 1148 项通过**。
+剩余步骤主要是开火表现和配件刷新；完成后再把兼容属性/包装方法逐个标废弃。
