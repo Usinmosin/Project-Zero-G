@@ -8,7 +8,7 @@ extends Node
 var _c = null
 
 
-func setup(controller) -> void:
+func setup(controller, _context = null) -> void:
 	_c = controller
 
 

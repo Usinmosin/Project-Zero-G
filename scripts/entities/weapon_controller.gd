@@ -28,11 +28,20 @@ var _reload_is_two_stage: bool = false
 var _per_round_control: WeaponPerRoundControl = null
 var _reload_control: WeaponReloadControl = null
 var _fire_control: WeaponFireControl = null
+var _aim_control: WeaponAimControl = null
+var _context: WeaponContext = null
 
-# 右键瞄准
-var _aiming: bool = false
-var _aim_toggle_active: bool = false
-var _base_fov: float = 75.0
+# 右键瞄准：状态在 WeaponAimControl，这里只做转发（兼容测试/旧代码）
+var _aiming: bool:
+	get:
+		return _aim_control != null and _aim_control.is_aiming()
+	set(value):
+		if _aim_control != null:
+			_aim_control.set_aiming(value)
+
+var _base_fov: float:
+	get:
+		return _aim_control.base_fov() if _aim_control != null else 75.0
 
 # ==================== 节点引用 ====================
 @onready var _camera: Camera3D = $"../Head/Camera3D"
@@ -64,23 +73,41 @@ func _get_player() -> Node:
 
 
 func _ready() -> void:
-	_per_round_control = WeaponPerRoundControl.new()
-	_per_round_control.name = "PerRoundReload"
-	add_child(_per_round_control)
-	_per_round_control.setup(self)
-	_reload_control = WeaponReloadControl.new()
-	_reload_control.name = "ReloadControl"
-	add_child(_reload_control)
-	_reload_control.setup(self)
-	_fire_control = WeaponFireControl.new()
-	_fire_control.name = "FireControl"
-	add_child(_fire_control)
-	_fire_control.setup(self)
 	_weapon_view = get_tree().get_first_node_in_group("weapon_view")
 	_projectiles = get_tree().get_first_node_in_group("projectiles")
 	_recoil = get_node_or_null("../RecoilComponent")
-	if _camera != null:
-		_base_fov = _camera.fov
+
+	# 共享上下文：组件只依赖它，不再反向读控制器字段
+	_context = WeaponContext.new()
+	_context.owner_body = get_parent() as Node3D
+	_context.camera = _camera
+	_context.muzzle = _muzzle
+	_context.weapon_view = _weapon_view
+	_context.projectiles = _projectiles
+	_context.recoil = _recoil
+	_context.shoot_player = _shoot_player
+	_context.shell_drop_player = _shell_drop_player
+	_context.reload_player = _reload_player
+	_context.bolt_player = _bolt_player
+
+	_aim_control = WeaponAimControl.new()
+	_aim_control.name = "AimControl"
+	add_child(_aim_control)
+	_aim_control.setup(self, _context)
+	_aim_control.aim_changed.connect(_on_aim_control_aim_changed)
+
+	_per_round_control = WeaponPerRoundControl.new()
+	_per_round_control.name = "PerRoundReload"
+	add_child(_per_round_control)
+	_per_round_control.setup(self, _context)
+	_reload_control = WeaponReloadControl.new()
+	_reload_control.name = "ReloadControl"
+	add_child(_reload_control)
+	_reload_control.setup(self, _context)
+	_fire_control = WeaponFireControl.new()
+	_fire_control.name = "FireControl"
+	add_child(_fire_control)
+	_fire_control.setup(self, _context)
 
 	if _weapon_view == null:
 		push_warning("WeaponController: 没找到 weapon_view 组节点")
@@ -163,82 +190,53 @@ func _process(delta: float) -> void:
 			_try_fire()
 
 
-# ==================== 右键瞄准 ====================
+# ==================== 右键瞄准（转发 WeaponAimControl）====================
 func is_aiming() -> bool:
-	return _aiming
+	return _aim_control != null and _aim_control.is_aiming()
 
 
 func get_base_fov() -> float:
-	return _base_fov
+	return _aim_control.base_fov() if _aim_control != null else 75.0
 
 
 # 当前武器瞄准时应达到的 FOV（近战/空手 = 基础 FOV；倍镜可覆盖）
 func get_aim_target_fov() -> float:
-	if _current_data != null and not _current_data.is_melee():
-		return AttachmentService.get_effective_aim_fov(_current_data, _current_state)
-	return _base_fov
+	return _aim_control.target_fov() if _aim_control != null else get_base_fov()
 
 
 func _update_aiming(delta: float) -> void:
-	if _aim_blocked():
-		_aim_toggle_active = false
-		set_aiming(false)
-		_update_aim_fov(delta)
-		return
-
-	if Settings.aim_mode == Settings.AimMode.TOGGLE:
-		if Input.is_action_just_pressed("aim"):
-			toggle_aim()
-		set_aiming(_aim_toggle_active)
-	else:
-		set_aiming(Input.is_action_pressed("aim"))
-	_update_aim_fov(delta)
+	if _aim_control != null:
+		_aim_control.tick(delta)
 
 
 # 右键“切换”模式：进/出瞄准。输入和测试都走这里。
 func toggle_aim() -> void:
-	if Settings.aim_mode != Settings.AimMode.TOGGLE:
-		return
-	_aim_toggle_active = not _aim_toggle_active
-	set_aiming(_aim_toggle_active)
+	if _aim_control != null:
+		_aim_control.toggle_aim()
 
 
 # 瞄准是否被环境挡住：没枪/近战/界面打开/鼠标没捕获
 func _aim_blocked() -> bool:
-	if _current_data == null or _current_data.is_melee():
-		return true
-	if get_tree().paused or UiState.is_open():
-		return true
-	# 无显示服务器（headless 测试 / 专用服务器）没有鼠标捕获，按可用处理
-	if DisplayServer.get_name() == "headless":
-		return false
-	return Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	return _aim_control == null or _aim_control._blocked()
 
 
 func set_aiming(active: bool) -> void:
-	if _aiming == active:
-		return
-	_aiming = active
-	_sync_aim_to_view()
-	aim_changed.emit(_aiming)
+	if _aim_control != null:
+		_aim_control.set_aiming(active)
 
 
 func _sync_aim_to_view() -> void:
-	if _weapon_view == null or not _weapon_view.has_method("set_aiming"):
-		return
-	var anim: StringName = _current_data.aim_animation if _current_data != null else &"aim"
-	_weapon_view.set_aiming(_aiming and _current_data != null and not _current_data.is_melee(), anim)
+	if _aim_control != null:
+		_aim_control.sync_to_view()
 
 
 func _update_aim_fov(delta: float) -> void:
-	if _camera == null:
-		return
-	var target := _base_fov
-	var speed := 14.0
-	if _aiming and _current_data != null and not _current_data.is_melee():
-		target = get_aim_target_fov()
-		speed = maxf(_current_data.aim_transition_speed, 0.1)
-	_camera.fov = lerpf(_camera.fov, target, clampf(speed * delta, 0.0, 1.0))
+	if _aim_control != null:
+		_aim_control.update_fov(delta)
+
+
+func _on_aim_control_aim_changed(active: bool) -> void:
+	aim_changed.emit(active)
 
 
 # ==================== 快捷键 ====================
@@ -363,6 +361,8 @@ func _switch_to(index: int) -> void:
 		_current_index = -1
 		_current_data = null
 		_current_state = null
+		if _context != null:
+			_context.clear_weapon()
 		return
 	# 边界检查
 	if index < 0 or index >= _slots.size():
@@ -421,11 +421,13 @@ func _switch_to(index: int) -> void:
 	_current_index = index
 	_current_data = target_data
 	_current_state = target_stack.weapon_state
+	if _context != null:
+		_context.set_weapon(_current_data, _current_state)
 	_ensure_fire_mode()
-	if _aiming and _current_data.is_melee():
-		_aiming = false
-		_aim_toggle_active = false
-		aim_changed.emit(false)
+	if is_aiming() and _current_data.is_melee():
+		if _aim_control != null:
+			_aim_control.reset_toggle()
+		set_aiming(false)
 
 	# 兼容旧档：没有选择弹种时用已装弹/默认弹
 	if _current_state.preferred_ammo_id == "":
@@ -541,57 +543,25 @@ func change_ammo_type(ammo_id: String) -> bool:
 
 # 当前武器允许的模式列表：默认模式排第一，方便切回来保持直觉
 func get_available_fire_modes() -> Array[int]:
-	var modes: Array[int] = []
-	if _current_data == null or _current_data.is_melee():
-		return modes
-	var default_mode := WeaponData.FireMode.AUTO if _current_data.auto_fire else WeaponData.FireMode.SEMI
-	modes.append(default_mode)
-	if _current_data.has_special_fire_mode:
-		if _current_data.can_toggle_single_auto:
-			_add_unique_mode(modes, WeaponData.FireMode.AUTO)
-			_add_unique_mode(modes, WeaponData.FireMode.SEMI)
-		if _current_data.can_toggle_single_double:
-			_add_unique_mode(modes, WeaponData.FireMode.DOUBLE)
-			_add_unique_mode(modes, WeaponData.FireMode.SEMI)
-	return modes
-
-
-func _add_unique_mode(modes: Array[int], mode: int) -> void:
-	if not modes.has(mode):
-		modes.append(mode)
+	return WeaponFireModeService.available_modes(_current_data)
 
 
 func _ensure_fire_mode() -> void:
-	if _current_data == null or _current_state == null:
-		return
-	var modes := get_available_fire_modes()
-	if modes.is_empty():
-		_current_state.fire_mode = -1
-		return
-	if not modes.has(_current_state.fire_mode):
-		_current_state.fire_mode = modes[0]
+	WeaponFireModeService.ensure_mode(_current_data, _current_state)
 
 
 func get_effective_fire_mode() -> int:
-	return AttachmentService.get_effective_fire_mode(_current_data, _current_state)
+	return WeaponFireModeService.effective(_current_data, _current_state)
 
 
 func get_fire_mode_display_name() -> String:
-	return AttachmentService.get_fire_mode_display_name(_current_data, _current_state)
+	return WeaponFireModeService.display_name(_current_data, _current_state)
 
 
 # B 键：在允许的模式里循环；返回是否真的切换了
 func toggle_fire_mode() -> bool:
-	if _current_data == null or _current_state == null or _current_data.is_melee():
+	if not WeaponFireModeService.toggle(_current_data, _current_state):
 		return false
-	if not _current_data.has_special_fire_mode:
-		return false
-	var modes := get_available_fire_modes()
-	if modes.size() < 2:
-		return false
-	var index := modes.find(_current_state.fire_mode)
-	index = 0 if index < 0 else (index + 1) % modes.size()
-	_current_state.fire_mode = modes[index]
 	fire_mode_changed.emit(get_effective_fire_mode())
 	return true
 
@@ -609,12 +579,9 @@ func _melee_attack() -> void:
 
 # 黑肢/受伤惩罚：移动、散布、换弹、后坐
 func _limb_penalties() -> Dictionary:
-	var body := get_parent()
-	if body != null:
-		var health = body.get_node_or_null("HealthComponent")
-		if health != null and health.has_method("get_limb_penalties"):
-			return health.get_limb_penalties()
-	return {"move_speed": 1.0, "jump": 1.0, "spread": 1.0, "reload": 1.0, "recoil": 1.0}
+	return _context.limb_penalties() if _context != null else {
+		"move_speed": 1.0, "jump": 1.0, "spread": 1.0, "reload": 1.0, "recoil": 1.0
+	}
 
 
 # 后坐力：相机（RecoilComponent）与 2D 武器视觉（WeaponView）分开处理
@@ -886,6 +853,8 @@ func drop_current_weapon() -> void:
 	_current_data = null
 	_current_state = null
 	_current_index = -1
+	if _context != null:
+		_context.clear_weapon()
 	ammo_changed.emit(0, 0)
 	weapon_changed.emit("空手")
 	
@@ -1016,6 +985,8 @@ func take_slot(index: int) -> ItemStack:
 		_current_data = null
 		_current_state = null
 		_current_index = -1
+		if _context != null:
+			_context.clear_weapon()
 		_weapon_view.set_weapon_frames(null, Color.WHITE)
 		ammo_changed.emit(0, 0)
 		weapon_changed.emit("空手")
@@ -1034,10 +1005,4 @@ func take_slot(index: int) -> ItemStack:
 
 # 穿着累赘放大散布（最多 ×1.6）
 func _encumbrance_spread_multiplier() -> float:
-	var body := get_parent()
-	if body == null:
-		return 1.0
-	var equipment := body.get_node_or_null("EquipmentComponent")
-	if equipment == null or not equipment.has_method("get_encumbrance_penalty"):
-		return 1.0
-	return 1.0 + float(equipment.get_encumbrance_penalty()) * 1.2
+	return _context.encumbrance_spread_multiplier() if _context != null else 1.0

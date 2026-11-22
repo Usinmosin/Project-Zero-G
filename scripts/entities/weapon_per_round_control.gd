@@ -12,7 +12,7 @@ var total := 0
 var done := 0
 
 
-func setup(controller) -> void:
+func setup(controller, _context = null) -> void:
 	_c = controller
 
 
