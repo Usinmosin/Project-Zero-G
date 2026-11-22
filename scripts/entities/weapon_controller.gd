@@ -29,10 +29,26 @@ var _current_state: WeaponState = null
 
 # 状态机
 enum State { IDLE, RELOADING }
-var _state: State = State.IDLE
+var _reload_coordinator: WeaponReloadCoordinator = null
+var _state: int:
+	get:
+		return _reload_coordinator.state if _reload_coordinator != null else 0
+	set(value):
+		if _reload_coordinator != null:
+			_reload_coordinator.state = value
 var _fire_cooldown: float = 0.0
-var _reload_timer: float = 0.0
-var _reload_is_two_stage: bool = false
+var _reload_timer: float:
+	get:
+		return _reload_coordinator.timer if _reload_coordinator != null else 0.0
+	set(value):
+		if _reload_coordinator != null:
+			_reload_coordinator.timer = value
+var _reload_is_two_stage: bool:
+	get:
+		return _reload_coordinator.two_stage if _reload_coordinator != null else false
+	set(value):
+		if _reload_coordinator != null:
+			_reload_coordinator.two_stage = value
 
 # 逐发装填
 var _per_round_control: WeaponPerRoundControl = null
@@ -112,14 +128,13 @@ func _ready() -> void:
 	_aim_control.setup(self, _context)
 	_aim_control.aim_changed.connect(_on_aim_control_aim_changed)
 
-	_per_round_control = WeaponPerRoundControl.new()
-	_per_round_control.name = "PerRoundReload"
-	add_child(_per_round_control)
-	_per_round_control.setup(self, _context)
-	_reload_control = WeaponReloadControl.new()
-	_reload_control.name = "ReloadControl"
-	add_child(_reload_control)
-	_reload_control.setup(self, _context)
+	_reload_coordinator = WeaponReloadCoordinator.new()
+	_reload_coordinator.name = "ReloadCoordinator"
+	add_child(_reload_coordinator)
+	_reload_coordinator.setup(self, _context)
+	_reload_control = _reload_coordinator.reload_control
+	_per_round_control = _reload_coordinator.per_round_control
+
 	_fire_control = WeaponFireControl.new()
 	_fire_control.name = "FireControl"
 	add_child(_fire_control)
@@ -583,92 +598,31 @@ func _spawn_projectile() -> void:
 		_fire_control.spawn_projectile()
 
 
-# ==================== 换弹 ====================
-# 尝试换弹
-# 武器 .tres 的主换弹动画为空 => 所有换弹都不播动画（用隐藏表现）
+# ==================== 换弹（转发 WeaponReloadCoordinator）====================
 func _reload_anim_or_empty(anim: StringName) -> StringName:
-	if _current_data == null or _current_data.reload_animation == &"":
-		return &""
-	return anim
+	return _reload_coordinator.anim_or_empty(anim) if _reload_coordinator != null else &""
 
 
 func _try_reload() -> void:
-	if _state == State.RELOADING:
-		return
-	if _current_data == null:
-		return
-	var capacity := AttachmentService.get_effective_mag_capacity(_current_data, _current_state)
-	if _current_state.magazine_ammo >= capacity:
-		return
-		
-	# 计算需要几发子弹
-	var needed := capacity - _current_state.magazine_ammo
-	
-	# 检查玩家背包里有没有对应的弹药
-	var player := get_parent()
-	if not player.inventory:
-		return
-		
-	# 当前选择弹种；没货时回退到同口径默认弹
-	var ammo_id: String = get_selected_ammo_id()
-	if ammo_id == "" or count_inventory_ammo(ammo_id) <= 0:
-		ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
-
-	if ammo_id == "":
-		print("未知口径，无法换弹")
-		return
-		
-	# 统计背包里有多少发
-	var available_ammo := count_inventory_ammo(ammo_id)
-			
-	if available_ammo <= 0:
-		print("没子弹了！")
-		return
-		
-	# 记录这次能填多少
-	var reload_amount: int = mini(needed, available_ammo)
-	var was_empty := _current_state.magazine_ammo <= 0
-
-	# 逐发装填：弹匣高于阈值时一发一发压，低于阈值走一次多装
-	if _should_load_per_round(reload_amount):
-		_start_per_round_reload(ammo_id)
-		return
-
-	# 换弹期间不扣备弹、不补弹匣：先记录，换弹真正完成时再结算（HUD 弹药数保持旧值）
-	_current_state.pending_reload_ammo_id = ammo_id
-	_current_state.pending_reload_amount = reload_amount
-
-	if _current_data.two_stage_reload:
-		_start_two_stage_reload()
-	else:
-		_state = State.RELOADING
-		_reload_is_two_stage = false
-		var reload_time := WeaponReloadService.total_time(_current_data, float(_limb_penalties()["reload"]))
-		_reload_timer = reload_time
-		_current_state.reload_stage = 0
-		_current_state.reload_stage_remaining = 0.0
-		var anim: StringName = &"" if _current_data.reload_animation == &"" else (_current_data.reload_empty_animation if was_empty else _current_data.reload_tactical_animation)
-		if _weapon_view != null:
-			_weapon_view.play_reload(reload_time, anim)
-		_play_reload_sound()
+	if _reload_coordinator != null:
+		_reload_coordinator.try_reload()
 
 
 func _stage_one_time() -> float:
-	return WeaponReloadService.stage_one_time(_current_data, float(_limb_penalties()["reload"]))
+	return _reload_coordinator.stage_one_time() if _reload_coordinator != null else 0.05
 
 
 func _stage_two_time() -> float:
-	return WeaponReloadService.stage_two_time(_current_data, float(_limb_penalties()["reload"]))
+	return _reload_coordinator.stage_two_time() if _reload_coordinator != null else 0.05
 
 
 # ==================== 逐发装填 ====================
-# 弹匣 >= bulk_reload_below 时逐发装填；低于阈值则一次装多枚
 func _should_load_per_round(reload_amount: int) -> bool:
-	return WeaponReloadService.should_load_per_round(_current_data, _current_state, reload_amount)
+	return _reload_coordinator.should_load_per_round(reload_amount) if _reload_coordinator != null else false
 
 
 func _per_round_step_time() -> float:
-	return WeaponReloadService.per_round_step_time(_current_data, float(_limb_penalties()["reload"]))
+	return _reload_coordinator.per_round_step_time() if _reload_coordinator != null else 0.05
 
 
 func _start_per_round_reload(ammo_id: String) -> void:
@@ -681,91 +635,57 @@ func is_per_round_reloading() -> bool:
 
 
 func _cancel_per_round_reload() -> void:
-	if _per_round_control != null:
-		_per_round_control.cancel()
+	if _reload_coordinator != null:
+		_reload_coordinator.cancel_per_round()
 
 
 func _start_two_stage_reload() -> void:
-	if _reload_control != null:
-		_reload_control.start_two_stage()
+	if _reload_coordinator != null:
+		_reload_coordinator.start_two_stage()
 
 
 func _start_reload_stage_two() -> void:
-	if _reload_control != null:
-		_reload_control.start_stage_two()
+	if _reload_coordinator != null:
+		_reload_coordinator.start_stage_two()
 
 
 func _resume_two_stage_reload() -> void:
-	if _reload_control != null:
-		_reload_control.resume_two_stage()
+	if _reload_coordinator != null:
+		_reload_coordinator.resume_two_stage()
 
 
 func _stash_reload_stage() -> void:
-	if _reload_control != null:
-		_reload_control.stash_stage()
+	if _reload_coordinator != null:
+		_reload_coordinator.stash_stage()
 
 
 # ==================== 换弹进度（给 HUD 读条用）====================
 func is_reloading() -> bool:
-	return _state == State.RELOADING
+	return _reload_coordinator != null and _reload_coordinator.is_reloading()
 
 
-# active / two_stage / stage / stage_progress / overall / split
 func get_reload_progress() -> Dictionary:
-	if _current_data == null or _state != State.RELOADING:
-		return {"active": false, "mode": "none", "two_stage": false, "stage": 0,
-			"stage_progress": 0.0, "overall": 0.0, "split": 0.5,
-			"rounds_total": 0, "rounds_done": 0}
-	if _per_round_control != null and _per_round_control.is_active():
-		return _per_round_control.progress()
-	var total := WeaponReloadService.total_time(_current_data, float(_limb_penalties()["reload"]))
-	if not _reload_is_two_stage:
-		return {
-			"active": true, "mode": "single", "two_stage": false, "stage": 0,
-			"stage_progress": clampf(1.0 - _reload_timer / total, 0.0, 1.0),
-			"overall": clampf(1.0 - _reload_timer / total, 0.0, 1.0),
-			"split": 1.0, "rounds_total": 0, "rounds_done": 0,
-		}
-	var s1 := _stage_one_time()
-	var s2 := _stage_two_time()
-	var stage := clampi(_current_state.reload_stage, 1, 2) if _current_state != null else 1
-	var stage_total := s1 if stage == 1 else s2
-	var stage_progress := clampf(1.0 - _reload_timer / maxf(stage_total, 0.01), 0.0, 1.0)
-	var elapsed_before := 0.0 if stage == 1 else s1
-	var overall := clampf((elapsed_before + stage_total * stage_progress) / total, 0.0, 1.0)
-	return {
-		"active": true, "mode": "two_stage", "two_stage": true, "stage": stage,
-		"stage_progress": stage_progress, "overall": overall,
-		"split": clampf(s1 / total, 0.05, 0.95),
-		"rounds_total": 0, "rounds_done": 0,
-	}
+	return _reload_coordinator.progress() if _reload_coordinator != null else {}
 
 
 func _advance_reload(delta: float) -> void:
-	if _state != State.RELOADING:
-		return
-	if _per_round_control != null and _per_round_control.is_active():
-		_per_round_control.tick(delta)
-		return
-	if _reload_control != null:
-		_reload_control.advance(delta)
+	if _reload_coordinator != null:
+		_reload_coordinator.advance(delta)
 
 
-# 换弹完成
-# 换弹完成：扣备弹、补弹匣（换弹中不提前扣）
 func _apply_pending_reload() -> void:
-	if _reload_control != null:
-		_reload_control.apply_pending()
+	if _reload_coordinator != null:
+		_reload_coordinator.apply_pending()
 
 
 func _clear_pending_reload() -> void:
-	if _reload_control != null:
-		_reload_control.clear_pending()
+	if _reload_coordinator != null:
+		_reload_coordinator.clear_pending()
 
 
 func _finish_reload() -> void:
-	if _reload_control != null:
-		_reload_control.finish()
+	if _reload_coordinator != null:
+		_reload_coordinator.finish()
 
 # ==================== 交互：丢弃 ====================
 
