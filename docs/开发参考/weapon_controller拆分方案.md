@@ -393,9 +393,19 @@ GDScript 的 `get`/`set` 属性可以直接写同名 `_slots` 吗？成员名不
 - [x] 第 2 步：`WeaponAimControl` + `WeaponFireModeService`（`4631fa3`）
 - [x] 第 3 步：`WeaponLoadout`（槽位/切枪/快捷键/拾取/装备/卸下，`2af4e31`）
 - [x] 第 4 步：`WeaponReloadCoordinator`（普通/两段式/逐发总控，`b7a4d4d`）
-- [x] 第 5 步：`WeaponFireControl` 改用 context + `WeaponFeedback`（开火音效/视图/抛壳/拉栓）
-- [x] 第 6 步：`WeaponAttachmentView`（配件手感/覆盖层/HUD 弹匣刷新）
+- [x] 第 5 步：`WeaponFireControl` 改用 context + `WeaponFeedback`（`2009777`）
+- [x] 第 6 步：`WeaponAttachmentView`（`2009777`）
+- [x] 附加：`WeaponActivation`（切枪激活/视图/HUD）、`WeaponAmmoControl`（弹种）、`WeaponInputControl`（输入，`91e3b20`）
 
 当前：`weapon_controller.gd` **1043 → 655 行**；全量 **51 套件 / 1148 项通过**。
-继续拆了 `WeaponActivation`（切枪激活/视图/HUD 刷新）、`WeaponAmmoControl`（弹种查询/切换）、
-`WeaponInputControl`（每帧输入/开火/数字键）；剩下主要是丢弃逻辑和兼容包装，门面目标是 350 行以内。
+
+### 为什么还没到 350 行
+
+门面里剩下的大部分是**兼容层**，不是业务逻辑：
+
+- 测试直接调用 `_switch_to` / `_try_reload` / `_state` / `_reload_timer` / `_slots` / `_current_state`；
+- HUD/Player/GameState 仍走旧公共方法。
+
+要压到 350 行需要先改测试到公开 API（约 30 个调用点、60+ 个文件），再删包装属性和方法。
+在那之前保持 655 行、行为不变更安全；新功能已经可以只改对应组件。
+
