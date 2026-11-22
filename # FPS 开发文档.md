@@ -99,32 +99,35 @@
 
 ```text
 D:\doomlike\Project Zero-G\
-├── project.godot
-├── export_presets.cfg
+├── project.godot / export_presets.cfg
 ├── # FPS 开发文档.md
-├── docs/                       # 单系统详细文档
+├── docs/                       # 操作指南 / 开发参考 / 规划讨论
 ├── scenes/
-│   ├── main.tscn / base.tscn
-│   ├── entities/               # player / enemy / pickup / projectile
-│   ├── maps/                   # map_template / 正式地图
-│   └── ui/                     # HUD / inventory / menus / gear_slot
+│   ├── main.tscn / base.tscn   # 局内地图 / 基地
+│   ├── entities/               # player / enemy / pickup / projectile / impact
+│   ├── loot/                   # 容器 / 刷新点
+│   ├── maps/                   # 地图模板
+│   └── ui/                     # HUD / 面板 / 菜单
 ├── scripts/
 │   ├── base/                   # 基地 UI
 │   ├── data/                   # 数据类
-│   ├── entities/               # 玩家/敌人/武器视图
-│   ├── map/                    # 地图/刷怪
-│   ├── raid/                   # Raid 流程、装备、技能
-│   ├── services/               # Autoload/静态服务
-│   └── ui/                     # HUD/面板
+│   ├── entities/               # 玩家 / 敌人 / 武器
+│   ├── map/                    # 导航
+│   ├── raid/                   # Raid 流程 / 装备 / 技能
+│   ├── services/               # Autoload / 静态服务
+│   ├── ui/                     # HUD / 面板
+│   └── world/                  # 世界交互（容器 / 刷新点）
 ├── data/
-│   ├── items/ weapons/ attachments/
-│   ├── body_modifications/     # 身体变异/器官
-│   ├── equipment/              # 装备布局
-│   ├── enemies/ maps/ npcs/ loot/ skills/ music/ economy/
-├── audio/                      # SFX / BGM
-├── sprites/                    # 武器/图标美术
-├── addons/
-└── tools/                      # 编辑器辅助/验证
+│   ├── items/ weapons/ attachments/ body_modifications/
+│   ├── equipment/ enemies/ maps/ npcs/ loot/ skills/ music/ economy/
+│   ├── projectiles/ sky/ tactics/ templates/ func_godot/
+├── audio/                      # music / sfx
+├── sprites/                    # enemies / items / npcs / ui / weapons
+├── textures/                   # 世界贴图 / 调色板 / 开发网格
+├── maps/                       # TrenchBroom 源文件
+├── ui/                         # 全局主题
+├── addons/                     # FuncGodot
+└── tools/                      # 编辑器辅助
 ```
 
 测试副本在仓库外：`C:\Users\Pagliacci\Documents\deepseek-harness\default-workspace\_testbed`，测试脚本在 `_tools/`。
