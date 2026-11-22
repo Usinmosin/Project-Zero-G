@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://cdva44lscst1h"]
 
+[ext_resource type="Texture2D" uid="uid://bje7sopgwd1nf" path="res://sprites/weapons/box_canno/box_canno.png" id="1_lsdin"]
 [ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="1_weapon"]
-[ext_resource type="Texture2D" uid="uid://byoiibul80sif" path="res://sprites/weapons/box_canno/idle.png" id="2_icon"]
 [ext_resource type="Script" uid="uid://dvq7iuyvmhc3s" path="res://scripts/data/weapon_mod_slot_data.gd" id="2_lsdin"]
 [ext_resource type="PackedScene" uid="uid://b4k5vg6qjsg4e" path="res://scenes/entities/projectile.tscn" id="3_projectile"]
 [ext_resource type="Resource" path="res://data/projectiles/visual_pistol.tres" id="4_visual"]
@@ -25,6 +25,7 @@ projectile_visual = ExtResource("4_visual")
 sprite_frames = ExtResource("5_frames")
 shoot_sound = ExtResource("6_shoot")
 reload_sound = ExtResource("7_reload")
+screen_scale = 0.25
 ergonomics = 82.0
 tags = Array[String](["pistol"])
 recoil_pitch = 2.0
@@ -35,12 +36,9 @@ recoil_view_kick = 8.0
 id = "pistol_box_canno"
 display_name = "盒子炮"
 description = "10 发弹仓的速射手枪，使用 7.62×25mm 手枪弹。弹道平直，单发精准。"
-icon = ExtResource("2_icon")
+icon = ExtResource("1_lsdin")
 volume = 2.0
 weight = 1.25
 base_value = 180
 item_type = 4
 caliber = "7.62x25"
-sprite_offset = Vector2(0, 0)
-screen_scale = 0.25
-screen_offset = Vector2(0, 0)
