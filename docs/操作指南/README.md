@@ -15,14 +15,16 @@
 | 做地图、配掉落池 | [新增地图与掉落.md](新增地图与掉落.md) |
 | 加配件、医疗、器官 | [新增配件与医疗.md](新增配件与医疗.md) |
 | 做武器/敌人 sprite、AI 出图 | [精灵图美术生产流程.md](精灵图美术生产流程.md) |
-| 学 TrenchBroom、画第一间房 | [TrenchBroom中文速查.md](TrenchBroom中文速查.md) |
+| Blender 渲染武器帧、调屏幕位置 | [Blender武器精灵渲染.md](Blender武器精灵渲染.md) |
+| 学 TrenchBroom、开门洞/复杂形状 | [TrenchBroom中文速查.md](TrenchBroom中文速查.md) |
 | 调试 / 跑测试 | [调试与测试.md](调试与测试.md) |
 
 ## 示例
 
 - [盒子炮与7.62x25.md](盒子炮与7.62x25.md)：一把新枪从数据到军需官上架的完整例子。
 - [精灵图美术生产流程.md](精灵图美术生产流程.md)：武器/敌人 sprite 的尺寸、帧表、AI 提示词和 `build_sprite_frames.py` 用法。
-- [TrenchBroom中文速查.md](TrenchBroom中文速查.md)：界面翻译 + 第一间房的完整步骤。
+- [Blender武器精灵渲染.md](Blender武器精灵渲染.md)：正交相机、透明背景、色彩管理、导出，以及 `screen_scale`/`screen_offset` 怎么反推。
+- [TrenchBroom中文速查.md](TrenchBroom中文速查.md)：界面翻译、第一间房、CSG 开门洞、Clip/Vertex 做复杂形状。
 
 ## 目录约定
 
