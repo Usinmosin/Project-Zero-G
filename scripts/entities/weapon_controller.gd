@@ -9,11 +9,21 @@ signal fire_mode_changed(mode: int)
 
 # ==================== 配置 ====================
 # 武器槽位：0/1 长枪，2 手枪（标签带 pistol/手枪），3 近战
-# 每个槽位放的是一个 ItemStack（包含武器数据和弹匣状态），如果为空则是 null
-var _slots: Array[ItemStack] = [null, null, null, null]
+# 槽位数据在 WeaponLoadout；这里保留同名转发，兼容测试和旧调用。
+var _loadout: WeaponLoadout = null
+
+var _slots: Array[ItemStack]:
+	get:
+		return _loadout.slots if _loadout != null else []
 
 # 当前手里拿着第几个槽位的武器
-var _current_index: int = -1
+var _current_index: int:
+	get:
+		return _loadout.current_index if _loadout != null else -1
+	set(value):
+		if _loadout != null:
+			_loadout.current_index = value
+
 var _current_data: WeaponData = null
 var _current_state: WeaponState = null
 
@@ -89,6 +99,12 @@ func _ready() -> void:
 	_context.shell_drop_player = _shell_drop_player
 	_context.reload_player = _reload_player
 	_context.bolt_player = _bolt_player
+
+	_loadout = WeaponLoadout.new()
+	_loadout.name = "Loadout"
+	add_child(_loadout)
+	_loadout.setup(self, _context)
+	_loadout.hotkeys_changed.connect(_on_loadout_hotkeys_changed)
 
 	_aim_control = WeaponAimControl.new()
 	_aim_control.name = "AimControl"
@@ -279,70 +295,26 @@ func _keycode_to_hotkey(code: int) -> int:
 
 
 func _find_slot_by_hotkey(hotkey: int) -> int:
-	for i in range(_slots.size()):
-		var stack: ItemStack = _slots[i]
-		if stack != null and stack.weapon_state != null and stack.weapon_state.hotkey == hotkey:
-			return i
-	return -1
+	return _loadout.find_slot_by_hotkey(hotkey) if _loadout != null else -1
 
 
 func get_slot_hotkey(index: int) -> int:
-	if index < 0 or index >= _slots.size():
-		return -1
-	var stack: ItemStack = _slots[index]
-	if stack == null or stack.weapon_state == null:
-		return -1
-	return stack.weapon_state.hotkey
+	return _loadout.get_slot_hotkey(index) if _loadout != null else -1
 
 
 # 给槽位武器绑定快捷键；同一快捷键会从其他武器上移除
 func set_slot_hotkey(index: int, hotkey: int) -> void:
-	if index < 0 or index >= _slots.size():
-		return
-	var stack: ItemStack = _slots[index]
-	if stack == null:
-		return
-	if stack.weapon_state == null:
-		stack.weapon_state = WeaponState.new()
-	if hotkey < -1 or hotkey > 9:
-		return
-	if hotkey >= 0:
-		for i in range(_slots.size()):
-			if i == index:
-				continue
-			var other: ItemStack = _slots[i]
-			if other != null and other.weapon_state != null and other.weapon_state.hotkey == hotkey:
-				other.weapon_state.hotkey = -1
-	stack.weapon_state.hotkey = hotkey
-	hotkeys_changed.emit()
+	if _loadout != null:
+		_loadout.set_slot_hotkey(index, hotkey)
 
 
 # 新武器/旧档没有快捷键时，按 1~0 顺序自动分配
 func _ensure_default_hotkeys() -> void:
-	var used: Dictionary = {}
-	var key_order: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
-	for i in range(_slots.size()):
-		var stack: ItemStack = _slots[i]
-		if stack == null:
-			continue
-		if stack.weapon_state == null:
-			stack.weapon_state = WeaponState.new()
-		var hotkey: int = stack.weapon_state.hotkey
-		if hotkey < -1 or hotkey > 9 or (hotkey >= 0 and used.has(hotkey)):
-			hotkey = -1
-		if hotkey < 0:
-			# 默认沿用槽位顺序：0->1、1->2、2->3、3->4；被占用再找下一个空键
-			var preferred := (i + 1) % 10
-			if not used.has(preferred):
-				hotkey = preferred
-			else:
-				for key in key_order:
-					if not used.has(key):
-						hotkey = key
-						break
-		stack.weapon_state.hotkey = hotkey
-		if hotkey >= 0:
-			used[hotkey] = true
+	if _loadout != null:
+		_loadout.ensure_default_hotkeys()
+
+
+func _on_loadout_hotkeys_changed() -> void:
 	hotkeys_changed.emit()
 
 
@@ -364,39 +336,13 @@ func _switch_to(index: int) -> void:
 		if _context != null:
 			_context.clear_weapon()
 		return
-	# 边界检查
-	if index < 0 or index >= _slots.size():
-		return
-	# 如果按的是当前拿的枪，就不切了
-	if index == _current_index:
-		return
-		
-	# 如果按的槽位是空的，也不切
-	var target_stack: ItemStack = _slots[index]
+	# 校验槽位类型、空槽、重复切枪，并由 Loadout 记录 current_index
+	var target_stack: ItemStack = _loadout.activate(index) if _loadout != null else null
 	if target_stack == null:
 		return
-		
-	# 检查槽位类型是否匹配（0/1 长枪，2 手枪，3 近战）
 	var target_data := target_stack.item as WeaponData
 	if target_data == null:
 		return
-	if index in [0, 1]:
-		if target_data.weapon_class != WeaponData.WeaponClass.LONG:
-			print("槽位 ", index, " 只能放长枪！")
-			return
-	elif index == 2:
-		if not target_data.is_pistol():
-			print("槽位 2 只能放带手枪标签的武器！")
-			return
-	elif index == 3:
-		if not target_data.is_melee():
-			print("槽位 3 只能放近战武器！")
-			return
-	else:
-		return
-
-	if target_stack.weapon_state == null:
-		target_stack.weapon_state = WeaponState.new()
 
 	# 切枪立即停掉换弹音效
 	if _reload_player != null:
@@ -869,88 +815,20 @@ func drop_current_weapon() -> void:
 
 # 根据武器类型/标签找槽位。allow_replace=false 时只找空槽。
 func _target_slot_for(w_data: WeaponData, allow_replace: bool) -> int:
-	if w_data == null:
-		return -1
-	if w_data.is_melee():
-		if _slots[3] == null:
-			return 3
-		return 3 if allow_replace else -1
-	if w_data.is_pistol():
-		if _slots[2] == null:
-			return 2
-		return 2 if allow_replace else -1
-	if w_data.weapon_class == WeaponData.WeaponClass.LONG:
-		if _slots[0] == null:
-			return 0
-		if _slots[1] == null:
-			return 1
-		if allow_replace:
-			return _current_index if _current_index in [0, 1] else 0
-	return -1
+	return _loadout.target_slot_for(w_data, allow_replace) if _loadout != null else -1
 
 
 # 外部（Player）尝试把捡到的武器塞给我们
 func try_pickup_weapon(stack: ItemStack) -> bool:
-	if not (stack.item is WeaponData):
-		return false
-		
-	var w_data := stack.item as WeaponData
-	var target_slot := _target_slot_for(w_data, false)
-	if target_slot == -1:
-		print("槽位已满，无法拾取该武器！")
-		return false
-		
-	# 放入槽位
-	_slots[target_slot] = stack
-	print("成功拾取武器：", w_data.display_name)
-	
-	# 如果当前是空手，捡起来直接自动拿在手里
-	if _current_index == -1:
-		_switch_to(target_slot)
-	_ensure_default_hotkeys()
-		
-	return true
+	return _loadout.try_pickup_weapon(stack) if _loadout != null else false
+
+
 # ==================== 装备与卸下 ====================
 
 # 从背包中装备一把武器
 func equip_from_backpack(stack: ItemStack) -> bool:
-	if not (stack.item is WeaponData):
-		return false
-		
-	var w_data := stack.item as WeaponData
-	if stack.weapon_state == null:
-		stack.weapon_state = WeaponState.new()
-		stack.weapon_state.magazine_ammo = w_data.max_ammo
-		stack.weapon_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(w_data.caliber)
-		stack.weapon_state.current_durability = w_data.max_durability
-	var target_slot := _target_slot_for(w_data, false)
-	
-	# 如果槽位满了，把原来槽位的武器卸下放回背包
-	if target_slot == -1:
-		target_slot = _target_slot_for(w_data, true)
-		if target_slot == -1:
-			return false
-		var old_stack: ItemStack = _slots[target_slot]
-		if old_stack != null:
-			var player := get_parent()
-			if player.inventory.add(old_stack.item, 1, old_stack.weapon_state) != 0:
-				print("背包满了，无法替换武器！")
-				return false # 背包满了，无法替换
-				
-	# 把新武器放进槽位
-	_slots[target_slot] = stack
-	print("装备武器到槽位: ", target_slot)
-	
-	# 如果当前手里是空手，就直接拿在手里
-	if _current_index == -1:
-		_switch_to(target_slot)
-	elif _current_index == target_slot:
-		# 如果正好替换的是手里的武器，刷新当前状态
-		_switch_to(-1) # 强制重置
-		_switch_to(target_slot)
-	_ensure_default_hotkeys()
-		
-	return true
+	return _loadout.equip_from_backpack(stack) if _loadout != null else false
+
 
 # 把当前手里的武器卸下到背包
 func unequip_current_to_backpack() -> bool:
@@ -959,32 +837,21 @@ func unequip_current_to_backpack() -> bool:
 
 # 卸下指定槽位到背包（右键菜单/UI 用）
 func unequip_slot_to_backpack(index: int) -> bool:
-	if index < 0 or index >= _slots.size() or _slots[index] == null:
-		return false
-
-	var stack: ItemStack = _slots[index]
-	var player := get_parent()
-	if player.inventory.add(stack.item, 1, stack.weapon_state) != 0:
-		print("背包满了，无法卸下！")
-		return false
-
-	take_slot(index)
-	return true
+	return _loadout.unequip_slot_to_backpack(index) if _loadout != null else false
 
 
 # 直接从槽位取走（丢弃/转移用，不经过背包）
 func take_slot(index: int) -> ItemStack:
-	if index < 0 or index >= _slots.size():
+	if _loadout == null:
 		return null
-	var stack: ItemStack = _slots[index]
+	var was_current := _current_index == index
+	var stack := _loadout.take_slot(index)
 	if stack == null:
 		return null
 
-	_slots[index] = null
-	if _current_index == index:
+	if was_current:
 		_current_data = null
 		_current_state = null
-		_current_index = -1
 		if _context != null:
 			_context.clear_weapon()
 		_weapon_view.set_weapon_frames(null, Color.WHITE)
