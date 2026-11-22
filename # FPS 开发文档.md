@@ -2034,6 +2034,7 @@ _tools\run_ui_snapshots.ps1 -Update   # 改完 UI 确认无误后重生基线
 | 操作指南索引 | `docs/操作指南/README.md` |
 | 黑肢后果/手术 | `docs/开发参考/黑肢后果与手术.md` |
 | 可维护性重构计划 | `docs/开发参考/可维护性重构计划.md` |
+| weapon_controller 拆分方案 | `docs/开发参考/weapon_controller拆分方案.md` |
 | 身体改造与医疗终端 | `docs/开发参考/身体改造与医疗终端.md` |
 | 制造台/改枪台 | `docs/开发参考/制造台与改枪台.md` |
 | 武器改名/详情 | `docs/开发参考/武器改名与详情.md` |

@@ -74,3 +74,4 @@
 ## 重构 / 维护
 
 - [可维护性重构计划.md](可维护性重构计划.md)
+- [weapon_controller拆分方案.md](weapon_controller拆分方案.md)
