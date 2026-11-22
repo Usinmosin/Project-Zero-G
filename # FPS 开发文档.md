@@ -2032,6 +2032,8 @@ _tools\run_ui_snapshots.ps1 -Update   # 改完 UI 确认无误后重生基线
 |---|---|
 | 身体部位/护甲/装备覆盖 | `docs/开发参考/部位生命与装备覆盖.md` |
 | 操作指南索引 | `docs/操作指南/README.md` |
+| 精灵图美术流程 | `docs/操作指南/精灵图美术生产流程.md` |
+| TrenchBroom 中文速查 | `docs/操作指南/TrenchBroom中文速查.md` |
 | 黑肢后果/手术 | `docs/开发参考/黑肢后果与手术.md` |
 | 可维护性重构计划 | `docs/开发参考/可维护性重构计划.md` |
 | weapon_controller 拆分方案 | `docs/开发参考/weapon_controller拆分方案.md` |

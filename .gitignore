@@ -17,3 +17,7 @@ Thumbs.db
 
 # TrenchBroom autosaves
 maps/autosave/
+
+# Python tools
+__pycache__/
+*.pyc
