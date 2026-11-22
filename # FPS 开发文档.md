@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v2.16（精简版）
+# Project: Zero-G · 开发文档 v2.17（精简版）
 
 最后更新：2026-11-19
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -1800,6 +1800,17 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 测试：全量 51 套件 / 1148 项。
 
+### 5.84 第一张地图集成 / 可交互门（v2.17）
+
+- 新增 `scenes/maps/first_map.tscn`：`FuncGodotMap` 指向 `maps/1.map`，带玩家、8 个刷怪点、4 个物资刷新点、2 个物资箱、2 扇门、撤离点、导航与 RaidUI/RaidSession
+- `scripts/map/first_map_bootstrap.gd`：运行时如果 `FuncGodotMap` 还没有子节点，自动 `build()`；编辑器里点过 Build Map 后不会重复构建
+- 新增 `scenes/world/door.tscn` + `scripts/world/door.gd`：`AnimatableBody3D` 滑动门，E 开关，碰撞层 20（World + Interactable），有交互提示
+- `Player._handle_interact()` 支持通用 `interact()` 接口，门/后续可交互物不用改玩家代码
+- `data/maps/first_map.tres` 注册为 `map_z_first`（排在灰盒之后，避免抢默认地图）
+- TrenchBroom 只负责几何；玩家/敌人/物资/门都在 Godot 地图场景里摆
+
+测试：全量 51 套件 / 1148 项。
+
 ---
 
 ## 6. 核心数据类
@@ -2095,6 +2106,6 @@ _tools\run_ui_snapshots.ps1 -Update   # 改完 UI 确认无误后重生基线
 
 ---
 
-文档版本：v2.16
-最后更新：2026-11-22，项目结构清理与 BGM 转 OGG。
+文档版本：v2.17
+最后更新：2026-11-22，第一张地图集成与可交互门。
 

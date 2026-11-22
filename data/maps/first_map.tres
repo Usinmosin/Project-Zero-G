@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MapData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/map_data.gd" id="1_map"]
+[ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="2_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/maps/first_map.tscn" id="3_scene"]
+[ext_resource type="PackedScene" path="res://scenes/entities/enemy.tscn" id="4_enemy_scene"]
+
+[resource]
+script = ExtResource("1_map")
+id = "map_z_first"
+display_name = "第一张地图"
+scene = ExtResource("3_scene")
+enemy_count_range = Vector2i(6, 10)
+enemy_scene = ExtResource("4_enemy_scene")
+enemy_roster_ids = Array[String](["core:melee_scav", "core:ranged_scav_rifle", "core:ranged_scav_pistol", "core:ranged_scav_rifle_tactical", "core:quadruped_scav", "core:drone_scav", "core:turret_scav", "core:zombie_scav"])

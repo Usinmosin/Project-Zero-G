@@ -181,6 +181,11 @@ func _handle_interact() -> void:
 		else:
 			_collect_pickup(target)
 		return
+	if target.has_method("interact"):
+		target.interact()
+		get_viewport().set_input_as_handled()
+		_clear_interact_hud()
+		return
 	if target.has_method("open_loot"):
 		target.open_loot()
 		# 防止同一个 E 事件又被搜刮窗口当成“关闭”

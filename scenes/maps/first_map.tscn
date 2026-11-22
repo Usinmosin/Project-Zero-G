@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/ui/raid_ui.tscn" id="2_ui"]
+[ext_resource type="PackedScene" path="res://scenes/entities/extraction_zone.tscn" id="3_zone"]
+[ext_resource type="Script" path="res://scripts/raid/raid_session.gd" id="4_session"]
+[ext_resource type="Script" path="res://scripts/map/nav_region.gd" id="5_nav"]
+[ext_resource type="Sky" path="res://data/sky/space_sky.tres" id="6_sky"]
+[ext_resource type="Script" path="res://addons/func_godot/src/map/func_godot_map.gd" id="7_funcmap"]
+[ext_resource type="PackedScene" path="res://scenes/world/door.tscn" id="8_door"]
+[ext_resource type="PackedScene" path="res://scenes/loot/loot_spawn_point.tscn" id="9_lootspawn"]
+[ext_resource type="PackedScene" path="res://scenes/loot/loot_container.tscn" id="10_lootbox"]
+[ext_resource type="Resource" path="res://data/loot/pools/pool_basic_supplies.tres" id="11_pool_basic"]
+[ext_resource type="Resource" path="res://data/loot/pools/pool_medical_supplies.tres" id="12_pool_medical"]
+[ext_resource type="Resource" path="res://data/loot/pools/pool_weapon_supplies.tres" id="13_pool_weapon"]
+[ext_resource type="Resource" path="res://data/func_godot/project_zero_g_map_settings.tres" id="14_mapsettings"]
+
+[ext_resource type="Script" path="res://scripts/map/first_map_bootstrap.gd" id="15_bootstrap"]
+
+[sub_resource type="Environment" id="Environment_first"]
+background_mode = 2
+sky = ExtResource("6_sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.5, 0.68, 1)
+ambient_light_energy = 0.55
+reflected_light_source = 2
+glow_enabled = true
+
+[node name="FirstMap" type="Node3D"]
+script = ExtResource("15_bootstrap")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_first")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 12, 0)
+shadow_enabled = true
+
+[node name="Map" type="Node3D" parent="."]
+
+[node name="FuncGodotMap" type="Node3D" parent="Map"]
+script = ExtResource("7_funcmap")
+local_map_file = "res://maps/1.map"
+map_settings = ExtResource("14_mapsettings")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="Map"]
+script = ExtResource("5_nav")
+nav_size = Vector2(130, 130)
+nav_center = Vector2(10, 10)
+nav_y = 5.05
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.1, 0)
+
+[node name="Enemies" type="Node3D" parent="." groups=["enemy_container"]]
+
+[node name="Spawn01" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 5.1, 46.1)
+
+[node name="Spawn02" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47, 5.1, 46.1)
+
+[node name="Spawn03" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 5.1, -43.9)
+
+[node name="Spawn04" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47, 5.1, -43.9)
+
+[node name="Spawn05" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 5.1, 1.1)
+
+[node name="Spawn06" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 5.1, 43.1)
+
+[node name="Spawn07" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 5.1, -47)
+
+[node name="Spawn08" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 5.1, 19.1)
+
+[node name="Loot01" parent="." instance=ExtResource("9_lootspawn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23, 5, -25.9)
+pool = ExtResource("11_pool_basic")
+
+[node name="Loot02" parent="." instance=ExtResource("9_lootspawn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 5, -23)
+pool = ExtResource("12_pool_medical")
+
+[node name="Loot03" parent="." instance=ExtResource("9_lootspawn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 5, -22.9)
+pool = ExtResource("13_pool_weapon")
+
+[node name="Loot04" parent="." instance=ExtResource("9_lootspawn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 5, -1.9)
+pool = ExtResource("11_pool_basic")
+
+[node name="LootBox01" parent="." instance=ExtResource("10_lootbox")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 5, 10)
+pool = ExtResource("12_pool_medical")
+display_name = "医疗箱"
+
+[node name="LootBox02" parent="." instance=ExtResource("10_lootbox")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 5, 12)
+pool = ExtResource("13_pool_weapon")
+display_name = "武器箱"
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="Door1" parent="Doors" instance=ExtResource("8_door")]
+transform = Transform3D(2.5, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 5, -25.5)
+display_name = "西侧门"
+
+[node name="Door2" parent="Doors" instance=ExtResource("8_door")]
+transform = Transform3D(2.5, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 5, 32)
+display_name = "东侧门"
+
+[node name="Projectiles" type="Node3D" parent="." groups=["projectiles"]]
+
+[node name="RaidUI" parent="." instance=ExtResource("2_ui")]
+
+[node name="RaidSession" type="Node" parent="."]
+script = ExtResource("4_session")
+
+[node name="ExtractionZone" parent="." instance=ExtResource("3_zone")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 5, 46.1)
