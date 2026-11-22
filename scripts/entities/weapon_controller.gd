@@ -56,6 +56,8 @@ var _reload_control: WeaponReloadControl = null
 var _fire_control: WeaponFireControl = null
 var _aim_control: WeaponAimControl = null
 var _context: WeaponContext = null
+var _feedback: WeaponFeedback = null
+var _attachment_view: WeaponAttachmentView = null
 
 # 右键瞄准：状态在 WeaponAimControl，这里只做转发（兼容测试/旧代码）
 var _aiming: bool:
@@ -138,7 +140,17 @@ func _ready() -> void:
 	_fire_control = WeaponFireControl.new()
 	_fire_control.name = "FireControl"
 	add_child(_fire_control)
-	_fire_control.setup(self, _context)
+
+	_feedback = WeaponFeedback.new()
+	_feedback.name = "Feedback"
+	add_child(_feedback)
+	_feedback.setup(self, _context)
+	_fire_control.setup(self, _context, _feedback)
+
+	_attachment_view = WeaponAttachmentView.new()
+	_attachment_view.name = "AttachmentView"
+	add_child(_attachment_view)
+	_attachment_view.setup(self, _context)
 
 	if _weapon_view == null:
 		push_warning("WeaponController: 没找到 weapon_view 组节点")
@@ -557,37 +569,18 @@ func _apply_recoil() -> void:
 
 # 配件安装/卸载后由改装面板调用：刷新手感、美术覆盖层和 HUD 弹匣
 func on_attachments_changed() -> void:
-	if _current_data == null or _current_state == null:
-		return
-	if _weapon_view != null and _weapon_view.has_method("set_handling"):
-		_weapon_view.set_handling(AttachmentService.get_effective_ergonomics(_current_data, _current_state))
-	_refresh_attachment_overlay()
-	ammo_changed.emit(
-		_current_state.magazine_ammo,
-		AttachmentService.get_effective_mag_capacity(_current_data, _current_state)
-	)
+	if _attachment_view != null:
+		_attachment_view.on_attachments_changed()
 
 
 func _refresh_attachment_overlay() -> void:
-	if _weapon_view == null or _current_data == null:
-		return
-	var visuals: Array[AttachmentVisualData] = []
-	for att in AttachmentService.get_installed(_current_state):
-		var visual := att.get_visual_for_weapon(_current_data.id)
-		if visual != null:
-			visuals.append(visual)
-	if _weapon_view.has_method("set_attachment_visuals"):
-		_weapon_view.set_attachment_visuals(visuals)
-	elif _weapon_view.has_method("set_attachment_overlay"):
-		# 兼容旧 WeaponView：只显示第一张静态图
-		_weapon_view.set_attachment_overlay(visuals[0].texture if not visuals.is_empty() else null)
+	if _attachment_view != null:
+		_attachment_view.refresh_overlay()
 
 
 func _play_reload_sound() -> void:
-	if _reload_player == null or _current_data == null or _current_data.reload_sound == null:
-		return
-	_reload_player.stream = _current_data.reload_sound
-	_reload_player.play()
+	if _feedback != null:
+		_feedback.play_reload_sound()
 
 
 # 栓动武器：开火后短暂延迟再拉栓

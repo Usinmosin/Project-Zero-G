@@ -393,8 +393,9 @@ GDScript 的 `get`/`set` 属性可以直接写同名 `_slots` 吗？成员名不
 - [x] 第 2 步：`WeaponAimControl` + `WeaponFireModeService`（`4631fa3`）
 - [x] 第 3 步：`WeaponLoadout`（槽位/切枪/快捷键/拾取/装备/卸下，`2af4e31`）
 - [x] 第 4 步：`WeaponReloadCoordinator`（普通/两段式/逐发总控，`b7a4d4d`）
-- [ ] 第 5 步：`WeaponFireControl` 改用 context + `WeaponFeedback`
-- [ ] 第 6 步：`WeaponAttachmentView` + 门面收尾
+- [x] 第 5 步：`WeaponFireControl` 改用 context + `WeaponFeedback`（开火音效/视图/抛壳/拉栓）
+- [x] 第 6 步：`WeaponAttachmentView`（配件手感/覆盖层/HUD 弹匣刷新）
 
-当前：`weapon_controller.gd` **1043 → 795 行**；全量 **51 套件 / 1148 项通过**。
-剩余步骤主要是开火表现和配件刷新；完成后再把兼容属性/包装方法逐个标废弃。
+当前：`weapon_controller.gd` **1043 → 788 行**；全量 **51 套件 / 1148 项通过**。
+还没到 350 行的原因：切枪激活/表现（约 100 行）、弹种查询包装、丢弃逻辑、槽位读档仍在门面；
+下一轮可以继续拆 `WeaponActivation`（切枪后的视图/弹药/换弹续接）和 `WeaponAmmoControl`，再把兼容属性标废弃。
