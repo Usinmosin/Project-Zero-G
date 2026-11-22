@@ -1795,7 +1795,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 - 删除根目录 13 个旧引擎 `.dat`、空 `data/loot_tables/`、无引用 `scenes/maps/外围.tscn`、`materials/` 与只被它引用的贴图
 - 长 BGM 转 OGG（ffmpeg + libvorbis q5）：两首 Moonlight 与 menu_theme；`audio/` 从 146.9 MB 降到 18.8 MB，工作区（不含 `.git/.godot`）从约 155 MB 降到 25.9 MB
 - `MusicManager` 现在也会给 `AudioStreamOggVorbis` / `AudioStreamMP3` 设置 `loop`，不再只处理 WAV
-- `data/items` 拆分 `ammo/`、`tools/` 子目录并同步所有路径引用；`maps/1.map` → `perimeter.map`；地图模板移到 `scenes/maps/templates/`
+- `data/items` 拆分 `ammo/`、`tools/` 子目录并同步所有路径引用；地图模板移到 `scenes/maps/templates/`
 - 文档：刷新主文档目录树、开发参考索引，新增 `docs/README.md` 与 `tests/README.md`（外部测试依赖说明）
 
 测试：全量 51 套件 / 1148 项。
