@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="MusicTrackData" format=3 uid="uid://df128ofl6cgsg"]
 
 [ext_resource type="Script" uid="uid://c3xevvxxupdh6" path="res://scripts/data/music_track_data.gd" id="1_2vbcl"]
-[ext_resource type="AudioStream" uid="uid://blfeyxfaf7c0l" path="res://audio/music/moonlight3loop_battle.wav" id="1_olxpv"]
-[ext_resource type="AudioStream" uid="uid://b6dcfyohq6cm0" path="res://audio/music/moonlight3loop.wav" id="3_nxix1"]
+[ext_resource type="AudioStream" path="res://audio/music/moonlight3loop_battle.ogg" id="1_olxpv"]
+[ext_resource type="AudioStream" path="res://audio/music/moonlight3loop.ogg" id="3_nxix1"]
 
 [resource]
 script = ExtResource("1_2vbcl")

@@ -4,8 +4,8 @@
 [ext_resource type="Script" uid="uid://fhjmfse7uhfr" path="res://scripts/data/loot_entry_data.gd" id="2_entry"]
 [ext_resource type="Resource" uid="uid://dyh6tidvm2dek" path="res://data/items/bandage.tres" id="3_bandage"]
 [ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="4_scrap"]
-[ext_resource type="Resource" uid="uid://b2y6tgxaxatnp" path="res://data/items/ammo_9x19.tres" id="5_ammo"]
-[ext_resource type="Resource" path="res://data/items/tool_crafting_basic.tres" id="6_tool"]
+[ext_resource type="Resource" uid="uid://b2y6tgxaxatnp" path="res://data/items/ammo/ammo_9x19.tres" id="5_ammo"]
+[ext_resource type="Resource" path="res://data/items/tools/tool_crafting_basic.tres" id="6_tool"]
 
 [sub_resource type="Resource" id="Entry_bandage"]
 script = ExtResource("2_entry")

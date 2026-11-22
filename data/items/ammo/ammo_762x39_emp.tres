@@ -5,7 +5,7 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
 [ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="4_recipe"]
 [ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="5_ing"]
-[ext_resource type="Resource" path="res://data/items/ammo_762x39.tres" id="6_standard"]
+[ext_resource type="Resource" path="res://data/items/ammo/ammo_762x39.tres" id="6_standard"]
 [ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="7_scrap"]
 
 [sub_resource type="Resource" id="Ingredient_standard"]
@@ -18,10 +18,10 @@ script = ExtResource("5_ing")
 item_id = "scrap_metal"
 count = 2
 
-[sub_resource type="Resource" id="Recipe_incendiary762"]
+[sub_resource type="Resource" id="Recipe_emp762"]
 script = ExtResource("4_recipe")
 required_crafting_level = 3
-base_success_chance = 0.35
+base_success_chance = 0.30
 required_skill_id = ""
 required_skill_level = 1
 ingredients = Array[ExtResource("5_ing")]([SubResource("Ingredient_standard"), SubResource("Ingredient_scrap")])
@@ -33,24 +33,24 @@ output_count = 10
 
 [resource]
 script = ExtResource("1_ammo")
-damage = 16.0
-damage_vs_biological = 1.0
-damage_vs_mechanical = 1.1
+damage = 14.0
+damage_vs_biological = 0.5
+damage_vs_mechanical = 1.4
 damage_vs_armor = 1.0
-projectile_speed = 68.0
+projectile_speed = 70.0
 gravity = 5.0
-burn_chance = 0.5
-burn_damage = 2.0
-burn_duration = 5.0
+emp_chance = 0.6
+emp_damage = 2.0
+emp_duration = 3.0
 whiz_sound = ExtResource("3_whiz")
-id = "ammo_762x39_incendiary"
-display_name = "7.62×39mm 燃烧弹"
-description = "燃烧弹：命中后造成持续燃烧伤害，适合压制高生命目标。"
+id = "ammo_762x39_emp"
+display_name = "7.62×39mm EMP 弹"
+description = "EMP 弹：对机械部位造成持续电击，对生物目标效果差。"
 icon = ExtResource("2_icon")
 volume = 0.03
 weight = 0.016
 max_stack = 60
-base_value = 40
+base_value = 50
 item_type = 1
 caliber = "7.62x39"
-craft_recipe = SubResource("Recipe_incendiary762")
+craft_recipe = SubResource("Recipe_emp762")

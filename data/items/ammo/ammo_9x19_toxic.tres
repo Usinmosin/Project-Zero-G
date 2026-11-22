@@ -5,7 +5,7 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/bullet_whiz.mp3" id="3_whiz"]
 [ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="4_recipe"]
 [ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="5_ing"]
-[ext_resource type="Resource" path="res://data/items/ammo_9x19.tres" id="6_standard"]
+[ext_resource type="Resource" path="res://data/items/ammo/ammo_9x19.tres" id="6_standard"]
 [ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="7_scrap"]
 
 [sub_resource type="Resource" id="Ingredient_standard"]

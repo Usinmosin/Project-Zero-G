@@ -1,0 +1,14 @@
+[remap]
+
+importer="func_godot.map"
+type="Resource"
+uid="uid://c3r5esnvat0si"
+path="res://.godot/imported/perimeter.map-28dc19d98eeda651f3c7ea5e11d82f4c.tres"
+
+[deps]
+
+source_file="res://maps/perimeter.map"
+dest_files=["res://.godot/imported/perimeter.map-28dc19d98eeda651f3c7ea5e11d82f4c.tres"]
+
+[params]
+

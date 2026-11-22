@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v2.15（精简版）
+# Project: Zero-G · 开发文档 v2.16（精简版）
 
 最后更新：2026-11-19
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -106,7 +106,7 @@ D:\doomlike\Project Zero-G\
 │   ├── main.tscn / base.tscn   # 局内地图 / 基地
 │   ├── entities/               # player / enemy / pickup / projectile / impact
 │   ├── loot/                   # 容器 / 刷新点
-│   ├── maps/                   # 地图模板
+│   ├── maps/                   # 地图模板（templates/）
 │   └── ui/                     # HUD / 面板 / 菜单
 ├── scripts/
 │   ├── base/                   # 基地 UI
@@ -118,7 +118,7 @@ D:\doomlike\Project Zero-G\
 │   ├── ui/                     # HUD / 面板
 │   └── world/                  # 世界交互（容器 / 刷新点）
 ├── data/
-│   ├── items/ weapons/ attachments/ body_modifications/
+│   ├── items/ ammo/ tools/ weapons/ attachments/ body_modifications/
 │   ├── equipment/ enemies/ maps/ npcs/ loot/ skills/ music/ economy/
 │   ├── projectiles/ sky/ tactics/ templates/ func_godot/
 ├── audio/                      # music / sfx
@@ -127,7 +127,8 @@ D:\doomlike\Project Zero-G\
 ├── maps/                       # TrenchBroom 源文件
 ├── ui/                         # 全局主题
 ├── addons/                     # FuncGodot
-└── tools/                      # 编辑器辅助
+├── tools/                      # 编辑器辅助
+└── tests/                      # 外部测试依赖说明
 ```
 
 测试副本在仓库外：`C:\Users\Pagliacci\Documents\deepseek-harness\default-workspace\_testbed`，测试脚本在 `_tools/`。
@@ -991,7 +992,7 @@ data/sky/space_sky.tres       # Sky 资源，直接拖进 WorldEnvironment
 已加载到（同一份 `space_sky.tres`）：
 
 - `scenes/main.tscn`（灰盒关卡）
-- `scenes/maps/map_template.tscn`（地图模板）
+- `scenes/maps/templates/map_template.tscn`（地图模板）
 
 Tab 面板高度收窄到 548，底部与快捷栏之间留出空隙，不再遮挡。
 
@@ -1016,7 +1017,7 @@ sprites/enemies/scifi_marine.png   # CC0 科幻陆战队员
 ```text
 data/weapons/shotgun.tres        # shotgun_pump
 data/weapons/frames/shotgun_frames.tres
-data/items/ammo_12ga.tres
+data/items/ammo/ammo_12ga.tres
 ```
 
 - `AmmoData.pellets_per_shot = 8`（弹丸数写在**子弹**里）、`WeaponData.spread_angle = 6.5`
@@ -1568,7 +1569,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 ### 5.61 盒子炮 / 7.62×25mm / 文档整理（v1.94）
 
 - 新武器 `data/weapons/pistol_box_canno.tres`：短枪槽、10 发、半自动、使用 `7.62x25` 口径
-- 新弹药 `data/items/ammo_762x25.tres`：默认弹、伤害 13、穿甲略高；黄铜+火药+铅配方，20 发/次
+- 新弹药 `data/items/ammo/ammo_762x25.tres`：默认弹、伤害 13、穿甲略高；黄铜+火药+铅配方，20 发/次
 - SpriteFrames 目前只有 `idle`；没有 reload/aim 动画时，换弹走“移出屏幕”兜底
 - 军需官新增盒子炮与 7.62×25 货架条目
 - 修复替换当前手中武器时 `_switch_to(-1)` 无效的问题；现在会先清空再重新初始化
@@ -1789,6 +1790,16 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 测试：全量 51 套件 / 1147 项。
 
+### 5.83 项目结构清理与 BGM 压缩（v2.16）
+
+- 删除根目录 13 个旧引擎 `.dat`、空 `data/loot_tables/`、无引用 `scenes/maps/外围.tscn`、`materials/` 与只被它引用的贴图
+- 长 BGM 转 OGG（ffmpeg + libvorbis q5）：两首 Moonlight 与 menu_theme；`audio/` 从 146.9 MB 降到 18.8 MB，工作区（不含 `.git/.godot`）从约 155 MB 降到 25.9 MB
+- `MusicManager` 现在也会给 `AudioStreamOggVorbis` / `AudioStreamMP3` 设置 `loop`，不再只处理 WAV
+- `data/items` 拆分 `ammo/`、`tools/` 子目录并同步所有路径引用；`maps/1.map` → `perimeter.map`；地图模板移到 `scenes/maps/templates/`
+- 文档：刷新主文档目录树、开发参考索引，新增 `docs/README.md` 与 `tests/README.md`（外部测试依赖说明）
+
+测试：全量 51 套件 / 1148 项。
+
 ---
 
 ## 6. 核心数据类
@@ -1828,7 +1839,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 | 配件 | `data/attachments/*.tres` | `AttachmentData`，`slot_id` 对应武器接口 |
 | 身体改造 | `data/body_modifications/*.tres` | `BodyModifierData`，也是物品；category/part_id/医疗等级/材料 |
 | 机械肢体 | `data/body_modifications/*.tres` | `replace_limb=true`、`limb_type=MECHANICAL` |
-| 弹药 | `data/items/ammo_*.tres` | `AmmoData`，生物/机械/护甲伤害系数 |
+| 弹药 | `data/items/ammo/ammo_*.tres` | `AmmoData`，生物/机械/护甲伤害系数 |
 | 制造配方 | 物品 `.tres` 的 `craft_recipe` | `CraftRecipeData`，技能/配方/材料/工作台等级/品质/时间/批量/拆解 |
 | 工具 | `data/items/*.tres` | `ToolData`，tool_type + qualities |
 | 装备 | `data/items/*.tres` | `GearData`，`gear_slot` 对应布局 |
@@ -1853,7 +1864,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 ## 8. 测试与验收
 
-### 8.1 套件（51 个，1147 项）
+### 8.1 套件（51 个，1148 项）
 
 | 套件 | 通过 |
 |---|---|
@@ -1869,7 +1880,7 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 | 换弹 | 34 |
 | 界面 | 35 |
 | 恢复 | 7 |
-| 音乐 | 23 |
+| 音乐 | 24 |
 | 拖拽 | 10 |
 | 武器 UI | 30 |
 | Tab 界面/快捷栏 | 34 |
@@ -2080,6 +2091,6 @@ _tools\run_ui_snapshots.ps1 -Update   # 改完 UI 确认无误后重生基线
 
 ---
 
-文档版本：v2.15
-最后更新：2026-11-21，子弹命中音效与呼啸。
+文档版本：v2.16
+最后更新：2026-11-22，项目结构清理与 BGM 转 OGG。
 

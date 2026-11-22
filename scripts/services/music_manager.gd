@@ -220,7 +220,19 @@ func _prepare_loop(track: MusicTrackData) -> void:
 
 
 func _prepare_loop_stream(stream: AudioStream) -> void:
-	if stream == null or not (stream is AudioStreamWAV):
+	if stream == null:
+		return
+	if stream is AudioStreamOggVorbis:
+		var ogg := stream as AudioStreamOggVorbis
+		ogg.loop = true
+		ogg.loop_offset = 0.0
+		return
+	if stream is AudioStreamMP3:
+		var mp3 := stream as AudioStreamMP3
+		mp3.loop = true
+		mp3.loop_offset = 0.0
+		return
+	if not (stream is AudioStreamWAV):
 		return
 
 	var wav := stream as AudioStreamWAV

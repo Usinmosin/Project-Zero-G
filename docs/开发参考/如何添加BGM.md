@@ -14,9 +14,9 @@
 
 | id | 文件 | 使用场景 |
 |---|---|---|
-| `menu` | `audio/music/menu_theme.wav` | 主菜单 |
-| `base` | `audio/music/base_theme.wav` | 基地 |
-| `MoonlightIII` | `audio/music/moonlight3loop.wav` + `_battle` | 关卡（scene_group=LEVEL） |
+| `menu` | `audio/music/menu_theme.ogg` | 主菜单 |
+| `base` | `audio/music/Holst_-_Neptune.ogg` | 基地 |
+| `MoonlightIII` | `audio/music/moonlight3loop.ogg` + `_battle.ogg` | 关卡（scene_group=LEVEL） |
 
 > 目前这三首是程序生成的**占位氛围音**，可以直接替换成你自己的音乐。
 
@@ -33,7 +33,7 @@
 ### 第二步：开循环
 
 - **WAV**：`MusicManager` 播放时会自动给 `AudioStreamWAV` 设置 `LOOP_FORWARD`，从 0 到结尾循环，不需要手改
-- **OGG/MP3**：在导入设置里勾选 **Loop**（Loop Offset 保持 0 即可），否则播完就停
+- **OGG/MP3**：`MusicManager` 也会设置 `loop=true`；保险起见在导入设置里勾选 **Loop**（Loop Offset 保持 0）
 
 ### 第三步：创建 MusicTrackData
 
@@ -89,7 +89,7 @@ MusicManager.play("station_ambient")
 
 ## 3. 替换现有 BGM
 
-最简单：**保持文件名不变**，直接用新音频覆盖 `audio/music/menu_theme.wav` 等文件，然后重启游戏。
+最简单：**保持文件名不变**，直接用新音频覆盖 `audio/music/menu_theme.ogg` 等文件，然后重启游戏。
 
 如果换格式/换文件名：
 1. 把新音频拖进 `data/music/menu_theme.tres` 的 `stream` 字段
