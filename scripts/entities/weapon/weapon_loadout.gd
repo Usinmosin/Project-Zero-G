@@ -24,6 +24,37 @@ func current_stack() -> ItemStack:
 	return slots[current_index]
 
 
+# 从存档克隆武器槽；没有快照时（F6 直接跑地图）发一把测试手枪
+func bootstrap_from_profile(profile: Profile, allow_test_weapon: bool) -> void:
+	if profile != null:
+		for i in range(mini(slots.size(), profile.equipped_weapons.size())):
+			var src_stack: ItemStack = profile.equipped_weapons[i]
+			if src_stack == null:
+				continue
+			var new_stack := ItemStack.new()
+			new_stack.item = src_stack.item
+			new_stack.count = 1
+			new_stack.weapon_state = src_stack.weapon_state.copy() if src_stack.weapon_state != null else WeaponState.new()
+			slots[i] = new_stack
+
+	var has_weapon := false
+	for s in slots:
+		if s != null:
+			has_weapon = true
+	if has_weapon or not allow_test_weapon:
+		return
+	print("[武器] 直接运行地图且未装备武器，发放测试手枪")
+	var p_weapon: WeaponData = load("res://data/weapons/pistol.tres")
+	if p_weapon == null:
+		return
+	var p_stack := ItemStack.new()
+	p_stack.item = p_weapon
+	p_stack.weapon_state = WeaponState.new()
+	p_stack.weapon_state.magazine_ammo = p_weapon.max_ammo
+	p_stack.weapon_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(p_weapon.caliber)
+	slots[2] = p_stack
+
+
 # 校验并激活槽位；返回目标 ItemStack，失败返回 null（当前槽位不变）
 func activate(index: int) -> ItemStack:
 	if index < 0 or index >= slots.size():

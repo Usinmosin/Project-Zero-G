@@ -58,6 +58,9 @@ var _aim_control: WeaponAimControl = null
 var _context: WeaponContext = null
 var _feedback: WeaponFeedback = null
 var _attachment_view: WeaponAttachmentView = null
+var _activation: WeaponActivation = null
+var _ammo_control: WeaponAmmoControl = null
+var _input_control: WeaponInputControl = null
 
 # 右键瞄准：状态在 WeaponAimControl，这里只做转发（兼容测试/旧代码）
 var _aiming: bool:
@@ -82,7 +85,6 @@ var _base_fov: float:
 var _weapon_view: Node = null
 var _projectiles: Node3D = null
 var _recoil: Node = null
-var _player_cache: Node = null
 
 @export var shell_drop_delay: float = 0.45
 @export var shell_drop_delay_variance: float = 0.15
@@ -91,13 +93,6 @@ var _player_cache: Node = null
 #   0.0 = 子弹只按开火瞬间的准星方向 + 重力飞行，不继承玩家移动速度（推荐/默认）
 #   1.0 = 把玩家水平速度叠加到子弹上，横移时会带横向惯性（仅特殊手感需求时开启）
 @export_range(0.0, 1.0, 0.05) var inherit_player_velocity: float = 0.0
-
-
-func _get_player() -> Node:
-	if _player_cache != null and is_instance_valid(_player_cache):
-		return _player_cache
-	_player_cache = get_tree().get_first_node_in_group("player")
-	return _player_cache
 
 
 func _ready() -> void:
@@ -152,6 +147,21 @@ func _ready() -> void:
 	add_child(_attachment_view)
 	_attachment_view.setup(self, _context)
 
+	_activation = WeaponActivation.new()
+	_activation.name = "Activation"
+	add_child(_activation)
+	_activation.setup(self, _context)
+
+	_ammo_control = WeaponAmmoControl.new()
+	_ammo_control.name = "AmmoControl"
+	add_child(_ammo_control)
+	_ammo_control.setup(self, _context)
+
+	_input_control = WeaponInputControl.new()
+	_input_control.name = "InputControl"
+	add_child(_input_control)
+	_input_control.setup(self)
+
 	if _weapon_view == null:
 		push_warning("WeaponController: 没找到 weapon_view 组节点")
 	if _projectiles == null:
@@ -159,36 +169,9 @@ func _ready() -> void:
 	if _recoil == null:
 		push_warning("WeaponController: 没找到 RecoilComponent，后坐力不会生效")
 		
-	# 从存档中读取玩家的武器配置
-	if GameState.profile != null:
-		# 克隆存档里的槽位（避免直接修改存档数据，只有撤离成功才该改存档）
-		for i in range(mini(_slots.size(), GameState.profile.equipped_weapons.size())):
-			var src_stack: ItemStack = GameState.profile.equipped_weapons[i]
-			if src_stack != null:
-				var new_stack := ItemStack.new()
-				new_stack.item = src_stack.item
-				new_stack.count = 1
-				# 【修复】weapon_state 为空时给个空弹匣，防止空指针
-				new_stack.weapon_state = src_stack.weapon_state.copy() if src_stack.weapon_state != null else WeaponState.new()
-				_slots[i] = new_stack
-	# 如果存档里没配武器（新手状态），给把保底的枪测试用。
-	# 【P8】只有“直接 F6 运行地图、没有走基地出击流程（没有快照）”时才发测试武器，
-	# 正式出击时武器完全由基地的装备槽决定，避免凭空多出一把枪。
-	var has_weapon := false
-	for s in _slots:
-		if s != null: has_weapon = true
+	# 从存档克隆武器槽；只有直接 F6 跑地图（没有快照）时才发测试手枪
+	_loadout.bootstrap_from_profile(GameState.profile, not GameState.has_snapshot())
 
-	if not has_weapon and not GameState.has_snapshot():
-		print("[武器] 直接运行地图且未装备武器，发放测试手枪")
-		var p_weapon: WeaponData = load("res://data/weapons/pistol.tres")
-		if p_weapon:
-			var p_stack := ItemStack.new()
-			p_stack.item = p_weapon
-			p_stack.weapon_state = WeaponState.new()
-			p_stack.weapon_state.magazine_ammo = p_weapon.max_ammo
-			p_stack.weapon_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(p_weapon.caliber)
-			_slots[2] = p_stack # 发把手枪在3号槽位
-			
 	# 延迟一帧切换武器
 	call_deferred("_switch_to", 0)
 	call_deferred("_switch_to", 2) # 因为0可能为空，尝试切到2
@@ -196,41 +179,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _fire_cooldown > 0.0:
-		_fire_cooldown -= delta
-
-	# 换弹计时；两段式换弹允许切枪，阶段存在 WeaponState 里
-	if _state == State.RELOADING:
-		_advance_reload(delta)
-
-	# 右键瞄准（换弹时也可以保持）
-	_update_aiming(delta)
-
-	# R：换弹。换弹种走 X 弹种 UI。
-	if Input.is_action_just_pressed("reload"):
-		_try_reload()
-
-	# B：切换射击模式（单发 / 连发 / 双击发）
-	if Input.is_action_just_pressed("fire_mode"):
-		toggle_fire_mode()
-
-	# 换弹中不允许开火
-	if _state == State.RELOADING:
-		return
-
-	# 只有鼠标捕获状态下才能开火
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		return
-	if _current_data == null:
-		return
-
-	# 射击模式：AUTO 按住连发，SEMI / DOUBLE 点一下
-	if get_effective_fire_mode() == WeaponData.FireMode.AUTO:
-		if Input.is_action_pressed("fire"):
-			_try_fire()
-	else:
-		if Input.is_action_just_pressed("fire"):
-			_try_fire()
+	if _input_control != null:
+		_input_control.tick(delta)
 
 
 # ==================== 右键瞄准（转发 WeaponAimControl）====================
@@ -282,43 +232,15 @@ func _on_aim_control_aim_changed(active: bool) -> void:
 	aim_changed.emit(active)
 
 
-# ==================== 快捷键 ====================
+# ==================== 快捷键（转发 WeaponInputControl）====================
 # 1~9、0 共 10 个键；0 用数字 0 表示，-1 表示未绑定。
 func _unhandled_input(event: InputEvent) -> void:
-	if get_tree().paused:
-		return
-	if not (event is InputEventKey):
-		return
-	var key_event := event as InputEventKey
-	if not key_event.pressed or key_event.echo:
-		return
-	var hotkey := _keycode_to_hotkey(key_event.physical_keycode)
-	if hotkey < 0:
-		hotkey = _keycode_to_hotkey(key_event.keycode)
-	if hotkey < 0:
-		return
-	var quickbar = get_tree().get_first_node_in_group("quick_use_bar")
-	if quickbar != null and quickbar.has_method("has_binding_for_key") and quickbar.has_binding_for_key(hotkey):
-		return
-	var slot := _find_slot_by_hotkey(hotkey)
-	if slot >= 0:
-		_switch_to(slot)
-		get_viewport().set_input_as_handled()
+	if _input_control != null:
+		_input_control.handle_key(event)
 
 
 func _keycode_to_hotkey(code: int) -> int:
-	match code:
-		KEY_1: return 1
-		KEY_2: return 2
-		KEY_3: return 3
-		KEY_4: return 4
-		KEY_5: return 5
-		KEY_6: return 6
-		KEY_7: return 7
-		KEY_8: return 8
-		KEY_9: return 9
-		KEY_0: return 0
-	return -1
+	return _input_control.keycode_to_hotkey(code) if _input_control != null else -1
 
 
 func _find_slot_by_hotkey(hotkey: int) -> int:
@@ -367,9 +289,6 @@ func _switch_to(index: int) -> void:
 	var target_stack: ItemStack = _loadout.activate(index) if _loadout != null else null
 	if target_stack == null:
 		return
-	var target_data := target_stack.item as WeaponData
-	if target_data == null:
-		return
 
 	# 切枪立即停掉换弹音效
 	if _reload_player != null:
@@ -392,44 +311,7 @@ func _switch_to(index: int) -> void:
 	_fire_cooldown = 0.0
 
 	_current_index = index
-	_current_data = target_data
-	_current_state = target_stack.weapon_state
-	if _context != null:
-		_context.set_weapon(_current_data, _current_state)
-	_ensure_fire_mode()
-	if is_aiming() and _current_data.is_melee():
-		if _aim_control != null:
-			_aim_control.reset_toggle()
-		set_aiming(false)
-
-	# 兼容旧档：没有选择弹种时用已装弹/默认弹
-	if _current_state.preferred_ammo_id == "":
-		_current_state.preferred_ammo_id = _current_state.loaded_ammo_id
-	if _current_state.preferred_ammo_id == "":
-		_current_state.preferred_ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
-
-	# 【新增】如果弹匣里有子弹，但没记录子弹 ID（开局初始化），自动按口径推断
-	if _current_state.magazine_ammo > 0 and _current_state.loaded_ammo_id == "":
-		_current_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(_current_data.caliber)
-
-	# 通知 HUD 更新名字和弹药（现在的弹药数从 weapon_state 里读）
-	weapon_changed.emit(get_current_display_name())
-	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
-
-	# 通知视觉层更换动画
-	if _weapon_view != null:
-		_weapon_view.set_weapon_frames(_current_data.sprite_frames, _current_data.tint_color, _current_data.is_melee(), _current_data.screen_offset, _current_data.screen_scale, _current_data.sprite_offset)
-		_weapon_view.set_handling(AttachmentService.get_effective_ergonomics(_current_data, _current_state))
-		_refresh_attachment_overlay()
-		_weapon_view.play_idle()
-		_sync_aim_to_view()
-
-	# 切回来时继续未完成的两段式换弹
-	if _current_state.reload_stage > 0 and _current_data.two_stage_reload:
-		_resume_two_stage_reload()
-	else:
-		_current_state.reload_stage = 0
-		_current_state.reload_stage_remaining = 0.0
+	_activation.activate(target_stack)
 
 
 func get_current_ammo() -> int:
@@ -472,44 +354,29 @@ func get_current_reserve_ammo() -> int:
 	return count_inventory_ammo(ammo_id)
 
 
-# ==================== 弹种 ====================
-
+# ==================== 弹种（转发 WeaponAmmoControl）====================
 func get_selected_ammo_id() -> String:
-	return WeaponAmmoService.selected_ammo_id(_current_data, _current_state)
+	return _ammo_control.selected_ammo_id() if _ammo_control != null else ""
 
 
 func get_selected_ammo_name() -> String:
-	return WeaponAmmoService.selected_ammo_name(_current_data, _current_state)
+	return _ammo_control.selected_ammo_name() if _ammo_control != null else ""
 
 
 func get_compatible_ammo_ids() -> Array[String]:
-	return WeaponAmmoService.compatible_ammo_ids(_current_data)
+	return _ammo_control.compatible_ammo_ids() if _ammo_control != null else []
 
 
 func count_inventory_ammo(ammo_id: String) -> int:
-	var player := _get_player()
-	return WeaponAmmoService.count_in_inventory(player.inventory if player != null else null, ammo_id)
+	return _ammo_control.count_inventory_ammo(ammo_id) if _ammo_control != null else 0
 
 
 func get_owned_compatible_ammo_ids() -> Array[String]:
-	var player := _get_player()
-	return WeaponAmmoService.owned_compatible_ammo_ids(_current_data, _current_state, player.inventory if player != null else null)
+	return _ammo_control.owned_compatible_ammo_ids() if _ammo_control != null else []
 
 
 func change_ammo_type(ammo_id: String) -> bool:
-	if _current_data == null or _current_state == null or _state == State.RELOADING:
-		return false
-	# 已经是当前实际弹种，不重复卸装
-	if _current_state.loaded_ammo_id == ammo_id and _current_state.magazine_ammo > 0:
-		_current_state.preferred_ammo_id = ammo_id
-		return true
-	var player := _get_player()
-	if not WeaponAmmoService.switch_ammo_type(_current_data, _current_state, player.inventory if player != null else null, ammo_id):
-		return false
-	# 从背包装填新弹种（消耗新弹，不生成）
-	_try_reload()
-	ammo_changed.emit(_current_state.magazine_ammo, AttachmentService.get_effective_mag_capacity(_current_data, _current_state))
-	return true
+	return _ammo_control.change_ammo_type(ammo_id) if _ammo_control != null else false
 
 
 # ==================== 开火 ====================
