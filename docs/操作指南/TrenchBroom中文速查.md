@@ -254,6 +254,31 @@ TrenchBroom 的规则很简单：
 - 看不到纹理 → 贴图不在 `textures/`，或 TrenchBroom 里显示 `__TB_empty`。
 - 敌人不动 → 没烘 `NavigationRegion3D` 或刷怪点不在导航范围内。
 
+### 4.4 更新 `.map` 后怎么同步到 Godot
+
+TrenchBroom 保存 `.map` 只是改了源文件，Godot 里已经 Build 出来的几何**不会自动更新**。
+
+1. TrenchBroom：`File → Save`（Ctrl+S），确认存到项目的
+   `D:\doomlike\Project Zero-G\maps\1.map`。
+   - 如果存在别处：`File → Save As` 到项目 `maps/`，或手动复制：
+     ```powershell
+     Copy-Item "D:\TrenchBroom\maps\1.map" "D:\doomlike\Project Zero-G\maps\1.map" -Force
+     ```
+2. Godot：打开 `scenes/maps/first_map.tscn`。
+3. 选中 `Map/FuncGodotMap`。
+4. 如果场景里已经保存过 Build 出来的子节点：先点 **Clear Map**，再点 **Build Map**。
+   - 不先 Clear 可能会出现旧几何 + 新几何叠在一起。
+5. `Ctrl+S` 保存场景。
+6. F6 运行，确认：
+   - 地板/墙是新的；
+   - 玩家没有掉出地图；
+   - 门、刷怪点、物资点还在合理位置（地图布局变了就要手动挪）。
+7. 布局变化较大时，重新选中 `NavigationRegion3D` → **Bake NavigationMesh**。
+
+> 本项目 `first_map.tscn` 里 `FuncGodotMap` 目前没有保存 Build 子节点，根节点有 `first_map_bootstrap.gd`：
+> 直接运行时会在 `_ready` 里自动 `build()`，所以不点 Build Map 也会用最新 `.map`。
+> 但每次运行都会重建，正式做图建议还是在编辑器里 Clear → Build → 保存，运行更快。
+
 ---
 
 ## 5. 纹理和材质
