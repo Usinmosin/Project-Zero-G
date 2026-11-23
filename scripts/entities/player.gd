@@ -296,7 +296,12 @@ func _has_interact_line_of_sight(camera: Camera3D, target: Node) -> bool:
 	if target.has_method("get_interact_position"):
 		target_position = target.get_interact_position()
 	var query := PhysicsRayQueryParameters3D.create(camera.global_position, target_position, 4)
-	query.exclude = [get_rid()]
+	# 可交互物本身可能也在 World 层（例如门），不能让它挡住自己的视线检测
+	var exclude: Array[RID] = [get_rid()]
+	if target is CollisionObject3D:
+		var target_body := target as CollisionObject3D
+		exclude.append(target_body.get_rid())
+	query.exclude = exclude
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
