@@ -1802,8 +1802,8 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 ### 5.84 第一张地图集成 / 可交互门（v2.17）
 
-- 新增 `scenes/maps/first_map.tscn`：`FuncGodotMap` 指向 `maps/1.map`，带玩家、8 个刷怪点、4 个物资刷新点、2 个物资箱、2 扇门、撤离点、导航与 RaidUI/RaidSession
-- `scripts/map/first_map_bootstrap.gd`：运行时如果 `FuncGodotMap` 还没有子节点，自动 `build()`；编辑器里点过 Build Map 后不会重复构建
+- 新增 `scenes/maps/first_map.tscn`：`FuncGodotMap` 指向 `maps/1.map`，当前地图几何已烘焙进场景（`Map/FuncGodotMap/entity_0_worldspawn`），带玩家、8 个刷怪点、4 个物资刷新点、2 个物资箱、2 扇门、撤离点、导航与 RaidUI/RaidSession
+- 更新 `.map` 后：选中 `FuncGodotMap` → **Clear Map → Build Map** → 保存场景；`scripts/map/first_map_bootstrap.gd` 仅在场景没有几何时运行时兜底构建
 - 新增 `scenes/world/door.tscn` + `scripts/world/door.gd`：`AnimatableBody3D` 滑动门，E 开关，碰撞层 20（World + Interactable），有交互提示
 - `Player._handle_interact()` 支持通用 `interact()` 接口，门/后续可交互物不用改玩家代码
 - `data/maps/first_map.tres` 注册为 `map_z_first`（排在灰盒之后，避免抢默认地图）

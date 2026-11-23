@@ -275,9 +275,25 @@ TrenchBroom 保存 `.map` 只是改了源文件，Godot 里已经 Build 出来�
    - 门、刷怪点、物资点还在合理位置（地图布局变了就要手动挪）。
 7. 布局变化较大时，重新选中 `NavigationRegion3D` → **Bake NavigationMesh**。
 
-> 本项目 `first_map.tscn` 里 `FuncGodotMap` 目前没有保存 Build 子节点，根节点有 `first_map_bootstrap.gd`：
-> 直接运行时会在 `_ready` 里自动 `build()`，所以不点 Build Map 也会用最新 `.map`。
-> 但每次运行都会重建，正式做图建议还是在编辑器里 Clear → Build → 保存，运行更快。
+> `first_map.tscn` 已经把当前 `.map` 的几何烘焙进场景（`Map/FuncGodotMap/entity_0_worldspawn`），
+> 所以打开场景就能看到地图，不用先点 Build。
+> 你更新 `.map` 之后仍然要按上面的 Clear Map → Build Map 重新烘焙；根节点的 `first_map_bootstrap.gd`
+> 只是“场景里没有几何时”的运行时兜底。
+
+### 4.5 在 Godot 里还是看不到地图？
+
+按顺序检查：
+
+1. **打开的是不是 `scenes/maps/first_map.tscn`**，不是 `main.tscn` 或其它场景。
+2. 展开 `Map → FuncGodotMap`，看有没有 `entity_0_worldspawn` 子节点：
+   - 有：几何已经在场景里，选中它按 **F**（Frame Selected）把视角拉过去。
+   - 没有：说明场景还没 Build 过，选中 `FuncGodotMap` 点 **Build Map**。
+3. 几何可能被贴图/材质盖成黑块：
+   - 选中 `entity_0_worldspawn` → 看 `MeshInstance3D` 是否可见；
+   - 在视口右上角切换 **Display Wireframe**，能立刻看到轮廓。
+4. 地图在很远的地方：选中 `entity_0_worldspawn` 按 **F**；或选中 `Player` 按 F 看出生点。
+5. 更新后仍显示旧图：**Clear Map → Build Map**，再 `Ctrl+S`；必要时关闭场景重开。
+
 
 ---
 
