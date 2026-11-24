@@ -1,24 +1,30 @@
-[gd_resource type="Resource" script_class="WeaponData" format=3]
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://cu52ocs0w87w1"]
 
-[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Texture2D" uid="uid://clx0jykpct5ed" path="res://sprites/weapons/三棱军刺/icon.png" id="1_icon"]
+[ext_resource type="Script" uid="uid://d3ux6m0otycn3" path="res://scripts/data/weapon_data.gd" id="1_weapon"]
+[ext_resource type="SpriteFrames" path="res://data/weapons/frames/melee_sanleng_frames.tres" id="2_frames"]
+[ext_resource type="AudioStream" path="res://audio/sfx/knife_swing.wav" id="3_swing"]
 
 [resource]
 script = ExtResource("1_weapon")
-id = "melee_test_blade"
-display_name = "临时近战武器"
-description = "测试用近战武器。之后替换成正式模型/贴图。"
-item_type = 4
 weapon_class = 2
-volume = 2.0
-weight = 1.5
-base_value = 20
-max_stack = 1
-caliber = ""
-fire_rate = 0.65
+fire_rate = 0.55
 max_ammo = 0
 reload_time = 0.0
 auto_fire = false
-melee_damage = 30.0
-melee_range = 2.4
-melee_arc_deg = 90.0
+melee_damage = 38.0
+melee_range = 2.3
+melee_arc_deg = 75.0
 tags = Array[String](["melee"])
+id = "melee_sanleng"
+display_name = "三棱军刺"
+description = "三棱形刺身的军用匕首，穿刺力强；攻击范围短，但出手快、耐久高。"
+icon = ExtResource("1_icon")
+sprite_frames = ExtResource("2_frames")
+shoot_sound = ExtResource("3_swing")
+screen_scale = 0.5
+screen_offset = Vector2(0, -90)
+volume = 2.0
+weight = 1.4
+base_value = 90
+item_type = 4

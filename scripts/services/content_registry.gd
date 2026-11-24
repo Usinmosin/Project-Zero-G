@@ -21,6 +21,7 @@ const LEGACY_ITEM_ALIASES := {
 	"ammo_762_ap": "ammo_762x39_ap",
 	"ammo_762_emp": "ammo_762x39_emp",
 	"ammo_762_incendiary": "ammo_762x39_incendiary",
+	"melee_test_blade": "melee_sanleng",
 }
 const ENEMY_DIR := "res://data/enemies/"
 const MAP_DIR := "res://data/maps/"

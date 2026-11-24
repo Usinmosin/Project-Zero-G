@@ -52,16 +52,28 @@ def parse_fps(raw: str) -> dict[str, float]:
     return out
 
 
+def parse_alias(raw: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    if not raw:
+        return out
+    for part in raw.split(","):
+        if "=" not in part:
+            continue
+        src, dst = part.split("=", 1)
+        out[src.strip()] = dst.strip()
+    return out
+
+
 def animation_name(stem: str) -> str:
     # reload_stage_1_01 -> reload_stage_1 ; idle1 -> idle ; fire_02 -> fire
     m = re.match(r"^(.*?)(?:[_-]?\d+)?$", stem)
     return (m.group(1) if m else stem).rstrip("_-")
 
 
-def collect(input_dir: Path) -> dict[str, list[Path]]:
+def collect(input_dir: Path, exclude: set[str]) -> dict[str, list[Path]]:
     groups: dict[str, list[Path]] = {}
     for path in sorted(input_dir.glob("*.png")):
-        if path.name.endswith(".import"):
+        if path.name.endswith(".import") or path.stem in exclude:
             continue
         name = animation_name(path.stem)
         groups.setdefault(name, []).append(path)
@@ -70,7 +82,7 @@ def collect(input_dir: Path) -> dict[str, list[Path]]:
     return groups
 
 
-def build_tres(groups: dict[str, list[Path]], root: Path, fps_map: dict[str, float]) -> str:
+def build_tres(groups: dict[str, list[Path]], root: Path, fps_map: dict[str, float], alias: dict[str, str]) -> str:
     lines = ["[gd_resource type=\"SpriteFrames\" format=3]", ""]
     ids: dict[Path, str] = {}
     idx = 1
@@ -85,13 +97,15 @@ def build_tres(groups: dict[str, list[Path]], root: Path, fps_map: dict[str, flo
             lines.append(f'[ext_resource type="Texture2D" path="res://{rel}" id="{rid}"]')
     lines.append("")
     lines.append("[resource]")
-    lines.append("animations = [{")
+    lines.append("animations = [")
     names = sorted(groups, key=lambda n: (ORDER.index(n) if n in ORDER else 99, n))
     for ai, name in enumerate(names):
         files = groups[name]
-        fps = fps_map.get(name, 8.0)
+        anim_name = alias.get(name, name)
+        fps = fps_map.get(name, fps_map.get(anim_name, 8.0))
         duration = 1.0 / max(fps, 0.1)
-        loop = "true" if name in LOOP_DEFAULT else "false"
+        loop = "true" if anim_name in LOOP_DEFAULT else "false"
+        lines.append("{")
         lines.append('"frames": [')
         for fi, path in enumerate(files):
             comma = "," if fi < len(files) - 1 else ""
@@ -101,10 +115,10 @@ def build_tres(groups: dict[str, list[Path]], root: Path, fps_map: dict[str, flo
             lines.append('}' + comma)
         lines.append('],')
         lines.append(f'"loop": {loop},')
-        lines.append(f'"name": &"{name}",')
+        lines.append(f'"name": &"{anim_name}",')
         lines.append(f'"speed": {fps:.6g}')
         lines.append('}' + ("," if ai < len(names) - 1 else ""))
-    lines.append("}]")
+    lines.append("]")
     lines.append("")
     return "\n".join(lines)
 
@@ -114,6 +128,8 @@ def main() -> int:
     ap.add_argument("--input", required=True, help="帧目录，例如 sprites/weapons/my_rifle")
     ap.add_argument("--output", required=True, help="输出 .tres，例如 data/weapons/frames/my_rifle_frames.tres")
     ap.add_argument("--fps", default="", help="每动画帧率，如 idle=6,fire=12")
+    ap.add_argument("--alias", default="", help="动画改名，如 attack=fire")
+    ap.add_argument("--exclude", default="icon", help="跳过的文件名（逗号分隔），默认 icon")
     ap.add_argument("--root", default=".", help="项目根目录（默认当前目录）")
     args = ap.parse_args()
 
@@ -124,7 +140,7 @@ def main() -> int:
     if not input_dir.is_dir():
         print(f"输入目录不存在：{input_dir}", file=sys.stderr)
         return 1
-    groups = collect(input_dir)
+    groups = collect(input_dir, {s.strip() for s in args.exclude.split(",") if s.strip()})
     if not groups:
         print(f"{input_dir} 里没有 PNG 帧", file=sys.stderr)
         return 1
@@ -138,7 +154,7 @@ def main() -> int:
         print(f"{name}: {len(files)} 帧  {sorted(sizes)}")
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(build_tres(groups, root, parse_fps(args.fps)), encoding="utf-8", newline="\n")
+    output.write_text(build_tres(groups, root, parse_fps(args.fps), parse_alias(args.alias)), encoding="utf-8", newline="\n")
     print(f"已写入 {output}")
     return 0
 

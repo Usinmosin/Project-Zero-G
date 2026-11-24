@@ -209,7 +209,7 @@ func _create_default_profile() -> Profile:
 	if pistol != null:
 		p.equipped_weapons[2] = pistol
 
-	var melee := _make_weapon_stack("melee_test_blade")
+	var melee := _make_weapon_stack("melee_sanleng")
 	if melee != null:
 		p.equipped_weapons[3] = melee
 

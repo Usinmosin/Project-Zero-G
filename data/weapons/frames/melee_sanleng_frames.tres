@@ -1,0 +1,40 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/weapons/三棱军刺/idle.png" id="1_frame"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/三棱军刺/attack0.png" id="2_frame"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/三棱军刺/attack1.png" id="3_frame"]
+[ext_resource type="Texture2D" path="res://sprites/weapons/三棱军刺/attack2.png" id="4_frame"]
+
+[resource]
+animations = [
+{
+"frames": [
+{
+"duration": 1,
+"texture": ExtResource("1_frame")
+}
+],
+"loop": true,
+"name": &"idle",
+"speed": 1
+},
+{
+"frames": [
+{
+"duration": 0.0833333,
+"texture": ExtResource("2_frame")
+},
+{
+"duration": 0.0833333,
+"texture": ExtResource("3_frame")
+},
+{
+"duration": 0.0833333,
+"texture": ExtResource("4_frame")
+}
+],
+"loop": false,
+"name": &"fire",
+"speed": 12
+}
+]

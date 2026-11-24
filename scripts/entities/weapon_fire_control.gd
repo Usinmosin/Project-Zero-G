@@ -56,6 +56,9 @@ func try_fire() -> void:
 func melee_attack() -> void:
 	if _c == null or _ctx == null or _ctx.data == null or not _ctx.data.is_melee():
 		return
+	if _ctx.data.shoot_sound != null and _ctx.shoot_player != null:
+		_ctx.shoot_player.stream = _ctx.data.shoot_sound
+		_ctx.shoot_player.play()
 	_c._fire_cooldown = maxf(_ctx.data.fire_rate, 0.1)
 	award_weapon_tag_exp()
 

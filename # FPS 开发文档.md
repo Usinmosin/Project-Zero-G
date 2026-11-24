@@ -1,4 +1,4 @@
-# Project: Zero-G · 开发文档 v2.17（精简版）
+# Project: Zero-G · 开发文档 v2.18（精简版）
 
 最后更新：2026-11-19
 项目路径：`D:\doomlike\Project Zero-G`  
@@ -1811,6 +1811,17 @@ Settings.set_aim_mode(Settings.AimMode.HOLD / TOGGLE)
 
 测试：全量 51 套件 / 1148 项。
 
+### 5.85 三棱军刺正式近战武器（v2.18）
+
+- 临时 `melee_test_blade` 改为正式 `melee_sanleng`：`data/weapons/melee_sanleng.tres`
+- 绑定 `sprites/weapons/三棱军刺/` 的 `idle` + 3 帧 `attack`，生成 `data/weapons/frames/melee_sanleng_frames.tres`（`fire` 动画）
+- `screen_scale = 0.5`、`screen_offset = (0, -90)`，按 732×512 贴图调整第一人称位置
+- 挥砍音效 `audio/sfx/knife_swing.wav`，来源 OpenGameArt《Swishes Sound Pack》（artisticdude，CC0）
+- `WeaponFireControl.melee_attack()` 现在会播放 `WeaponData.shoot_sound`
+- 新游戏默认 3 号槽、F1 调试面板、`game_state`/测试都已切到 `melee_sanleng`
+
+测试：全量 51 套件 / 1148 项。
+
 ---
 
 ## 6. 核心数据类
@@ -2106,6 +2117,6 @@ _tools\run_ui_snapshots.ps1 -Update   # 改完 UI 确认无误后重生基线
 
 ---
 
-文档版本：v2.17
-最后更新：2026-11-22，第一张地图集成与可交互门。
+文档版本：v2.18
+最后更新：2026-11-24，三棱军刺正式近战武器。
 
