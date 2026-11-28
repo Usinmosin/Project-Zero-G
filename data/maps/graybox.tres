@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d2m5olxkl17ix" path="res://scripts/data/enemy_data.gd" id="1_f331x"]
 [ext_resource type="Script" uid="uid://cq1gkpawyptpb" path="res://scripts/data/map_data.gd" id="1_map"]
-[ext_resource type="PackedScene" uid="uid://e0kaedbd0lnc" path="res://scenes/main.tscn" id="2_scene"]
+[ext_resource type="PackedScene" path="res://scenes/main.tscn" id="2_scene"]
 [ext_resource type="PackedScene" uid="uid://4y6er3l20658" path="res://scenes/entities/enemy.tscn" id="3_enemy"]
 
 [resource]
