@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stairs.gd" id="1_stairs"]
+
+[node name="ModularStairs" type="StaticBody3D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_stairs")
+style = 1
+open_riser = true
+steps = 12
+rise = 0.18
+run = 0.3
+width = 1.4
+railings = true
+wall_sides = 0
+landing = true
+landing_depth = 2.0

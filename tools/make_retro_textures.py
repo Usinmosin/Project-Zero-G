@@ -42,6 +42,18 @@ SETS = [
     },
 ]
 
+# 场景件（楼梯 / 墙壁）用的材质：木、混凝土、锈铁、钢踏板
+KIT = [
+    ("wood_plank", "proj", "wood_planks.png",
+     dict(ramp=((20, 13, 8), (96, 66, 40), (196, 156, 110)), grime=0.45, panel=None)),
+    ("concrete_wall", "proj", "ceil_concrete.png",
+     dict(ramp=((20, 20, 22), (84, 82, 78), (168, 164, 154)), grime=0.55, panel="wall")),
+    ("rust_wall", "proj", "metal_rust_panel.png",
+     dict(ramp=((22, 14, 10), (104, 58, 34), (190, 122, 72)), grime=0.5, panel="wall")),
+    ("grate_tread", "proj", "metal_grate.png",
+     dict(ramp=((10, 10, 12), (58, 58, 62), (136, 133, 126)), grime=0.35, panel=None)),    ("metal_tread", "proj", "metal_deck.png",
+     dict(ramp=((16, 16, 18), (70, 70, 74), (150, 148, 142)), grime=0.45, panel=None)),
+]
 # 单张材质：集装箱外皮（橙锈波纹铁，无面板线，6m 货柜可平铺）
 CONTAINER = ("proj", "metal_corrugated_rust.png",
              dict(ramp=((28, 14, 8), (104, 54, 26), (190, 118, 58)), grime=0.45, panel=None))
@@ -158,6 +170,11 @@ def main() -> None:
     im.save(out)
     count += 1
     print(f"[retro] container    皮      <- {name}")
+    for out_name, kind, name, params in KIT:
+        im = render(kind, name, params, seed=5000 + len(out_name))
+        im.save(os.path.join(OUT_DIR, out_name + ".png"))
+        count += 1
+        print(f"[retro] {out_name:<15} <- {name}")
     print(f"[retro] 完成 {count} 张 -> textures/world/retro/")
 
 
