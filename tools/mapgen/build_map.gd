@@ -929,7 +929,8 @@ func _build_loot(loot_root: Node3D, ground_root: Node3D) -> void:
 
 func _build_doors(parent: Node3D) -> void:
 	for o in spec["openings"]:
-		if str(o.get("kind", "open")) != "door":
+		var kind := str(o.get("kind", "open"))
+		if kind != "door" and kind != "gate":
 			continue
 		var axis := str(o["axis"])
 		var fixed := float(o["fixed"])
@@ -938,13 +939,26 @@ func _build_doors(parent: Node3D) -> void:
 		var oh := float(o.get("height", 2.4))
 		var pos := Vector3((a + b) * 0.5, 0.0, fixed) if axis == "z" else Vector3(fixed, 0.0, (a + b) * 0.5)
 		var rot := 0.0 if axis == "z" else 90.0
-		var node := _add_instance("Door_" + _san(str(o.get("name", "门"))), parent,
-			"res://scenes/world/door.tscn", pos, rot, {
-				"display_name": str(o.get("name", "门")),
-				"starts_open": true,
-				"open_offset": Vector3(0.0, oh + 0.2, 0.0),
-				"open_time": 0.5,
-			})
+		var is_gate := kind == "gate"
+		var label := str(o.get("name", "门禁" if is_gate else "门"))
+		var props := {
+			"display_name": label,
+			"open_offset": Vector3(0.0, oh + 0.2, 0.0),
+			"open_time": 0.5,
+		}
+		if is_gate:
+			# 条件写在 spec 的 opening 里：required_item_id / min_total_level / required_flag / consume_key
+			props["gate_id"] = str(o.get("gate_id", label))
+			props["starts_open"] = bool(o.get("starts_open", false))
+			props["required_item_id"] = str(o.get("required_item_id", ""))
+			props["consume_key"] = bool(o.get("consume_key", false))
+			props["min_total_level"] = int(o.get("min_total_level", 0))
+			props["required_flag"] = str(o.get("required_flag", ""))
+		else:
+			props["starts_open"] = true
+		var node := _add_instance(("Gate_" if is_gate else "Door_") + _san(label), parent,
+			"res://scenes/world/access_gate.tscn" if is_gate else "res://scenes/world/door.tscn",
+			pos, rot, props)
 		if node == null:
 			continue
 		node.scale = Vector3(1.0, oh / 3.0, 1.0)

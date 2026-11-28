@@ -568,14 +568,18 @@ def render():
         if o["axis"] == "z":
             x1, x2, z = X(o["start"]), X(o["end"]), Z(o["fixed"])
             d.line([x1, z, x2, z], fill=(20, 20, 20, 255), width=4)
-            if o["kind"] == "door":
+            if o["kind"] == "gate":
+                d.line([x1, z, x2, z], fill=(255, 90, 60, 255), width=3)
+            elif o["kind"] == "door":
                 d.line([x1, z, x2, z], fill=(240, 160, 70, 255), width=3)
             else:
                 d.line([x1, z, x2, z], fill=(120, 200, 255, 200), width=3)
         else:
             z1, z2, x = Z(o["start"]), Z(o["end"]), X(o["fixed"])
             d.line([x, z1, x, z2], fill=(20, 20, 20, 255), width=4)
-            if o["kind"] == "door":
+            if o["kind"] == "gate":
+                d.line([x, z1, x, z2], fill=(255, 90, 60, 255), width=3)
+            elif o["kind"] == "door":
                 d.line([x, z1, x, z2], fill=(240, 160, 70, 255), width=3)
             else:
                 d.line([x, z1, x, z2], fill=(120, 200, 255, 200), width=3)

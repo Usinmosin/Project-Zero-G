@@ -58,7 +58,7 @@
 
 ### 1.4 测试
 
-**57 套件 / 1290 项，全部通过**。运行方式与套件列表见第 8 节。
+**58 套件 / 1314 项，全部通过**。运行方式与套件列表见第 8 节。
 
 ---
 
@@ -72,6 +72,7 @@
 | 生命/改造 | ✅ | 7 部位、黑肢、手术、护甲覆盖、身体改造、术后虚弱 |
 | 敌人/AI | ✅ | 近战/远程、感知/巡逻/搜索、战术小队、AI 导演、人形/四足/无人机/炮塔、A+C 贴图血雾/血斑 + 女声惨叫 |
 | 搜刮/互动 | ✅ | E 提示、多目标滚轮、尸体/容器/地面掉落 |
+| 门/门禁 | ✅ | 滑动门 + 通用 `AccessGate`（门禁卡/总等级/剧情旗标，可消耗），白模 spec 写 `kind: "gate"` |
 | 基地/经济 | ✅ | 仓库/背包/装备/商人/工作台/医疗终端/改枪/地图/存档 |
 | 商人对话 | ✅ | 数据驱动对话树、好感门槛、一次性旗标、effects；三个商人 |
 | 任务 | ✅ | 数据驱动任务、事件进度、奖励领取；基地/Tab 任务入口 |
@@ -82,7 +83,7 @@
 | HUD/UI | ✅ | 塔科夫式健康人形图、快捷栏 3 档显示、负重数值、UI 主题 |
 | 天空盒 | ✅ | NASA 哈勃火星圆盘贴图，全地图共用 `space_sky.tres` |
 | 存档 | ✅ | 3 栏位，Profile + CampaignState 分开保存，自动 `.bak` |
-| 测试 | ✅ | 57 套件 / 1290 项 |
+| 测试 | ✅ | 58 套件 / 1314 项 |
 
 ---
 
@@ -218,6 +219,7 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 - `LootPoolData`：基础表、贵重表、贵重率、数量倍率、最大堆数、空箱率；实例可覆盖。
 - 回合补给会乘到数量/贵重率（`TurnService.get_loot_modifiers`）。
 - `MapData`：id/display_name/scene/min_level/enemy_count_range/roster/时限/撤离停留；地图是 Godot 场景/CSG/模型，生活区与仓库区用 `tools/mapgen/` 白模生成器。
+- 门与门禁：普通门 `scenes/world/door.tscn`（E 开关）；条件门禁 `scenes/world/access_gate.tscn`（`required_item_id` / `consume_key` / `min_total_level` / `required_flag`，解锁只在本次战局有效），白模 spec 里 opening 写 `kind: "gate"` 即生成。
 - 当前地图：`map_life_1`（生活区·栖木环，新手）、`map_depot_1`（仓库区·锚点坞，中等）、`map_z_1`（武装区占位）、`map_graybox`（灰盒测试）。
 
 ### 5.6 回合 / 区域 / 保险
@@ -299,7 +301,7 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 
 ### 8.1 规模
 
-**57 套件 / 1290 项**。核心套件：
+**58 套件 / 1314 项**。核心套件：
 
 | 类别 | 套件 |
 |---|---|
@@ -312,7 +314,7 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 | 回合/保险 | `turn`（35）、`turn_death`（9） |
 | 对话 | `dialogue`（23） |
 | 任务 | `task`（22） |
-| 其他 | `music`、`stamina`、`ads`、`keybind`、`crouch_debug`、`interaction`、`perf`、`impact_sound`、`debug_items` |
+| 其他 | `music`、`stamina`、`ads`、`keybind`、`crouch_debug`、`interaction`、`access_gate`（24）、`perf`、`impact_sound`、`debug_items` |
 
 ### 8.2 命令
 

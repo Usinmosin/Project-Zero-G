@@ -408,11 +408,11 @@ def render():
         if o["axis"] == "z":
             x1, x2, z = X(o["start"]), X(o["end"]), Z(o["fixed"])
             d.line([x1, z, x2, z], fill=(20, 20, 20, 255), width=4)
-            d.line([x1, z, x2, z], fill=(240, 160, 70, 255) if o["kind"] == "door" else (120, 200, 255, 200), width=3)
+            d.line([x1, z, x2, z], fill=(255, 90, 60, 255) if o["kind"] == "gate" else ((240, 160, 70, 255) if o["kind"] == "door" else (120, 200, 255, 200)), width=3)
         else:
             z1, z2, x = Z(o["start"]), Z(o["end"]), X(o["fixed"])
             d.line([x, z1, x, z2], fill=(20, 20, 20, 255), width=4)
-            d.line([x, z1, x, z2], fill=(240, 160, 70, 255) if o["kind"] == "door" else (120, 200, 255, 200), width=3)
+            d.line([x, z1, x, z2], fill=(255, 90, 60, 255) if o["kind"] == "gate" else ((240, 160, 70, 255) if o["kind"] == "door" else (120, 200, 255, 200)), width=3)
 
     for l in LOOT:
         cx, cz = X(l["x"]), Z(l["z"])
