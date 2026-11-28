@@ -364,6 +364,7 @@ func _deep_copy(src: Profile) -> Profile:
 	known.assign(src.known_recipes)
 	dst.known_recipes = known
 	dst.workbench_tools = src.workbench_tools.duplicate(true)
+	dst.station_tools = _copy_station_tools(src.station_tools)
 	dst.workbench_tier = src.workbench_tier
 	dst.medical_tool = src.medical_tool
 
@@ -394,6 +395,22 @@ func _deep_copy(src: Profile) -> Profile:
 	dst.quick_items = quick
 	dst.equipment = _copy_equipment(src.equipment)
 	return dst
+
+
+func _copy_station_tools(src: Dictionary) -> Dictionary:
+	var out := {"workbench": [], "medical": []}
+	if typeof(src) != TYPE_DICTIONARY:
+		return out
+	for key in ["workbench", "medical"]:
+		var list: Array[String] = []
+		var ids = src.get(key, [])
+		if typeof(ids) == TYPE_ARRAY:
+			for id in ids:
+				var tool_id := str(id)
+				if tool_id != "" and not list.has(tool_id):
+					list.append(tool_id)
+		out[key] = list
+	return out
 
 
 func _copy_equipment(equipment: Dictionary) -> Dictionary:

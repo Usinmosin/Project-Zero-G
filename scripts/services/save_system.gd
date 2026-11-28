@@ -155,6 +155,7 @@ func _serialize_profile(p: Profile) -> Dictionary:
 		"blacked_parts": p.blacked_parts.duplicate(),
 		"known_recipes": p.known_recipes.duplicate(),
 		"workbench_tools": p.workbench_tools.duplicate(true),
+		"station_tools": _station_tools_for_save(p.station_tools),
 		"workbench_tier": p.workbench_tier,
 		"medical_tool": p.medical_tool,
 		"npc_affinity": p.npc_affinity.duplicate(true),
@@ -213,6 +214,36 @@ func _serialize_equipment(equipment: Dictionary) -> Dictionary:
 	return out
 
 
+# 工具架 v2：{"workbench": [tool_id...], "medical": [tool_id...]}
+# 只保留源字典里实际存在的站点，缺站点时不凭空造键 —— 好让 GameState._ensure_profile_sane()
+# 仍能识别“旧档没有 station_tools”，用 workbench_tools / medical_tool 迁移，避免旧档丢工具。
+func _normalize_station_tools(tools) -> Dictionary:
+	var out := {}
+	if typeof(tools) != TYPE_DICTIONARY:
+		return out
+	for key in ["workbench", "medical"]:
+		if not tools.has(key):
+			continue
+		var list: Array[String] = []
+		var ids = tools.get(key, [])
+		if typeof(ids) == TYPE_ARRAY:
+			for id in ids:
+				var tool_id := str(id)
+				if tool_id != "" and not list.has(tool_id):
+					list.append(tool_id)
+		out[key] = list
+	return out
+
+
+# 写盘时两个站点都写，保证新存档是权威来源，不依赖旧字段迁移。
+func _station_tools_for_save(tools) -> Dictionary:
+	var out := _normalize_station_tools(tools)
+	for key in ["workbench", "medical"]:
+		if not out.has(key):
+			out[key] = []
+	return out
+
+
 # ==================== 反序列化 ====================
 
 func _deserialize_profile(d: Dictionary) -> Profile:
@@ -250,6 +281,7 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 	if typeof(tools) == TYPE_DICTIONARY:
 		p.workbench_tools = tools.duplicate(true)
 	p.medical_tool = str(d.get("medical_tool", ""))
+	p.station_tools = _normalize_station_tools(d.get("station_tools", {}))
 	p.workbench_tier = clampi(int(d.get("workbench_tier", 1)), 1, 3)
 
 	var affinity = d.get("npc_affinity", {})
