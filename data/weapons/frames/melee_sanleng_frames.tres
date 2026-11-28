@@ -1,40 +1,31 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://btmyar0m2gibf"]
 
-[ext_resource type="Texture2D" path="res://sprites/weapons/三棱军刺/idle.png" id="1_frame"]
-[ext_resource type="Texture2D" path="res://sprites/weapons/三棱军刺/attack0.png" id="2_frame"]
-[ext_resource type="Texture2D" path="res://sprites/weapons/三棱军刺/attack1.png" id="3_frame"]
-[ext_resource type="Texture2D" path="res://sprites/weapons/三棱军刺/attack2.png" id="4_frame"]
+[ext_resource type="Texture2D" uid="uid://d2enmunmkyyns" path="res://sprites/weapons/三棱军刺/idle.png" id="1_frame"]
+[ext_resource type="Texture2D" uid="uid://c33t7kymoffyv" path="res://sprites/weapons/三棱军刺/attack0.png" id="2_frame"]
+[ext_resource type="Texture2D" uid="uid://dsnhjabuqpxu3" path="res://sprites/weapons/三棱军刺/attack1.png" id="3_frame"]
+[ext_resource type="Texture2D" uid="uid://dgj1m32d4pyt1" path="res://sprites/weapons/三棱军刺/attack2.png" id="4_frame"]
 
 [resource]
-animations = [
-{
-"frames": [
-{
-"duration": 1,
-"texture": ExtResource("1_frame")
-}
-],
-"loop": true,
-"name": &"idle",
-"speed": 1
-},
-{
-"frames": [
-{
-"duration": 0.0833333,
+animations = [{
+"frames": [{
+"duration": 0.5,
 "texture": ExtResource("2_frame")
-},
-{
-"duration": 0.0833333,
-"texture": ExtResource("3_frame")
-},
-{
-"duration": 0.0833333,
+}, {
+"duration": 0.5,
 "texture": ExtResource("4_frame")
-}
-],
-"loop": false,
+}, {
+"duration": 0.5,
+"texture": ExtResource("3_frame")
+}],
+"loop": 0,
 "name": &"fire",
-"speed": 12
-}
-]
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_frame")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}]

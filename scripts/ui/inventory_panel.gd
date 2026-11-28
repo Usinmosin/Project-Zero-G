@@ -24,19 +24,23 @@ var _gear_views: Dictionary = {}
 var _mod_panel: WeaponModPanel = null
 var _drag_catcher: ItemDragCatcher = null
 var _hotkey_menu: PopupMenu = null
+@warning_ignore("unused_private_class_variable")  # 由 InventoryMenuActions 访问
 var _hotkey_slot: int = -1
 var _character_panel: CharacterPanel = null
+var _task_panel: TaskPanel = null
 var _health_box: VBoxContainer = null
 var _skills_box: VBoxContainer = null
 var _mods_box: VBoxContainer = null
 var _log_box: VBoxContainer = null
 var _info_overlay: Control = null
+@warning_ignore("unused_private_class_variable")  # 由 InventoryInfoOverlay 访问
 var _info_title: Label = null
+@warning_ignore("unused_private_class_variable")  # 由 InventoryInfoOverlay 访问
 var _info_host: VBoxContainer = null
 var _info_page: String = ""
 var _quick_menu: PopupMenu = null
+@warning_ignore("unused_private_class_variable")  # 由 InventoryMenuActions 访问
 var _quick_bind_index: int = -1
-var _quick_bind_slot: int = -1
 var _active_container: ItemStack = null
 var _container_tabs: HBoxContainer = null
 var _container_proxy: GearContainerProxy = null
@@ -53,8 +57,12 @@ func _ready() -> void:
 	_btn_unequip.pressed.connect(_on_unequip_pressed)
 	_btn_close.pressed.connect(_close)
 	_list.item_clicked.connect(_on_list_item_clicked)
+	_list.fixed_icon_size = Vector2i(18, 18)
 	_character_panel = CharacterPanel.new()
 	add_child(_character_panel)
+	_task_panel = TaskPanel.new()
+	add_child(_task_panel)
+	_task_panel.data_changed.connect(_on_task_data_changed)
 	_redesign_layout()
 	_build_filter_bar()
 	if not Settings.inventory_view_changed.is_connected(_on_inventory_view_changed):
@@ -87,7 +95,7 @@ func _redesign_layout() -> void:
 
 	var hint := header.get_node_or_null("Hint") as Label
 	if hint != null:
-		hint.text = "Tab 关闭 · 左侧装备/健康 · 右侧背包 · 顶部技能/改造/日志 · 右键绑定快捷栏"
+		hint.text = "Tab 关闭 · 左侧装备/健康 · 右侧背包 · 顶部技能/改造/日志 · 悬停物品按 1~0 绑定快捷栏"
 	var title := header.get_node_or_null("Title") as Label
 	if title != null:
 		title.text = "装备 / 背包"
@@ -138,7 +146,7 @@ func _redesign_layout() -> void:
 	tabs_row.add_theme_constant_override("separation", 6)
 	header.add_child(tabs_row)
 	header.move_child(tabs_row, 1)
-	for entry in [["技能", "skills"], ["改造情况", "body"], ["日志", "log"]]:
+	for entry in [["技能", "skills"], ["改造情况", "body"], ["日志", "log"], ["任务", "tasks"]]:
 		var tab_button := Button.new()
 		tab_button.text = str(entry[0])
 		tab_button.custom_minimum_size = Vector2(0, 26)
@@ -161,7 +169,15 @@ func _make_page(title: String) -> VBoxContainer:
 
 
 func _open_info_page(page: String) -> void:
+	if page == "tasks":
+		if _task_panel != null:
+			_task_panel.open()
+		return
 	InventoryInfoOverlay.open(self, page)
+
+
+func _on_task_data_changed() -> void:
+	_refresh_all()
 
 
 func _close_info_page() -> void:
@@ -215,10 +231,36 @@ func _open() -> void:
 		_player.health_changed.connect(_refresh_health)
 
 
+func get_hovered_item_index() -> int:
+	if _list == null or not _list.is_visible_in_tree():
+		return -1
+	var row := _list.get_item_at_position(_list.get_local_mouse_position())
+	if row < 0:
+		return -1
+	return row_to_item_index(row)
+
+
+func get_active_items() -> Array[ItemStack]:
+	return _active_items()
+
+
+func show_status(text: String) -> void:
+	_status(text)
+
+
+func _try_quick_bind(event: InputEvent) -> bool:
+	var slot := InventoryQuickBind.slot_for_event(event)
+	if slot < 0:
+		return false
+	return InventoryQuickBind.bind_hovered(self, slot) != ""
+
+
 func _close() -> void:
 	_close_info_page()
 	if _character_panel != null:
 		_character_panel.close()
+	if _task_panel != null:
+		_task_panel.close()
 	if _mod_panel != null:
 		_mod_panel.close()
 	if _hotkey_menu != null:
@@ -238,6 +280,9 @@ func _open_character() -> void:
 # Esc：先关二级界面，再关 Tab 面板
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
+		return
+	if _try_quick_bind(event):
+		get_viewport().set_input_as_handled()
 		return
 	if not event.is_action_pressed("ui_cancel"):
 		return
@@ -395,7 +440,12 @@ func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index
 		return
 
 	var actions: Array = []
-	if stack.item is WeaponData:
+	if stack.item is ToolData:
+		var tool := stack.item as ToolData
+		actions = ["view", "drop"]
+		if tool.usable_as_weapon and UiState.is_raid():
+			actions.insert(0, "equip")
+	elif stack.item is WeaponData:
 		var wd := stack.item as WeaponData
 		if wd.is_melee():
 			actions = ["equip", "rename", "view", "drop"]
@@ -411,6 +461,10 @@ func _on_list_item_clicked(index: int, _at_position: Vector2, mouse_button_index
 		actions = ["use", "view", "drop"]
 		if UiState.is_raid():
 			actions.insert(1, "bind_quick")
+	elif stack.item is ThrowableData:
+		actions = ["view", "drop"]
+		if UiState.is_raid():
+			actions.insert(0, "bind_quick")
 	elif stack.item is BodyModifierData:
 		var body_mod := stack.item as BodyModifierData
 		if not body_mod.requires_medical_terminal and not GameState.profile.body_modifications.has(body_mod.id):

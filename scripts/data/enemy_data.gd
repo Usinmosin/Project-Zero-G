@@ -33,6 +33,16 @@ enum BodyPlan {
 @export var sprite_height: float = 1.85      # 立绘在世界里的高度（米）
 @export var hide_mesh: bool = true           # 有立绘时隐藏胶囊网格
 
+@export_group("受击表现")
+@export var blood_amount: int = 16              # 每次命中的血粒子数量；0 = 不出血（机械体）
+@export var blood_color: Color = Color(0.55, 0.02, 0.02, 1)
+@export var scream_streams: Array[AudioStream] = []   # 2 个以上惨叫变体；空 = 不惨叫
+@export_range(0.4, 2.0, 0.01) var scream_pitch_min: float = 0.92
+@export_range(0.4, 2.0, 0.01) var scream_pitch_max: float = 1.12
+@export var scream_volume_db: float = -2.0
+@export var scream_cooldown: float = 0.45
+@export var scream_max_distance: float = 30.0
+
 @export_group("行为")
 @export var behavior: Behavior = Behavior.MELEE
 @export var squad_id: String = ""                 # 同 id 的敌人共享战术角色

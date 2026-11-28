@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_screwdriver_set.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_tool")
+icon = ExtResource("icon_gen")
+id = "tool_screwdriver_set"
+display_name = "精密螺丝刀组"
+description = "多种批头，适合拆小件。"
+volume = 0.6
+weight = 0.4
+max_stack = 1
+base_value = 45
+item_type = 8
+tool_type = 0
+qualities = Array[String](["fastening:1"])
+tool_family = &"precision"
+station_tags = Array[String](["workbench"])

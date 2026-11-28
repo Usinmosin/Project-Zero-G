@@ -33,6 +33,8 @@ func _ready() -> void:
 
 func _on_enemy_killed() -> void:
 	_raid_kills += 1
+	if profile != null:
+		TaskService.on_event("kill", "", 1, profile)
 
 
 # ==================== Raid 事务 ====================
@@ -49,6 +51,8 @@ func begin_raid(map: MapData, slot: int = -1) -> bool:
 	if slot >= 0:
 		active_save_slot = slot
 	_raid_slot = active_save_slot
+	# 先确保战役状态用的是本次栏位（不会清掉刚买好的保险单）
+	TurnService._ensure_campaign()
 
 	current_map = map
 	_raid_kills = 0
@@ -60,9 +64,10 @@ func begin_raid(map: MapData, slot: int = -1) -> bool:
 
 
 # 一次 Raid 结束时调用（撤离成功 / 阵亡 / 超时 / 放弃）。
-# 返回结算数据，供结算界面显示。
-func finish_raid(success: bool) -> Dictionary:
+# failure_kind: death / timeout / abandon；只有 death 触发死亡掉落。
+func finish_raid(success: bool, failure_kind: String = "death") -> Dictionary:
 	var carried := _count_carried()
+	var map_id: String = current_map.id if current_map != null else "map_graybox"
 	var result := {
 		"success": success,
 		"items": carried.x,
@@ -70,6 +75,7 @@ func finish_raid(success: bool) -> Dictionary:
 		"kills": _raid_kills,
 		"bonus": 0,
 	}
+	var world_lines: Array[String] = []
 
 	if success:
 		# 成功：把局内的背包与武器状态写回档案，再提交到磁盘
@@ -81,6 +87,15 @@ func finish_raid(success: bool) -> Dictionary:
 		# 成功撤离会提升所有 NPC 的好感度（每个 NPC 的数值在 NpcData 里）
 		ContentRegistry.add_extraction_affinity(profile)
 		_apply_raid_stats(true)
+		TurnService.end_insurance_policy()
+		if profile != null:
+			TaskService.on_event("extract", map_id, 1, profile)
+			TaskService.on_event("extract_value", "", carried.y, profile)
+		var raid_report: Dictionary = TurnService.advance_after_raid(map_id, {
+			"success": true, "kind": "extract", "kills": _raid_kills, "value": carried.y,
+		})
+		for line in raid_report.get("lines", []):
+			world_lines.append(str(line))
 		SaveSystem.save(profile, _raid_slot)
 		_snapshot = null
 		print("[GameState] 撤离成功：战利品已提交到栏位 %d，津贴 ¥%d。" % [_raid_slot, bonus])
@@ -93,13 +108,26 @@ func finish_raid(success: bool) -> Dictionary:
 			var backup: Profile = SaveSystem.load_profile(_raid_slot)
 			if backup != null:
 				profile = backup
+		# 只有阵亡才真的掉装备；超时/放弃保留装备
+		if failure_kind == "death":
+			world_lines = TurnService.handle_player_death(profile, map_id)
+		else:
+			TurnService.end_insurance_policy()
 		_apply_raid_stats(false)
+		var raid_lines: Array = TurnService.advance_after_raid(map_id, {
+			"success": false, "kind": failure_kind, "kills": _raid_kills, "value": 0,
+		}).get("lines", [])
+		for line in raid_lines:
+			world_lines.append(str(line))
 		SaveSystem.save(profile, _raid_slot)
-		print("[GameState] 行动失败：档案已回滚（栏位 %d）。" % _raid_slot)
+		print("[GameState] 行动失败（%s）：档案已回滚（栏位 %d）。" % [failure_kind, _raid_slot])
 
 	result["raids"] = int(profile.stats.get("raids", 0))
 	result["extractions"] = int(profile.stats.get("extractions", 0))
 	result["currency"] = int(profile.currency)
+	result["turn"] = TurnService.get_turn()
+	result["failure_kind"] = "extract" if success else failure_kind
+	result["world_lines"] = world_lines
 	current_map = null
 	return result
 
@@ -176,8 +204,27 @@ func _ensure_profile_sane() -> void:
 		profile.stats = {"raids": 0, "extractions": 0, "kills": 0}
 	if typeof(profile.equipment) != TYPE_DICTIONARY:
 		profile.equipment = {}
+	if typeof(profile.station_tools) != TYPE_DICTIONARY:
+		profile.station_tools = {}
+	if not profile.station_tools.has("workbench"):
+		var workbench: Array[String] = []
+		for key in ["crafting", "gunsmithing"]:
+			var id := str(profile.workbench_tools.get(key, ""))
+			if id != "" and not workbench.has(id):
+				workbench.append(id)
+		profile.station_tools["workbench"] = workbench
+	if not profile.station_tools.has("medical"):
+		var medical: Array[String] = []
+		if profile.medical_tool != "":
+			medical.append(profile.medical_tool)
+		profile.station_tools["medical"] = medical
 	if typeof(profile.npc_affinity) != TYPE_DICTIONARY:
 		profile.npc_affinity = {}
+	if typeof(profile.dialogue_flags) != TYPE_DICTIONARY:
+		profile.dialogue_flags = {}
+	if typeof(profile.task_progress) != TYPE_DICTIONARY:
+		profile.task_progress = {}
+	TaskService.ensure_starter_tasks(profile)
 	profile.stats["raids"] = int(profile.stats.get("raids", 0))
 	profile.stats["extractions"] = int(profile.stats.get("extractions", 0))
 	profile.stats["kills"] = int(profile.stats.get("kills", 0))
@@ -188,12 +235,14 @@ func create_new_profile(slot: int, difficulty: DifficultySettings = null) -> Pro
 	profile = _create_default_profile()
 	if difficulty != null:
 		profile.difficulty = difficulty.copy()
+		profile.death_drop_mode = difficulty.death_drop_mode
 	_ensure_profile_sane()
 	active_save_slot = slot
 	_raid_slot = slot
 	_snapshot = null
 	current_map = null
 	SaveSystem.save(profile, slot)
+	TurnService.reset_campaign(slot)
 	print("[GameState] 新游戏：栏位 %d" % slot)
 	return profile
 
@@ -201,6 +250,7 @@ func create_new_profile(slot: int, difficulty: DifficultySettings = null) -> Pro
 func _create_default_profile() -> Profile:
 	var p := Profile.new()
 	p.difficulty = DifficultySettings.new()
+	p.death_drop_mode = p.difficulty.death_drop_mode
 	var maps: Array[String] = ["map_graybox"]
 	p.unlocked_maps = maps
 
@@ -240,6 +290,12 @@ func _create_default_profile() -> Profile:
 	if spare_ammo != null:
 		p.stash.append(spare_ammo)
 
+	# 投掷物试玩：67 式、高爆、EMP
+	for entry in [["type67_grenade", 2], ["he_grenade", 1], ["emp_grenade", 1]]:
+		var g := _make_item_stack(str(entry[0]), int(entry[1]))
+		if g != null:
+			p.stash.append(g)
+
 	var helmet := _make_item_stack("helmet_scav", 1)
 	if helmet != null:
 		p.stash.append(helmet)
@@ -259,6 +315,7 @@ func _create_default_profile() -> Profile:
 		if tool != null:
 			p.stash.append(tool)
 
+	TaskService.ensure_starter_tasks(p)
 	return p
 
 
@@ -292,7 +349,7 @@ func _make_item_stack(id: String, count: int) -> ItemStack:
 
 func _deep_copy(src: Profile) -> Profile:
 	var dst := Profile.new()
-	dst.version = src.version
+	dst.version = Profile.VERSION
 	dst.stash = _copy_stacks(src.stash, false)
 	dst.equipped_weapons = _copy_stacks(src.equipped_weapons, true)
 	dst.backpack = _copy_stacks(src.backpack, false)
@@ -318,7 +375,16 @@ func _deep_copy(src: Profile) -> Profile:
 	dst.currency = src.currency
 	dst.death_drop_mode = src.death_drop_mode
 	dst.difficulty = src.get_difficulty().copy()
+	dst.npc_affinity = src.npc_affinity.duplicate(true)
+	dst.dialogue_flags = src.dialogue_flags.duplicate(true)
 	dst.stats = src.stats.duplicate(true)
+	var active_tasks: Array[String] = []
+	active_tasks.assign(src.active_tasks)
+	dst.active_tasks = active_tasks
+	var completed_tasks: Array[String] = []
+	completed_tasks.assign(src.completed_tasks)
+	dst.completed_tasks = completed_tasks
+	dst.task_progress = src.task_progress.duplicate(true)
 	var quick: Array[String] = []
 	quick.assign(src.quick_items)
 	while quick.size() < 10:

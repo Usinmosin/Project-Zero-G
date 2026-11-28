@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="AttachmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/barrel_long.png" id="icon_gen"]
 
 [resource]
 script = ExtResource("1_att")
+icon = ExtResource("icon_gen")
 id = "barrel_long"
 display_name = "长枪管"
 description = "加长枪管：散布明显收紧，但更重、人机功效下降。"

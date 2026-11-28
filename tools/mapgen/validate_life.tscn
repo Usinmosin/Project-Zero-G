@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tools/mapgen/validate_life.gd" id="1_val"]
+[ext_resource type="PackedScene" path="res://scenes/maps/life_1.tscn" id="2_life"]
+
+[node name="Validate" type="Node"]
+script = ExtResource("1_val")
+
+[node name="Life" parent="." instance=ExtResource("2_life")]

@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://ry1ljgb004yi" path="res://scripts/data/tool_data.gd" id="1_tool"]
 [ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
 [ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_crafting_advanced.png" id="icon_gen"]
 
 [sub_resource type="Resource" id="Ingredient_precision"]
 script = ExtResource("3_ing")
+icon = ExtResource("icon_gen")
 item_id = "tool_precision_cutting"
 
 [sub_resource type="Resource" id="Ingredient_sewing"]

@@ -1,4 +1,4 @@
-﻿class_name StationToolChip
+class_name StationToolChip
 extends PanelContainer
 
 # 工具架上的一件工具：可以拖到工具槽，双击也可以直接安装。

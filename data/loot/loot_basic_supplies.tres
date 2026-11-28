@@ -7,6 +7,13 @@
 [ext_resource type="Resource" uid="uid://b2y6tgxaxatnp" path="res://data/items/ammo/ammo_9x19.tres" id="5_ammo"]
 [ext_resource type="Resource" path="res://data/items/tools/tool_crafting_basic.tres" id="6_tool"]
 
+[ext_resource type="Resource" path="res://data/items/rag.tres" id="9_mat_0"]
+[ext_resource type="Resource" path="res://data/items/wood_scrap.tres" id="9_mat_1"]
+[ext_resource type="Resource" path="res://data/items/nails.tres" id="9_mat_2"]
+[ext_resource type="Resource" path="res://data/items/plastic_scrap.tres" id="9_mat_3"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="9_mat_4"]
+[ext_resource type="Resource" path="res://data/items/glue.tres" id="9_mat_5"]
+
 [sub_resource type="Resource" id="Entry_bandage"]
 script = ExtResource("2_entry")
 item = ExtResource("3_bandage")
@@ -31,7 +38,49 @@ script = ExtResource("2_entry")
 item = ExtResource("6_tool")
 weight = 0.15
 
+[sub_resource type="Resource" id="Entry_mat_0"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_0")
+weight = 1.5
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="Entry_mat_1"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_1")
+weight = 1.0
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="Entry_mat_2"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_2")
+weight = 1.0
+min_count = 2
+max_count = 6
+
+[sub_resource type="Resource" id="Entry_mat_3"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_3")
+weight = 1.0
+min_count = 1
+max_count = 3
+
+[sub_resource type="Resource" id="Entry_mat_4"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_4")
+weight = 0.8
+min_count = 1
+max_count = 1
+
+[sub_resource type="Resource" id="Entry_mat_5"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_5")
+weight = 0.8
+min_count = 1
+max_count = 1
+
 [resource]
 script = ExtResource("1_table")
 id = "loot_basic_supplies"
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_bandage"), SubResource("Entry_scrap"), SubResource("Entry_ammo"), SubResource("Entry_tool")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_bandage"), SubResource("Entry_scrap"), SubResource("Entry_ammo"), SubResource("Entry_tool"), SubResource("Entry_mat_0"), SubResource("Entry_mat_1"), SubResource("Entry_mat_2"), SubResource("Entry_mat_3"), SubResource("Entry_mat_4"), SubResource("Entry_mat_5")])

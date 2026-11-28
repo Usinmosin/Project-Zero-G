@@ -8,10 +8,9 @@ static func open_quick_bind(p, index: int) -> void:
 	if p._player == null or index < 0 or index >= p._player.inventory.items.size():
 		return
 	var stack: ItemStack = p._player.inventory.items[index]
-	if stack == null or not (stack.item is ConsumableData):
+	if stack == null or not (stack.item is ConsumableData or stack.item is ThrowableData):
 		return
 	p._quick_bind_index = index
-	p._quick_bind_slot = -1
 	p._quick_menu.clear()
 	for i in range(10):
 		var key := (i + 1) % 10
@@ -28,27 +27,40 @@ static func open_quick_bind(p, index: int) -> void:
 
 
 static func on_quick_bind_selected(p, id: int) -> void:
-	if p._quick_bind_index < 0 or GameState.profile == null:
+	if p._quick_bind_index < 0 or p._player == null or GameState.profile == null:
 		return
+	if p._quick_bind_index >= p._player.inventory.items.size():
+		return
+	var stack: ItemStack = p._player.inventory.items[p._quick_bind_index]
 	var slot := int(p._quick_menu.get_item_metadata(id))
 	if slot < 0:
-		var arr: Array[String] = []
-		arr.assign(GameState.profile.quick_items)
-		for i in range(arr.size()):
-			if arr[i] == str(p._player.inventory.items[p._quick_bind_index].item.id):
-				arr[i] = ""
-		GameState.profile.quick_items = arr
-	else:
-		var arr: Array[String] = []
-		arr.assign(GameState.profile.quick_items)
-		while arr.size() < 10:
-			arr.append("")
-		arr[slot] = str(p._player.inventory.items[p._quick_bind_index].item.id)
-		GameState.profile.quick_items = arr
+		var item_id := str(stack.item.id) if stack != null and stack.item != null else ""
+		QuickBindService.unbind_item(GameState.profile, item_id)
+		_refresh_quickbar(p)
+		p._status("已清除该物品的快捷绑定。")
+		return
+	var message := bind_quick_at_index(p, p._quick_bind_index, slot)
+	if message != "":
+		p._status(message)
+
+
+static func bind_quick_at_index(p, index: int, slot: int) -> String:
+	if p == null or p._player == null or index < 0 or index >= p._player.inventory.items.size():
+		return ""
+	var stack: ItemStack = p._player.inventory.items[index]
+	var message := QuickBindService.bind(GameState.profile, stack, slot)
+	if message == "":
+		return ""
+	_refresh_quickbar(p)
+	return message
+
+
+static func _refresh_quickbar(p) -> void:
+	if p == null:
+		return
 	var quickbar = p.get_tree().get_first_node_in_group("quick_use_bar")
 	if quickbar != null and quickbar.has_method("refresh"):
 		quickbar.refresh()
-	p._status("快捷栏已更新。")
 
 
 static func on_hotkey_requested(p, slot_index: int) -> void:

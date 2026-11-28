@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="GearData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/gear_data.gd" id="1_gear"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/heavy_suit.png" id="icon_gen"]
 
 [resource]
 script = ExtResource("1_gear")
+icon = ExtResource("icon_gen")
 id = "heavy_suit"
 display_name = "重型防护服"
 description = "覆盖头、手、腿的测试用重型防护服；穿上后这些槽位会被锁定。"

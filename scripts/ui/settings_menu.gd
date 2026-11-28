@@ -3,6 +3,7 @@ extends CanvasLayer
 signal back_pressed()
 
 # 设置菜单：只负责 UI 交互，实际存储和应用交给 Settings Autoload。
+# 包含音量/灵敏度/全屏、瞄准方式、按键自定义、快捷栏与健康 UI 显示方式。
 # 每次打开时从 Settings 重新拉取数值，避免别处改动后显示不同步。
 
 @onready var _master_slider: HSlider = $Dim/Center/Panel/Margin/VBox/MasterRow/MasterSlider
@@ -17,13 +18,22 @@ signal back_pressed()
 @onready var _music_value: Label = $Dim/Center/Panel/Margin/VBox/MusicRow/MusicValue
 @onready var _sens_value: Label = $Dim/Center/Panel/Margin/VBox/SensRow/SensValue
 
+var _hole_max_slider: HSlider = null
+var _hole_life_slider: HSlider = null
+var _hole_max_value: Label = null
+var _hole_life_value: Label = null
 var _level_music_check: CheckBox = null
 var _aim_option: OptionButton = null
+var _quick_bar_option: OptionButton = null
+var _health_hud_option: OptionButton = null
 var _keybind_button: Button = null
 var _keybind_panel: Control = null
 var _bind_buttons: Dictionary = {}
 var _capturing_action: String = ""
 var _capturing_button: Button = null
+
+const QUICK_BAR_MODE_LABELS := ["持续显示", "激活时显示 5 秒", "始终隐藏"]
+const HEALTH_HUD_MODE_LABELS := ["持续显示", "受伤时显示", "始终隐藏"]
 
 
 func _ready() -> void:
@@ -56,6 +66,8 @@ func _ready() -> void:
 	UiSkin.style_title(get_node_or_null("Dim/Center/Panel/Margin/VBox/Title") as Label)
 	_build_aim_mode_row()
 	_build_keybind_entry_row()
+	_build_hud_display_rows()
+	_build_bullet_hole_rows()
 	_build_keybind_panel()
 	_refresh_keybind_buttons()
 
@@ -67,6 +79,7 @@ func _on_visibility_changed() -> void:
 		_refresh_values()
 		_refresh_keybind_buttons()
 		_refresh_aim_option()
+		_refresh_hud_options()
 	else:
 		_cancel_capture()
 		if _keybind_panel != null:
@@ -83,6 +96,8 @@ func _refresh_values() -> void:
 	if _level_music_check != null:
 		_level_music_check.set_pressed_no_signal(Settings.level_music_enabled)
 	_refresh_aim_option()
+	_refresh_hud_options()
+	_refresh_bullet_hole_options()
 	_update_value_labels()
 
 
@@ -91,6 +106,10 @@ func _update_value_labels() -> void:
 	_sfx_value.text = "%d%%" % roundi(_sfx_slider.value * 100.0)
 	_music_value.text = "%d%%" % roundi(_music_slider.value * 100.0)
 	_sens_value.text = "%.2fx" % _sens_slider.value
+	if _hole_max_value != null:
+		_hole_max_value.text = "%d 个" % roundi(_hole_max_slider.value)
+	if _hole_life_value != null:
+		_hole_life_value.text = "%d 秒" % roundi(_hole_life_slider.value)
 
 
 func _on_master_changed(value: float) -> void:
@@ -150,6 +169,98 @@ func _on_aim_mode_selected(index: int) -> void:
 func _refresh_aim_option() -> void:
 	if _aim_option != null:
 		_aim_option.select(Settings.aim_mode)
+
+
+# ==================== 快捷栏 / 健康 UI 显示方式 ====================
+
+func _build_hud_display_rows() -> void:
+	_quick_bar_option = _build_option_row("快捷栏显示", QUICK_BAR_MODE_LABELS, Settings.quick_bar_mode, _on_quick_bar_mode_selected)
+	_health_hud_option = _build_option_row("健康 UI 显示", HEALTH_HUD_MODE_LABELS, Settings.health_hud_mode, _on_health_hud_mode_selected)
+
+
+func _build_bullet_hole_rows() -> void:
+	var max_row := _build_slider_row("弹孔数量上限", 32, 2048, 32, float(Settings.max_bullet_holes), _on_hole_max_changed)
+	_hole_max_slider = max_row["slider"]
+	_hole_max_value = max_row["value_label"]
+	var life_row := _build_slider_row("弹孔存在时长", 5, 180, 5, Settings.bullet_hole_lifetime, _on_hole_life_changed)
+	_hole_life_slider = life_row["slider"]
+	_hole_life_value = life_row["value_label"]
+
+
+func _build_slider_row(label_text: String, min_value: float, max_value: float, step: float, value: float, callback: Callable) -> Dictionary:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size = Vector2(140, 0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.min_value = min_value
+	slider.max_value = max_value
+	slider.step = step
+	slider.value = value
+	slider.custom_minimum_size = Vector2(220, 0)
+	slider.value_changed.connect(callback)
+	row.add_child(slider)
+	var value_label := Label.new()
+	value_label.custom_minimum_size = Vector2(70, 0)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(value_label)
+	_insert_before_hint(row)
+	return {"slider": slider, "value_label": value_label}
+
+
+func _refresh_bullet_hole_options() -> void:
+	if _hole_max_slider == null:
+		return
+	_hole_max_slider.set_value_no_signal(clampi(Settings.max_bullet_holes, 32, 2048))
+	_hole_life_slider.set_value_no_signal(clampf(Settings.bullet_hole_lifetime, 5.0, 180.0))
+	_update_value_labels()
+
+
+func _on_hole_max_changed(value: float) -> void:
+	Settings.set_max_bullet_holes(roundi(value))
+	_update_value_labels()
+
+
+func _on_hole_life_changed(value: float) -> void:
+	Settings.set_bullet_hole_lifetime(value)
+	_update_value_labels()
+
+
+func _build_option_row(label_text: String, labels: Array, selected: int, callback: Callable) -> OptionButton:
+	var row := HBoxContainer.new()
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size = Vector2(120, 0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	var option := OptionButton.new()
+	option.custom_minimum_size = Vector2(220, 0)
+	for i in range(labels.size()):
+		option.add_item(str(labels[i]), i)
+	option.select(clampi(selected, 0, labels.size() - 1))
+	option.item_selected.connect(callback)
+	row.add_child(option)
+	_insert_before_hint(row)
+	return option
+
+
+func _on_quick_bar_mode_selected(index: int) -> void:
+	Settings.set_quick_bar_mode(index)
+	_refresh_hud_options()
+
+
+func _on_health_hud_mode_selected(index: int) -> void:
+	Settings.set_health_hud_mode(index)
+	_refresh_hud_options()
+
+
+func _refresh_hud_options() -> void:
+	if _quick_bar_option != null:
+		_quick_bar_option.select(clampi(Settings.quick_bar_mode, 0, QUICK_BAR_MODE_LABELS.size() - 1))
+	if _health_hud_option != null:
+		_health_hud_option.select(clampi(Settings.health_hud_mode, 0, HEALTH_HUD_MODE_LABELS.size() - 1))
 
 
 func _build_keybind_entry_row() -> void:

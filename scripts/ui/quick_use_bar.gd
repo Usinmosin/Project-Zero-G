@@ -6,16 +6,19 @@ extends Control
 # - 右键格子：绑定背包里的消耗品 / 清除绑定
 # - 有图标显示图标，无图标显示名字；显示剩余数量，用完变暗
 # - 绑定保存在 Profile.quick_items（10 格，可存档）
+# - 显示方式：持续 / 激活后 5 秒 / 隐藏（Settings.quick_bar_mode）
 
 const SLOT_COUNT := 10
+const AUTO_REVEAL_SECONDS := 5.0
 
 # 60% 缩放：原来 60x62 / 图标 24 / 面板 652 宽
 const SLOT_SIZE := Vector2(38, 44)
-const ICON_SIZE := Vector2(16, 16)
+const ICON_SIZE := Vector2(14, 14)
 const NAME_WIDTH := 36
 const PANEL_WIDTH := 200.0
 
 var _slots: Array[Dictionary] = []
+var _panel: PanelContainer = null
 var _status: Label = null
 var _status_timer: float = 0.0
 var _bind_menu: PopupMenu = null
@@ -25,6 +28,8 @@ var _style_empty: StyleBoxFlat = null
 var _style_item: StyleBoxFlat = null
 var _style_weapon: StyleBoxFlat = null
 var _style_flash: StyleBoxFlat = null
+var _mode: int = Settings.HudMode.ALWAYS
+var _reveal_left: float = 0.0
 
 
 func _ready() -> void:
@@ -35,6 +40,12 @@ func _ready() -> void:
 	_build_ui()
 	_build_bind_menu()
 	refresh()
+	if not Settings.hud_display_changed.is_connected(_on_hud_display_changed):
+		Settings.hud_display_changed.connect(_on_hud_display_changed)
+	if not EventBus.item_used.is_connected(_on_item_used):
+		EventBus.item_used.connect(_on_item_used)
+	_apply_mode()
+	call_deferred("_connect_weapon_signals")
 
 
 func _build_ui() -> void:
@@ -61,6 +72,7 @@ func _build_ui() -> void:
 	style.set_corner_radius_all(4)
 	panel.add_theme_stylebox_override("panel", style)
 	add_child(panel)
+	_panel = panel
 
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 3)
@@ -168,6 +180,72 @@ func _build_bind_menu() -> void:
 	_bind_menu.id_pressed.connect(_on_bind_selected)
 
 
+# ==================== 显示方式（持续 / 激活 5 秒 / 隐藏）====================
+
+func _apply_mode() -> void:
+	_mode = Settings.quick_bar_mode
+	_apply_visibility()
+
+
+func _apply_visibility() -> void:
+	if _panel == null:
+		return
+	match _mode:
+		Settings.HudMode.ALWAYS:
+			_panel.visible = true
+		Settings.HudMode.HIDDEN:
+			_panel.visible = false
+			if _bind_menu != null:
+				_bind_menu.hide()
+		_:
+			_panel.visible = _reveal_left > 0.0
+			if not _panel.visible and _bind_menu != null:
+				_bind_menu.hide()
+
+
+# “激活”快捷栏：切换武器、使用物品、按数字键时调用；自动模式显示 5 秒
+func reveal(duration: float = AUTO_REVEAL_SECONDS) -> void:
+	if _mode == Settings.HudMode.HIDDEN:
+		return
+	if _mode == Settings.HudMode.ALWAYS:
+		_apply_visibility()
+		return
+	_reveal_left = maxf(_reveal_left, duration)
+	_apply_visibility()
+
+
+func _on_hud_display_changed() -> void:
+	_mode = Settings.quick_bar_mode
+	if _mode != Settings.HudMode.AUTO:
+		_reveal_left = 0.0
+	_apply_visibility()
+
+
+func _on_item_used(_item_id: String) -> void:
+	reveal()
+
+
+func _connect_weapon_signals() -> void:
+	var wc := get_tree().get_first_node_in_group("weapon_controller")
+	if wc != null and wc.has_signal("weapon_changed") and not wc.weapon_changed.is_connected(_on_weapon_changed):
+		wc.weapon_changed.connect(_on_weapon_changed)
+
+
+func _on_weapon_changed(_weapon_name: String) -> void:
+	reveal()
+
+
+# 暂停 / 正在右键绑定 / 鼠标停在快捷栏上时，不急着隐藏
+func _reveal_should_freeze() -> bool:
+	if get_tree().paused:
+		return true
+	if _bind_menu != null and _bind_menu.visible:
+		return true
+	if _panel != null and _panel.visible:
+		return _panel.get_global_rect().has_point(get_viewport().get_mouse_position())
+	return false
+
+
 # ==================== 绑定数据 ====================
 
 func _bindings() -> Array:
@@ -193,6 +271,7 @@ func _set_binding(index: int, item_id: String) -> void:
 	arr[index] = item_id
 	GameState.profile.quick_items = arr
 	refresh()
+	reveal()
 
 
 func bind_slot(index: int, item_id: String) -> void:
@@ -304,13 +383,14 @@ func _on_slot_gui_input(event: InputEvent, index: int) -> void:
 func _open_bind_menu(index: int) -> void:
 	if _bind_menu == null:
 		return
+	reveal()
 	_bind_slot = index
 	_bind_menu.clear()
 	var player := get_tree().get_first_node_in_group("player")
 	var seen := {}
 	if player != null and player.inventory != null:
 		for stack in player.inventory.items:
-			if stack == null or not (stack.item is ConsumableData):
+			if stack == null or not (stack.item is ConsumableData or stack.item is ThrowableData):
 				continue
 			if seen.has(stack.item.id):
 				continue
@@ -318,7 +398,7 @@ func _open_bind_menu(index: int) -> void:
 			_bind_menu.add_item("%s ×%d" % [stack.item.display_name, _inventory_count(stack.item.id)])
 			_bind_menu.set_item_metadata(_bind_menu.item_count - 1, stack.item.id)
 	if _bind_menu.item_count == 0:
-		_bind_menu.add_item("（背包里没有消耗品）")
+		_bind_menu.add_item("（背包里没有消耗品/投掷物）")
 		_bind_menu.set_item_disabled(0, true)
 	if _item_id_at(index) != "":
 		_bind_menu.add_separator()
@@ -343,11 +423,12 @@ func _on_bind_selected(id: int) -> void:
 func use_slot(index: int) -> void:
 	if index < 0 or index >= SLOT_COUNT:
 		return
+	if get_tree().paused:
+		return
+	reveal()
 	var item_id := _item_id_at(index)
 	if item_id == "":
 		_show_status("快捷键 %d 未绑定" % ((index + 1) % 10))
-		return
-	if get_tree().paused:
 		return
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null or player.inventory == null:
@@ -361,7 +442,16 @@ func use_slot(index: int) -> void:
 		_show_status("快捷栏物品已用完")
 		refresh()
 		return
-	var message := ConsumableUseService.use(player, stack)
+	var message := ""
+	if stack.item is ThrowableData:
+		var hand = player.get_node_or_null("ThrowableHandController")
+		if hand != null and hand.has_method("toggle_hold"):
+			message = hand.toggle_hold(stack)
+		else:
+			# 兼容没有手持控制器的测试场景/旧地图。
+			message = ThrowableService.throw_from(player, stack)
+	else:
+		message = ConsumableUseService.use(player, stack)
 	if message == "":
 		return
 	_flash[index] = 0.35
@@ -379,6 +469,10 @@ func _show_status(text: String) -> void:
 
 
 func _process(delta: float) -> void:
+	if _mode == Settings.HudMode.AUTO and _reveal_left > 0.0 and not _reveal_should_freeze():
+		_reveal_left = maxf(_reveal_left - delta, 0.0)
+		if _reveal_left <= 0.0:
+			_apply_visibility()
 	if _status_timer > 0.0:
 		_status_timer -= delta
 		if _status_timer <= 0.0:
@@ -406,6 +500,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		index = 9
 	if index < 0:
 		return
+	reveal()
 	if _item_id_at(index) != "":
 		use_slot(index)
 		get_viewport().set_input_as_handled()

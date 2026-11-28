@@ -21,7 +21,6 @@ extends CanvasLayer
 # 背包 UI
 @onready var _volume_bar: ProgressBar = $InventoryUI/VolumeBar
 @onready var _volume_label: Label = $InventoryUI/VolumeLabel
-@onready var _weight_bar: ProgressBar = $InventoryUI/WeightBar
 @onready var _weight_label: Label = $InventoryUI/WeightLabel
 
 var _crosshair_tween: Tween
@@ -30,9 +29,15 @@ var _weapon_controller: Node = null
 var _interact_prompt: Label = null
 var _interact_panel: PanelContainer = null
 var _interact_list: VBoxContainer = null
-var _health_parts_grid: GridContainer = null
+var _health_panel: PanelContainer = null
+var _health_vbox: VBoxContainer = null
+var _health_body_view: HealthBodyView = null
+var _health_total_label: Label = null
 var _health_parts: Array[Control] = []
+var _health_mode: int = Settings.HudMode.ALWAYS
+var _health_injured: bool = false
 var _status_box: VBoxContainer = null
+var _turn_effects_label: Label = null
 var _status_controller: DamageController = null
 var _status_timer: float = 0.0
 var _ammo_switch_btn: Button = null
@@ -88,17 +93,20 @@ func _ready() -> void:
 	_reserve_ammo_label.z_index = 20
 	_ammo_label.z_index = 20
 	_build_interact_ui()
-	_build_health_parts_ui()
+	_build_health_panel()
 	_build_status_ui()
+	_build_turn_effects_ui()
 	_build_ammo_switch_ui()
 	_build_fire_mode_label()
 	_build_reload_ui()
 	_build_stamina_ui()
 	_build_skill_toast_ui()
 	_style_ui()
-	_build_status_backdrop()
 	_build_timer_plate()
 	_build_damage_vignette()
+	if not Settings.hud_display_changed.is_connected(_on_hud_display_changed):
+		Settings.hud_display_changed.connect(_on_hud_display_changed)
+	_health_mode = Settings.health_hud_mode
 	if not EventBus.skill_leveled_up.is_connected(_on_skill_leveled_up):
 		EventBus.skill_leveled_up.connect(_on_skill_leveled_up)
 	_quick_bar = QuickUseBar.new()
@@ -238,11 +246,40 @@ func hide_interact() -> void:
 func _build_status_ui() -> void:
 	_status_box = VBoxContainer.new()
 	_status_box.name = "StatusEffects"
-	_status_box.position = Vector2(20, 190)
+	_status_box.position = Vector2(18, 272)
 	_status_box.custom_minimum_size = Vector2(300, 0)
 	_status_box.add_theme_constant_override("separation", 2)
 	_status_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_status_box)
+
+
+func _build_turn_effects_ui() -> void:
+	_turn_effects_label = Label.new()
+	_turn_effects_label.name = "TurnEffects"
+	_turn_effects_label.position = Vector2(18, 300)
+	_turn_effects_label.custom_minimum_size = Vector2(300, 0)
+	_turn_effects_label.add_theme_font_size_override("font_size", 12)
+	_turn_effects_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.45, 0.95))
+	_turn_effects_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_turn_effects_label.visible = false
+	add_child(_turn_effects_label)
+
+
+func _update_turn_effects_ui() -> void:
+	if _turn_effects_label == null:
+		return
+	var effects := TurnService.get_active_effects()
+	if effects.is_empty():
+		_turn_effects_label.visible = false
+		return
+	var parts: PackedStringArray = []
+	for effect in effects:
+		parts.append("%s · 剩 %d 回合" % [
+			str(effect.get("display_name", "效果")),
+			int(effect.get("remaining", 0)),
+		])
+	_turn_effects_label.text = "  ".join(parts)
+	_turn_effects_label.visible = true
 
 
 func _update_status_ui() -> void:
@@ -477,34 +514,101 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-func _build_health_parts_ui() -> void:
-	# 每个部位一条自己的血条：名字 + 数值 + 进度
+func _build_health_panel() -> void:
+	_health_panel = PanelContainer.new()
+	_health_panel.name = "StatusBackdrop"
+	var style := UiSkin.card_style(Color(0.18, 0.22, 0.3, 0.55), 6)
+	style.bg_color = Color(0.02, 0.03, 0.05, 0.62)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	_health_panel.add_theme_stylebox_override("panel", style)
+	_health_panel.position = Vector2(10, 8)
+	_health_panel.custom_minimum_size = Vector2(330, 228)
+	_health_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_health_panel)
+
+	_health_vbox = VBoxContainer.new()
+	_health_vbox.add_theme_constant_override("separation", 6)
+	_health_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_health_panel.add_child(_health_vbox)
+
+	var header := HBoxContainer.new()
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var title := Label.new()
-	title.name = "HealthPartsTitle"
-	title.text = "生命"
-	title.position = Vector2(20, 13)
-	title.add_theme_font_size_override("font_size", 11)
-	title.add_theme_color_override("font_color", Color(0.72, 0.8, 0.9, 0.8))
+	title.text = "健康状况"
+	title.add_theme_font_size_override("font_size", 13)
+	title.add_theme_color_override("font_color", Color(0.72, 0.8, 0.9, 0.85))
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(title)
+	header.add_child(title)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(spacer)
+	_health_total_label = Label.new()
+	_health_total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_health_total_label.add_theme_font_size_override("font_size", 18)
+	_health_total_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_child(_health_total_label)
+	_health_vbox.add_child(header)
 
-	_health_parts_grid = GridContainer.new()
-	_health_parts_grid.name = "HealthParts"
-	_health_parts_grid.columns = 2
-	_health_parts_grid.position = Vector2(18, 32)
-	_health_parts_grid.add_theme_constant_override("h_separation", 12)
-	_health_parts_grid.add_theme_constant_override("v_separation", 6)
-	_health_parts_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_health_parts_grid)
+	var body_row := HBoxContainer.new()
+	body_row.add_theme_constant_override("separation", 10)
+	body_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_health_vbox.add_child(body_row)
 
-	for i in range(7):
-		var row := UiSkin.build_health_part_row({}, 11, 7, 150)
-		_health_parts_grid.add_child(row)
+	_health_body_view = HealthBodyView.new()
+	_health_body_view.name = "HealthBodyView"
+	_health_body_view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	body_row.add_child(_health_body_view)
+
+	var list := VBoxContainer.new()
+	list.name = "PartValues"
+	list.add_theme_constant_override("separation", 2)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body_row.add_child(list)
+	for i in range(HealthComponent.PART_NAMES.size()):
+		var row := _build_health_value_row()
+		list.add_child(row)
 		_health_parts.append(row)
 
 
+# 一行部位数值：分类色块 + 部位名 + 当前/上限（不再用进度条）
+func _build_health_value_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 5)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var chip := ColorRect.new()
+	chip.name = "Chip"
+	chip.custom_minimum_size = Vector2(6, 6)
+	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(chip)
+
+	var name_label := Label.new()
+	name_label.name = "NameLabel"
+	name_label.custom_minimum_size = Vector2(38, 0)
+	name_label.add_theme_font_size_override("font_size", 12)
+	name_label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.9))
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(name_label)
+
+	var value_label := Label.new()
+	value_label.name = "ValueLabel"
+	value_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.add_theme_font_size_override("font_size", 12)
+	value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(value_label)
+	return row
+
+
 func _update_health_parts() -> void:
-	if _health_parts.is_empty():
+	if _health_parts.is_empty() or _health_body_view == null:
 		return
 	var player := _get_player()
 	var health: HealthComponent = null
@@ -513,8 +617,71 @@ func _update_health_parts() -> void:
 	if health == null:
 		return
 	var snapshot := health.get_parts_snapshot()
+	_health_body_view.set_snapshot(snapshot)
 	for i in range(mini(snapshot.size(), _health_parts.size())):
-		UiSkin.apply_health_part_row(_health_parts[i], snapshot[i])
+		_apply_health_value_row(_health_parts[i], snapshot[i])
+
+	var maximum := maxf(health.max_health, 1.0)
+	var current := clampf(health.current_health, 0.0, maximum)
+	_health_total_label.text = "%d / %d" % [roundi(current), roundi(maximum)]
+	_health_total_label.add_theme_color_override("font_color", UiSkin.health_color(current / maximum))
+	_health_injured = _is_player_injured(health, snapshot)
+	_refresh_health_visibility()
+
+
+func _apply_health_value_row(row: Control, part: Dictionary) -> void:
+	if row == null or part.is_empty():
+		return
+	var chip := row.get_node_or_null("Chip") as ColorRect
+	var name_label := row.get_node_or_null("NameLabel") as Label
+	var value_label := row.get_node_or_null("ValueLabel") as Label
+	if chip == null or name_label == null or value_label == null:
+		return
+	var maximum := maxf(float(part.get("max", 1.0)), 1.0)
+	var current := clampf(float(part.get("current", 0.0)), 0.0, maximum)
+	var blacked := bool(part.get("blacked", false))
+	var color := UiSkin.health_color(current / maximum, blacked)
+	chip.color = color
+	name_label.text = str(part.get("name", "部位"))
+	name_label.add_theme_color_override("font_color", Color(0.8, 0.6, 0.6) if blacked else Color(0.78, 0.84, 0.9))
+	value_label.text = "黑肢" if blacked else "%d / %d" % [roundi(current), roundi(maximum)]
+	value_label.add_theme_color_override("font_color", color if blacked else Color(1, 1, 1, 0.78))
+
+
+# 受伤 = 总生命未满 / 任一部位未满 / 有黑肢 / 身上有流血燃烧等状态
+func _is_player_injured(health: HealthComponent, snapshot: Array[Dictionary]) -> bool:
+	if health == null:
+		return false
+	if health.current_health < health.max_health - 0.01:
+		return true
+	for part in snapshot:
+		if bool(part.get("blacked", false)):
+			return true
+		if float(part.get("current", 0.0)) < float(part.get("max", 1.0)) - 0.01:
+			return true
+	if _status_controller != null and not _status_controller.get_effects_snapshot().is_empty():
+		return true
+	return false
+
+
+func _refresh_health_visibility() -> void:
+	if _health_panel == null:
+		return
+	var should_show := true
+	match _health_mode:
+		Settings.HudMode.ALWAYS:
+			should_show = true
+		Settings.HudMode.HIDDEN:
+			should_show = false
+		_:
+			should_show = _health_injured
+	if _health_panel.visible != should_show:
+		_health_panel.visible = should_show
+
+
+func _on_hud_display_changed() -> void:
+	_health_mode = Settings.health_hud_mode
+	_update_health_parts()
 
 
 # ==================== 每帧：Raid 倒计时 / 撤离进度 ====================
@@ -523,6 +690,9 @@ func _process(_delta: float) -> void:
 	if _status_timer >= 0.2:
 		_status_timer = 0.0
 		_update_status_ui()
+		_update_turn_effects_ui()
+		_update_health_parts()
+		_refresh_weight_label()
 		_refresh_ammo_switch_ui()
 		if _quick_bar != null:
 			_quick_bar.refresh()
@@ -551,24 +721,10 @@ func _style_ui() -> void:
 	_ammo_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.66))
 	_weapon_name_label.add_theme_color_override("font_color", Color(0.84, 0.9, 0.97))
 	_timer_label.add_theme_color_override("font_color", Color(0.92, 0.95, 1.0))
-
-
-# 左上角状态区半透明底板，保证 3D 背景下血条/体力/部位文字可读
-func _build_status_backdrop() -> void:
-	var panel := PanelContainer.new()
-	panel.name = "StatusBackdrop"
-	var style := UiSkin.card_style(Color(0.18, 0.22, 0.3, 0.55), 6)
-	style.bg_color = Color(0.02, 0.03, 0.05, 0.46)
-	style.content_margin_left = 0
-	style.content_margin_right = 0
-	style.content_margin_top = 0
-	style.content_margin_bottom = 0
-	panel.add_theme_stylebox_override("panel", style)
-	panel.position = Vector2(10, 8)
-	panel.size = Vector2(344, 178)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(panel)
-	move_child(panel, 0)
+	# 火星会占满右侧天空，给右侧读字加描边，避免亮色贴图上糊成一片
+	for label in [_ammo_label, _weapon_name_label, _reserve_ammo_label]:
+		label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+		label.add_theme_constant_override("outline_size", 4)
 
 
 # 顶部倒计时底板
@@ -757,28 +913,34 @@ func _on_inventory_changed() -> void:
 	_volume_bar.value = inv.get_total_volume()
 	_volume_label.text = "容积: %.1f / %.1f" % [inv.get_total_volume(), inv.max_volume]
 
-	# 更新负重
-	_weight_bar.max_value = inv.max_weight
-	_weight_bar.value = inv.get_total_weight()
-	_weight_label.text = "负重: %.1f / %.1f" % [inv.get_total_weight(), inv.max_weight]
-
-	# 超重时变红
-	if inv.is_overweight():
-		_weight_bar.modulate = Color(1.0, 0.2, 0.2)
-	else:
-		_weight_bar.modulate = Color.WHITE
+	# 更新负重：只显示数值，不再画进度条（实际负重包含装备与容器内容）
+	_refresh_weight_label()
 
 	# 备弹会随拾取/装填/退出弹匣变化
 	_update_weapon_visual()
+
+
+func _refresh_weight_label() -> void:
+	var player := _get_player()
+	if player == null or player.inventory == null or _weight_label == null:
+		return
+	var carried: float = player.get_carried_weight() if player.has_method("get_carried_weight") else player.inventory.get_total_weight()
+	var capacity: float = player.get_weight_capacity() if player.has_method("get_weight_capacity") else player.inventory.max_weight
+	_weight_label.text = "负重: %.1f / %.1f" % [carried, capacity]
+	if player.has_method("is_overweight") and player.is_overweight():
+		_weight_label.add_theme_color_override("font_color", Color(1.0, 0.38, 0.34))
+	else:
+		_weight_label.add_theme_color_override("font_color", Color(0.85, 0.89, 0.94))
 
 # ==================== 体力条 ====================
 func _build_stamina_ui() -> void:
 	_stamina_bar = ProgressBar.new()
 	_stamina_bar.name = "StaminaBar"
-	_stamina_bar.offset_left = 18.0
-	_stamina_bar.offset_top = 150.0
-	_stamina_bar.offset_right = 322.0
-	_stamina_bar.offset_bottom = 170.0
+	_stamina_bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_stamina_bar.offset_left = -150.0
+	_stamina_bar.offset_top = -96.0
+	_stamina_bar.offset_right = 150.0
+	_stamina_bar.offset_bottom = -80.0
 	_stamina_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stamina_bar.show_percentage = false
 	_stamina_bar.max_value = 1.0
@@ -861,7 +1023,14 @@ func _build_skill_toast_ui() -> void:
 func _on_skill_leveled_up(skill_id: String, new_level: int) -> void:
 	var data := ContentRegistry.get_skill(skill_id)
 	var display := data.display_name if data != null else skill_id
-	show_skill_toast("技能提升\n%s  Lv.%d" % [display, new_level])
+	var text := "技能提升\n%s  [%s] Lv.%d" % [display, SkillEffectService.rank_name(new_level), new_level]
+	if data != null and data.effect_profile != null:
+		var values := SkillEffectService.skill_values(skill_id, new_level)
+		if values.has("recoil"):
+			text += "\n后坐力 %.2f×" % float(values["recoil"])
+		elif values.has("melee_damage"):
+			text += "\n近战伤害 %.2f×" % float(values["melee_damage"])
+	show_skill_toast(text)
 
 
 # 显示一条技能升级提示（淡入 → 停留 → 淡出）；连续升级时重新计时

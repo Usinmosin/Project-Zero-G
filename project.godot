@@ -24,9 +24,11 @@ buses/default_bus_layout="uid://dq1mt2wcjc2y8"
 EventBus="*uid://dtxsgf28tcovt"
 GameLog="*res://scripts/services/game_log.gd"
 Settings="*uid://tg4q03tyjdul"
+BulletHoles="*res://scripts/services/bullet_hole_manager.gd"
 SaveSystem="*uid://fo4h8lmloaq1"
 ContentRegistry="*res://scripts/services/content_registry.gd"
 GameState="*uid://cil5g7ayahxbm"
+TurnService="*res://scripts/services/turn_service.gd"
 SceneManager="*uid://c1xquugvardte"
 MusicManager="*res://scripts/services/music_manager.gd"
 CombatDirector="*res://scripts/services/combat_director.gd"
@@ -43,12 +45,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/func_godot/plugin.cfg")
-
-[func_godot]
-
-default_map_settings="res://data/func_godot/project_zero_g_map_settings.tres"
-default_inverse_scale_factor=32.0
+enabled=PackedStringArray()
 
 [gui]
 

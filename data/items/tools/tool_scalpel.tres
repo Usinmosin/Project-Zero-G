@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_scalpel.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_tool")
+icon = ExtResource("icon_gen")
+id = "tool_scalpel"
+display_name = "手术刀"
+description = "基础手术切割。"
+volume = 0.3
+weight = 0.15
+max_stack = 1
+base_value = 60
+item_type = 8
+tool_type = 2
+qualities = Array[String](["surgery:1"])
+tool_family = &"surgery"
+station_tags = Array[String](["medical"])

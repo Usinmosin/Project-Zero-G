@@ -49,7 +49,9 @@ func activate(target_stack: ItemStack) -> void:
 			data.sprite_frames, data.tint_color, data.is_melee(),
 			data.screen_offset, data.screen_scale, data.sprite_offset
 		)
-		_ctx.weapon_view.set_handling(AttachmentService.get_effective_ergonomics(data, _c._current_state))
+		var mods := SkillEffectService.weapon_modifiers(data, _c._current_state, _ctx.owner_body)
+		var sway_mult := float(mods.get("totals", {}).get("sway", 1.0))
+		_ctx.weapon_view.set_handling(AttachmentService.get_effective_ergonomics(data, _c._current_state), sway_mult)
 		_c._refresh_attachment_overlay()
 		_ctx.weapon_view.play_idle()
 		_c._sync_aim_to_view()

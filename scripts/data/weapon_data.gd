@@ -44,6 +44,7 @@ enum FireMode {
 
 @export_group("近战")
 @export var melee_damage: float = 25.0     # 近战基础伤害（技能会加成）
+@export var melee_stamina_cost: float = 8.0 # 每次挥砍基础体力消耗
 @export var melee_range: float = 2.2       # 近战距离（米）
 @export_range(10.0, 180.0, 1.0) var melee_arc_deg: float = 90.0  # 近战扇形角度
 
@@ -90,6 +91,7 @@ enum FireMode {
 @export_group("标签 / 技能")
 @export var tags: Array[String] = []                         # 武器本身的标签（手枪/自动步枪...）
 @export_range(0.0, 1.0, 0.05) var mod_tag_exp_multiplier: float = 0.6  # 改装标签的经验收益系数
+@export_range(0.0, 1.0, 0.05) var mod_tag_skill_weight: float = 0.5    # 改装标签参与数值修正的权重
 @export var skill_exp_per_shot: float = 0.5                  # 每发给标签技能的经验（基础值）
 
 @export_group("右键瞄准")

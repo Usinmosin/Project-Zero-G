@@ -14,6 +14,7 @@ const CATEGORIES := [
 	{"id": "material", "name": "材料"},
 	{"id": "tool", "name": "工具"},
 	{"id": "body_mod", "name": "改造"},
+	{"id": "throwable", "name": "投掷物"},
 	{"id": "loot", "name": "战利品"},
 ]
 
@@ -34,6 +35,7 @@ const CATEGORY_COLORS := {
 	"material": Color(0.8, 0.8, 0.8),
 	"tool": Color(0.6, 0.9, 0.95),
 	"body_mod": Color(1.0, 0.65, 0.85),
+	"throwable": Color(1.0, 0.55, 0.3),
 	"loot": Color(0.95, 0.85, 0.6),
 }
 
@@ -56,6 +58,8 @@ static func category_of(item: ItemData) -> String:
 			return "tool"
 		ItemData.ItemType.BODY_MOD:
 			return "body_mod"
+		ItemData.ItemType.THROWABLE:
+			return "throwable"
 		ItemData.ItemType.LOOT:
 			return "loot"
 	return "material"

@@ -1,4 +1,4 @@
-﻿extends Resource
+extends Resource
 class_name CraftRecipeData
 
 # 制造配方（未来制造台使用）。
@@ -20,3 +20,5 @@ class_name CraftRecipeData
 @export_range(0.0, 1.0, 0.01) var success_chance_per_level: float = 0.1  # 每高一级增加的成功率
 @export var disassemble_yield: Array[CraftIngredientData] = []
 @export_multiline var note: String = ""
+@export var variant_name: String = ""
+@export_multiline var variant_note: String = ""

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_shop_entry_data.gd" id="2_entry_type"]
+[ext_resource type="Texture2D" path="res://sprites/npcs/broker.png" id="4_portrait"]
+[ext_resource type="Resource" path="res://data/npcs/entries/broker_medkit.tres" id="3_e0"]
+[ext_resource type="Resource" path="res://data/npcs/entries/broker_ammo_9x19.tres" id="3_e1"]
+[ext_resource type="Resource" path="res://data/npcs/entries/broker_armor_plate.tres" id="3_e2"]
+[ext_resource type="Resource" path="res://data/npcs/entries/broker_helmet_scav.tres" id="3_e3"]
+[ext_resource type="Resource" path="res://data/npcs/entries/broker_pistol_box_canno.tres" id="3_e4"]
+
+[resource]
+script = ExtResource("1_npc")
+id = "broker"
+order = 2
+display_name = "黑市商人 · 灰雀"
+title = "杂货 · 来路不明"
+description = "在生活区夹层做黑市生意的女人。嘴上不饶人，货倒是真的；信任需要拿东西来换。"
+accent_color = Color(0.9, 0.55, 0.42, 1)
+portrait = ExtResource("4_portrait")
+buy_ratio = 1.6
+sell_ratio = 0.65
+max_affinity = 10
+affinity_per_trade = 1
+affinity_per_extraction = 1
+shop_entries = Array[ExtResource("2_entry_type")]([ExtResource("3_e0"), ExtResource("3_e1"), ExtResource("3_e2"), ExtResource("3_e3"), ExtResource("3_e4")])
+buy_types = Array[int]([0, 2, 3])

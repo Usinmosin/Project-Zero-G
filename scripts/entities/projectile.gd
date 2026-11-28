@@ -147,7 +147,7 @@ func _try_play_whiz() -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player == null:
 		return
-	if global_position.distance_to(player.global_position + Vector3.UP * 1.0) > 3.0:
+	if global_position.distance_to(player.global_position + Vector3.UP * 1.0) > 10.0:
 		return
 	_whiz_played = true
 	_whiz_player.stream = _whiz_sound
@@ -170,6 +170,8 @@ func _on_hit(collision: KinematicCollision3D) -> void:
 	# 命中音效和粒子分开：声音挂在命中点，粒子走 Impact 场景
 	_spawn_impact_sound(collision.get_position(), flesh)
 	_spawn_impact(collision.get_position(), collision.get_normal())
+	if not flesh:
+		BulletHoles.spawn(collision.get_position(), collision.get_normal())
 
 	# 无论撞到什么都销毁自己
 	queue_free()
@@ -188,9 +190,9 @@ func _spawn_impact_sound(pos: Vector3, flesh: bool) -> void:
 	var player := AudioStreamPlayer3D.new()
 	player.stream = stream
 	player.bus = &"SFX"
-	player.unit_size = 6.0
-	player.max_distance = 60.0
-	player.volume_db = -3.0
+	player.unit_size = 12.0
+	player.max_distance = 80.0
+	player.volume_db = 2.0
 	player.pitch_scale = randf_range(0.9, 1.1)
 	player.add_to_group("impact_sfx")
 	root.add_child(player)

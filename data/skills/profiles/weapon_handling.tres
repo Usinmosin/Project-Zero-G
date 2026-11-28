@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SkillEffectProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_effect_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+curves = [
+  {"stat_id": "recoil", "values": [1.25, 1.12, 1.05, 1.0, 0.98, 0.96, 0.94, 0.92, 0.91, 0.9]},
+  {"stat_id": "spread", "values": [1.2, 1.1, 1.04, 1.0, 0.985, 0.97, 0.955, 0.94, 0.93, 0.92]},
+  {"stat_id": "sway", "values": [1.2, 1.1, 1.04, 1.0, 0.985, 0.97, 0.955, 0.94, 0.93, 0.92]},
+  {"stat_id": "ads_speed", "values": [0.85, 0.94, 0.975, 1.0, 1.02, 1.04, 1.06, 1.08, 1.09, 1.1]},
+  {"stat_id": "reload_speed", "values": [0.88, 0.95, 0.98, 1.0, 1.016, 1.032, 1.048, 1.064, 1.072, 1.08]},
+  {"stat_id": "durability", "values": [1.15, 1.07, 1.03, 1.0, 0.984, 0.968, 0.952, 0.936, 0.928, 0.92]}
+]

@@ -12,6 +12,9 @@ static func on_save_pressed(p) -> void:
 static func on_save_slot(p, slot: int) -> void:
 	if GameState.profile == null:
 		return
+	# 先把当前战役状态复制到目标栏位，再切 active_slot；
+	# 否则 _flush_save 里的刷新会先给新栏位建一份空战役。
+	TurnService.save_campaign_to_slot(slot)
 	if p._flush_save(slot):
 		p._set_status("已保存到栏位 %d。" % (slot + 1))
 	else:
@@ -27,6 +30,7 @@ static func on_load_slot(p, slot: int) -> void:
 	GameState.profile = loaded
 	p._active_slot = slot
 	GameState.active_save_slot = slot
+	TurnService.reload_for_slot(slot)
 	p._dirty = false
 	p._reload_backpack_from_profile()
 	p._refresh_map_list()

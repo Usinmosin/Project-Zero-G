@@ -23,6 +23,7 @@ signal closed
 var _current: NpcData = null
 var _buttons: Dictionary = {}          # npc_id -> Button
 var _buy_filter: ItemFilterBar = null
+var _dialogue_panel: DialoguePanel = null
 
 
 func _ready() -> void:
@@ -30,6 +31,35 @@ func _ready() -> void:
 	UiSkin.style_title(get_node_or_null("Center/Panel/Margin/VBox/Header/Title") as Label)
 	UiSkin.style_title(_npc_name)
 	_build_filter_bar()
+	_build_dialogue_button()
+	_dialogue_panel = DialoguePanel.new()
+	add_child(_dialogue_panel)
+	_dialogue_panel.data_changed.connect(_on_dialogue_data_changed)
+
+
+func _build_dialogue_button() -> void:
+	var left := _npc_description.get_parent()
+	var button := Button.new()
+	button.text = "对话"
+	button.custom_minimum_size = Vector2(0, 36)
+	button.pressed.connect(_on_talk_pressed)
+	left.add_child(button)
+	left.move_child(button, _npc_description.get_index() + 1)
+
+
+func _on_talk_pressed() -> void:
+	if _current == null:
+		return
+	if DialogueService.load_for_npc(_current.id) == null:
+		_set_status("这个商人暂时没有对话。")
+		return
+	if not _dialogue_panel.open(_current):
+		_set_status("对话数据加载失败。")
+
+
+func _on_dialogue_data_changed() -> void:
+	data_changed.emit()
+	_refresh_all()
 
 
 # 货架分类条：独立于仓库/背包的分类偏好
@@ -67,6 +97,8 @@ func open(npc_id: String = "") -> void:
 
 
 func close() -> void:
+	if _dialogue_panel != null:
+		_dialogue_panel.close()
 	hide()
 	closed.emit()
 
@@ -270,6 +302,7 @@ func _on_buy_pressed(entry: NpcShopEntryData) -> void:
 	profile.currency = int(profile.currency) - cost
 	_add_to_stash(item, amount)
 	GameState.add_npc_affinity(_current.id, _current.affinity_per_trade)
+	TaskService.on_event("buy", "%s:%s" % [_current.id, item.id], amount, profile)
 	_refresh_all()
 	data_changed.emit()
 	_set_status("从%s买入 %s ×%d，花费 ¥%d" % [_current.display_name, item.display_name, amount, cost])

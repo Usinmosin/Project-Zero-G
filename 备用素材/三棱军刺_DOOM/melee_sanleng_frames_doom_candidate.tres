@@ -1,0 +1,31 @@
+[gd_resource type="SpriteFrames" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://备用素材/三棱军刺_DOOM/idle_doom_clean.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://备用素材/三棱军刺_DOOM/attack0_doom_clean.png" id="2_a0"]
+[ext_resource type="Texture2D" path="res://备用素材/三棱军刺_DOOM/attack1_doom_clean.png" id="3_a1"]
+[ext_resource type="Texture2D" path="res://备用素材/三棱军刺_DOOM/attack2_doom_clean.png" id="4_a2"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": ExtResource("2_a0")
+}, {
+"duration": 0.5,
+"texture": ExtResource("4_a2")
+}, {
+"duration": 0.5,
+"texture": ExtResource("3_a1")
+}],
+"loop": 0,
+"name": &"fire",
+"speed": 6.0
+}]

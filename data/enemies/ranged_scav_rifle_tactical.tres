@@ -9,6 +9,10 @@
 [ext_resource type="Resource" path="res://data/loot/loot_scav_rifle.tres" id="7_loot"]
 [ext_resource type="Resource" path="res://data/tactics/scav_squad.tres" id="8_tactics"]
 
+[ext_resource type="AudioStream" path="res://audio/sfx/enemy/female_hurt_01.wav" id="90_fh1"]
+[ext_resource type="AudioStream" path="res://audio/sfx/enemy/female_hurt_02.wav" id="91_fh2"]
+[ext_resource type="AudioStream" path="res://audio/sfx/enemy/female_hurt_03.wav" id="92_fh3"]
+
 [resource]
 script = ExtResource("1_enemy")
 id = "ranged_scav_rifle_tactical"
@@ -39,3 +43,11 @@ helmet_item = ExtResource("5_helmet")
 rig_item = ExtResource("6_rig")
 loot_table = ExtResource("7_loot")
 ammo_drop_count = 12
+blood_amount = 18
+blood_color = Color(0.55, 0.02, 0.02, 1)
+scream_streams = Array[AudioStream]([ExtResource("90_fh1"), ExtResource("91_fh2"), ExtResource("92_fh3")])
+scream_pitch_min = 0.95
+scream_pitch_max = 1.12
+scream_volume_db = -2.0
+scream_cooldown = 0.45
+scream_max_distance = 30.0

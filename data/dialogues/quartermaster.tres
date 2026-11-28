@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_node_data.gd" id="2_node"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice_data.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="ChoiceGreetShop"]
+script = ExtResource("3_choice")
+text = "最近有什么新货？"
+next_id = "shop"
+
+[sub_resource type="Resource" id="ChoiceGreetPast"]
+script = ExtResource("3_choice")
+text = "你为什么留在这里？"
+next_id = "past"
+hint = "需要好感度 3"
+min_affinity = 3
+affinity_delta = 1
+once = true
+flag = "asked_past"
+
+[sub_resource type="Resource" id="ChoiceGreetBye"]
+script = ExtResource("3_choice")
+text = "先走了。"
+next_id = ""
+
+[sub_resource type="Resource" id="NodeGreet"]
+script = ExtResource("2_node")
+id = "greet"
+speaker = "军需官"
+text = "又活着回来了。货在架子上，别乱碰。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceGreetShop"), SubResource("ChoiceGreetPast"), SubResource("ChoiceGreetBye")])
+
+[sub_resource type="Resource" id="ChoiceShopHelp"]
+script = ExtResource("3_choice")
+text = "我能帮上忙吗？"
+next_id = "help"
+affinity_delta = 1
+once = true
+flag = "offered_help"
+
+[sub_resource type="Resource" id="ChoiceShopBack"]
+script = ExtResource("3_choice")
+text = "我再看看。"
+next_id = "greet"
+
+[sub_resource type="Resource" id="NodeShop"]
+script = ExtResource("2_node")
+id = "shop"
+speaker = "军需官"
+text = "补给线越来越紧。你要是有门路，带点装甲板回来，我不会亏待你。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceShopHelp"), SubResource("ChoiceShopBack")])
+
+[sub_resource type="Resource" id="ChoiceHelpOk"]
+script = ExtResource("3_choice")
+text = "记下了。"
+next_id = "greet"
+
+[sub_resource type="Resource" id="NodeHelp"]
+script = ExtResource("2_node")
+id = "help"
+speaker = "军需官"
+text = "下次带一块装甲板，或者把医疗区的地图摸清楚。别死在外面。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceHelpOk")])
+
+[sub_resource type="Resource" id="ChoicePastOk"]
+script = ExtResource("3_choice")
+text = "不问了。"
+next_id = "greet"
+
+[sub_resource type="Resource" id="NodePast"]
+script = ExtResource("2_node")
+id = "past"
+speaker = "军需官"
+text = "我见过基地灯光熄灭的那天……别问太多，活着比什么都强。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoicePastOk")])
+
+[resource]
+script = ExtResource("1_data")
+id = "quartermaster"
+npc_id = "quartermaster"
+start_node_id = "greet"
+nodes = Array[ExtResource("2_node")]([SubResource("NodeGreet"), SubResource("NodeShop"), SubResource("NodeHelp"), SubResource("NodePast")])

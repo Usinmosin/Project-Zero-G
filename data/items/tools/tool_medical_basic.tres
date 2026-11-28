@@ -1,16 +1,45 @@
 [gd_resource type="Resource" script_class="ToolData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_medical_basic.png" id="icon_gen"]
+
+[sub_resource type="Resource" id="Ing_0"]
+script = ExtResource("3_ing")
+icon = ExtResource("icon_gen")
+item_id = "tool_forceps"
+count = 1
+
+[sub_resource type="Resource" id="Ing_1"]
+script = ExtResource("3_ing")
+item_id = "tool_scalpel"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_kit"]
+script = ExtResource("2_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 1
+station_tier = 1
+required_qualities = Array[String]([])
+ingredients = Array[ExtResource("3_ing")]([SubResource("Ing_0"), SubResource("Ing_1")])
+base_success_chance = 1.0
+disassemble_yield = Array[ExtResource("3_ing")]([SubResource("Ing_0"), SubResource("Ing_1")])
+
 
 [resource]
 script = ExtResource("1_tool")
+craft_recipe = SubResource("Recipe_kit")
 id = "tool_medical_basic"
 display_name = "基础医疗工具"
 description = "手术器械与无菌包。安装到医疗终端后可以进行器官改造。"
-volume = 3.0
-weight = 1.5
+volume = 1.5
+weight = 0.8
 max_stack = 1
 base_value = 550
 item_type = 8
 tool_type = 2
+is_kit = true
+kit_components = Array[String](["tool_forceps", "tool_scalpel"])
 qualities = Array[String](["medical:1"])

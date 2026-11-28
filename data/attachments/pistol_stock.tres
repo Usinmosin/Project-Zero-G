@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="AttachmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/pistol_stock.png" id="icon_gen"]
 
 [resource]
 script = ExtResource("1_att")
+icon = ExtResource("icon_gen")
 id = "pistol_stock"
 display_name = "手枪枪托"
 description = "把手枪改成卡宾枪形态，获得卡宾枪标签。"

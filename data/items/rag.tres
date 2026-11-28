@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/rag.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "rag"
+display_name = "布条"
+description = "从旧衣物撕下的布条，可替代碎布。"
+volume = 0.4
+weight = 0.1
+max_stack = 20
+base_value = 4
+item_type = 0
+material_tags = Array[String](["cloth", "scrap"])
+material_form = &"strip"
+material_tier = 0

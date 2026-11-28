@@ -8,6 +8,9 @@ signal cancelled()
 
 var _settings := DifficultySettings.new()
 var _pickers: Array[OptionButton] = []
+var _death_picker: OptionButton = null
+var _death_values: Array[int] = [0, 1, 2]
+var _death_labels: Array[String] = ["全部掉落（硬核）", "武器/穿戴物保留", "不掉落"]
 var _values: Array = [
 	[0.7, 1.0, 1.3],
 	[0.7, 1.0, 1.3],
@@ -60,7 +63,7 @@ func build_ui() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(720, 540)
+	panel.custom_minimum_size = Vector2(720, 590)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.045, 0.055, 0.075, 0.99)
 	style.border_color = Color(0.3, 0.4, 0.55, 1.0)
@@ -120,6 +123,27 @@ func build_ui() -> void:
 		row.add_child(hint)
 		_pickers.append(picker)
 
+	# 死亡掉落：独立难度选项，影响 Profile.death_drop_mode
+	var death_row := HBoxContainer.new()
+	death_row.add_theme_constant_override("separation", 10)
+	box.add_child(death_row)
+	var death_label := Label.new()
+	death_label.text = "死亡掉落"
+	death_label.custom_minimum_size = Vector2(150, 0)
+	death_row.add_child(death_label)
+	_death_picker = OptionButton.new()
+	_death_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for label in _death_labels:
+		_death_picker.add_item(label)
+	_death_picker.item_selected.connect(_on_death_drop_changed)
+	death_row.add_child(_death_picker)
+	var death_hint := Label.new()
+	death_hint.text = "阵亡时掉什么；保险只在会掉装备的档生效"
+	death_hint.custom_minimum_size = Vector2(220, 0)
+	death_hint.modulate = Color(1, 1, 1, 0.5)
+	death_hint.add_theme_font_size_override("font_size", 12)
+	death_row.add_child(death_hint)
+
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	box.add_child(spacer)
@@ -156,6 +180,13 @@ func _on_option_changed(index: int, selected: int) -> void:
 		4: _settings.permanent_loss_recovery_multiplier = value
 
 
+func _on_death_drop_changed(selected: int) -> void:
+	if selected < 0 or selected >= _death_values.size():
+		return
+	_settings.preset = DifficultySettings.Preset.CUSTOM
+	_settings.death_drop_mode = _death_values[selected]
+
+
 func _refresh() -> void:
 	var current: Array[float] = [
 		_settings.loot_multiplier,
@@ -174,6 +205,8 @@ func _refresh() -> void:
 			if absf(float(values[j]) - current[i]) < 0.01:
 				best = j
 		picker.select(best)
+	if _death_picker != null:
+		_death_picker.select(clampi(_settings.death_drop_mode, 0, _death_values.size() - 1))
 
 
 func _format_value(index: int, value: float) -> String:

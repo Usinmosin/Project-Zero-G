@@ -40,6 +40,11 @@ signal abandon_raid_requested()
 signal noise_emitted(position: Vector3, radius: float, kind: String)
 
 
+# 使用消耗品成功：快捷栏等 HUD 元素用来做“激活”提示
+@warning_ignore("unused_signal")
+signal item_used(item_id: String)
+
+
 # 【v1.23】战斗状态：任意敌人进入追击/攻击/搜索时为 true，全部脱战为 false
 @warning_ignore("unused_signal")
 signal combat_state_changed(active: bool)

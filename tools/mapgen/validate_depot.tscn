@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tools/mapgen/validate_depot.gd" id="1_val"]
+[ext_resource type="PackedScene" path="res://scenes/maps/depot_1.tscn" id="2_map"]
+
+[node name="ValidateDepot" type="Node"]
+script = ExtResource("1_val")
+
+[node name="Depot" parent="." instance=ExtResource("2_map")]

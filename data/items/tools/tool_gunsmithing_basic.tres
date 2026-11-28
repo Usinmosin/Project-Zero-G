@@ -1,14 +1,41 @@
 [gd_resource type="Resource" script_class="ToolData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_gunsmithing_basic.png" id="icon_gen"]
+
+[sub_resource type="Resource" id="Ing_0"]
+script = ExtResource("3_ing")
+icon = ExtResource("icon_gen")
+item_id = "tool_punch_set"
+count = 1
+
+[sub_resource type="Resource" id="Ing_1"]
+script = ExtResource("3_ing")
+item_id = "tool_screwdriver_set"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_kit"]
+script = ExtResource("2_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 1
+station_tier = 1
+required_qualities = Array[String]([])
+ingredients = Array[ExtResource("3_ing")]([SubResource("Ing_0"), SubResource("Ing_1")])
+base_success_chance = 1.0
+disassemble_yield = Array[ExtResource("3_ing")]([SubResource("Ing_0"), SubResource("Ing_1")])
+
 
 [resource]
 script = ExtResource("1_tool")
+craft_recipe = SubResource("Recipe_kit")
 id = "tool_gunsmithing_basic"
 display_name = "基础改枪工具"
 description = "枪械拆装工具组。安装到工作台后可以改装武器。"
-volume = 4.0
-weight = 2.2
+volume = 2.0
+weight = 1.5
 max_stack = 1
 base_value = 600
 item_type = 8

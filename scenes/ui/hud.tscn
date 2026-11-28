@@ -7,6 +7,8 @@
 [ext_resource type="AudioStream" uid="uid://c2t0c4qy1v27x" path="res://audio/sfx/kill.wav" id="21_2wyq8"]
 [ext_resource type="AudioStream" uid="uid://c8o7sigv32oy3" path="res://audio/sfx/hurt.wav" id="22_vxglm"]
 [ext_resource type="Script" uid="uid://b8w8qskfag2a4" path="res://scripts/entities/weapon_sway.gd" id="23_sway"]
+[ext_resource type="Script" path="res://scripts/ui/throwable_status.gd" id="24_throwstatus"]
+
 
 
 [sub_resource type="SystemFont" id="SystemFont_jbj1t"]
@@ -63,6 +65,9 @@ grow_vertical = 1
 theme_override_font_sizes/font_size = 16
 text = "备弹 0"
 horizontal_alignment = 2
+
+[node name="ThrowableStatus" type="Control" parent="."]
+script = ExtResource("24_throwstatus")
 
 [node name="Crosshair" type="Control" parent="." unique_id=1702245911]
 layout_mode = 3
@@ -254,11 +259,6 @@ show_percentage = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "负重: 0.0 / 30.0"
-
-[node name="WeightBar" type="ProgressBar" parent="InventoryUI" unique_id=1291101434]
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-show_percentage = false
 
 [node name="HitSound" type="AudioStreamPlayer" parent="." unique_id=146650407]
 stream = ExtResource("20_og1vs")

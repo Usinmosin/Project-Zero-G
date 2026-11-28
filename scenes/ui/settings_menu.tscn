@@ -164,7 +164,7 @@ layout_mode = 2
 [node name="Hint" type="Label" parent="Dim/Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "音量和全屏会立即生效并自动保存"
+text = "音量和界面选项会立即生效并自动保存"
 horizontal_alignment = 1
 modulate = Color(1, 1, 1, 0.55)
 

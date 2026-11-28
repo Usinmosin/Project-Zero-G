@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/leather.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "leather"
+display_name = "皮革"
+description = "处理过的皮革，用于护具、工具柄和绑带。"
+volume = 0.8
+weight = 0.5
+max_stack = 20
+base_value = 45
+item_type = 0
+material_tags = Array[String](["leather", "flexible"])
+material_form = &"sheet"
+material_tier = 1

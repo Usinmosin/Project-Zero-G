@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialGroupData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/material_group_data.gd" id="1_group"]
+
+[resource]
+script = ExtResource("1_group")
+id = &"wood"
+display_name = "木材"
+tags = Array[String](["wood"])
+members = {
+"plank": 1,
+"wood_scrap": 2
+}

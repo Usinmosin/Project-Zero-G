@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_node_data.gd" id="2_node"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice_data.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="ChoiceShop"]
+script = ExtResource("3_choice")
+text = "看看货。"
+next_id = "shop"
+
+[sub_resource type="Resource" id="ChoiceSource"]
+script = ExtResource("3_choice")
+text = "你的货从哪来？"
+next_id = "source"
+hint = "需要好感度 3"
+min_affinity = 3
+affinity_delta = 1
+once = true
+flag = "asked_source"
+
+[sub_resource type="Resource" id="ChoiceBye"]
+script = ExtResource("3_choice")
+text = "走了。"
+next_id = ""
+
+[sub_resource type="Resource" id="NodeGreet"]
+script = ExtResource("2_node")
+id = "greet"
+speaker = "灰雀"
+text = "别挡光。买什么，还是只是来看看？"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceShop"), SubResource("ChoiceSource"), SubResource("ChoiceBye")])
+
+[sub_resource type="Resource" id="ChoiceDeal"]
+script = ExtResource("3_choice")
+text = "我能帮你弄到东西。"
+next_id = "deal"
+affinity_delta = 1
+once = true
+flag = "offered_deal"
+
+[sub_resource type="Resource" id="ChoiceShopBack"]
+script = ExtResource("3_choice")
+text = "我再看看。"
+next_id = "greet"
+
+[sub_resource type="Resource" id="NodeShop"]
+script = ExtResource("2_node")
+id = "shop"
+speaker = "灰雀"
+text = "货在架子上。别问来路，买得起就拿走。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceDeal"), SubResource("ChoiceShopBack")])
+
+[sub_resource type="Resource" id="ChoiceDealOk"]
+script = ExtResource("3_choice")
+text = "成交。"
+next_id = "greet"
+
+[sub_resource type="Resource" id="NodeDeal"]
+script = ExtResource("2_node")
+id = "deal"
+speaker = "灰雀"
+text = "带合金、电子件，或者医疗区的地图来。我不收空话。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceDealOk")])
+
+[sub_resource type="Resource" id="ChoiceSourceOk"]
+script = ExtResource("3_choice")
+text = "有道理。"
+next_id = "greet"
+
+[sub_resource type="Resource" id="NodeSource"]
+script = ExtResource("2_node")
+id = "source"
+speaker = "灰雀"
+text = "你活得够久，自然知道谁能修好一把枪。别把这条街想得太干净。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceSourceOk")])
+
+[resource]
+script = ExtResource("1_data")
+id = "broker"
+npc_id = "broker"
+start_node_id = "greet"
+nodes = Array[ExtResource("2_node")]([SubResource("NodeGreet"), SubResource("NodeShop"), SubResource("NodeDeal"), SubResource("NodeSource")])

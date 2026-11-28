@@ -36,6 +36,9 @@ static func refresh_list(p) -> void:
 		var row: int = list.add_item(line)
 		# 行号 ≠ 数组下标：分类/排序后要把真实 index 存进 metadata
 		list.set_item_metadata(row, idx)
+		if stack.item.icon != null:
+			list.set_item_icon(row, stack.item.icon)
+		list.add_theme_constant_override("icon_max_width", 18)
 		list.set_item_custom_fg_color(row, ItemCatalog.category_color(ItemCatalog.category_of(stack.item)))
 	if p._filter_bar != null:
 		p._filter_bar.set_counts(order.size(), items.size())

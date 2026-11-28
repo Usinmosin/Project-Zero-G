@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="LootTableData" format=3 uid="uid://but4qk4u5pyft"]
+
+[ext_resource type="Script" uid="uid://c1gd12cfoeqwv" path="res://scripts/data/loot_table_data.gd" id="1_table"]
+[ext_resource type="Script" uid="uid://fhjmfse7uhfr" path="res://scripts/data/loot_entry_data.gd" id="2_entry"]
+[ext_resource type="Resource" uid="uid://cvlox5o73o5w3" path="res://data/items/rare_alloy.tres" id="3_alloy"]
+[ext_resource type="Resource" uid="uid://bwovfrj0f8jli" path="res://data/items/electronics.tres" id="4_elec"]
+[ext_resource type="Resource" uid="uid://ceeqjhhln0rjo" path="res://data/items/armor_plate.tres" id="5_plate"]
+[ext_resource type="Resource" uid="uid://dpm7r06vyble7" path="res://data/items/ammo/ammo_9x19_ap.tres" id="6_ap9"]
+[ext_resource type="Resource" uid="uid://b15vlow1prory" path="res://data/items/ammo/ammo_762x39_ap.tres" id="7_ap762"]
+[ext_resource type="Resource" uid="uid://mc8tnjue80cw" path="res://data/items/optic_lens.tres" id="8_lens"]
+[ext_resource type="Resource" uid="uid://d1mky2vhok1tr" path="res://data/items/tools/tool_crafting_advanced.tres" id="9_tool"]
+
+[sub_resource type="Resource" id="Entry_alloy"]
+script = ExtResource("2_entry")
+item = ExtResource("3_alloy")
+weight = 0.8
+max_count = 3
+
+[sub_resource type="Resource" id="Entry_elec"]
+script = ExtResource("2_entry")
+item = ExtResource("4_elec")
+weight = 1.6
+min_count = 2
+max_count = 5
+
+[sub_resource type="Resource" id="Entry_plate"]
+script = ExtResource("2_entry")
+item = ExtResource("5_plate")
+weight = 0.6
+
+[sub_resource type="Resource" id="Entry_ap9"]
+script = ExtResource("2_entry")
+item = ExtResource("6_ap9")
+weight = 0.8
+min_count = 4
+max_count = 8
+
+[sub_resource type="Resource" id="Entry_ap762"]
+script = ExtResource("2_entry")
+item = ExtResource("7_ap762")
+weight = 0.8
+min_count = 4
+max_count = 8
+
+[sub_resource type="Resource" id="Entry_lens"]
+script = ExtResource("2_entry")
+item = ExtResource("8_lens")
+
+[sub_resource type="Resource" id="Entry_tool"]
+script = ExtResource("2_entry")
+item = ExtResource("9_tool")
+weight = 0.25
+
+[resource]
+script = ExtResource("1_table")
+id = "loot_depot_valuable"
+max_rolls = 1
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_alloy"), SubResource("Entry_elec"), SubResource("Entry_plate"), SubResource("Entry_ap9"), SubResource("Entry_ap762"), SubResource("Entry_lens"), SubResource("Entry_tool")])

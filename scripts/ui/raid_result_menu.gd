@@ -25,20 +25,37 @@ func show_result(success: bool, reason: String, summary: Dictionary) -> void:
 	_reason.text = reason
 
 	var kills := int(summary.get("kills", 0))
+	var turn := int(summary.get("turn", 1))
 	if success:
-		_detail.text = "带出物资 %d 件 · 估值 ¥%d\n撤离津贴 +¥%d · 资金 ¥%d\n击杀 %d 人\n累计撤离 %d 次" % [
+		_detail.text = "带出物资 %d 件 · 估值 ¥%d\n撤离津贴 +¥%d · 资金 ¥%d\n击杀 %d 人\n累计撤离 %d 次\n\n第 %d 回合" % [
 			int(summary.get("items", 0)),
 			int(summary.get("value", 0)),
 			int(summary.get("bonus", 0)),
 			int(summary.get("currency", 0)),
 			kills,
 			int(summary.get("extractions", 0)),
+			turn,
 		]
 	else:
-		_detail.text = "本次行动中获得的物资已丢失\n资金 ¥%d\n击杀 %d 人\n装备与仓库已恢复到进图前的状态" % [
+		var kind := str(summary.get("failure_kind", "death"))
+		var loss_text := "装备与仓库已恢复到进图前的状态"
+		if kind == "death":
+			loss_text = "阵亡：带入的装备/背包已按掉落规则处理"
+		elif kind == "timeout" or kind == "abandon":
+			loss_text = "装备保留，本次获得的物资已丢失"
+		_detail.text = "本次行动中获得的物资已丢失\n资金 ¥%d\n击杀 %d 人\n%s\n\n第 %d 回合" % [
 			int(summary.get("currency", 0)),
 			kills,
+			loss_text,
+			turn,
 		]
+
+	var world_lines: Array = summary.get("world_lines", [])
+	if not world_lines.is_empty():
+		var text := ""
+		for line in world_lines:
+			text += "\n· " + str(line)
+		_detail.text += text
 
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

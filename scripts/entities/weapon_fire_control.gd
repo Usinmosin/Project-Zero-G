@@ -16,6 +16,13 @@ func setup(controller, context: WeaponContext = null, feedback: WeaponFeedback =
 	_fb = feedback
 
 
+func _skill_mods() -> Dictionary:
+	if _ctx == null or _ctx.data == null:
+		return {}
+	var result := SkillEffectService.weapon_modifiers(_ctx.data, _ctx.state, _ctx.owner_body)
+	return result.get("totals", {})
+
+
 func try_fire() -> void:
 	if _c == null or _ctx == null or _ctx.data == null or _ctx.state == null:
 		return
@@ -33,8 +40,10 @@ func try_fire() -> void:
 	if WeaponFireModeService.effective(_ctx.data, _ctx.state) == WeaponData.FireMode.DOUBLE and _ctx.state.magazine_ammo >= 2:
 		shots = 2
 	_ctx.state.magazine_ammo -= shots
+	var skill_mods := _skill_mods()
+	var durability_mult := float(skill_mods.get("durability", 1.0))
 	_ctx.state.current_durability = maxf(
-		_ctx.state.current_durability - maxf(_ctx.data.durability_loss_per_shot, 0.0) * shots, 0.0
+		_ctx.state.current_durability - maxf(_ctx.data.durability_loss_per_shot, 0.0) * shots * durability_mult, 0.0
 	)
 	_c.ammo_changed.emit(_ctx.state.magazine_ammo, _ctx.capacity())
 
@@ -59,16 +68,13 @@ func melee_attack() -> void:
 	if _ctx.data.shoot_sound != null and _ctx.shoot_player != null:
 		_ctx.shoot_player.stream = _ctx.data.shoot_sound
 		_ctx.shoot_player.play()
-	_c._fire_cooldown = maxf(_ctx.data.fire_rate, 0.1)
+	var mods := _skill_mods()
+	var player := _ctx.owner_body
+	var melee_speed := float(mods.get("melee_speed", 1.0))
+	_c._fire_cooldown = maxf(_ctx.data.fire_rate / maxf(melee_speed, 0.05), 0.1)
 	award_weapon_tag_exp()
 
-	var level := 1
-	var player := _ctx.owner_body
-	if player != null:
-		var skill_system = player.get_node_or_null("SkillSystem")
-		if skill_system != null and skill_system.has_method("get_skill_level"):
-			level = int(skill_system.get_skill_level("melee"))
-	var damage: float = _ctx.data.melee_damage * (1.0 + 0.10 * maxi(level - 1, 0))
+	var damage: float = _ctx.data.melee_damage * float(mods.get("melee_damage", 1.0))
 
 	var origin: Vector3 = _ctx.camera.global_position if _ctx.camera != null else player.global_position + Vector3.UP * 1.5
 	var forward: Vector3 = -_ctx.camera.global_transform.basis.z if _ctx.camera != null else -player.global_transform.basis.z
@@ -100,6 +106,9 @@ func melee_attack() -> void:
 
 	if _fb != null:
 		_fb.on_melee(_ctx.data)
+	if player != null and player.has_method("consume_stamina"):
+		var stamina_cost := maxf(_ctx.data.melee_stamina_cost, 0.0) * float(mods.get("melee_stamina", 1.0))
+		player.consume_stamina(stamina_cost)
 	var noise_origin: Vector3 = origin
 	if player != null:
 		noise_origin = player.global_position
@@ -110,18 +119,20 @@ func apply_recoil() -> void:
 	if _c == null or _ctx == null or _ctx.data == null:
 		return
 	var limb: Dictionary = _ctx.limb_penalties()
+	var mods := _skill_mods()
+	var recoil_mult := float(mods.get("recoil", 1.0))
 	if _ctx.recoil != null and _ctx.recoil.has_method("apply_recoil_stats"):
 		var r := AttachmentService.get_effective_recoil(_ctx.data, _ctx.state)
 		var ergo := AttachmentService.get_effective_ergonomics(_ctx.data, _ctx.state)
 		_ctx.recoil.apply_recoil_stats(
-			r.pitch * float(limb["recoil"]),
-			r.yaw * float(limb["recoil"]),
+			r.pitch * float(limb["recoil"]) * recoil_mult,
+			r.yaw * float(limb["recoil"]) * recoil_mult,
 			_ctx.data.recoil_max_pitch,
 			r.recovery,
 			ergo
 		)
 	if _ctx.weapon_view != null and _ctx.weapon_view.has_method("kick_recoil"):
-		_ctx.weapon_view.kick_recoil(_ctx.data.recoil_view_kick * float(limb["recoil"]))
+		_ctx.weapon_view.kick_recoil(_ctx.data.recoil_view_kick * float(limb["recoil"]) * recoil_mult)
 
 
 func award_weapon_tag_exp() -> void:
@@ -154,6 +165,7 @@ func spawn_projectile() -> void:
 
 	var stats: Dictionary = GunfireService.resolve_ammo(_ctx.state.loaded_ammo_id)
 	var spread_mult: float = float(_ctx.limb_penalties()["spread"]) * _ctx.encumbrance_spread_multiplier()
+	spread_mult *= float(_skill_mods().get("spread", 1.0))
 	if _ctx.aiming:
 		spread_mult *= clampf(_ctx.data.aim_spread_multiplier, 0.0, 2.0)
 	var durability_spread := _ctx.data.get_durability_spread_multiplier(_ctx.state.current_durability)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/ceramic.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "ceramic"
+display_name = "陶瓷"
+description = "绝缘/防弹陶瓷件，用于护甲插板和电子。"
+volume = 0.8
+weight = 0.7
+max_stack = 20
+base_value = 40
+item_type = 0
+material_tags = Array[String](["ceramic", "insulator"])
+material_form = &"plate"
+material_tier = 1

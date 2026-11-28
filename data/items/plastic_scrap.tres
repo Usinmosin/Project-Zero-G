@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/plastic_scrap.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "plastic_scrap"
+display_name = "废塑料"
+description = "破碎的塑料件，可替代部分聚合物。"
+volume = 1.0
+weight = 0.3
+max_stack = 20
+base_value = 8
+item_type = 0
+material_tags = Array[String](["plastic", "scrap"])
+material_form = &"scrap"
+material_tier = 0

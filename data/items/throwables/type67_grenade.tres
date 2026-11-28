@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="ThrowableData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/throwable_data.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/items/type67_grenade.png" id="2_icon"]
+[ext_resource type="AudioStream" path="res://audio/sfx/frag_explosion.ogg" id="3_boom"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact_hard.wav" id="4_bounce"]
+
+[resource]
+script = ExtResource("1_script")
+id = "type67_grenade"
+display_name = "67式木柄手榴弹"
+description = "67式木柄手榴弹。木柄、铸铁弹体，爆炸后产生大量高速破片，破片可造成流血。"
+icon = ExtResource("2_icon")
+volume = 0.35
+weight = 0.6
+max_stack = 3
+base_value = 55
+item_type = 9
+detonation_type = 0
+visual_style = 0
+throw_speed = 15.0
+throw_upward = 0.18
+fuse_time = 3.5
+throw_cooldown = 0.9
+bounce = 0.25
+body_color = Color(0.38, 0.23, 0.12, 1)
+body_radius = 0.075
+body_height = 0.36
+explosion_radius = 6.0
+explosion_damage = 8.0
+explosion_min_damage = 2.0
+damage_vs_biological = 1.0
+damage_vs_mechanical = 0.35
+damage_vs_armor = 0.4
+affects_player = true
+fragment_count = 42
+fragment_damage = 6.0
+fragment_range = 14.0
+bleed_chance = 0.7
+bleed_damage = 2.0
+bleed_duration = 6.0
+emp_damage = 0.0
+emp_duration = 0.0
+emp_stun_duration = 0.0
+damage_type_label = "破片"
+explosion_color = Color(1.0, 0.4, 0.1, 1)
+explosion_scale = 1.1
+explosion_sound = ExtResource("3_boom")
+explosion_volume_db = 2.0
+bounce_sound = ExtResource("4_bounce")

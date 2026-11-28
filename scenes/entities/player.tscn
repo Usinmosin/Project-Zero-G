@@ -15,6 +15,9 @@
 [ext_resource type="Resource" path="res://data/equipment/player_layout.tres" id="13_layout"]
 [ext_resource type="Script" path="res://scripts/entities/health_component.gd" id="14_health"]
 [ext_resource type="Script" path="res://scripts/entities/damage_controller.gd" id="15_damage"]
+[ext_resource type="Script" path="res://scripts/entities/throwable/throwable_hand_controller.gd" id="16_throwhand"]
+[ext_resource type="Script" path="res://scripts/entities/throwable/held_throwable_view.gd" id="17_throwview"]
+
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wxsdv"]
 radius = 0.4
@@ -52,6 +55,9 @@ target_position = Vector3(0, 0, -3)
 collision_mask = 22
 collide_with_areas = true
 
+[node name="HeldThrowableView" type="Node3D" parent="Head/Camera3D"]
+script = ExtResource("17_throwview")
+
 [node name="WeaponController" type="Node3D" parent="." unique_id=1887811609 groups=["weapon_controller"]]
 script = ExtResource("2_g2els")
 
@@ -72,6 +78,9 @@ bus = &"SFX"
 [node name="BoltPlayer" type="AudioStreamPlayer" parent="WeaponController"]
 max_polyphony = 2
 bus = &"SFX"
+
+[node name="ThrowableHandController" type="Node" parent="." groups=["throwable_hand_controller"]]
+script = ExtResource("16_throwhand")
 
 [node name="SkillSystem" type="Node" parent="." unique_id=391328458]
 script = ExtResource("5_5u6hq")

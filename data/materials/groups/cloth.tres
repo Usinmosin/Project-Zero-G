@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialGroupData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/material_group_data.gd" id="1_group"]
+
+[resource]
+script = ExtResource("1_group")
+id = &"cloth"
+display_name = "布料"
+tags = Array[String](["cloth"])
+members = {
+"cloth_scrap": 2,
+"rag": 1
+}

@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://scripts/data/enemy_data.gd" id="1_enemy"]
 [ext_resource type="Resource" path="res://data/loot/loot_basic_supplies.tres" id="2_loot"]
 
+[ext_resource type="AudioStream" path="res://audio/sfx/enemy/female_hurt_01.wav" id="90_fh1"]
+[ext_resource type="AudioStream" path="res://audio/sfx/enemy/female_hurt_02.wav" id="91_fh2"]
+[ext_resource type="AudioStream" path="res://audio/sfx/enemy/female_hurt_03.wav" id="92_fh3"]
+
 [resource]
 script = ExtResource("1_enemy")
 id = "quadruped_scav"
@@ -26,3 +30,11 @@ attack_range = 1.8
 attack_interval = 1.1
 attack_damage = 14.0
 loot_table = ExtResource("2_loot")
+blood_amount = 30
+blood_color = Color(0.35, 0.15, 0.06, 1)
+scream_streams = Array[AudioStream]([ExtResource("90_fh1"), ExtResource("91_fh2"), ExtResource("92_fh3")])
+scream_pitch_min = 0.55
+scream_pitch_max = 0.72
+scream_volume_db = -4.0
+scream_cooldown = 0.65
+scream_max_distance = 30.0

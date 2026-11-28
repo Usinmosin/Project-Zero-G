@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_pipe_wrench.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_tool")
+icon = ExtResource("icon_gen")
+id = "tool_pipe_wrench"
+display_name = "管钳"
+description = "紧固大螺母；必要时可以抡人。"
+volume = 2.2
+weight = 3.2
+max_stack = 1
+base_value = 100
+item_type = 8
+tool_type = 0
+qualities = Array[String](["fastening:2"])
+tool_family = &"fastening"
+station_tags = Array[String](["workbench"])
+usable_as_weapon = true
+weapon_class = 2
+tags = Array[String](["melee"] )
+melee_damage = 42.0
+melee_range = 2.1
+melee_arc_deg = 75.0
+fire_rate = 1.0
+melee_stamina_cost = 15.0

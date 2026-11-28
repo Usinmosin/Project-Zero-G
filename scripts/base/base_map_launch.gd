@@ -52,11 +52,16 @@ static func refresh_map_info(p) -> void:
 		p._launch_button.disabled = true
 		return
 	p._launch_button.disabled = false
-	p._map_info.text = "%s\n时限 %d 分钟 · 敌人 %d ~ %d 个\n撤离点需停留 %.0f 秒" % [
+	var area := TurnService.get_area(p._selected_map.id)
+	var enemy_range := TurnService.get_enemy_count_range(p._selected_map)
+	p._map_info.text = "%s\n时限 %d 分钟 · 敌人 %d ~ %d 个\n%s：补给 %.0f · 警戒 %.0f\n撤离点需停留 %.0f 秒" % [
 		p._selected_map.display_name,
 		int(p._selected_map.raid_time_limit / 60.0),
-		p._selected_map.enemy_count_range.x,
-		p._selected_map.enemy_count_range.y,
+		enemy_range.x,
+		enemy_range.y,
+		str(area.get("label", "区域")),
+		float(area.get("supply", 0.0)),
+		float(area.get("pressure", 0.0)),
 		p._selected_map.extraction_hold_time,
 	]
 
@@ -71,10 +76,20 @@ static func launch(p) -> void:
 	if not has_equipped_weapon():
 		push_warning("Base: 未装备武器，仍允许出击（进入后自行拾取/搜刮）")
 
+	# 保险按当前栏位报价/扣费；出击失败会退回
+	GameState.active_save_slot = p._active_slot
+	if not TurnService.begin_insurance_policy(GameState.profile):
+		p._set_status("资金不足，无法支付本次保险费用。")
+		return
+
 	# 出击前先落盘，begin_raid 还会再写一次“进图备份”
 	if not p._flush_save():
+		TurnService.cancel_insurance_policy(true)
+		SaveSystem.save(GameState.profile, p._active_slot)
 		push_warning("Base: 出击前写盘失败，将只依赖进图备份")
 	if not GameState.begin_raid(p._selected_map, p._active_slot):
+		TurnService.cancel_insurance_policy(true)
+		SaveSystem.save(GameState.profile, p._active_slot)
 		p._set_status("出击失败：无法建立行动快照。")
 		return
 

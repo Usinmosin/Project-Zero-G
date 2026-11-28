@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="TaskData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/task_data.gd" id="1_task"]
+[ext_resource type="Script" path="res://scripts/data/task_objective_data.gd" id="2_obj"]
+[ext_resource type="Script" path="res://scripts/data/task_reward_data.gd" id="3_reward"]
+
+[sub_resource type="Resource" id="ObjTalk"]
+script = ExtResource("2_obj")
+type = "talk"
+target = "broker"
+required = 1
+description = "和黑市商人·灰雀对话"
+
+[sub_resource type="Resource" id="ObjBuy"]
+script = ExtResource("2_obj")
+type = "buy"
+target = "broker:medkit"
+required = 1
+description = "从灰雀那里买 1 个医疗包"
+
+[sub_resource type="Resource" id="RewardMedkit"]
+script = ExtResource("3_reward")
+item_id = "medkit"
+count = 2
+
+[resource]
+script = ExtResource("1_task")
+id = "task_broker_deal"
+title = "黑市门路"
+description = "灰雀只和熟客做生意。先和她聊两句，再买点东西，让她记住你。"
+category = "支线"
+order = 3
+auto_start = true
+prerequisite_task = "task_first_steps"
+objectives = Array[ExtResource("2_obj")]([SubResource("ObjTalk"), SubResource("ObjBuy")])
+reward_currency = 200
+reward_items = Array[ExtResource("3_reward")]([SubResource("RewardMedkit")])
+reward_affinity_npc = "broker"
+reward_affinity = 1

@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="AttachmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/stock_adapter.png" id="icon_gen"]
 
 [resource]
 script = ExtResource("1_att")
+icon = ExtResource("icon_gen")
 id = "stock_adapter"
 display_name = "枪托转接口"
 description = "示范转接配件：装在步枪枪托接口上，内部可再接一个手枪枪托。"

@@ -22,11 +22,15 @@ var _opened_once: bool = false
 
 
 func _effective_pool() -> LootPoolData:
-	return LootPoolData.effective(
+	var p := LootPoolData.effective(
 		pool, loot_table_override, valuable_table_override,
 		valuable_chance_override, count_multiplier_override,
 		max_total_stacks_override, empty_chance_override,
 	)
+	var mods := TurnService.get_current_loot_modifiers()
+	p.count_multiplier *= float(mods.get("count_mult", 1.0))
+	p.valuable_chance = clampf(p.valuable_chance * float(mods.get("valuable_mult", 1.0)), 0.0, 1.0)
+	return p
 
 
 func _ready() -> void:

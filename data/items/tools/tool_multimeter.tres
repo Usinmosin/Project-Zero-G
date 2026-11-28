@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_multimeter.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_tool")
+icon = ExtResource("icon_gen")
+id = "tool_multimeter"
+display_name = "万用表"
+description = "测电压/通断，诊断电路。"
+volume = 0.6
+weight = 0.5
+max_stack = 1
+base_value = 90
+item_type = 8
+tool_type = 0
+qualities = Array[String](["electronics:1", "detection:1"])
+tool_family = &"electronics"
+station_tags = Array[String](["workbench"])

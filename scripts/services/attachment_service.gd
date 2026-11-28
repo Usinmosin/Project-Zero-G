@@ -158,6 +158,24 @@ static func is_mod_tag(data: WeaponData, state: WeaponState, tag: String) -> boo
 	return get_effective_tags(data, state).has(tag) and not base.has(tag)
 
 
+# 多技能叠加的核心：基础标签权重 1.0，改装标签权重 mod_tag_skill_weight（默认 0.5）。
+# 同一标签只保留最高权重，避免同一标签被多个配件重复计算。
+static func get_effective_tag_weights(data: WeaponData, state: WeaponState) -> Dictionary:
+	var weights := {}
+	if data != null:
+		for tag in data.tags:
+			if tag != "":
+				weights[tag] = 1.0
+	var mod_weight := data.mod_tag_skill_weight if data != null else 0.5
+	for att in get_installed(state):
+		for tag in att.granted_tags:
+			if tag == "":
+				continue
+			if not weights.has(tag):
+				weights[tag] = mod_weight
+	return weights
+
+
 # ==================== 属性修正 ====================
 
 static func _cache_key(data: WeaponData, state: WeaponState) -> String:

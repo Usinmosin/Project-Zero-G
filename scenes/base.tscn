@@ -1,4 +1,4 @@
-﻿[gd_scene format=3 uid="uid://cjci1cgmbktt4"]
+[gd_scene format=3 uid="uid://cjci1cgmbktt4"]
 
 [ext_resource type="Script" path="res://scripts/base/base_screen.gd" id="1_base"]
 [ext_resource type="Script" path="res://scripts/raid/inventory.gd" id="2_inv"]

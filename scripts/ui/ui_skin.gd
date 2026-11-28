@@ -106,7 +106,18 @@ static func style_section_title(label: Label) -> void:
 	label.add_theme_color_override("font_color", Color(0.86, 0.78, 0.62))
 
 
-# ==================== 部位血条（HUD / Tab 面板共用）====================
+# ==================== 部位颜色 / 血条（HUD 人形图 + Tab 面板共用）====================
+
+# 血量比例 → 颜色；黑肢单独用暗红
+static func health_color(ratio: float, blacked: bool = false) -> Color:
+	if blacked:
+		return Color(0.48, 0.12, 0.14)
+	if ratio > 0.6:
+		return Color(0.36, 0.68, 0.45)
+	elif ratio > 0.3:
+		return Color(0.88, 0.7, 0.3)
+	return Color(0.82, 0.3, 0.27)
+
 
 # 一行部位血条：名字 + 当前/上限 + 进度条；数据用 apply_health_part_row() 刷新
 static func build_health_part_row(part: Dictionary, font_size: int = 12, bar_height: int = 8, min_width: float = 0.0) -> VBoxContainer:
@@ -178,12 +189,7 @@ static func apply_health_part_row(row: Control, part: Dictionary) -> void:
 	bar.max_value = maximum
 	bar.value = current
 	if fill != null:
-		if ratio > 0.6:
-			fill.bg_color = Color(0.38, 0.78, 0.48)
-		elif ratio > 0.3:
-			fill.bg_color = Color(0.92, 0.75, 0.32)
-		else:
-			fill.bg_color = Color(0.9, 0.3, 0.28)
+		fill.bg_color = health_color(ratio)
 
 
 # 通用深色卡片

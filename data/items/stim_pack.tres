@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://5168h17mgs7m" path="res://scripts/data/consumable_data.gd" id="1_item"]
 [ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
 [ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/stim_pack.png" id="icon_gen"]
 
 [sub_resource type="Resource" id="Ingredient_stim_pack_0"]
 script = ExtResource("craft_ing")
+icon = ExtResource("icon_gen")
 item_id = "medical_supplies"
 count = 2
 

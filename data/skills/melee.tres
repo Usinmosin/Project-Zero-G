@@ -1,9 +1,17 @@
 [gd_resource type="Resource" script_class="SkillData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/skills/profiles/melee.tres" id="2_profile"]
 
 [resource]
 script = ExtResource("1_skill")
+effect_profile = ExtResource("2_profile")
+stat_weights = {
+"melee_damage": 1.0,
+"melee_stamina": 1.0,
+"melee_speed": 1.0
+}
+description = "近战伤害、体力消耗与攻击速度。"
 id = "melee"
 display_name = "近战"
 max_level = 10

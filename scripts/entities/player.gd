@@ -64,7 +64,7 @@ var _interact_candidates: Array[Node] = []
 var _interact_index: int = 0
 var _interact_signature: String = ""
 
-var mouse_sensitivity: float = 0.002
+var mouse_sensitivity: float = 0.0012
 
 @onready var head: Node3D = $Head
 @onready var inventory: Inventory = $Inventory
@@ -96,7 +96,8 @@ func _ready() -> void:
 				if mod != null:
 					mods.append(mod)
 		health_component.body_modifiers = mods
-		health_component.configure_max_health(max_health)
+		var turn_health_mult := TurnService.get_effect_multiplier("max_health_mult")
+		health_component.configure_max_health(max_health * turn_health_mult)
 		if GameFeatures.DISABILITY_ENABLED and GameState.profile != null:
 			health_component.apply_blacked_parts(GameState.profile.blacked_parts)
 		health_component.health_changed.connect(_on_health_changed)
@@ -504,6 +505,7 @@ func get_move_speed_multiplier() -> float:
 		mult *= debug_speed_mult
 	if _sprinting:
 		mult *= get_sprint_multiplier()
+	mult *= TurnService.get_effect_multiplier("move_speed_mult")
 	return mult
 
 
@@ -633,7 +635,8 @@ func _skill_level(skill_id: String) -> int:
 
 # 耐力等级：体力上限
 func get_stamina_max() -> float:
-	return stamina_max_base + 6.0 * float(_skill_level("endurance") - 1)
+	var base := stamina_max_base + 6.0 * float(_skill_level("endurance") - 1)
+	return base * TurnService.get_effect_multiplier("stamina_max_mult")
 
 
 # 耐力等级：恢复速度

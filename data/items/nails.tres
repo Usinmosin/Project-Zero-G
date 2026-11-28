@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/nails.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "nails"
+display_name = "钉子"
+description = "木工和简易护甲的紧固件。"
+volume = 0.2
+weight = 0.1
+max_stack = 20
+base_value = 5
+item_type = 0
+material_tags = Array[String](["fastener", "metal"])
+material_form = &"fastener"
+material_tier = 0

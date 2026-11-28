@@ -1,9 +1,20 @@
 [gd_resource type="Resource" script_class="SkillData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="1_skill"]
+[ext_resource type="Resource" path="res://data/skills/profiles/weapon_handling.tres" id="2_profile"]
 
 [resource]
 script = ExtResource("1_skill")
+effect_profile = ExtResource("2_profile")
+stat_weights = {
+"recoil": 1.0,
+"spread": 1.0,
+"sway": 0.9,
+"ads_speed": 0.8,
+"reload_speed": 0.9,
+"durability": 0.8
+}
+description = "武器操控：后坐力/散布/摆动/开镜/换弹/耐久随等级变化。"
 id = "carbine"
 display_name = "卡宾枪"
 max_level = 10

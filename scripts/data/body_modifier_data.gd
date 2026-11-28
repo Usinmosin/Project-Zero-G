@@ -35,6 +35,11 @@ enum LimbType {
 @export var limb_speed_multiplier: float = 1.0
 @export var limb_jump_multiplier: float = 1.0
 
+@export_group("术后恢复")
+@export var post_op_effect_id: String = "post_op_weakness"
+@export var post_op_turns: int = 1
+@export var post_op_magnitude: float = 1.0
+
 @export_group("安装限制")
 @export var requires_medical_terminal: bool = true  # true：必须基地医疗终端；false：允许未来战地安装
 @export var install_station: String = "medical_terminal"  # 兼容旧字段
@@ -72,6 +77,8 @@ func effect_text() -> String:
 		lines.append("替换为%s肢体" % ("机械" if limb_type == LimbType.MECHANICAL else "生物"))
 	if install_risk > 0.0:
 		lines.append("安装风险 %.0f%%" % (install_risk * 100.0))
+	if post_op_turns > 0:
+		lines.append("术后虚弱 %d 回合" % post_op_turns)
 	if lines.is_empty():
 		lines.append("无直接生命修正")
 	return " · ".join(lines)

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/glue.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "glue"
+display_name = "胶水"
+description = "木工/皮革/复合材料的粘合剂。"
+volume = 0.4
+weight = 0.3
+max_stack = 20
+base_value = 18
+item_type = 0
+material_tags = Array[String](["adhesive", "chemical"])
+material_form = &"liquid"
+material_tier = 1

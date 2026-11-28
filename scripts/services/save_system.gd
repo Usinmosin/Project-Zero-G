@@ -5,10 +5,15 @@ extends Node
 # 新存档写完整 id（core:pistol_m9）；旧存档的短 id 通过别名解析继续可读。
 
 const PROFILE_PATH_TEMPLATE := "user://profile_%d.json"
+const CAMPAIGN_PATH_TEMPLATE := "user://campaign_%d.json"
 
 
 func get_save_path(slot: int) -> String:
 	return PROFILE_PATH_TEMPLATE % slot
+
+
+func get_campaign_path(slot: int) -> String:
+	return CAMPAIGN_PATH_TEMPLATE % slot
 
 
 # 保存：增加 slot 参数，默认存 0 号位
@@ -58,6 +63,84 @@ func has_save(slot: int) -> bool:
 	return FileAccess.file_exists(get_save_path(slot))
 
 
+# ==================== 战役状态（回合/区域/效果/理赔）====================
+
+func has_campaign(slot: int) -> bool:
+	return FileAccess.file_exists(get_campaign_path(slot))
+
+
+func save_campaign(campaign: CampaignState, slot: int = 0) -> bool:
+	if campaign == null:
+		push_error("SaveSystem: campaign 为空，无法保存")
+		return false
+	var path := get_campaign_path(slot)
+	var data := {
+		"version": 1,
+		"turn": campaign.turn,
+		"areas": campaign.areas.duplicate(true),
+		"player_effects": campaign.player_effects.duplicate(true),
+		"insurance_claims": campaign.insurance_claims.duplicate(true),
+		"log": campaign.log.duplicate(true),
+	}
+	if FileAccess.file_exists(path):
+		var old_text := FileAccess.get_file_as_string(path)
+		var backup := FileAccess.open(path + ".bak", FileAccess.WRITE)
+		if backup != null:
+			backup.store_string(old_text)
+			backup.close()
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_error("SaveSystem: 无法写入 " + path)
+		return false
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()
+	return true
+
+
+func load_campaign(slot: int = 0) -> CampaignState:
+	var path := get_campaign_path(slot)
+	if not FileAccess.file_exists(path):
+		return null
+	var text := FileAccess.get_file_as_string(path)
+	var parsed = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_error("SaveSystem: campaign 存档格式错误")
+		return null
+
+	var campaign := CampaignState.new()
+	campaign.turn = maxi(int(parsed.get("turn", 1)), 1)
+	var areas = parsed.get("areas", {})
+	if typeof(areas) == TYPE_DICTIONARY:
+		campaign.areas = areas.duplicate(true)
+	for entry in parsed.get("player_effects", []):
+		if typeof(entry) == TYPE_DICTIONARY:
+			campaign.player_effects.append(entry.duplicate(true))
+	for entry in parsed.get("insurance_claims", []):
+		if typeof(entry) == TYPE_DICTIONARY:
+			campaign.insurance_claims.append(entry.duplicate(true))
+	for entry in parsed.get("log", []):
+		if typeof(entry) == TYPE_DICTIONARY:
+			campaign.log.append(entry.duplicate(true))
+	return campaign
+
+
+func delete_campaign(slot: int = 0) -> void:
+	var path := get_campaign_path(slot)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if FileAccess.file_exists(path + ".bak"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path + ".bak"))
+
+
+# 给 TurnService / InsuranceService 用的公开序列化入口
+func serialize_stack(stack: ItemStack) -> Dictionary:
+	return _serialize_stack(stack)
+
+
+func deserialize_stack(data: Dictionary) -> ItemStack:
+	return _deserialize_stack(data)
+
+
 # ==================== 序列化 ====================
 
 func _serialize_profile(p: Profile) -> Dictionary:
@@ -75,12 +158,16 @@ func _serialize_profile(p: Profile) -> Dictionary:
 		"workbench_tier": p.workbench_tier,
 		"medical_tool": p.medical_tool,
 		"npc_affinity": p.npc_affinity.duplicate(true),
+		"dialogue_flags": p.dialogue_flags.duplicate(true),
 		"unlocked_maps": p.unlocked_maps.duplicate(),
 		"currency": p.currency,
 		"death_drop_mode": p.death_drop_mode,
 		"difficulty": p.get_difficulty().to_dict(),
 		"stats": p.stats.duplicate(true),
 		"quick_items": p.quick_items.duplicate(),
+		"active_tasks": p.active_tasks.duplicate(),
+		"completed_tasks": p.completed_tasks.duplicate(),
+		"task_progress": p.task_progress.duplicate(true),
 	}
 
 
@@ -170,6 +257,12 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 		for npc_id in affinity:
 			p.npc_affinity[str(npc_id)] = int(affinity[npc_id])
 
+	var dflags = d.get("dialogue_flags", {})
+	if typeof(dflags) == TYPE_DICTIONARY:
+		for npc_id in dflags:
+			if typeof(dflags[npc_id]) == TYPE_DICTIONARY:
+				p.dialogue_flags[str(npc_id)] = dflags[npc_id].duplicate(true)
+
 	# 类型化数组转换：普通 Array -> Array[String]
 	var maps: Array[String] = []
 	for m in d.get("unlocked_maps", []):
@@ -199,9 +292,24 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 	if quick.size() > 10:
 		quick.resize(10)
 	p.quick_items = quick
+	var active: Array[String] = []
+	for id in d.get("active_tasks", []):
+		active.append(str(id))
+	p.active_tasks = active
+	var completed: Array[String] = []
+	for id in d.get("completed_tasks", []):
+		completed.append(str(id))
+	p.completed_tasks = completed
+	var progress = d.get("task_progress", {})
+	if typeof(progress) == TYPE_DICTIONARY:
+		for task_id in progress:
+			if typeof(progress[task_id]) == TYPE_DICTIONARY:
+				p.task_progress[str(task_id)] = progress[task_id].duplicate(true)
 	# v3 -> v4：武器耐久上限从 100 提到 1000，旧存档的当前耐久同步放大 10 倍
 	if p.version < 4:
 		_migrate_weapon_durability(p)
+		p.version = Profile.VERSION
+	elif p.version < Profile.VERSION:
 		p.version = Profile.VERSION
 	return p
 

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_welding_torch.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_tool")
+icon = ExtResource("icon_gen")
+id = "tool_welding_torch"
+display_name = "气焊枪"
+description = "切割/焊接金属，低科工业工具。"
+volume = 2.0
+weight = 2.8
+max_stack = 1
+base_value = 180
+item_type = 8
+tool_type = 0
+qualities = Array[String](["welding:2"])
+tool_family = &"welding"
+station_tags = Array[String](["workbench"])

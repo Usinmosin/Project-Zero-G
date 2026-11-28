@@ -21,6 +21,12 @@ class_name Enemy
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _shoot_player: AudioStreamPlayer3D = $ShootSound
 
+const BLOOD_SPRAY_SCENE := preload("res://scenes/effects/blood_spray.tscn")
+var _scream_player: AudioStreamPlayer3D = null
+var _scream_cd: float = 0.0
+var _last_scream_index: int = -1
+var _emp_stun_left: float = 0.0
+
 # ==================== 配置（EnemyData 优先，导出值只是兜底） ====================
 @export var enemy_data: EnemyData
 @export var max_health: float = 30.0
@@ -65,6 +71,7 @@ func _ready() -> void:
 	if not _health_component.died.is_connected(_on_health_died):
 		_health_component.died.connect(_on_health_died)
 	_player = get_tree().get_first_node_in_group("player")
+	_setup_scream_player()
 	_setup_visuals()
 	_build_carried_items()
 	_setup_equipment()
@@ -317,11 +324,17 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 
 	_tick_timers(delta)
+	if _emp_stun_left > 0.0:
+		velocity = Vector3.ZERO
+		move_and_slide()
+		return
 	_state_machine.update(delta)
 	move_and_slide()
 
 
 func _tick_timers(delta: float) -> void:
+	_emp_stun_left = maxf(_emp_stun_left - delta, 0.0)
+	_scream_cd = maxf(_scream_cd - delta, 0.0)
 	_attack_cooldown = maxf(_attack_cooldown - delta, 0.0)
 	_fire_cooldown = maxf(_fire_cooldown - delta, 0.0)
 	if _has_last_known:
@@ -662,14 +675,118 @@ func _apply_damage(amount: float, hit_position: Vector3, hit_direction: Vector3,
 	if _is_dead:
 		return
 	var applied := _health_component.take_damage(amount, hit_position, hit_direction, part_id, damage_profile)
+	var actual_part := part_id
+	if actual_part == "":
+		actual_part = HealthComponent.PART_IDS[_health_component._hit_part(hit_position)]
+	if applied > 0.0 and enemy_data != null and enemy_data.is_biological:
+		_spawn_blood(actual_part, hit_position, hit_direction)
+		_play_hit_scream()
 	if applied > 0.0 and not _is_dead:
 		EventBus.enemy_hit.emit()
 		_flash()
 		if _damage_controller != null:
-			var actual_part := part_id
-			if actual_part == "":
-				actual_part = HealthComponent.PART_IDS[_health_component._hit_part(hit_position)]
 			_damage_controller.apply_from_profile(damage_profile, actual_part)
+
+
+func apply_emp_stun(duration: float) -> void:
+	if _is_dead:
+		return
+	_emp_stun_left = maxf(_emp_stun_left, duration)
+	velocity = Vector3.ZERO
+	_flash_emp()
+
+
+func is_emp_stunned() -> bool:
+	return _emp_stun_left > 0.0
+
+
+func _flash_emp() -> void:
+	if _mesh == null:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.15, 0.55, 1.0)
+	mat.emission_enabled = true
+	mat.emission = Color(0.1, 0.45, 1.0)
+	mat.emission_energy_multiplier = 2.0
+	_mesh.material_override = mat
+	if _body_sprite != null:
+		_body_sprite.modulate = Color(0.45, 0.8, 1.0)
+	await get_tree().create_timer(0.12).timeout
+	if is_instance_valid(_mesh) and not _is_dead:
+		_mesh.material_override = _base_material
+	if _body_sprite != null and _body_sprite.visible:
+		_body_sprite.modulate = Color.WHITE
+
+
+func _setup_scream_player() -> void:
+	if enemy_data == null or enemy_data.scream_streams.is_empty():
+		return
+	_scream_player = AudioStreamPlayer3D.new()
+	_scream_player.name = "ScreamSound"
+	_scream_player.bus = "Master"
+	_scream_player.unit_size = 8.0
+	_scream_player.max_distance = enemy_data.scream_max_distance
+	_scream_player.attenuation_model = AudioStreamPlayer3D.ATTENUATION_INVERSE_DISTANCE
+	_scream_player.position = Vector3(0, enemy_data.body_height * 0.6, 0)
+	add_child(_scream_player)
+
+
+func _spawn_blood(part_id: String, hit_position: Vector3, hit_direction: Vector3) -> void:
+	if enemy_data == null or enemy_data.blood_amount <= 0:
+		return
+	var count := enemy_data.blood_amount
+	if part_id == "head":
+		count = int(round(float(count) * 1.6))
+	elif part_id in ["left_arm", "right_arm", "left_leg", "right_leg"]:
+		count = int(round(float(count) * 0.7))
+	var pos := hit_position
+	if pos.is_zero_approx():
+		pos = global_position + Vector3.UP * maxf(enemy_data.body_height * 0.55, 0.6)
+	# 血往攻击来源方向喷（入口喷溅），这样正面射击时能看见
+	var dir := -hit_direction
+	if dir.length() < 0.01:
+		if _player != null:
+			dir = (_player.global_position - global_position).normalized()
+		else:
+			dir = Vector3.FORWARD
+	dir = (dir + Vector3.UP * 0.15).normalized()
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	if get_tree().get_nodes_in_group("blood_fx").size() >= 10:
+		return
+	var fx := BLOOD_SPRAY_SCENE.instantiate()
+	scene.add_child(fx)
+	fx.global_position = pos
+	if fx.has_method("setup"):
+		fx.setup(count, dir, enemy_data.blood_color)
+
+
+func _play_hit_scream() -> void:
+	if enemy_data == null or enemy_data.scream_streams.is_empty():
+		return
+	if _scream_cd > 0.0:
+		return
+	if _scream_player == null:
+		_setup_scream_player()
+	if _scream_player == null:
+		return
+	var count := enemy_data.scream_streams.size()
+	var idx := randi_range(0, count - 1)
+	if count > 1 and idx == _last_scream_index:
+		idx = (idx + 1) % count
+	_last_scream_index = idx
+	var stream := enemy_data.scream_streams[idx]
+	if stream == null:
+		return
+	_scream_cd = enemy_data.scream_cooldown * randf_range(0.9, 1.15)
+	_scream_player.stream = stream
+	var pmin := minf(enemy_data.scream_pitch_min, enemy_data.scream_pitch_max)
+	var pmax := maxf(enemy_data.scream_pitch_min, enemy_data.scream_pitch_max)
+	_scream_player.pitch_scale = randf_range(pmin, pmax)
+	_scream_player.volume_db = enemy_data.scream_volume_db + randf_range(-1.5, 1.5)
+	_scream_player.max_distance = enemy_data.scream_max_distance
+	_scream_player.play()
 
 
 func _on_health_changed(current: float, _maximum: float) -> void:

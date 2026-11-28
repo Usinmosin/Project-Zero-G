@@ -17,7 +17,9 @@ func on_attachments_changed() -> void:
 	if _ctx == null or _ctx.data == null or _ctx.state == null:
 		return
 	if _ctx.weapon_view != null and _ctx.weapon_view.has_method("set_handling"):
-		_ctx.weapon_view.set_handling(AttachmentService.get_effective_ergonomics(_ctx.data, _ctx.state))
+		var mods := SkillEffectService.weapon_modifiers(_ctx.data, _ctx.state, _ctx.owner_body)
+		var sway_mult := float(mods.get("totals", {}).get("sway", 1.0))
+		_ctx.weapon_view.set_handling(AttachmentService.get_effective_ergonomics(_ctx.data, _ctx.state), sway_mult)
 	refresh_overlay()
 	if _c != null:
 		_c.ammo_changed.emit(_ctx.state.magazine_ammo, _ctx.capacity())

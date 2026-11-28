@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="DialogueData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_node_data.gd" id="2_node"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_choice_data.gd" id="3_choice"]
+
+[sub_resource type="Resource" id="ChoiceShop"]
+script = ExtResource("3_choice")
+text = "看看货。"
+next_id = "shop"
+
+[sub_resource type="Resource" id="ChoiceTalk"]
+script = ExtResource("3_choice")
+text = "最近怎么样？"
+next_id = "talk"
+hint = "需要好感度 2"
+min_affinity = 2
+
+[sub_resource type="Resource" id="ChoiceBye"]
+script = ExtResource("3_choice")
+text = "走了。"
+next_id = ""
+
+[sub_resource type="Resource" id="NodeGreet"]
+script = ExtResource("2_node")
+id = "greet"
+speaker = "医生"
+text = "伤口处理了吗？别把血滴在我的地板上。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceShop"), SubResource("ChoiceTalk"), SubResource("ChoiceBye")])
+
+[sub_resource type="Resource" id="ChoiceShopBack"]
+script = ExtResource("3_choice")
+text = "我再看看。"
+next_id = "greet"
+
+[sub_resource type="Resource" id="NodeShop"]
+script = ExtResource("2_node")
+id = "shop"
+speaker = "医生"
+text = "药品不多，省着用。外伤先止血，别硬扛。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceShopBack")])
+
+[sub_resource type="Resource" id="ChoiceTalkOk"]
+script = ExtResource("3_choice")
+text = "我会留意。"
+next_id = "greet"
+affinity_delta = 1
+once = true
+flag = "medic_offer"
+
+[sub_resource type="Resource" id="NodeTalk"]
+script = ExtResource("2_node")
+id = "talk"
+speaker = "医生"
+text = "如果你能带回医疗区的样本，我也许能做出更好的东西。别逞强。"
+choices = Array[ExtResource("3_choice")]([SubResource("ChoiceTalkOk")])
+
+[resource]
+script = ExtResource("1_data")
+id = "medic"
+npc_id = "medic"
+start_node_id = "greet"
+nodes = Array[ExtResource("2_node")]([SubResource("NodeGreet"), SubResource("NodeShop"), SubResource("NodeTalk")])

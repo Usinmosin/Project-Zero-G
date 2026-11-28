@@ -11,6 +11,7 @@ signal fire_mode_changed(mode: int)
 # 武器槽位：0/1 长枪，2 手枪（标签带 pistol/手枪），3 近战
 # 槽位数据在 WeaponLoadout；这里保留同名转发，兼容测试和旧调用。
 var _loadout: WeaponLoadout = null
+var _throwable_hand: ThrowableHandController = null
 
 var _slots: Array[ItemStack]:
 	get:
@@ -99,6 +100,11 @@ func _ready() -> void:
 	_weapon_view = get_tree().get_first_node_in_group("weapon_view")
 	_projectiles = get_tree().get_first_node_in_group("projectiles")
 	_recoil = get_node_or_null("../RecoilComponent")
+	_throwable_hand = get_parent().get_node_or_null("ThrowableHandController") as ThrowableHandController
+	if _throwable_hand == null:
+		_throwable_hand = get_tree().get_first_node_in_group("throwable_hand_controller") as ThrowableHandController
+	if _throwable_hand != null and not _throwable_hand.held_changed.is_connected(_on_throwable_held_changed):
+		_throwable_hand.held_changed.connect(_on_throwable_held_changed)
 
 	# 共享上下文：组件只依赖它，不再反向读控制器字段
 	_context = WeaponContext.new()
@@ -270,6 +276,8 @@ func _on_loadout_hotkeys_changed() -> void:
 # ==================== 切换武器 ====================
 
 func _switch_to(index: int) -> void:
+	if _throwable_hand != null:
+		_throwable_hand.release()
 	# -1 = 强制清空当前武器，用于“替换掉手里这把枪”时重新初始化
 	if index == -1:
 		if _reload_player != null:
@@ -321,6 +329,35 @@ func get_current_max_ammo() -> int:
 	return AttachmentService.get_effective_mag_capacity(_current_data, _current_state) if _current_data else 0
 
 
+func refresh_skill_handling() -> void:
+	if _weapon_view == null or _context == null or _current_data == null or _current_state == null:
+		return
+	var mods := SkillEffectService.weapon_modifiers(_current_data, _current_state, _context.owner_body)
+	var sway_mult := float(mods.get("totals", {}).get("sway", 1.0))
+	_weapon_view.set_handling(
+		AttachmentService.get_effective_ergonomics(_current_data, _current_state),
+		sway_mult
+	)
+
+
+func has_held_throwable() -> bool:
+	return _throwable_hand != null and _throwable_hand.is_holding()
+
+
+func throw_held_throwable() -> String:
+	if _throwable_hand == null:
+		return ""
+	var message := _throwable_hand.throw_held()
+	if message != "":
+		GameLog.add("[投掷] " + message)
+	return message
+
+
+func _on_throwable_held_changed(stack: ItemStack) -> void:
+	if _weapon_view != null:
+		_weapon_view.visible = stack == null
+
+
 func get_current_weapon() -> WeaponData:
 	return _current_data
 
@@ -333,7 +370,7 @@ func get_current_weapon_state() -> WeaponState:
 func get_current_spread_angle() -> float:
 	if _current_data == null:
 		return 0.0
-	return AttachmentService.get_effective_spread(_current_data, _current_state)
+	return AttachmentService.get_effective_spread(_current_data, _current_state) * TurnService.get_effect_multiplier("spread_mult")
 
 
 func get_current_display_name() -> String:

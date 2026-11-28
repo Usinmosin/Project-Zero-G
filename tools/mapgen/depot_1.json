@@ -1,0 +1,1772 @@
+{
+  "id": "depot_1",
+  "display_name": "仓库区·锚点坞",
+  "raid_time_limit": 600.0,
+  "root_name": "DepotMap",
+  "footprint": {
+    "x1": -40,
+    "x2": 40,
+    "z1": -28,
+    "z2": 28
+  },
+  "player": {
+    "x": -34,
+    "y": 1.0,
+    "z": 18,
+    "yaw": -90
+  },
+  "rooms": [
+    {
+      "name": "装卸月台",
+      "x1": -40,
+      "x2": -16,
+      "z1": 12,
+      "z2": 28,
+      "height": 7.0,
+      "floor": "dock"
+    },
+    {
+      "name": "保税仓西区",
+      "x1": -40,
+      "x2": -16,
+      "z1": -14,
+      "z2": 12,
+      "height": 6.0,
+      "floor": "industrial"
+    },
+    {
+      "name": "海关",
+      "x1": -40,
+      "x2": -16,
+      "z1": -28,
+      "z2": -14,
+      "height": 4.0,
+      "floor": "clinic"
+    },
+    {
+      "name": "保税仓北区",
+      "x1": -16,
+      "x2": 40,
+      "z1": -28,
+      "z2": -8,
+      "height": 6.0,
+      "floor": "industrial"
+    },
+    {
+      "name": "集装箱场",
+      "x1": -16,
+      "x2": 16,
+      "z1": -8,
+      "z2": 20,
+      "height": 9.0,
+      "floor": "warm"
+    },
+    {
+      "name": "冷库",
+      "x1": 16,
+      "x2": 40,
+      "z1": -8,
+      "z2": 16,
+      "height": 5.5,
+      "floor": "cold"
+    },
+    {
+      "name": "维修 / 发电",
+      "x1": 16,
+      "x2": 40,
+      "z1": 16,
+      "z2": 28,
+      "height": 4.5,
+      "floor": "dock"
+    },
+    {
+      "name": "南装卸廊",
+      "x1": -16,
+      "x2": 16,
+      "z1": 20,
+      "z2": 28,
+      "height": 5.0,
+      "floor": "dock"
+    }
+  ],
+  "openings": [
+    {
+      "axis": "z",
+      "fixed": 12,
+      "start": -34,
+      "end": -32,
+      "kind": "door",
+      "name": "月台内门",
+      "height": 2.4
+    },
+    {
+      "axis": "x",
+      "fixed": -16,
+      "start": 15,
+      "end": 19,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "x",
+      "fixed": -16,
+      "start": 23,
+      "end": 27,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "x",
+      "fixed": -16,
+      "start": 6,
+      "end": 10,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "z",
+      "fixed": -14,
+      "start": -30,
+      "end": -28,
+      "kind": "door",
+      "name": "海关门",
+      "height": 2.4
+    },
+    {
+      "axis": "x",
+      "fixed": -16,
+      "start": -12,
+      "end": -8,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "x",
+      "fixed": -16,
+      "start": -24,
+      "end": -20,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "z",
+      "fixed": -8,
+      "start": -6,
+      "end": -2,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "z",
+      "fixed": -8,
+      "start": 6,
+      "end": 10,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "z",
+      "fixed": -8,
+      "start": 24,
+      "end": 26,
+      "kind": "door",
+      "name": "冷库门",
+      "height": 2.4
+    },
+    {
+      "axis": "x",
+      "fixed": 16,
+      "start": 8,
+      "end": 12,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "z",
+      "fixed": 20,
+      "start": -6,
+      "end": -2,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    },
+    {
+      "axis": "z",
+      "fixed": 16,
+      "start": 28,
+      "end": 30,
+      "kind": "door",
+      "name": "冷库后门",
+      "height": 2.4
+    },
+    {
+      "axis": "x",
+      "fixed": 16,
+      "start": 22,
+      "end": 26,
+      "kind": "open",
+      "name": "",
+      "height": 2.6
+    }
+  ],
+  "bulkheads": [],
+  "mezzanines": [
+    {
+      "id": "YardCatwalk",
+      "x1": -16,
+      "x2": 16,
+      "z1": -8,
+      "z2": -6,
+      "y": 2.8,
+      "thickness": 0.2,
+      "stairs": [
+        {
+          "x1": -16,
+          "x2": -14,
+          "z1": -6,
+          "z2": 3
+        },
+        {
+          "x1": 14,
+          "x2": 16,
+          "z1": -6,
+          "z2": 3
+        }
+      ]
+    },
+    {
+      "id": "Office",
+      "x1": -12,
+      "x2": -4,
+      "z1": -26,
+      "z2": -20,
+      "y": 2.8,
+      "thickness": 0.2,
+      "stair": {
+        "x1": -10,
+        "x2": -8,
+        "z1": -20,
+        "z2": -13
+      }
+    }
+  ],
+  "props": [
+    {
+      "name": "泊位 1",
+      "x": -36,
+      "z": 26,
+      "w": 3,
+      "d": 2,
+      "h": 1.2,
+      "mat": "cover",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "泊位 2",
+      "x": -28,
+      "z": 26,
+      "w": 3,
+      "d": 2,
+      "h": 1.2,
+      "mat": "cover",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "泊位 3",
+      "x": -20,
+      "z": 26,
+      "w": 3,
+      "d": 2,
+      "h": 1.2,
+      "mat": "cover",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "叉车",
+      "x": -30,
+      "z": 22,
+      "w": 2,
+      "d": 3,
+      "h": 2.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货箱 D1",
+      "x": -38,
+      "z": 14,
+      "w": 2,
+      "d": 2,
+      "h": 2.0,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货箱 D2",
+      "x": -18,
+      "z": 26,
+      "w": 2,
+      "d": 2,
+      "h": 1.5,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 W1",
+      "x": -34,
+      "z": -10,
+      "w": 8,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 W2",
+      "x": -34,
+      "z": -6,
+      "w": 8,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 W3",
+      "x": -34,
+      "z": -2,
+      "w": 8,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 W4",
+      "x": -34,
+      "z": 2,
+      "w": 8,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "办公桌 W",
+      "x": -20,
+      "z": -10,
+      "w": 2,
+      "d": 1,
+      "h": 1.0,
+      "mat": "cover",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "查验台",
+      "x": -24,
+      "z": -16,
+      "w": 4,
+      "d": 1,
+      "h": 1.1,
+      "mat": "cover",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "扫描门",
+      "x": -30,
+      "z": -18,
+      "w": 1,
+      "d": 0.5,
+      "h": 2.2,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "武器柜 C",
+      "x": -38,
+      "z": -26,
+      "w": 1,
+      "d": 2,
+      "h": 2.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "海关货箱",
+      "x": -18,
+      "z": -26,
+      "w": 2,
+      "d": 2,
+      "h": 1.5,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 N1",
+      "x": -8,
+      "z": -24,
+      "w": 10,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 N2",
+      "x": -8,
+      "z": -20,
+      "w": 10,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 N3",
+      "x": 8,
+      "z": -24,
+      "w": 10,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 N4",
+      "x": 8,
+      "z": -20,
+      "w": 10,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货架 N5",
+      "x": 0,
+      "z": -12,
+      "w": 10,
+      "d": 1,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "保税笼北",
+      "x": 29,
+      "z": -26,
+      "w": 10,
+      "d": 0.15,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "保税笼西",
+      "x": 24,
+      "z": -23,
+      "w": 0.15,
+      "d": 6,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "保税笼东",
+      "x": 34,
+      "z": -23,
+      "w": 0.15,
+      "d": 6,
+      "h": 3.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "冷柜 N",
+      "x": 14,
+      "z": -26,
+      "w": 3,
+      "d": 1.5,
+      "h": 2.0,
+      "mat": "cold",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 1",
+      "x": -10.5,
+      "z": -2.8,
+      "w": 6,
+      "d": 2.4,
+      "h": 2.6,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 3",
+      "x": 3.5,
+      "z": -2.8,
+      "w": 6,
+      "d": 2.4,
+      "h": 2.6,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 4",
+      "x": 10.5,
+      "z": -2.8,
+      "w": 6,
+      "d": 2.4,
+      "h": 5.2,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 5",
+      "x": -10.5,
+      "z": 3.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 5.2,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 7",
+      "x": 3.5,
+      "z": 3.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 5.2,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 8",
+      "x": 10.5,
+      "z": 3.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 2.6,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 9",
+      "x": -7,
+      "z": 9.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 2.6,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 10",
+      "x": 0,
+      "z": 9.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 5.2,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 11",
+      "x": 7,
+      "z": 9.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 2.6,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 12",
+      "x": -10.5,
+      "z": 15.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 2.6,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 13",
+      "x": -3.5,
+      "z": 15.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 5.2,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 14",
+      "x": 3.5,
+      "z": 15.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 2.6,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "货柜 15",
+      "x": 10.5,
+      "z": 15.2,
+      "w": 6,
+      "d": 2.4,
+      "h": 5.2,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "场中货箱",
+      "x": 0,
+      "z": 6.4,
+      "w": 2,
+      "d": 1.5,
+      "h": 1.2,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "冷库架 1",
+      "x": 20,
+      "z": 0,
+      "w": 1,
+      "d": 6,
+      "h": 2.5,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "冷库架 2",
+      "x": 24,
+      "z": 0,
+      "w": 1,
+      "d": 6,
+      "h": 2.5,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "冷库架 3",
+      "x": 28,
+      "z": 0,
+      "w": 1,
+      "d": 6,
+      "h": 2.5,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "冷库架 4",
+      "x": 32,
+      "z": 0,
+      "w": 1,
+      "d": 6,
+      "h": 2.5,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "冷冻托盘",
+      "x": 34,
+      "z": 10,
+      "w": 2,
+      "d": 2,
+      "h": 1.2,
+      "mat": "cold",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "冷库货箱",
+      "x": 18,
+      "z": -4,
+      "w": 2,
+      "d": 2,
+      "h": 1.5,
+      "mat": "cold",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "发电机",
+      "x": 20,
+      "z": 20,
+      "w": 4,
+      "d": 3,
+      "h": 2.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "工作台 M",
+      "x": 24,
+      "z": 26,
+      "w": 4,
+      "d": 1,
+      "h": 1.0,
+      "mat": "cover",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "工具架 M",
+      "x": 30,
+      "z": 18,
+      "w": 1,
+      "d": 3,
+      "h": 2.0,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "传送带",
+      "x": 0,
+      "z": 24,
+      "w": 16,
+      "d": 1.5,
+      "h": 1.2,
+      "mat": "metal",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "南廊货箱",
+      "x": -12,
+      "z": 22,
+      "w": 2,
+      "d": 2,
+      "h": 1.5,
+      "mat": "container",
+      "y": 0.0,
+      "rot": 0,
+      "collision": true
+    },
+    {
+      "name": "灯带 场 北",
+      "x": 0,
+      "z": -7.75,
+      "w": 14,
+      "d": 0.1,
+      "h": 0.12,
+      "mat": "strip_orange",
+      "y": 8.4,
+      "rot": 0,
+      "collision": false
+    },
+    {
+      "name": "灯带 场 南",
+      "x": 0,
+      "z": 19.8,
+      "w": 12,
+      "d": 0.1,
+      "h": 0.12,
+      "mat": "strip_orange",
+      "y": 8.4,
+      "rot": 0,
+      "collision": false
+    },
+    {
+      "name": "灯带 冷库",
+      "x": 16.2,
+      "z": 4,
+      "w": 0.08,
+      "d": 8,
+      "h": 0.15,
+      "mat": "strip_teal",
+      "y": 5.0,
+      "rot": 0,
+      "collision": false
+    },
+    {
+      "name": "灯带 海关",
+      "x": -16.2,
+      "z": -20,
+      "w": 0.08,
+      "d": 6,
+      "h": 0.12,
+      "mat": "strip_orange",
+      "y": 3.2,
+      "rot": 0,
+      "collision": false
+    },
+    {
+      "name": "灯带 维修",
+      "x": 16.2,
+      "z": 24,
+      "w": 0.08,
+      "d": 6,
+      "h": 0.12,
+      "mat": "strip_red",
+      "y": 3.8,
+      "rot": 0,
+      "collision": false
+    },
+    {
+      "name": "灯带 保税仓",
+      "x": 20,
+      "z": -8.1,
+      "w": 10,
+      "d": 0.08,
+      "h": 0.12,
+      "mat": "strip_teal",
+      "y": 5.2,
+      "rot": 0,
+      "collision": false
+    },
+    {
+      "name": "灯带 南廊",
+      "x": 0,
+      "z": 20.1,
+      "w": 12,
+      "d": 0.08,
+      "h": 0.1,
+      "mat": "strip_orange",
+      "y": 4.6,
+      "rot": 0,
+      "collision": false
+    }
+  ],
+  "loot": [
+    {
+      "type": "container",
+      "name": "月台货箱",
+      "x": -38,
+      "z": 16,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "月台工具箱",
+      "x": -20,
+      "z": 14,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "月台行李",
+      "x": -18,
+      "z": 24,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "货架 W1",
+      "x": -38,
+      "z": -8,
+      "y": 0.0,
+      "pool": "weapon",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "货架 W2",
+      "x": -38,
+      "z": 4,
+      "y": 0.0,
+      "pool": "weapon",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "办公柜 W",
+      "x": -20,
+      "z": -12,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "零件箱 W",
+      "x": -24,
+      "z": 8,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "海关武器柜",
+      "x": -38,
+      "z": -20,
+      "y": 0.0,
+      "pool": "weapon",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "海关弹药箱",
+      "x": -34,
+      "z": -16,
+      "y": 0.0,
+      "pool": "weapon",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "海关文件柜",
+      "x": -20,
+      "z": -24,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "货架 N1",
+      "x": -12,
+      "z": -24,
+      "y": 0.0,
+      "pool": "weapon",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "货架 N2",
+      "x": -4,
+      "z": -24,
+      "y": 0.0,
+      "pool": "weapon",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "货架 N3",
+      "x": 16,
+      "z": -12,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "保税笼",
+      "x": 29,
+      "z": -23,
+      "y": 0.0,
+      "pool": "highvalue",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "冷柜 N",
+      "x": 14,
+      "z": -24,
+      "y": 0.0,
+      "pool": "medical",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "货柜巷 1",
+      "x": -8,
+      "z": 0,
+      "y": 0.0,
+      "pool": "weapon",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "货柜巷 2",
+      "x": 0,
+      "z": 6.4,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "货柜巷 3",
+      "x": 12,
+      "z": 18,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "冷冻柜 1",
+      "x": 18,
+      "z": -2,
+      "y": 0.0,
+      "pool": "highvalue",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "冷冻柜 2",
+      "x": 26,
+      "z": 2,
+      "y": 0.0,
+      "pool": "highvalue",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "冷库药箱",
+      "x": 34,
+      "z": 10,
+      "y": 0.0,
+      "pool": "medical",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "工具柜 M",
+      "x": 20,
+      "z": 24,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "电源柜 M",
+      "x": 26,
+      "z": 26,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    },
+    {
+      "type": "container",
+      "name": "南廊货箱",
+      "x": 6,
+      "z": 26,
+      "y": 0.0,
+      "pool": "basic",
+      "valuable": -1.0
+    }
+  ],
+  "ground_spawns": [
+    {
+      "x": -30,
+      "z": 20,
+      "pool": "basic"
+    },
+    {
+      "x": -36,
+      "z": 0,
+      "pool": "basic"
+    },
+    {
+      "x": -26,
+      "z": -22,
+      "pool": "basic"
+    },
+    {
+      "x": -8,
+      "z": -14,
+      "pool": "basic"
+    },
+    {
+      "x": 12,
+      "z": -22,
+      "pool": "basic"
+    },
+    {
+      "x": -6,
+      "z": 4,
+      "pool": "weapon"
+    },
+    {
+      "x": 8,
+      "z": 14,
+      "pool": "basic"
+    },
+    {
+      "x": 30,
+      "z": 8,
+      "pool": "medical"
+    },
+    {
+      "x": 24,
+      "z": 22,
+      "pool": "basic"
+    },
+    {
+      "x": -4,
+      "z": 22,
+      "pool": "basic"
+    }
+  ],
+  "spawns": [
+    {
+      "x": -6,
+      "z": 6
+    },
+    {
+      "x": 8,
+      "z": 12
+    },
+    {
+      "x": -12,
+      "z": 18
+    },
+    {
+      "x": 4,
+      "z": -6
+    },
+    {
+      "x": -30,
+      "z": -8
+    },
+    {
+      "x": -30,
+      "z": 8
+    },
+    {
+      "x": -6,
+      "z": -16
+    },
+    {
+      "x": 20,
+      "z": -14
+    },
+    {
+      "x": 22,
+      "z": 6
+    },
+    {
+      "x": 34,
+      "z": 12
+    },
+    {
+      "x": 24,
+      "z": 22
+    },
+    {
+      "x": -24,
+      "z": -22
+    }
+  ],
+  "patrols": [
+    {
+      "x": -6,
+      "z": 6
+    },
+    {
+      "x": 10,
+      "z": 0
+    },
+    {
+      "x": -30,
+      "z": 0
+    },
+    {
+      "x": -4,
+      "z": -16
+    },
+    {
+      "x": 24,
+      "z": -12
+    },
+    {
+      "x": 26,
+      "z": 8
+    },
+    {
+      "x": 28,
+      "z": 22
+    },
+    {
+      "x": -12,
+      "z": 24
+    }
+  ],
+  "covers": [
+    {
+      "x": -10.5,
+      "z": 0.2
+    },
+    {
+      "x": 3.5,
+      "z": 6.6
+    },
+    {
+      "x": 0,
+      "z": 12.8
+    },
+    {
+      "x": -34,
+      "z": 4.6
+    },
+    {
+      "x": -8,
+      "z": -22.6
+    },
+    {
+      "x": 14,
+      "z": -22.6
+    },
+    {
+      "x": 20,
+      "z": 4
+    },
+    {
+      "x": 34,
+      "z": 6
+    },
+    {
+      "x": 20,
+      "z": 22.8
+    },
+    {
+      "x": 0,
+      "z": 24.9
+    }
+  ],
+  "extracts": [
+    {
+      "name": "海关货梯",
+      "x": -36,
+      "z": -24,
+      "y": 0.0
+    },
+    {
+      "name": "维修转运口",
+      "x": 34,
+      "z": 24,
+      "y": 0.0
+    }
+  ],
+  "signs": [
+    {
+      "text": "装卸月台",
+      "x": -34,
+      "y": 3.2,
+      "z": 14,
+      "size": 48,
+      "color": "#ffe6c0"
+    },
+    {
+      "text": "集装箱场",
+      "x": 0,
+      "y": 4.2,
+      "z": 18,
+      "size": 56,
+      "color": "#ffe8c2"
+    },
+    {
+      "text": "保税仓西区",
+      "x": -34,
+      "y": 3.4,
+      "z": 10,
+      "size": 40,
+      "color": "#dfe9ff"
+    },
+    {
+      "text": "保税仓北区",
+      "x": 0,
+      "y": 3.4,
+      "z": -26.5,
+      "size": 44,
+      "color": "#dfe9ff"
+    },
+    {
+      "text": "海关",
+      "x": -28,
+      "y": 2.8,
+      "z": -16.5,
+      "size": 40,
+      "color": "#cfe6ff"
+    },
+    {
+      "text": "冷库",
+      "x": 30,
+      "y": 3.0,
+      "z": 14.5,
+      "size": 44,
+      "color": "#bfe6ff"
+    },
+    {
+      "text": "维修 / 发电",
+      "x": 28,
+      "y": 2.8,
+      "z": 17.5,
+      "size": 36,
+      "color": "#ffe6c0"
+    },
+    {
+      "text": "南装卸廊",
+      "x": 0,
+      "y": 2.8,
+      "z": 21,
+      "size": 36,
+      "color": "#dfe9ff"
+    },
+    {
+      "text": "撤离 A · 海关货梯",
+      "x": -34,
+      "y": 3.0,
+      "z": -22,
+      "size": 34,
+      "color": "#7dffb0"
+    },
+    {
+      "text": "撤离 B · 维修转运口",
+      "x": 32,
+      "y": 3.0,
+      "z": 26,
+      "size": 34,
+      "color": "#7dffb0"
+    },
+    {
+      "text": "保税笼",
+      "x": 29,
+      "y": 3.4,
+      "z": -19.5,
+      "size": 32,
+      "color": "#ffd966"
+    },
+    {
+      "text": "猫道 ↑",
+      "x": 0,
+      "y": 3.6,
+      "z": -6,
+      "size": 30,
+      "color": "#ffd966"
+    }
+  ],
+  "lights": [
+    {
+      "x": -30,
+      "y": 5.5,
+      "z": 18,
+      "range": 16,
+      "energy": 1.0,
+      "color": "#ffd9a0"
+    },
+    {
+      "x": -20,
+      "y": 5.0,
+      "z": 24,
+      "range": 12,
+      "energy": 0.9,
+      "color": "#ffd9a0"
+    },
+    {
+      "x": -34,
+      "y": 4.5,
+      "z": -2,
+      "range": 14,
+      "energy": 0.9,
+      "color": "#dfe9ff"
+    },
+    {
+      "x": -34,
+      "y": 4.5,
+      "z": -10,
+      "range": 12,
+      "energy": 0.8,
+      "color": "#dfe9ff"
+    },
+    {
+      "x": -28,
+      "y": 3.0,
+      "z": -22,
+      "range": 12,
+      "energy": 1.0,
+      "color": "#cfe6ff"
+    },
+    {
+      "x": -20,
+      "y": 3.0,
+      "z": -18,
+      "range": 10,
+      "energy": 0.9,
+      "color": "#cfe6ff"
+    },
+    {
+      "x": -8,
+      "y": 4.5,
+      "z": -20,
+      "range": 14,
+      "energy": 0.9,
+      "color": "#dfe9ff"
+    },
+    {
+      "x": 8,
+      "y": 4.5,
+      "z": -20,
+      "range": 14,
+      "energy": 0.9,
+      "color": "#dfe9ff"
+    },
+    {
+      "x": 28,
+      "y": 4.0,
+      "z": -14,
+      "range": 14,
+      "energy": 1.0,
+      "color": "#dfe9ff"
+    },
+    {
+      "x": -8,
+      "y": 6.5,
+      "z": 2,
+      "range": 16,
+      "energy": 1.1,
+      "color": "#ffd9a0"
+    },
+    {
+      "x": 8,
+      "y": 6.5,
+      "z": 10,
+      "range": 16,
+      "energy": 1.1,
+      "color": "#ffd9a0"
+    },
+    {
+      "x": 0,
+      "y": 6.5,
+      "z": 18,
+      "range": 12,
+      "energy": 1.0,
+      "color": "#ffd9a0"
+    },
+    {
+      "x": 22,
+      "y": 4.5,
+      "z": 0,
+      "range": 14,
+      "energy": 0.9,
+      "color": "#bfe6ff"
+    },
+    {
+      "x": 30,
+      "y": 4.5,
+      "z": 8,
+      "range": 14,
+      "energy": 0.9,
+      "color": "#bfe6ff"
+    },
+    {
+      "x": 30,
+      "y": 4.5,
+      "z": -4,
+      "range": 12,
+      "energy": 0.8,
+      "color": "#bfe6ff"
+    },
+    {
+      "x": 24,
+      "y": 3.5,
+      "z": 22,
+      "range": 12,
+      "energy": 1.0,
+      "color": "#ffb86a"
+    },
+    {
+      "x": 34,
+      "y": 3.5,
+      "z": 18,
+      "range": 10,
+      "energy": 0.9,
+      "color": "#ffb86a"
+    },
+    {
+      "x": -8,
+      "y": 4.0,
+      "z": 24,
+      "range": 12,
+      "energy": 0.9,
+      "color": "#ffd9a0"
+    },
+    {
+      "x": 8,
+      "y": 4.0,
+      "z": 24,
+      "range": 12,
+      "energy": 0.9,
+      "color": "#ffd9a0"
+    },
+    {
+      "x": 12,
+      "y": 5.8,
+      "z": 8,
+      "range": 10,
+      "energy": 1.5,
+      "color": "#4fc8ff"
+    },
+    {
+      "x": -10,
+      "y": 7.0,
+      "z": -4,
+      "range": 12,
+      "energy": 1.4,
+      "color": "#ff9a40"
+    },
+    {
+      "x": 28,
+      "y": 4.5,
+      "z": -4,
+      "range": 10,
+      "energy": 1.2,
+      "color": "#57c8ff"
+    },
+    {
+      "x": 24,
+      "y": 3.8,
+      "z": 22,
+      "range": 10,
+      "energy": 1.4,
+      "color": "#ff7a3a"
+    },
+    {
+      "x": -6,
+      "y": 3.2,
+      "z": 5,
+      "range": 7,
+      "energy": 1.5,
+      "color": "#ffb070"
+    },
+    {
+      "x": 8,
+      "y": 3.2,
+      "z": 5,
+      "range": 7,
+      "energy": 1.5,
+      "color": "#8fd0ff"
+    },
+    {
+      "x": -6,
+      "y": 3.2,
+      "z": 13,
+      "range": 7,
+      "energy": 1.3,
+      "color": "#ffb070"
+    },
+    {
+      "x": 8,
+      "y": 3.2,
+      "z": 13,
+      "range": 7,
+      "energy": 1.3,
+      "color": "#8fd0ff"
+    },
+    {
+      "x": -8,
+      "y": 3.0,
+      "z": -16,
+      "range": 9,
+      "energy": 1.3,
+      "color": "#dfe9ff"
+    },
+    {
+      "x": 8,
+      "y": 3.0,
+      "z": -16,
+      "range": 9,
+      "energy": 1.3,
+      "color": "#dfe9ff"
+    },
+    {
+      "x": -6,
+      "y": 3.2,
+      "z": -6,
+      "range": 7,
+      "energy": 1.4,
+      "color": "#ffb070"
+    },
+    {
+      "x": 8,
+      "y": 3.2,
+      "z": -6,
+      "range": 7,
+      "energy": 1.4,
+      "color": "#8fd0ff"
+    },
+    {
+      "x": -6,
+      "y": 3.2,
+      "z": 0,
+      "range": 6,
+      "energy": 1.4,
+      "color": "#ffb070"
+    },
+    {
+      "x": 8,
+      "y": 3.2,
+      "z": 0,
+      "range": 6,
+      "energy": 1.4,
+      "color": "#8fd0ff"
+    },
+    {
+      "x": -6,
+      "y": 3.2,
+      "z": 7,
+      "range": 6,
+      "energy": 1.4,
+      "color": "#ffb070"
+    },
+    {
+      "x": 8,
+      "y": 3.2,
+      "z": 7,
+      "range": 6,
+      "energy": 1.4,
+      "color": "#8fd0ff"
+    }
+  ],
+  "fixed_enemies": [
+    {
+      "name": "海关炮塔",
+      "enemy": "res://data/enemies/turret_scav.tres",
+      "x": -28,
+      "z": -20
+    }
+  ],
+  "theme": {
+    "floor_by_zone": {
+      "dock": "floor_metal",
+      "industrial": "floor_tile",
+      "warm": "floor_tile",
+      "clinic": "floor_tile_cool",
+      "cold": "floor_tile_cool",
+      "extract": "floor_metal"
+    },
+    "floor_by_room": {
+      "维修 / 发电": "floor_metal",
+      "冷库": "floor_tile_cool",
+      "海关": "floor_tile_cool",
+      "南装卸廊": "floor_metal",
+      "集装箱场": "floor_tile"
+    },
+    "floor": "floor_tile",
+    "wall": "wall_rib64",
+    "lintel": "wall_rib64",
+    "ceiling": "ceil_metal",
+    "trim": "trim_metal",
+    "prop_cover": "metal_dark",
+    "containers": [
+      "container_blue",
+      "container_green",
+      "container_rust"
+    ],
+    "wood": "wood_dark",
+    "fabric": "fabric_blue",
+    "metal": "metal_grey",
+    "hazard": "wall_hazard",
+    "cold": "metal_white",
+    "glass": "glass",
+    "catwalk": "metal_deck",
+    "door": "door_metal",
+    "light_scale": 3.2,
+    "ambient": 1.15,
+    "fog_density": 0.003
+  }
+}

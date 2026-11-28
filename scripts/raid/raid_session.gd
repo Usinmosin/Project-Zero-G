@@ -99,6 +99,7 @@ func _spawn_enemies() -> void:
 
 		count_range = map.enemy_count_range
 		min_distance = map.min_spawn_distance
+		count_range = TurnService.get_enemy_count_range(map)
 
 	var player = get_tree().get_first_node_in_group("player")
 	var usable: Array = []
@@ -166,24 +167,24 @@ func _process(delta: float) -> void:
 	_time_left -= delta
 	if _time_left <= 0.0:
 		_time_left = 0.0
-		_end_raid(false, "行动时间耗尽，你没能撤离。")
+		_end_raid(false, "行动时间耗尽，你没能撤离。", "timeout")
 
 
 # ==================== 触发来源 ====================
 func _on_player_died() -> void:
-	_end_raid(false, "你在行动中阵亡，本次带出的物资全部丢失。")
+	_end_raid(false, "你在行动中阵亡，本次带出的物资全部丢失。", "death")
 
 
 func _on_abandon_requested() -> void:
-	_end_raid(false, "你放弃了本次行动，本次获得的物资不会带出。")
+	_end_raid(false, "你放弃了本次行动，本次获得的物资不会带出。", "abandon")
 
 
 func _on_extracted() -> void:
-	_end_raid(true, "你成功撤离，背包里的物资已带回基地。")
+	_end_raid(true, "你成功撤离，背包里的物资已带回基地。", "extract")
 
 
 # ==================== 结算 ====================
-func _end_raid(success: bool, reason: String) -> void:
+func _end_raid(success: bool, reason: String, kind: String = "extract") -> void:
 	if not _is_active or _ended:
 		return
 	_ended = true
@@ -198,7 +199,7 @@ func _end_raid(success: bool, reason: String) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 	# 交给 GameState：成功则同步 + 提交，失败则回滚档案
-	var summary: Dictionary = GameState.finish_raid(success)
+	var summary: Dictionary = GameState.finish_raid(success, kind)
 
 	var result = get_tree().get_first_node_in_group("raid_result")
 	if result != null and result.has_method("show_result"):

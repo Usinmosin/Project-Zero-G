@@ -206,4 +206,5 @@ func progress() -> Dictionary:
 func _reload_mult() -> float:
 	if _ctx == null:
 		return 1.0
-	return float(_ctx.limb_penalties()["reload"])
+	var skill_speed := SkillEffectService.weapon_multiplier(_ctx.data, _ctx.state, _ctx.owner_body, "reload_speed")
+	return float(_ctx.limb_penalties()["reload"]) * TurnService.get_effect_multiplier("reload_time_mult") / maxf(skill_speed, 0.01)

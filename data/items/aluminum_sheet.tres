@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/aluminum_sheet.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "aluminum_sheet"
+display_name = "铝板"
+description = "轻质金属板，适合轻量化护甲和工具。"
+volume = 1.0
+weight = 0.8
+max_stack = 20
+base_value = 55
+item_type = 0
+material_tags = Array[String](["metal", "sheet", "aluminum"])
+material_form = &"plate"
+material_tier = 1

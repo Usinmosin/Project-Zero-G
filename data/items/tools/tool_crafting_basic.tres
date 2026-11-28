@@ -1,16 +1,55 @@
 [gd_resource type="Resource" script_class="ToolData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_crafting_basic.png" id="icon_gen"]
+
+[sub_resource type="Resource" id="Ing_0"]
+script = ExtResource("3_ing")
+icon = ExtResource("icon_gen")
+item_id = "tool_hacksaw"
+count = 1
+
+[sub_resource type="Resource" id="Ing_1"]
+script = ExtResource("3_ing")
+item_id = "tool_screwdriver_set"
+count = 1
+
+[sub_resource type="Resource" id="Ing_2"]
+script = ExtResource("3_ing")
+item_id = "tool_sewing_kit"
+count = 1
+
+[sub_resource type="Resource" id="Ing_3"]
+script = ExtResource("3_ing")
+item_id = "tool_pliers"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_kit"]
+script = ExtResource("2_recipe")
+required_skill_id = ""
+required_skill_level = 1
+required_crafting_level = 1
+station_tier = 1
+required_qualities = Array[String]([])
+ingredients = Array[ExtResource("3_ing")]([SubResource("Ing_0"), SubResource("Ing_1"), SubResource("Ing_2"), SubResource("Ing_3")])
+base_success_chance = 1.0
+disassemble_yield = Array[ExtResource("3_ing")]([SubResource("Ing_0"), SubResource("Ing_1"), SubResource("Ing_2"), SubResource("Ing_3")])
+
 
 [resource]
 script = ExtResource("1_tool")
+craft_recipe = SubResource("Recipe_kit")
 id = "tool_crafting_basic"
 display_name = "基础制造工具"
 description = "钳子、螺丝刀和一台小台钳。安装到工作台后可以制造物品。"
-volume = 4.0
-weight = 2.0
+volume = 2.5
+weight = 1.4
 max_stack = 1
 base_value = 500
 item_type = 8
 tool_type = 0
+is_kit = true
+kit_components = Array[String](["tool_hacksaw", "tool_screwdriver_set", "tool_sewing_kit", "tool_pliers"])
 qualities = Array[String](["cutting:1", "sewing:1"])

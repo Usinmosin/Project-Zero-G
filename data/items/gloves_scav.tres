@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="GearData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/gear_data.gd" id="1_gear"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/gloves_scav.png" id="icon_gen"]
 
 [resource]
 script = ExtResource("1_gear")
+icon = ExtResource("icon_gen")
 id = "gloves_scav"
 display_name = "拾荒者手套"
 description = "薄钢板手套，能挡一点破片。"

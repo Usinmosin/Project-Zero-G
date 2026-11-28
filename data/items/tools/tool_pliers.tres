@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_pliers.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_tool")
+icon = ExtResource("icon_gen")
+id = "tool_pliers"
+display_name = "钳子"
+description = "夹持、剪线、拧小螺母。"
+volume = 0.4
+weight = 0.3
+max_stack = 1
+base_value = 30
+item_type = 8
+tool_type = 0
+qualities = Array[String](["fastening:1"])
+tool_family = &"fastening"
+station_tags = Array[String](["workbench"])

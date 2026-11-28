@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="TaskData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/task_data.gd" id="1_task"]
+[ext_resource type="Script" path="res://scripts/data/task_objective_data.gd" id="2_obj"]
+[ext_resource type="Script" path="res://scripts/data/task_reward_data.gd" id="3_reward"]
+
+[sub_resource type="Resource" id="ObjExtract"]
+script = ExtResource("2_obj")
+type = "extract"
+required = 2
+description = "成功撤离 2 次"
+
+[sub_resource type="Resource" id="ObjValue"]
+script = ExtResource("2_obj")
+type = "extract_value"
+required = 500
+description = "累计带出价值 ¥500"
+
+[sub_resource type="Resource" id="RewardAmmo"]
+script = ExtResource("3_reward")
+item_id = "ammo_9x19"
+count = 60
+
+[resource]
+script = ExtResource("1_task")
+id = "task_supply_run"
+title = "补给线"
+description = "生活区的补给越来越紧。跑两趟，把值钱的东西带回来，铁砧会给你补一批弹药。"
+category = "支线"
+order = 2
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("ObjExtract"), SubResource("ObjValue")])
+reward_currency = 300
+reward_items = Array[ExtResource("3_reward")]([SubResource("RewardAmmo")])

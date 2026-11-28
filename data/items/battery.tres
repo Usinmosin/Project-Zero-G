@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/battery.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "battery"
+display_name = "电池"
+description = "低科电池，供电动工具/夜视/电子设备。"
+volume = 0.4
+weight = 0.4
+max_stack = 20
+base_value = 60
+item_type = 0
+material_tags = Array[String](["electronic", "power"])
+material_form = &"cell"
+material_tier = 2

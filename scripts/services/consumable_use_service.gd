@@ -51,8 +51,12 @@ static func use(player: Node, stack: ItemStack) -> String:
 		player.inventory.items.erase(stack)
 	if player.inventory != null:
 		player.inventory.inventory_changed.emit()
+	var message := ""
 	if restored > 0:
-		return "使用 %s，修复 %d 个黑肢。" % [consumable.display_name, restored]
-	if not cured.is_empty():
-		return "使用 %s，解除%s。" % [consumable.display_name, "、".join(cured)]
-	return "使用 %s，恢复 %.0f 生命。" % [consumable.display_name, consumable.heal_amount]
+		message = "使用 %s，修复 %d 个黑肢。" % [consumable.display_name, restored]
+	elif not cured.is_empty():
+		message = "使用 %s，解除%s。" % [consumable.display_name, "、".join(cured)]
+	else:
+		message = "使用 %s，恢复 %.0f 生命。" % [consumable.display_name, consumable.heal_amount]
+	EventBus.item_used.emit(consumable.id)
+	return message

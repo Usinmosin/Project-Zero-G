@@ -64,6 +64,13 @@ var _medical_terminal: MedicalTerminalPanel = null
 var _workstation: WorkstationPanel = null
 var _stash_filter: ItemFilterBar = null
 var _backpack_filter: ItemFilterBar = null
+var _turn_panel: BaseTurnPanel = null
+var _turn_label: Label = null
+var _wait_button: Button = null
+var _insurance_button: Button = null
+var _effects_label: Label = null
+var _task_panel: TaskPanel = null
+var _task_button: Button = null
 
 
 func _ready() -> void:
@@ -100,6 +107,13 @@ func _ready() -> void:
 
 	# 从 Raid 返回时沿用同一个存档栏位
 	_active_slot = GameState.active_save_slot
+	_build_turn_ui(top_hbox)
+	_turn_panel = BaseTurnPanel.new(self)
+	add_child(_turn_panel)
+	_build_task_ui(top_hbox)
+	_task_panel = TaskPanel.new()
+	add_child(_task_panel)
+	_task_panel.data_changed.connect(_on_task_data_changed)
 
 	# 四个武器槽：0/1 长枪，2 手枪，3 近战
 	var slot_nodes: Array = [%Slot0, %Slot1, %Slot2, %Slot3]
@@ -157,6 +171,7 @@ func _refresh_all() -> void:
 	_refresh_backpack()
 	_refresh_gear()
 	_refresh_map_info()
+	_refresh_turn_ui()
 
 
 func _refresh_header() -> void:
@@ -827,6 +842,93 @@ func _on_save_slot(slot: int) -> void:
 
 func _on_load_slot(slot: int) -> void:
 	BaseSaveSlots.on_load_slot(self, slot)
+
+
+# ==================== 回合 / 等待 / 保险 ====================
+func _build_task_ui(top_hbox: HBoxContainer) -> void:
+	_task_button = Button.new()
+	_task_button.text = "任务"
+	_task_button.custom_minimum_size = Vector2(62, 36)
+	_task_button.pressed.connect(_on_task_pressed)
+	top_hbox.add_child(_task_button)
+	top_hbox.move_child(_task_button, %MerchantButton.get_index())
+
+
+func _on_task_pressed() -> void:
+	if _task_panel != null:
+		_task_panel.open()
+
+
+func _on_task_data_changed() -> void:
+	_dirty = true
+	_persist()
+	_set_status("任务奖励已领取。")
+
+
+func _build_turn_ui(top_hbox: HBoxContainer) -> void:
+	_turn_label = Label.new()
+	_turn_label.name = "TurnLabel"
+	_turn_label.add_theme_font_size_override("font_size", 18)
+	_turn_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.42))
+	top_hbox.add_child(_turn_label)
+	top_hbox.move_child(_turn_label, %LevelLabel.get_index())
+
+	_wait_button = Button.new()
+	_wait_button.text = "等待…"
+	_wait_button.custom_minimum_size = Vector2(0, 38)
+	_wait_button.pressed.connect(_on_wait_pressed)
+
+	_insurance_button = Button.new()
+	_insurance_button.text = "保险…"
+	_insurance_button.custom_minimum_size = Vector2(0, 38)
+	_insurance_button.pressed.connect(_on_insurance_pressed)
+
+	var right_vbox := $Margin/Layout/MainRow/RightPanel/RightMargin/RightVBox as VBoxContainer
+	_effects_label = Label.new()
+	_effects_label.add_theme_font_size_override("font_size", 12)
+	_effects_label.add_theme_color_override("font_color", Color(1.0, 0.72, 0.45, 0.95))
+	_effects_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_effects_label.custom_minimum_size = Vector2(0, 0)
+	right_vbox.add_child(_effects_label)
+	right_vbox.move_child(_effects_label, %MapInfo.get_index() + 1)
+
+	right_vbox.add_child(_wait_button)
+	right_vbox.add_child(_insurance_button)
+	right_vbox.move_child(_wait_button, %LaunchButton.get_index())
+	right_vbox.move_child(_insurance_button, %LaunchButton.get_index())
+
+
+func _refresh_turn_ui() -> void:
+	if _turn_label != null:
+		_turn_label.text = "第 %d 回合" % TurnService.get_turn()
+	if _insurance_button != null:
+		var quote := TurnService.quote_pending()
+		_insurance_button.text = "保险…" if quote <= 0 else "保险 ¥%d" % quote
+	if _effects_label != null:
+		var summary := TurnService.get_effect_summary()
+		_effects_label.text = ("状态：" + summary) if summary != "" else ""
+		_effects_label.visible = summary != ""
+
+
+func _on_wait_pressed() -> void:
+	if _turn_panel != null:
+		_turn_panel.open_wait()
+
+
+func _on_insurance_pressed() -> void:
+	if _turn_panel != null:
+		_turn_panel.open_insurance()
+
+
+func _on_wait_confirmed(count: int) -> void:
+	# 等待会写入理赔物品/资金，先把基地当前背包同步进档案
+	_sync_backpack_to_profile()
+	var reports := TurnService.wait_turns(count)
+	_dirty = false
+	_refresh_all()
+	if _turn_panel != null:
+		_turn_panel.show_report(reports)
+	_set_status("已等待 %d 回合，世界推进到第 %d 回合。" % [count, TurnService.get_turn()])
 
 
 # ==================== 出击 ====================

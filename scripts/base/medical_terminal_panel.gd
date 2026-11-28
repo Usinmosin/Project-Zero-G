@@ -12,6 +12,7 @@ var _status: Label = null
 var _title: Label = null
 var _tool_slot: StationToolSlot = null
 var _tool_tray: HFlowContainer = null
+var _tool_rack: StationToolRack = null
 var _tool_popup: PopupMenu = null
 var _choose_type: String = ""
 var _choose_ids: Array[String] = []
@@ -136,52 +137,14 @@ func _refresh() -> void:
 
 
 func _build_tool_section(parent: VBoxContainer) -> void:
-	parent.add_child(_label("医疗工具（拖到槽位安装，点击槽位卸下）", 12, Color(0.7, 0.8, 0.9)))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	parent.add_child(row)
-	for spec in StationToolLayout.slots_for("medical"):
-		_tool_slot = StationToolSlot.new()
-		row.add_child(_tool_slot)
-		_tool_slot.setup(str(spec["type"]), str(spec["label"]))
-		_tool_slot.uninstall_requested.connect(_uninstall_tool)
-		_tool_slot.choose_requested.connect(_choose_tool)
-		_tool_slot.drop_received.connect(_on_tool_dropped)
-
-	parent.add_child(_label("可用工具（拖动 / 双击安装）", 11, Color(1, 1, 1, 0.5)))
-	_tool_tray = HFlowContainer.new()
-	_tool_tray.add_theme_constant_override("h_separation", 6)
-	_tool_tray.add_theme_constant_override("v_separation", 4)
-	parent.add_child(_tool_tray)
+	_tool_rack = StationToolRack.new()
+	parent.add_child(_tool_rack)
+	_tool_rack.setup("medical", self)
 
 
 func _refresh_tool_section() -> void:
-	if _tool_slot == null:
-		return
-	var tool_id := _current_tool()
-	var data := ContentRegistry.get_item(tool_id)
-	var tool := data as ToolData
-	var display := data.display_name if data != null else tool_id
-	var tip := ""
-	if tool != null:
-		tip = "%s\n品质：%s\n点击卸下" % [display, tool.qualities_text()]
-	_tool_slot.set_installed(tool_id, display, tip)
-
-	if _tool_tray == null:
-		return
-	for child in _tool_tray.get_children():
-		_tool_tray.remove_child(child)
-		child.queue_free()
-	for stack in _all_stacks():
-		if stack == null or not (stack.item is ToolData):
-			continue
-		var owned := stack.item as ToolData
-		if owned.type_id() != "medical":
-			continue
-		var chip := StationToolChip.new()
-		_tool_tray.add_child(chip)
-		chip.setup(owned)
-		chip.activated.connect(_install_tool)
+	if _tool_rack != null:
+		_tool_rack.refresh()
 
 
 func _owns_tool(tool_id: String) -> bool:
@@ -276,7 +239,10 @@ func _persist() -> void:
 
 
 func _current_tool() -> String:
-	return GameState.profile.medical_tool if GameState.profile != null else ""
+	if GameState.profile == null:
+		return ""
+	var arr := StationToolService.ids(GameState.profile, "medical")
+	return arr[0] if not arr.is_empty() else ""
 
 
 func _all_stacks() -> Array:
@@ -417,8 +383,10 @@ func _install(mod: BodyModifierData) -> void:
 		return
 
 	GameState.profile.body_modifications.append(mod.id)
+	if mod.post_op_effect_id != "" and mod.post_op_turns > 0:
+		TurnService.apply_effect(mod.post_op_effect_id, mod.post_op_turns, mod.id, mod.post_op_magnitude)
 	_after_change()
-	_status.text = "已安装 %s。" % mod.display_name
+	_status.text = "已安装 %s。术后虚弱 %d 回合。" % [mod.display_name, mod.post_op_turns]
 
 
 func _failure_chance(mod: BodyModifierData) -> float:
@@ -431,6 +399,7 @@ func _uninstall(mod: BodyModifierData) -> void:
 	if mod == null:
 		return
 	GameState.profile.body_modifications.erase(mod.id)
+	TurnService.remove_effects_by_source(mod.id)
 	var stack := ItemStack.new()
 	stack.item = mod
 	stack.count = 1

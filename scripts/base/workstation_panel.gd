@@ -1,4 +1,4 @@
-﻿class_name WorkstationPanel
+class_name WorkstationPanel
 extends CanvasLayer
 
 # 基地工作台：改装 / 制造两个分支，共用工具槽。
@@ -17,6 +17,7 @@ var _status: Label = null
 var _tab_buttons: Array[Button] = []
 var _tool_slots: Dictionary = {}
 var _tool_tray: HFlowContainer = null
+var _tool_rack: StationToolRack = null
 var _weapon_picker: OptionButton = null
 var _tier_label: Label = null
 var _tool_popup: PopupMenu = null
@@ -181,9 +182,8 @@ func _refresh() -> void:
 
 
 func _build_mod_tab() -> void:
-	var tool := _tool_id("gunsmithing")
-	if tool == "":
-		_content.add_child(_label("未安装改枪工具，无法改装。", 14, Color(1, 0.5, 0.4)))
+	if not _has_quality("gunsmithing"):
+		_content.add_child(_label("工具架没有 gunsmithing 工具，无法改装。", 14, Color(1, 0.5, 0.4)))
 		return
 	if _weapons.is_empty():
 		_content.add_child(_label("没有可改装的武器。", 14, Color(1, 1, 1, 0.5)))
@@ -201,17 +201,17 @@ func _build_mod_tab() -> void:
 
 
 func _build_craft_tab() -> void:
-	var tool := _tool_id("crafting")
-	if tool == "":
-		_content.add_child(_label("未安装制造工具，无法制造。", 14, Color(1, 0.5, 0.4)))
+	if not _has_any_tool():
+		_content.add_child(_label("工具架是空的，无法制造。", 14, Color(1, 0.5, 0.4)))
 		return
 	var count := 0
 	for full_id in ContentRegistry.all_ids():
 		var item := ContentRegistry.get_item(full_id)
-		if item == null or item.craft_recipe == null:
+		if item == null:
 			continue
-		_build_recipe_card(item)
-		count += 1
+		for recipe in CraftingService.recipe_variants(item):
+			_build_recipe_card(item, recipe)
+			count += 1
 	if count == 0:
 		_content.add_child(_label("当前没有可用配方。", 14, Color(1, 1, 1, 0.5)))
 
@@ -246,16 +246,17 @@ func _build_mod_row(stack: ItemStack, wd: WeaponData, slot: WeaponModSlotData) -
 	_content.add_child(row)
 
 
-func _build_recipe_card(item: ItemData) -> void:
-	var recipe := item.craft_recipe
+func _build_recipe_card(item: ItemData, recipe: CraftRecipeData) -> void:
+	if recipe == null:
+		return
 	var skill_level := _skill_level(recipe.required_skill_id)
 	var crafting_level := _skill_level("crafting")
 	var skill_name := ContentRegistry.skill_display_name(recipe.required_skill_id) if recipe.required_skill_id != "" else "无"
 	var tier_ok := CraftingService.station_ok(GameState.profile, recipe)
 	var quality_ok := CraftingService.has_qualities(GameState.profile, recipe.required_qualities)
 	var known_ok := not recipe.requires_known_recipe or (GameState.profile != null and GameState.profile.known_recipes.has(item.id))
-	var can_base := CraftingService.can_craft(GameState.profile, item, skill_level, crafting_level)
-	var success_chance := CraftingService.get_success_chance(GameState.profile, item, skill_level, crafting_level)
+	var can_base := CraftingService.can_craft(GameState.profile, item, skill_level, crafting_level, recipe)
+	var success_chance := CraftingService.get_success_chance(GameState.profile, item, skill_level, crafting_level, recipe)
 
 	var card := PanelContainer.new()
 	var style := StyleBoxFlat.new()
@@ -278,7 +279,9 @@ func _build_recipe_card(item: ItemData) -> void:
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_theme_constant_override("separation", 2)
 	row.add_child(info)
-	info.add_child(_label(item.display_name, 16, Color(0.82, 0.92, 0.85)))
+	info.add_child(_label(item.display_name + ((" · " + recipe.variant_name) if recipe.variant_name != "" else ""), 16, Color(0.82, 0.92, 0.85)))
+	if recipe.variant_name != "" and recipe.variant_note != "":
+		info.add_child(_label(recipe.variant_note, 11, Color(0.65, 0.8, 0.85)))
 	info.add_child(_label("技能：%s %d/%d" % [skill_name, skill_level, recipe.required_skill_level], 12,
 		Color(0.7, 0.85, 0.9) if skill_level >= recipe.required_skill_level else Color(1, 0.5, 0.4)))
 	if recipe.required_crafting_level > 0:
@@ -300,6 +303,17 @@ func _build_recipe_card(item: ItemData) -> void:
 	for ing in recipe.ingredients:
 		if ing == null:
 			continue
+		if ing.is_group():
+			var group_name := ing.material_group.display_name if ing.material_group != null else "材料组"
+			var group_have := CraftingService.count_available(GameState.profile, ing)
+			var group_members: Array[String] = []
+			for member_id in ing.option_ids():
+				var member := ContentRegistry.get_item(member_id)
+				group_members.append(member.display_name if member != null else member_id)
+			info.add_child(_label("材料组：%s ×%d（%s）  当前 %d" % [
+				group_name, ing.group_count, " / ".join(group_members), group_have
+			], 12, Color(0.7, 0.85, 0.9) if group_have >= ing.group_count else Color(1, 0.5, 0.4)))
+			continue
 		var ids := ing.option_ids()
 		if ids.is_empty():
 			continue
@@ -319,7 +333,7 @@ func _build_recipe_card(item: ItemData) -> void:
 	craft.text = "制造"
 	craft.custom_minimum_size = Vector2(100, 34)
 	craft.disabled = not (can_base and tier_ok and quality_ok and success_chance > 0.0)
-	craft.pressed.connect(func(): _craft(item))
+	craft.pressed.connect(func(): _craft(item, recipe))
 	actions.add_child(craft)
 	if not recipe.disassemble_yield.is_empty():
 		var disassemble := Button.new()
@@ -330,19 +344,21 @@ func _build_recipe_card(item: ItemData) -> void:
 		actions.add_child(disassemble)
 
 
-func _craft(item: ItemData) -> void:
-	if item == null or item.craft_recipe == null:
+func _craft(item: ItemData, recipe_override: CraftRecipeData = null) -> void:
+	if item == null:
 		return
-	var recipe := item.craft_recipe
+	var recipe := recipe_override if recipe_override != null else item.craft_recipe
+	if recipe == null:
+		return
 	var skill_level := _skill_level(recipe.required_skill_id)
 	var crafting_level := _skill_level("crafting")
-	if not CraftingService.can_craft(GameState.profile, item, skill_level, crafting_level) \
+	if not CraftingService.can_craft(GameState.profile, item, skill_level, crafting_level, recipe) \
 		or not CraftingService.station_ok(GameState.profile, recipe) \
 		or not CraftingService.has_qualities(GameState.profile, recipe.required_qualities):
 		_status.text = "无法制造：检查技能、工作台等级、工具品质或材料。"
 		return
 
-	var success_chance := CraftingService.get_success_chance(GameState.profile, item, skill_level, crafting_level)
+	var success_chance := CraftingService.get_success_chance(GameState.profile, item, skill_level, crafting_level, recipe)
 	if success_chance <= 0.0:
 		_status.text = "技能不足，无法制造。"
 		return
@@ -373,6 +389,9 @@ func _craft(item: ItemData) -> void:
 
 
 func _consume_ingredient(ing: CraftIngredientData, count: int) -> void:
+	if ing != null and ing.is_group():
+		CraftingService.consume_group(GameState.profile, ing.material_group, ing.group_count)
+		return
 	var remaining := count
 	for option_id in ing.option_ids():
 		if remaining <= 0:
@@ -429,48 +448,20 @@ func _upgrade_workbench() -> void:
 # ==================== 工具（配件式安装） ====================
 
 func _build_tool_section(parent: VBoxContainer) -> void:
-	parent.add_child(_label("工具（拖到槽位安装，点击槽位卸下）", 12, Color(0.7, 0.8, 0.9)))
-	var slots_row := HBoxContainer.new()
-	slots_row.add_theme_constant_override("separation", 8)
-	parent.add_child(slots_row)
-	for spec in StationToolLayout.slots_for("workbench"):
-		var slot := StationToolSlot.new()
-		slots_row.add_child(slot)
-		slot.setup(str(spec["type"]), str(spec["label"]))
-		slot.uninstall_requested.connect(_uninstall_tool)
-		slot.choose_requested.connect(_choose_tool)
-		slot.drop_received.connect(_on_tool_dropped)
-		_tool_slots[str(spec["type"])] = slot
+	_tool_rack = StationToolRack.new()
+	parent.add_child(_tool_rack)
+	_tool_rack.setup("workbench", self)
+	_tool_rack.changed.connect(_on_tool_rack_changed)
 
-	parent.add_child(_label("可用工具（拖动 / 双击安装）", 11, Color(1, 1, 1, 0.5)))
-	_tool_tray = HFlowContainer.new()
-	_tool_tray.add_theme_constant_override("h_separation", 6)
-	_tool_tray.add_theme_constant_override("v_separation", 4)
-	parent.add_child(_tool_tray)
+
+func _on_tool_rack_changed() -> void:
+	if _status != null:
+		_status.text = "工具架已更新。"
 
 
 func _refresh_tool_slots() -> void:
-	for type in _tool_slots:
-		var tool_id := _tool_id(str(type))
-		var data := ContentRegistry.get_item(tool_id)
-		var tool := data as ToolData
-		var display := data.display_name if data != null else tool_id
-		var tip := ""
-		if tool != null:
-			tip = "%s\n品质：%s\n点击卸下" % [display, tool.qualities_text()]
-		_tool_slots[type].set_installed(tool_id, display, tip)
-
-	if _tool_tray == null:
-		return
-	for child in _tool_tray.get_children():
-		_tool_tray.remove_child(child)
-		child.queue_free()
-	for type in ["crafting", "gunsmithing"]:
-		for tool in _owned_tools(type):
-			var chip := StationToolChip.new()
-			_tool_tray.add_child(chip)
-			chip.setup(tool)
-			chip.activated.connect(_install_tool)
+	if _tool_rack != null:
+		_tool_rack.refresh()
 
 
 func _owns_tool(tool_id: String) -> bool:
@@ -554,7 +545,19 @@ func _persist() -> void:
 func _tool_id(tool_type: String) -> String:
 	if GameState.profile == null:
 		return ""
-	return str(GameState.profile.workbench_tools.get(tool_type, ""))
+	var station_id := "medical" if tool_type == "medical" else "workbench"
+	var arr := StationToolService.ids(GameState.profile, station_id)
+	return arr[0] if not arr.is_empty() else ""
+
+
+func _has_any_tool() -> bool:
+	return GameState.profile != null and StationToolService.has_any(GameState.profile, "workbench")
+
+
+func _has_quality(quality_id: String) -> bool:
+	if GameState.profile == null:
+		return false
+	return int(StationToolService.qualities(GameState.profile, "workbench").get(quality_id, 0)) > 0
 
 
 func _owned_tools(tool_type: String) -> Array[ToolData]:

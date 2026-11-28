@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="TaskData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/task_data.gd" id="1_task"]
+[ext_resource type="Script" path="res://scripts/data/task_objective_data.gd" id="2_obj"]
+[ext_resource type="Script" path="res://scripts/data/task_reward_data.gd" id="3_reward"]
+
+[sub_resource type="Resource" id="ObjKill"]
+script = ExtResource("2_obj")
+type = "kill"
+required = 3
+description = "击杀 3 名敌人"
+
+[sub_resource type="Resource" id="ObjExtract"]
+script = ExtResource("2_obj")
+type = "extract"
+required = 1
+description = "成功撤离 1 次"
+
+[sub_resource type="Resource" id="RewardMedkit"]
+script = ExtResource("3_reward")
+item_id = "medkit"
+count = 1
+
+[resource]
+script = ExtResource("1_task")
+id = "task_first_steps"
+title = "第一笔生意"
+description = "铁砧说过：活着回来，才算谈成第一笔。先清掉几个碍事的，再带着东西撤离。"
+category = "主线"
+order = 1
+auto_start = true
+objectives = Array[ExtResource("2_obj")]([SubResource("ObjKill"), SubResource("ObjExtract")])
+reward_currency = 250
+reward_items = Array[ExtResource("3_reward")]([SubResource("RewardMedkit")])

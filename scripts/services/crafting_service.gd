@@ -5,10 +5,12 @@ extends RefCounted
 # - RecipeData 检查技能等级、配方是否学会、材料
 # - 制造台 UI 只需要读这里的返回值
 
-static func recipe_unlocked(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1) -> bool:
-	if profile == null or item == null or item.craft_recipe == null:
+static func recipe_unlocked(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1, recipe_override: CraftRecipeData = null) -> bool:
+	if profile == null or item == null:
 		return false
-	var recipe := item.craft_recipe
+	var recipe := recipe_override if recipe_override != null else item.craft_recipe
+	if recipe == null:
+		return false
 	var primary := _primary_level(profile, recipe, skill_level)
 	if recipe.required_skill_id != "" and primary < recipe.required_skill_level:
 		return false
@@ -45,10 +47,12 @@ static func _skill_level(profile: Profile, skill_id: String) -> int:
 
 
 # 达到最低等级后的成功率；低于门槛返回 0，1.0 = 必然成功
-static func get_success_chance(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1) -> float:
-	if profile == null or item == null or item.craft_recipe == null:
+static func get_success_chance(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1, recipe_override: CraftRecipeData = null) -> float:
+	if profile == null or item == null:
 		return 0.0
-	var recipe := item.craft_recipe
+	var recipe := recipe_override if recipe_override != null else item.craft_recipe
+	if recipe == null:
+		return 0.0
 	var required_primary := recipe.required_skill_level if recipe.required_skill_id != "" else 0
 	var required_craft := recipe.required_crafting_level
 	var min_level := maxi(required_primary, required_craft)
@@ -103,6 +107,15 @@ static func missing_ingredients(profile: Profile, recipe: CraftRecipeData) -> Ar
 	for ing in recipe.ingredients:
 		if ing == null:
 			continue
+		if ing.is_group():
+			var group_have := count_available(profile, ing)
+			if group_have < ing.group_count:
+				out.append({
+					"item_id": "", "options": ing.option_ids(),
+					"group": ing.material_group.display_name if ing.material_group != null else "",
+					"need": ing.group_count, "have": group_have,
+				})
+			continue
 		var ids := ing.option_ids()
 		if ids.is_empty():
 			continue
@@ -116,35 +129,74 @@ static func missing_ingredients(profile: Profile, recipe: CraftRecipeData) -> Ar
 static func count_available(profile: Profile, ing: CraftIngredientData) -> int:
 	if profile == null or ing == null:
 		return 0
+	if ing.is_group():
+		return available_group_groups(profile, ing.material_group)
 	var total := 0
 	for option_id in ing.option_ids():
 		total += _count_item(profile, option_id)
 	return total
 
 
-static func can_craft(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1) -> bool:
-	if not recipe_unlocked(profile, item, skill_level, crafting_level):
+# 一组材料最多能满足多少组；不同成员按各自数量折算，混着用。
+static func available_group_groups(profile: Profile, group: MaterialGroupData) -> int:
+	if profile == null or group == null:
+		return 0
+	var total := 0
+	for member_id in group.member_ids():
+		total += _count_item(profile, member_id) / group.cost_for(member_id)
+	return total
+
+
+static func consume_group(profile: Profile, group: MaterialGroupData, count: int) -> bool:
+	if profile == null or group == null or count <= 0:
 		return false
-	return missing_ingredients(profile, item.craft_recipe).is_empty()
+	if available_group_groups(profile, group) < count:
+		return false
+	var remaining := count
+	var members := group.member_ids()
+	members.sort_custom(func(a: String, b: String) -> bool:
+		return _material_priority(a) < _material_priority(b)
+	)
+	for member_id in members:
+		var cost := group.cost_for(member_id)
+		var can_take := _count_item(profile, member_id) / cost
+		var take := mini(can_take, remaining)
+		if take > 0:
+			_consume_item(profile, member_id, take * cost)
+			remaining -= take
+		if remaining <= 0:
+			return true
+	return remaining <= 0
 
 
-static func get_tool(profile: Profile, tool_type: String) -> ToolData:
-	if profile == null:
-		return null
-	var id := str(profile.workbench_tools.get(tool_type, ""))
-	return ContentRegistry.get_item(id) as ToolData
+static func recipe_variants(item: ItemData) -> Array[CraftRecipeData]:
+	var out: Array[CraftRecipeData] = []
+	if item == null:
+		return out
+	if item.craft_recipe != null:
+		out.append(item.craft_recipe)
+	for recipe in item.craft_recipes:
+		if recipe != null and not out.has(recipe):
+			out.append(recipe)
+	return out
+
+
+static func can_craft(profile: Profile, item: ItemData, skill_level: int = -1, crafting_level: int = -1, recipe_override: CraftRecipeData = null) -> bool:
+	if not recipe_unlocked(profile, item, skill_level, crafting_level, recipe_override):
+		return false
+	var recipe := recipe_override if recipe_override != null else item.craft_recipe
+	return missing_ingredients(profile, recipe).is_empty()
+
+
+static func get_tool(profile: Profile, tool_type: String = "crafting") -> ToolData:
+	var station_id := "medical" if tool_type == "medical" else "workbench"
+	var tools := StationToolService.tools(profile, station_id)
+	return tools[0] if not tools.is_empty() else null
 
 
 static func tool_qualities(profile: Profile, tool_type: String = "crafting") -> Dictionary:
-	var out := {}
-	var tool := get_tool(profile, tool_type)
-	if tool == null:
-		return out
-	for entry in tool.qualities:
-		var parts := entry.split(":")
-		if parts.size() == 2:
-			out[parts[0]] = int(parts[1])
-	return out
+	var station_id := "medical" if tool_type == "medical" else "workbench"
+	return StationToolService.qualities(profile, station_id)
 
 
 static func has_qualities(profile: Profile, required: Array[String], tool_type: String = "crafting") -> bool:
@@ -162,6 +214,37 @@ static func station_ok(profile: Profile, recipe: CraftRecipeData) -> bool:
 	if profile == null or recipe == null:
 		return false
 	return profile.workbench_tier >= recipe.station_tier
+
+
+static func _material_priority(item_id: String) -> int:
+	var data := ContentRegistry.get_item(item_id)
+	if data == null:
+		return 9999
+	var form_bonus := 0
+	if data.material_form == &"scrap":
+		form_bonus = -100
+	return form_bonus + int(data.material_tier) * 1000 + int(data.base_value)
+
+
+static func _consume_item(profile: Profile, item_id: String, count: int) -> int:
+	if profile == null or item_id == "" or count <= 0:
+		return 0
+	var remaining := count
+	for list in [profile.stash, profile.backpack]:
+		var i := 0
+		while i < list.size() and remaining > 0:
+			var stack: ItemStack = list[i]
+			if stack == null or stack.item == null or stack.item.id != item_id:
+				i += 1
+				continue
+			var take := mini(stack.count, remaining)
+			stack.count -= take
+			remaining -= take
+			if stack.count <= 0:
+				list.remove_at(i)
+				continue
+			i += 1
+	return count - remaining
 
 
 static func _count_item(profile: Profile, item_id: String) -> int:

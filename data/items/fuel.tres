@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/fuel.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "fuel"
+display_name = "燃料"
+description = "焊接、发电机和燃烧瓶的燃料。"
+volume = 2.0
+weight = 1.5
+max_stack = 20
+base_value = 35
+item_type = 0
+material_tags = Array[String](["fuel", "liquid"])
+material_form = &"liquid"
+material_tier = 1

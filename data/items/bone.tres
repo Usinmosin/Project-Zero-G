@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/bone.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "bone"
+display_name = "骨头"
+description = "动物骨骼，可做简易工具/刀/装饰。"
+volume = 0.6
+weight = 0.4
+max_stack = 20
+base_value = 10
+item_type = 0
+material_tags = Array[String](["bone", "biological"])
+material_form = &"piece"
+material_tier = 0

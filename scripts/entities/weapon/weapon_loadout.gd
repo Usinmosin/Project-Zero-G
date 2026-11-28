@@ -82,6 +82,12 @@ func clear_current() -> void:
 func slot_accepts(index: int, data: WeaponData) -> bool:
 	if data == null:
 		return false
+	if data is ToolData:
+		if not data.usable_as_weapon:
+			return false
+		if index != 3:
+			return false
+		return data.is_melee()
 	if index in [0, 1]:
 		if data.weapon_class != WeaponData.WeaponClass.LONG:
 			print("槽位 ", index, " 只能放长枪！")
@@ -103,6 +109,12 @@ func slot_accepts(index: int, data: WeaponData) -> bool:
 func target_slot_for(data: WeaponData, allow_replace: bool) -> int:
 	if data == null:
 		return -1
+	if data is ToolData:
+		if not data.usable_as_weapon:
+			return -1
+		if slots[3] == null:
+			return 3
+		return 3 if allow_replace else -1
 	if data.is_melee():
 		if slots[3] == null:
 			return 3

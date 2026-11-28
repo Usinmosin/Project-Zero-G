@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/effects/blood_spray.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://textures/fx/blood_drop_a.png" id="2_atlas"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blood"]
+transparency = 1
+shading_mode = 0
+albedo_texture = ExtResource("2_atlas")
+albedo_color = Color(1, 1, 1, 1)
+vertex_color_use_as_albedo = true
+billboard_mode = 3
+cull_mode = 2
+texture_filter = 3
+
+[sub_resource type="QuadMesh" id="QuadMesh_blood"]
+material = SubResource("StandardMaterial3D_blood")
+size = Vector2(0.24, 0.24)
+
+[node name="BloodSpray" type="Node3D" groups=["blood_fx"]]
+script = ExtResource("1_script")
+
+[node name="Droplets" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 28
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.95
+randomness = 0.35
+local_coords = false
+fixed_fps = 60
+visibility_aabb = AABB(-2, -2, -2, 4, 4, 4)
+draw_pass_1 = SubResource("QuadMesh_blood")

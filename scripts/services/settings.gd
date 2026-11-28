@@ -2,19 +2,25 @@ extends Node
 
 var developer_mode: bool = false
 
-# Settings 全局单例：管理音量、灵敏度、全屏、按键绑定、瞄准方式，并持久化到 user://settings.cfg
+# Settings 全局单例：管理音量、灵敏度、全屏、按键绑定、瞄准方式、HUD 显示方式，并持久化到 user://settings.cfg
 
 # 鼠标灵敏度变化时通知订阅方（主要是 player.gd）
 signal mouse_sensitivity_changed(value: float)
 # 物品列表的分类 / 排序变化时通知所有列表刷新
 signal inventory_view_changed(category: String, sort_mode: String)
+# 快捷栏 / 健康 UI 的显示方式变化（HUD 立即应用，不用重开场景）
+signal hud_display_changed()
+signal bullet_hole_settings_changed
 
 # 灵敏度基础值，最终值 = 基础值 × 倍数
-const BASE_SENSITIVITY := 0.002
+const BASE_SENSITIVITY := 0.0012
 const CONFIG_PATH := "user://settings.cfg"
 
 # 瞄准方式
 enum AimMode { HOLD = 0, TOGGLE = 1 }
+
+# HUD 元素的显示方式：持续 / 按情境自动显示 / 始终隐藏
+enum HudMode { ALWAYS = 0, AUTO = 1, HIDDEN = 2 }
 
 # 可自定义的按键（顺序即设置界面里的顺序）
 const BINDABLE_ACTIONS := [
@@ -43,6 +49,10 @@ var sensitivity_multiplier: float = 1.0
 var fullscreen: bool = false
 var level_music_enabled: bool = true   # 进入关卡时切换关卡音乐（默认开）
 var aim_mode: int = AimMode.HOLD       # 右键瞄准：按住 / 切换
+var quick_bar_mode: int = HudMode.ALWAYS     # 快捷栏：持续 / 激活后 5 秒 / 隐藏
+var health_hud_mode: int = HudMode.ALWAYS    # 健康 UI：持续 / 受伤时 / 隐藏
+var max_bullet_holes: int = 1024              # 场景内最多保留多少弹孔（本机实测 2048 仍很轻）
+var bullet_hole_lifetime: float = 60.0        # 单个弹孔存在秒数
 var inventory_category: String = "all"       # 物品列表：当前分类
 var inventory_sort: String = "category"      # 物品列表：排序方式
 
@@ -76,6 +86,10 @@ func _load() -> void:
 	fullscreen = _config.get_value("display", "fullscreen", false)
 	level_music_enabled = bool(_config.get_value("audio", "level_music_enabled", true))
 	aim_mode = clampi(int(_config.get_value("input", "aim_mode", AimMode.HOLD)), 0, 1)
+	quick_bar_mode = clampi(int(_config.get_value("ui", "quick_bar_mode", HudMode.ALWAYS)), HudMode.ALWAYS, HudMode.HIDDEN)
+	health_hud_mode = clampi(int(_config.get_value("ui", "health_hud_mode", HudMode.ALWAYS)), HudMode.ALWAYS, HudMode.HIDDEN)
+	max_bullet_holes = clampi(int(_config.get_value("decals", "max_bullet_holes", 1024)), 32, 2048)
+	bullet_hole_lifetime = clampf(float(_config.get_value("decals", "bullet_hole_lifetime", 60.0)), 5.0, 180.0)
 	inventory_category = str(_config.get_value("ui", "inventory_category", "all"))
 	inventory_sort = str(_config.get_value("ui", "inventory_sort", "category"))
 
@@ -95,6 +109,10 @@ func save() -> void:
 	_config.set_value("audio", "level_music_enabled", level_music_enabled)
 	_config.set_value("input", "sensitivity_multiplier", sensitivity_multiplier)
 	_config.set_value("input", "aim_mode", aim_mode)
+	_config.set_value("ui", "quick_bar_mode", quick_bar_mode)
+	_config.set_value("ui", "health_hud_mode", health_hud_mode)
+	_config.set_value("decals", "max_bullet_holes", max_bullet_holes)
+	_config.set_value("decals", "bullet_hole_lifetime", bullet_hole_lifetime)
 	_config.set_value("ui", "inventory_category", inventory_category)
 	_config.set_value("ui", "inventory_sort", inventory_sort)
 	for entry in BINDABLE_ACTIONS:
@@ -229,6 +247,36 @@ func reset_keybindings() -> void:
 func set_aim_mode(mode: int) -> void:
 	aim_mode = clampi(mode, 0, 1)
 	save()
+
+
+func set_quick_bar_mode(mode: int) -> void:
+	quick_bar_mode = clampi(mode, HudMode.ALWAYS, HudMode.HIDDEN)
+	save()
+	hud_display_changed.emit()
+
+
+func set_health_hud_mode(mode: int) -> void:
+	health_hud_mode = clampi(mode, HudMode.ALWAYS, HudMode.HIDDEN)
+	save()
+	hud_display_changed.emit()
+
+
+func set_max_bullet_holes(value: int) -> void:
+	var next := clampi(value, 32, 2048)
+	if next == max_bullet_holes:
+		return
+	max_bullet_holes = next
+	save()
+	bullet_hole_settings_changed.emit()
+
+
+func set_bullet_hole_lifetime(value: float) -> void:
+	var next := clampf(value, 5.0, 180.0)
+	if is_equal_approx(next, bullet_hole_lifetime):
+		return
+	bullet_hole_lifetime = next
+	save()
+	bullet_hole_settings_changed.emit()
 
 
 # 物品列表分类 / 排序（仓库、背包、局内 Tab 共用同一份偏好）

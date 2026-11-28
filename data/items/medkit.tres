@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://5168h17mgs7m" path="res://scripts/data/consumable_data.gd" id="1_s4x18"]
 [ext_resource type="Script" uid="uid://bsqk8w88fhc7m" path="res://scripts/data/craft_recipe_data.gd" id="2_recipe"]
 [ext_resource type="Script" uid="uid://dmpndxgtxvfy4" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
+[ext_resource type="Resource" path="res://data/items/duct_tape.tres" id="5_tape"]
+[ext_resource type="Resource" path="res://data/items/chemicals.tres" id="6_chem"]
 
 [sub_resource type="Resource" id="Disassemble_bandage"]
 script = ExtResource("3_ing")
@@ -17,6 +19,32 @@ count = 2
 [sub_resource type="Resource" id="Ingredient_stim"]
 script = ExtResource("3_ing")
 item_id = "stim_pack"
+
+[sub_resource type="Resource" id="Ingredient_medkit_field_0"]
+script = ExtResource("3_ing")
+item_id = "bandage"
+count = 2
+
+[sub_resource type="Resource" id="Ingredient_medkit_field_1"]
+script = ExtResource("3_ing")
+item_id = "duct_tape"
+count = 1
+
+[sub_resource type="Resource" id="Ingredient_medkit_field_2"]
+script = ExtResource("3_ing")
+item_id = "chemicals"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_medkit_field"]
+script = ExtResource("2_recipe")
+variant_name = "战地急救包"
+variant_note = "绷带+胶带+消毒剂拼出的简易急救包，成功率略低。"
+required_skill_id = "medical"
+required_crafting_level = 2
+ingredients = Array[ExtResource("3_ing")]([SubResource("Ingredient_medkit_field_0"), SubResource("Ingredient_medkit_field_1"), SubResource("Ingredient_medkit_field_2")])
+station_tier = 2
+required_qualities = Array[String](["cutting:2"])
+base_success_chance = 0.8
 
 [sub_resource type="Resource" id="Recipe_medkit"]
 script = ExtResource("2_recipe")
@@ -45,3 +73,4 @@ max_stack = 3
 base_value = 50
 item_type = 2
 craft_recipe = SubResource("Recipe_medkit")
+craft_recipes = Array[ExtResource("2_recipe")]([SubResource("Recipe_medkit_field")])

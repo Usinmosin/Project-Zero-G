@@ -24,17 +24,22 @@ var spawned_stacks: Array[ItemStack] = []
 
 
 func _effective_pool() -> LootPoolData:
-	return LootPoolData.effective(
+	var p := LootPoolData.effective(
 		pool, loot_table_override, valuable_table_override,
 		valuable_chance_override, count_multiplier_override,
 		max_total_stacks_override, empty_chance_override,
 	)
+	var mods := TurnService.get_current_loot_modifiers()
+	p.count_multiplier *= float(mods.get("count_mult", 1.0))
+	p.valuable_chance = clampf(p.valuable_chance * float(mods.get("valuable_mult", 1.0)), 0.0, 1.0)
+	return p
 
 
 func _ready() -> void:
 	add_to_group("loot_spawn")
 	if spawn_on_ready:
-		spawn_loot()
+		# _ready 期间父节点还在搭建子节点，直接 add_child 会失败；延后一帧生成。
+		spawn_loot.call_deferred()
 
 
 func spawn_loot() -> void:

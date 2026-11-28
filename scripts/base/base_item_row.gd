@@ -26,6 +26,10 @@ func setup(p_source: String, p_index: int, p_stack: ItemStack) -> void:
 	add_theme_color_override("font_color", _line_color())
 	# 行高稍微大一点，方便点中也方便拖
 	custom_minimum_size = Vector2(0, 30)
+	icon = stack.item.icon if stack != null and stack.item != null else null
+	expand_icon = true
+	icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	add_theme_constant_override("icon_max_width", 18)
 
 
 func _line_text() -> String:

@@ -14,6 +14,7 @@ enum ItemType {
 	ATTACHMENT = 6, # 武器配件（改装配件）
 	BODY_MOD = 7,   # 身体变异 / 器官改造
 	TOOL = 8,       # 工作台 / 医疗终端工具
+	THROWABLE = 9,  # 投掷物 / 爆炸物（手榴弹、EMP 等）
 }
 
 @export var id: String = ""
@@ -26,4 +27,10 @@ enum ItemType {
 @export var base_value: int = 10
 @export var item_type: ItemType = ItemType.MATERIAL
 @export var caliber: String = ""
-@export var craft_recipe: CraftRecipeData  # 可选：制造配方（未来制造台）
+@export var craft_recipe: CraftRecipeData  # 可选：制造配方（旧字段，保留兼容）
+@export var craft_recipes: Array[CraftRecipeData] = []  # 同一物品的多个配方变体
+
+@export_group("材料")
+@export var material_tags: Array[String] = []      # metal / sheet / cloth / electronic ...
+@export var material_form: StringName = &""         # scrap / plate / wire / powder ...
+@export var material_tier: int = 0                  # 0 原料 / 1 精炼 / 2 组件

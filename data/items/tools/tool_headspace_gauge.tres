@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_headspace_gauge.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_tool")
+icon = ExtResource("icon_gen")
+id = "tool_headspace_gauge"
+display_name = "膛头间隙规"
+description = "高级枪管/可靠性调校。"
+volume = 0.4
+weight = 0.2
+max_stack = 1
+base_value = 280
+item_type = 8
+tool_type = 0
+qualities = Array[String](["gunsmithing:3"])
+tool_family = &"precision"
+station_tags = Array[String](["workbench"])

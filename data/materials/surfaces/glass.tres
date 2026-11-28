@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://textures/world/glass.png" id="1_tex"]
+
+[resource]
+albedo_color = Color(0.6, 0.8, 0.9, 0.35)
+albedo_texture = ExtResource("1_tex")
+roughness = 0.08
+metallic = 0.5
+uv1_scale = Vector3(1, 1, 1)
+texture_filter = 3
+transparency = 1
+albedo_color = Color(0.6, 0.8, 0.9, 0.35)
+alpha_scissor_threshold = 0.0
+cull_mode = 2

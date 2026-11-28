@@ -39,10 +39,65 @@ static func refresh_skills(box: VBoxContainer, tree: SceneTree) -> void:
 		var skill_name := skill.display_name if skill != null else str(id)
 		var level := int(entry.get("level", 1))
 		var exp := float(entry.get("exp", 0.0))
+		var rank := SkillEffectService.rank_name(level)
 		var label := Label.new()
-		label.text = "%s    等级 %d    经验 %.0f" % [skill_name, level, exp]
+		label.text = "%s    [%s]  等级 %d / 10    经验 %.0f" % [skill_name, rank, level, exp]
 		label.add_theme_font_size_override("font_size", 13)
+		label.modulate = _rank_color(rank)
 		box.add_child(label)
+		if skill != null and skill.effect_profile != null:
+			var values := SkillEffectService.skill_values(str(id), level)
+			var parts: Array[String] = []
+			for stat in ["recoil", "spread", "sway", "ads_speed", "reload_speed", "durability", "melee_damage", "melee_speed", "melee_stamina"]:
+				if not values.has(stat):
+					continue
+				parts.append("%s %.2f×" % [_stat_name(stat), float(values[stat])])
+			if not parts.is_empty():
+				var effect_label := Label.new()
+				effect_label.text = "    " + "  ·  ".join(parts)
+				effect_label.add_theme_font_size_override("font_size", 11)
+				effect_label.modulate = Color(0.72, 0.82, 0.9, 0.85)
+				box.add_child(effect_label)
+			if level < 10:
+				var next := SkillEffectService.skill_values(str(id), level + 1)
+				var delta_parts: Array[String] = []
+				for stat in ["recoil", "spread", "ads_speed", "reload_speed", "melee_damage", "melee_speed", "melee_stamina"]:
+					if not values.has(stat) or not next.has(stat):
+						continue
+					var before := float(values[stat])
+					var after := float(next[stat])
+					if is_equal_approx(before, after):
+						continue
+					var pct := (after / maxf(before, 0.0001) - 1.0) * 100.0
+					delta_parts.append("%s %+.1f%%" % [_stat_name(stat), pct])
+				if not delta_parts.is_empty():
+					var next_label := Label.new()
+					next_label.text = "    下一级：" + "  ·  ".join(delta_parts)
+					next_label.add_theme_font_size_override("font_size", 10)
+					next_label.modulate = Color(0.6, 0.72, 0.8, 0.75)
+					box.add_child(next_label)
+
+
+static func _rank_color(rank: String) -> Color:
+	match rank:
+		"生疏": return Color(0.95, 0.55, 0.42)
+		"入门": return Color(0.9, 0.8, 0.55)
+		"熟练": return Color(0.7, 0.9, 0.72)
+		_: return Color(1.0, 0.82, 0.4)
+
+
+static func _stat_name(stat: String) -> String:
+	match stat:
+		"recoil": return "后坐力"
+		"spread": return "散布"
+		"sway": return "摆动"
+		"ads_speed": return "开镜"
+		"reload_speed": return "换弹"
+		"durability": return "耐久"
+		"melee_damage": return "近战伤害"
+		"melee_speed": return "近战速度"
+		"melee_stamina": return "近战体力"
+	return stat
 
 
 static func refresh_mods(box: VBoxContainer, player: Node) -> void:

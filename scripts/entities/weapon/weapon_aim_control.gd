@@ -80,7 +80,8 @@ func update_fov(delta: float) -> void:
 	var speed := 14.0
 	if _aiming and _ctx.data != null and not _ctx.data.is_melee():
 		target = target_fov()
-		speed = maxf(_ctx.data.aim_transition_speed, 0.1)
+		var ads_speed := SkillEffectService.weapon_multiplier(_ctx.data, _ctx.state, _ctx.owner_body, "ads_speed")
+		speed = maxf(_ctx.data.aim_transition_speed, 0.1) * maxf(ads_speed, 0.05)
 	_ctx.camera.fov = lerpf(_ctx.camera.fov, target, clampf(speed * delta, 0.0, 1.0))
 
 

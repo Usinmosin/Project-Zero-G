@@ -52,6 +52,7 @@ var _recoil_rotation := 0.0
 var _idle_time := 0.0
 var _player: Node = null
 var _handling_scale: float = 1.0
+var _skill_sway: float = 1.0
 var _aiming: bool = false
 var _aim_offset_current := Vector2.ZERO
 
@@ -65,9 +66,10 @@ func _ready() -> void:
 
 
 # 由 WeaponController 在切枪时调用：人机功效越高，摆动越小
-func set_ergonomics(value: float) -> void:
+func set_ergonomics(value: float, skill_sway: float = 1.0) -> void:
 	var t := clampf(value / 100.0, 0.0, 1.0)
-	_handling_scale = lerpf(1.3, 0.8, t)
+	_skill_sway = maxf(skill_sway, 0.05)
+	_handling_scale = lerpf(1.3, 0.8, t) * _skill_sway
 
 
 # 瞄准：枪往中间收，同时压住摆动/后坐

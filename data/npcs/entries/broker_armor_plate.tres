@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="NpcShopEntryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_shop_entry_data.gd" id="1_entry"]
+[ext_resource type="Resource" path="res://data/items/armor_plate.tres" id="2_item"]
+
+[resource]
+script = ExtResource("1_entry")
+item = ExtResource("2_item")
+price_multiplier = 1.15
+min_affinity = 2
+unlock_hint = "需要灰雀好感度 2"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MaterialGroupData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/material_group_data.gd" id="1_group"]
+
+[resource]
+script = ExtResource("1_group")
+id = &"soft_metal"
+display_name = "软金属"
+tags = Array[String](["metal", "soft"])
+members = {
+"lead": 1,
+"brass": 1,
+"copper_wire": 2
+}

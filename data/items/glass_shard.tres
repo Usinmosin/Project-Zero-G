@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/glass_shard.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_item")
+icon = ExtResource("icon_gen")
+id = "glass_shard"
+display_name = "玻璃片"
+description = "碎玻璃，可做简易刃口或镜片原料。"
+volume = 0.4
+weight = 0.2
+max_stack = 20
+base_value = 6
+item_type = 0
+material_tags = Array[String](["glass", "scrap"])
+material_form = &"shard"
+material_tier = 0

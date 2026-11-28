@@ -1,28 +1,31 @@
 shader_type sky;
 
-// 太空天空盒：深空渐变 + 星云 + 多层星点。
-// 纯程序化，不依赖贴图；可在 Environment 里直接调节 uniform。
+// 太空天空盒：深空 + 星云 + 星点 + 像素化哈勃火星（D 暗红方案）。
+// 所有地图共用 data/sky/space_sky.tres；火星比例/亮度/贴图只改这里。
 
-uniform vec3 deep_space_color : source_color = vec3(0.004, 0.006, 0.012);
-uniform vec3 horizon_color : source_color = vec3(0.035, 0.045, 0.075);
-uniform vec3 nebula_color_a : source_color = vec3(0.18, 0.22, 0.62);
-uniform vec3 nebula_color_b : source_color = vec3(0.42, 0.12, 0.48);
-uniform float nebula_strength : hint_range(0.0, 1.5) = 0.45;
-uniform float star_brightness : hint_range(0.0, 4.0) = 1.4;
-uniform float star_density : hint_range(0.0, 1.0) = 0.5;
+uniform vec3 deep_space_color : source_color = vec3(0.0015, 0.002, 0.004);
+uniform vec3 horizon_color : source_color = vec3(0.006, 0.009, 0.016);
+uniform vec3 nebula_color_a : source_color = vec3(0.06, 0.08, 0.22);
+uniform vec3 nebula_color_b : source_color = vec3(0.14, 0.04, 0.16);
+uniform float nebula_strength : hint_range(0.0, 1.5) = 0.10;
+uniform float star_brightness : hint_range(0.0, 4.0) = 1.15;
+uniform float star_density : hint_range(0.0, 1.0) = 0.45;
 uniform float twinkle_speed : hint_range(0.0, 4.0) = 0.0;
 
-// ===== 景观：火星 =====
-// 所有地图共用同一份天空资源，所以这里的方向/大小/颜色都是全局固定值。
+// ===== 景观：火星（NASA/哈勃全彩影像，贴图内是圆形盘面）=====
 uniform bool planet_enabled = true;
-uniform vec3 planet_direction = vec3(0.34, 0.1, -0.94);   // 火星在天球上的方向
-uniform float planet_size : hint_range(0.02, 0.6) = 0.21; // 角半径（rad）
-uniform vec3 planet_color_light : source_color = vec3(0.86, 0.47, 0.29);
-uniform vec3 planet_color_dark : source_color = vec3(0.36, 0.16, 0.09);
-uniform vec3 planet_cap_color : source_color = vec3(0.92, 0.88, 0.84);
-uniform vec3 planet_atmosphere_color : source_color = vec3(1.0, 0.62, 0.38);
-uniform float planet_atmosphere_strength : hint_range(0.0, 3.0) = 0.9;
-uniform vec3 sun_direction = vec3(-0.15, 0.22, -0.96);     // 太阳方向（决定火星明暗面）
+uniform vec3 planet_direction = vec3(0.25, 0.0, -0.968);  // 火星在天球上的方向
+uniform float planet_size : hint_range(0.10, 0.80) = 0.50; // 角半径（rad）
+uniform sampler2D planet_texture : source_color, filter_nearest, repeat_disable;
+uniform vec2 planet_uv_center = vec2(0.5, 0.5);
+uniform float planet_uv_radius : hint_range(0.05, 0.50) = 0.468;
+uniform float planet_uv_rotation = 0.0;
+uniform float planet_texture_brightness : hint_range(0.0, 2.5) = 1.06;
+uniform vec3 planet_tint : source_color = vec3(1.10, 0.94, 0.82);
+uniform vec3 planet_atmosphere_color : source_color = vec3(0.90, 0.58, 0.38);
+uniform float planet_atmosphere_strength : hint_range(0.0, 2.0) = 0.35;
+uniform vec3 sun_direction = vec3(-0.45, 0.35, -0.82);    // 太阳方向（决定明暗面）
+uniform vec3 sky_grade : source_color = vec3(1.0, 0.82, 0.78); // 老 Quake 的暖红压色
 
 float hash13(vec3 p) {
 	p = fract(p * 0.1031);
@@ -92,9 +95,9 @@ float planet_shade(vec3 dir, out vec3 out_color) {
 
 	// 球体边缘之外的大气辉光
 	if (t > 1.0) {
-		float halo = exp(-pow((t - 1.0) / 0.055, 2.0));
-		out_color = planet_atmosphere_color * halo * planet_atmosphere_strength * 0.55;
-		return clamp(halo * 0.85, 0.0, 1.0);
+		float halo = exp(-pow((t - 1.0) / 0.035, 2.0));
+		out_color = planet_atmosphere_color * halo * planet_atmosphere_strength * 0.16;
+		return clamp(halo * 0.22, 0.0, 1.0);
 	}
 
 	// 盘面坐标：0 中心，1 边缘
@@ -104,30 +107,29 @@ float planet_shade(vec3 dir, out vec3 out_color) {
 	vec3 tangent_dir = tangent_len > 0.0001 ? tangent / tangent_len : vec3(0.0, 1.0, 0.0);
 	vec3 surf_normal = normalize(pd * sqrt(max(1.0 - rho * rho, 0.0)) + tangent_dir * rho);
 
-	// 光照：太阳方向
+	// 把圆形盘面映射到贴图：贴图本身是带黑边的火星圆盘，
+	// planet_uv_radius 取比真实圆盘略小，避免采到黑边。
+	vec3 right = normalize(cross(pd, vec3(0.0, 1.0, 0.0)));
+	vec3 up = normalize(cross(right, pd));
+	vec2 disk = vec2(dot(tangent_dir, right), dot(tangent_dir, up)) * rho;
+	float ca = cos(planet_uv_rotation);
+	float sa = sin(planet_uv_rotation);
+	disk = mat2(vec2(ca, sa), vec2(-sa, ca)) * disk;
+	vec2 uv = planet_uv_center + disk * planet_uv_radius;
+	vec3 surface = texture(planet_texture, uv).rgb * planet_texture_brightness * planet_tint;
+
+	// 轻微明暗面 + 边缘压暗，让照片更像悬在太空里的球体
 	vec3 sd = normalize(sun_direction);
-	float lambert = clamp(dot(surf_normal, sd), 0.0, 1.0);
-	float day = smoothstep(-0.08, 0.32, dot(surf_normal, sd));
+	float ndl = dot(surf_normal, sd);
+	float day = smoothstep(-0.25, 0.35, ndl);
+	surface *= mix(0.58, 1.0, day);
+	surface *= 0.76 + 0.24 * smoothstep(1.0, 0.55, rho);
 
-	// 地表：条纹 + 噪声 + 极冠
-	float lat = surf_normal.y;
-	float noise_a = fbm(surf_normal * 3.4);
-	float noise_b = fbm(surf_normal * 9.0 + noise_a * 2.0);
-	float bands = sin(lat * 16.0 + noise_a * 5.0) * 0.5 + 0.5;
-	vec3 surface = mix(planet_color_dark, planet_color_light, clamp(bands * 0.55 + noise_b * 0.6, 0.0, 1.0));
-	float cap = smoothstep(0.74, 0.93, abs(lat) + noise_b * 0.08);
-	surface = mix(surface, planet_cap_color, cap * 0.85);
+	// 受光侧暖色大气边缘
+	float rim = smoothstep(0.80, 1.0, rho);
+	surface += planet_atmosphere_color * rim * planet_atmosphere_strength * 0.22 * (0.35 + 0.65 * day);
 
-	// 明暗面 + 边缘渐暗
-	vec3 lit = surface * (0.12 + lambert * 1.3) * (0.45 + day * 0.55);
-	float limb = smoothstep(1.0, 0.72, rho);
-	lit *= 0.55 + limb * 0.45;
-
-	// 受光侧大气边缘
-	float rim = smoothstep(0.62, 1.0, rho) * day;
-	lit += planet_atmosphere_color * rim * planet_atmosphere_strength * 0.35;
-
-	out_color = lit;
+	out_color = surface;
 	return 1.0;
 }
 
@@ -139,7 +141,7 @@ void sky() {
 	float band = smoothstep(-0.25, 0.55, up);
 	vec3 col = mix(horizon_color, deep_space_color, band);
 
-	// 星云
+	// 星云：只保留很淡的一层，避免抢火星
 	float n1 = fbm(dir * 2.4 + vec3(3.1, 7.7, 1.3));
 	float n2 = fbm(dir * 5.1 + vec3(17.0, 2.0, 9.0));
 	float mask = smoothstep(0.42, 0.92, n1 * 0.75 + n2 * 0.35);
@@ -163,5 +165,5 @@ void sky() {
 	stars += star_layer(dir, 640.0, 1.0 - star_density * 0.006, 0.40) * 0.35;
 	col += vec3(0.92, 0.95, 1.0) * stars * star_brightness * (1.0 - planet_alpha);
 
-	COLOR = col;
+	COLOR = col * sky_grade;
 }

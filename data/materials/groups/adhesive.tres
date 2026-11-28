@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialGroupData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/material_group_data.gd" id="1_group"]
+
+[resource]
+script = ExtResource("1_group")
+id = &"adhesive"
+display_name = "胶粘剂"
+tags = Array[String](["adhesive"])
+members = {
+"duct_tape": 1,
+"glue": 1
+}

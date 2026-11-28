@@ -11,6 +11,12 @@
 [ext_resource type="Resource" uid="uid://m2rr6at04yu1" path="res://data/items/ammo/ammo_12ga.tres" id="9_shells"]
 [ext_resource type="Resource" path="res://data/weapons/bolt_rifle.tres" id="10_bolt"]
 
+[ext_resource type="Resource" path="res://data/items/aluminum_sheet.tres" id="9_mat_0"]
+[ext_resource type="Resource" path="res://data/items/screws.tres" id="9_mat_1"]
+[ext_resource type="Resource" path="res://data/items/fuel.tres" id="9_mat_2"]
+[ext_resource type="Resource" path="res://data/items/battery.tres" id="9_mat_3"]
+[ext_resource type="Resource" path="res://data/items/thread.tres" id="9_mat_4"]
+
 [sub_resource type="Resource" id="Entry_ammo"]
 script = ExtResource("2_entry")
 item = ExtResource("3_ammo")
@@ -55,7 +61,42 @@ script = ExtResource("2_entry")
 item = ExtResource("10_bolt")
 weight = 0.12
 
+[sub_resource type="Resource" id="Entry_mat_0"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_0")
+weight = 0.8
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="Entry_mat_1"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_1")
+weight = 1.0
+min_count = 2
+max_count = 5
+
+[sub_resource type="Resource" id="Entry_mat_2"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_2")
+weight = 0.7
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="Entry_mat_3"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_3")
+weight = 0.7
+min_count = 1
+max_count = 2
+
+[sub_resource type="Resource" id="Entry_mat_4"]
+script = ExtResource("2_entry")
+item = ExtResource("9_mat_4")
+weight = 0.8
+min_count = 1
+max_count = 2
+
 [resource]
 script = ExtResource("1_table")
 id = "loot_weapon_supplies"
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_ammo"), SubResource("Entry_armor"), SubResource("Entry_helmet"), SubResource("Entry_rig"), SubResource("Entry_tool"), SubResource("Entry_shotgun"), SubResource("Entry_shells"), SubResource("Entry_bolt")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_ammo"), SubResource("Entry_armor"), SubResource("Entry_helmet"), SubResource("Entry_rig"), SubResource("Entry_tool"), SubResource("Entry_shotgun"), SubResource("Entry_shells"), SubResource("Entry_bolt"), SubResource("Entry_mat_0"), SubResource("Entry_mat_1"), SubResource("Entry_mat_2"), SubResource("Entry_mat_3"), SubResource("Entry_mat_4")])

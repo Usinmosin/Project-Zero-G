@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="AttachmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/compensator.png" id="icon_gen"]
 
 [resource]
 script = ExtResource("1_att")
+icon = ExtResource("icon_gen")
 id = "compensator"
 display_name = "补偿器"
 description = "枪口补偿器：收一点散布，主要压左右后坐。"

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tool_data.gd" id="1_tool"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_crowbar.png" id="icon_gen"]
+
+[resource]
+script = ExtResource("1_tool")
+icon = ExtResource("icon_gen")
+id = "tool_crowbar"
+display_name = "撬棍"
+description = "撬门、撬箱；也可以当钝器。"
+volume = 1.8
+weight = 2.4
+max_stack = 1
+base_value = 80
+item_type = 8
+tool_type = 0
+qualities = Array[String](["prying:2"])
+tool_family = &"prying"
+station_tags = Array[String](["workbench"])
+usable_as_weapon = true
+weapon_class = 2
+tags = Array[String](["melee"] )
+melee_damage = 34.0
+melee_range = 2.3
+melee_arc_deg = 80.0
+fire_rate = 0.8
+melee_stamina_cost = 12.0

@@ -5,9 +5,11 @@
 [ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="3_ing"]
 [ext_resource type="Resource" path="res://data/items/scrap_metal.tres" id="4_scrap"]
 [ext_resource type="Resource" path="res://data/items/bandage.tres" id="5_bandage"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/tool_sewing_station.png" id="icon_gen"]
 
 [sub_resource type="Resource" id="Ingredient_scrap"]
 script = ExtResource("3_ing")
+icon = ExtResource("icon_gen")
 item_id = "scrap_metal"
 count = 3
 

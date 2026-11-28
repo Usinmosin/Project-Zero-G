@@ -40,7 +40,9 @@ func show_item(stack: ItemStack) -> void:
 	_add_stat("价值", "¥%d" % item.base_value)
 	_add_stat("堆叠上限", str(item.max_stack))
 
-	if item is WeaponData:
+	if item is ToolData:
+		_show_tool(item as ToolData)
+	elif item is WeaponData:
 		_show_weapon(item as WeaponData, stack)
 	elif item is AmmoData:
 		_show_ammo(item as AmmoData)
@@ -51,10 +53,35 @@ func show_item(stack: ItemStack) -> void:
 	elif item is AttachmentData:
 		_show_attachment(item as AttachmentData)
 
+	if not item.material_tags.is_empty():
+		_add_stat("材料标签", "、".join(item.material_tags))
+		if item.material_form != &"":
+			_add_stat("材料形态", str(item.material_form))
+		if item.material_tier > 0:
+			_add_stat("材料等级", "T%d" % item.material_tier)
+
 	_description.text = item.description if item.description != "" else "（无描述）"
 	show()
 	if UiState.is_raid():
 		UiState.push(self)
+
+
+func _show_tool(tool: ToolData) -> void:
+	_add_stat("工具类型", tool.type_name())
+	_add_stat("工作站", "、".join(tool.effective_station_tags()))
+	_add_stat("品质", tool.qualities_text())
+	if tool.is_kit:
+		var names: Array[String] = []
+		for id in tool.kit_components:
+			var component := ContentRegistry.get_item(str(id))
+			names.append(component.display_name if component != null else str(id))
+		_add_stat("套件组件", "、".join(names))
+	if tool.usable_as_weapon:
+		_add_stat("可作武器", "是（近战）")
+		_add_stat("近战伤害", "%.0f" % tool.melee_damage)
+		_add_stat("攻击间隔", "%.2fs" % tool.fire_rate)
+	else:
+		_add_stat("可作武器", "否")
 
 
 func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
@@ -225,4 +252,5 @@ func _type_name(item: ItemData) -> String:
 		ItemData.ItemType.WEAPON: return "武器"
 		ItemData.ItemType.GEAR: return "装备"
 		ItemData.ItemType.ATTACHMENT: return "配件"
+		ItemData.ItemType.THROWABLE: return "投掷物"
 	return "物品"

@@ -1,9 +1,16 @@
 [gd_resource type="Resource" script_class="SkillData" format=3 uid="uid://fgig6qwkfwyx"]
 
 [ext_resource type="Script" uid="uid://bwgil7mx0ldj5" path="res://scripts/data/skill_data.gd" id="1_veiwy"]
+[ext_resource type="Resource" path="res://data/skills/profiles/shooting.tres" id="2_profile"]
 
 [resource]
 script = ExtResource("1_veiwy")
+effect_profile = ExtResource("2_profile")
+stat_weights = {
+"recoil": 1.0,
+"spread": 1.0
+}
+description = "通用枪械基础：少量影响后坐力与散布。"
 id = "shooting"
 display_name = "射击"
 base_exp = 150.0

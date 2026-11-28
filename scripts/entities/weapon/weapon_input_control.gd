@@ -14,6 +14,11 @@ func setup(controller) -> void:
 func tick(delta: float) -> void:
 	if _c == null:
 		return
+	# 手持投掷物时，左键投掷；不处理换弹/瞄准/开火。
+	if _c.has_method("has_held_throwable") and _c.has_held_throwable():
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and Input.is_action_just_pressed("fire"):
+			_c.throw_held_throwable()
+		return
 	if _c._fire_cooldown > 0.0:
 		_c._fire_cooldown -= delta
 

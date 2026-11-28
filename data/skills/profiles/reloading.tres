@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SkillEffectProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/skill_effect_profile.gd" id="1_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+curves = [
+  {"stat_id": "reload_speed", "values": [0.88, 0.95, 0.98, 1.0, 1.016, 1.032, 1.048, 1.064, 1.072, 1.08]}
+]

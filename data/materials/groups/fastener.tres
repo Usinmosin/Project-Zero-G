@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MaterialGroupData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/material_group_data.gd" id="1_group"]
+
+[resource]
+script = ExtResource("1_group")
+id = &"fastener"
+display_name = "紧固件"
+tags = Array[String](["fastener"])
+members = {
+"nails": 1,
+"screws": 1
+}

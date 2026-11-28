@@ -1,4 +1,4 @@
-﻿extends Control
+extends Control
 
 # WeaponView 控制 2D 武器精灵的动画与外观
 # 支持切换武器时更换 SpriteFrames 和颜色
@@ -69,7 +69,9 @@ func set_attachment_visuals(visuals: Array) -> void:
 		if layer == null:
 			continue
 		layer.name = "AttachmentLayer_%d" % _attachment_layers.size()
-		layer.position = visual.offset
+		# 配件层和底枪贴图是同一套画布坐标：底枪用 sprite_offset 补偿透明边距时，
+		# 配件层也要跟着偏移，否则枪身移动、配件留在原地。
+		layer.position = visual.offset + _sprite.offset
 		layer.scale = visual.scale
 		layer.rotation = visual.rotation
 		layer.z_index = visual.z_index
@@ -98,6 +100,7 @@ func _sync_attachment_layers() -> void:
 		var visual := entry.get("visual") as AttachmentVisualData
 		if layer == null or visual == null or not is_instance_valid(layer):
 			continue
+		layer.position = visual.offset + _sprite.offset
 		layer.visible = not visual.hide_on_animations.has(base_anim)
 		if layer is AnimatedSprite2D:
 			var animated := layer as AnimatedSprite2D
@@ -221,9 +224,9 @@ func kick_recoil(amount: float) -> void:
 
 
 # 由 WeaponController 在切枪时调用：人机功效影响 2D 武器摆动幅度
-func set_handling(ergonomics: float) -> void:
+func set_handling(ergonomics: float, skill_sway: float = 1.0) -> void:
 	if _sway != null and _sway.has_method("set_ergonomics"):
-		_sway.set_ergonomics(ergonomics)
+		_sway.set_ergonomics(ergonomics, skill_sway)
 
 
 # 开火动画：不管上一枪播到哪一帧，都从第 0 帧重新播放
