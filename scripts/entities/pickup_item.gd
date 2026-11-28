@@ -22,6 +22,10 @@ func get_interact_position() -> Vector3:
 
 # 在生成时调用，设置它是什么物品
 func setup(stack: ItemStack) -> void:
+	if stack == null or stack.item == null or stack.count <= 0:
+		# 空堆不上地面，避免出现“×0”的拾取物
+		queue_free()
+		return
 	item_stack = stack
 
 	# 地面掉落优先使用物品自己的 2D 贴图（ItemData.icon）；
@@ -99,7 +103,7 @@ func get_equipment_loot() -> Array:
 
 
 func take_item(index: int, amount: int = 1) -> int:
-	if item_stack == null or index < 0 or index >= item_stack.contents.size():
+	if item_stack == null or index < 0 or index >= item_stack.contents.size() or amount <= 0:
 		return 0
 	var taken := ItemContainerService.take_at(item_stack, index, amount)
 	return taken.count if taken != null else 0

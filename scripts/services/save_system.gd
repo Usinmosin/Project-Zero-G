@@ -175,18 +175,17 @@ func _serialize_profile(p: Profile) -> Dictionary:
 func _serialize_stacks(stacks: Array, allow_null: bool) -> Array:
 	var out: Array = []
 	for s in stacks:
-		if s == null:
+		# 空堆 / 非法堆不落盘；武器槽用 null 占位保持索引
+		if s == null or s.item == null or s.count <= 0:
 			if allow_null:
 				out.append(null)
-			else:
-				out.append({})
 			continue
 		out.append(_serialize_stack(s))
 	return out
 
 
 func _serialize_stack(s: ItemStack) -> Dictionary:
-	if s == null or s.item == null:
+	if s == null or s.item == null or s.count <= 0:
 		return {}
 	var d := {"item_id": ContentRegistry.canonical_id_for_item(s.item), "count": s.count}
 	if s.durability >= 0.0:
@@ -197,7 +196,7 @@ func _serialize_stack(s: ItemStack) -> Dictionary:
 	if not s.contents.is_empty():
 		var inner: Array = []
 		for child in s.contents:
-			if child != null and child.item != null:
+			if child != null and child.item != null and child.count > 0:
 				inner.append(_serialize_stack(child))
 		d["contents"] = inner
 	return d
@@ -209,7 +208,7 @@ func _serialize_equipment(equipment: Dictionary) -> Dictionary:
 		return out
 	for slot_id in equipment:
 		var stack = equipment[slot_id]
-		if stack is ItemStack and stack.item != null:
+		if stack is ItemStack and stack.item != null and stack.count > 0:
 			out[str(slot_id)] = _serialize_stack(stack)
 	return out
 
@@ -391,8 +390,10 @@ func _deserialize_stacks(arr: Array, allow_null: bool) -> Array[ItemStack]:
 				tmp.append(null)
 			continue
 		var s := _deserialize_stack(e)
-		if s != null:
+		if s != null and s.count > 0:
 			tmp.append(s)
+		elif allow_null:
+			tmp.append(null)
 
 	var out: Array[ItemStack] = []
 	out.assign(tmp)
@@ -410,6 +411,8 @@ func _deserialize_stack(d: Dictionary) -> ItemStack:
 	var s := ItemStack.new()
 	s.item = item
 	s.count = int(d.get("count", 1))
+	if s.count <= 0:
+		return null
 	s.durability = float(d.get("durability", -1.0))
 	if d.has("weapon_state") and typeof(d["weapon_state"]) == TYPE_DICTIONARY:
 		var ws := WeaponState.new()
@@ -421,6 +424,6 @@ func _deserialize_stack(d: Dictionary) -> ItemStack:
 			if typeof(entry) != TYPE_DICTIONARY or entry.is_empty():
 				continue
 			var child := _deserialize_stack(entry)
-			if child != null:
+			if child != null and child.count > 0:
 				s.contents.append(child)
 	return s

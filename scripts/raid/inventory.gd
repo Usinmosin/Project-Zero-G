@@ -70,6 +70,8 @@ func can_add(item: ItemData, count: int = 1) -> bool:
 
 # 真正把物品加进去的函数。返回 0 代表成功，返回 1 或其他数字代表失败（后续可扩展）
 func add(item: ItemData, count: int = 1, weapon_state: WeaponState = null) -> int:
+	if item == null or count <= 0:
+		return 1
 	# 先检查能不能加，不能加直接返回失败
 	if not can_add(item, count):
 		return 1
@@ -183,7 +185,7 @@ func can_add_stack(stack: ItemStack) -> bool:
 
 # 把一整堆（连同 contents / weapon_state / durability）放进背包
 func add_stack(stack: ItemStack) -> int:
-	if stack == null or stack.item == null:
+	if stack == null or stack.item == null or stack.count <= 0:
 		return 1
 	if not can_add_stack(stack):
 		return 1

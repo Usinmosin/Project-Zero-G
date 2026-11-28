@@ -162,6 +162,8 @@ func _take_from_corpse(index: int, take_all: bool) -> void:
 	if current_corpse == null or player_inventory == null: return
 	var corpse_items = current_corpse.get_loot_items()
 	if index >= corpse_items.size(): return
+	if corpse_items[index] == null or corpse_items[index].item == null or corpse_items[index].count <= 0:
+		return
 
 	var stack = corpse_items[index]
 	var want = stack.count if take_all else 1

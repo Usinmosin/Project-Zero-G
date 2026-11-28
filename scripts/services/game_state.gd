@@ -162,7 +162,8 @@ func _apply_raid_stats(success: bool) -> void:
 	profile.stats["raids"] = int(profile.stats.get("raids", 0)) + 1
 	if success:
 		profile.stats["extractions"] = int(profile.stats.get("extractions", 0)) + 1
-	profile.stats["kills"] = int(profile.stats.get("kills", 0)) + _raid_kills
+	profile.stats["kills"] = int(profile.stats.get("kills", 0))
+	prune_invalid_stacks(profile) + _raid_kills
 
 
 func get_npc_affinity(npc_id: String) -> int:
@@ -192,6 +193,69 @@ func _count_carried() -> Vector2i:
 
 
 # ==================== 默认档案 ====================
+
+# 清理 count <= 0 / item 为空的物品堆（仓库、背包、武器槽、穿戴装备、容器内容递归）
+# 返回移除的数量。仓库/背包里出现“×0”物品时先跑这个。
+func prune_invalid_stacks(p: Profile = null) -> int:
+	var target: Profile = p if p != null else profile
+	if target == null:
+		return 0
+	var removed := 0
+	removed += _prune_list(target.stash)
+	removed += _prune_list(target.backpack)
+	# 武器槽必须保留 4 个槽位：非法堆置 null，不缩短数组
+	while target.equipped_weapons.size() < 4:
+		target.equipped_weapons.append(null)
+	for i in range(target.equipped_weapons.size()):
+		var weapon_stack: ItemStack = target.equipped_weapons[i]
+		if weapon_stack == null:
+			continue
+		if not _is_valid_stack(weapon_stack):
+			target.equipped_weapons[i] = null
+			removed += 1
+			continue
+		removed += _prune_contents(weapon_stack)
+	if typeof(target.equipment) == TYPE_DICTIONARY:
+		for slot_id in target.equipment.keys():
+			var stack: ItemStack = target.equipment[slot_id]
+			if not _is_valid_stack(stack):
+				target.equipment.erase(slot_id)
+				removed += 1
+				continue
+			removed += _prune_contents(stack)
+	return removed
+
+
+func _prune_list(list: Array) -> int:
+	var removed := 0
+	for i in range(list.size() - 1, -1, -1):
+		var stack: ItemStack = list[i]
+		if not _is_valid_stack(stack):
+			list.remove_at(i)
+			removed += 1
+			continue
+		removed += _prune_contents(stack)
+	return removed
+
+
+func _prune_contents(stack: ItemStack) -> int:
+	if stack == null or stack.contents.is_empty():
+		return 0
+	var removed := 0
+	for i in range(stack.contents.size() - 1, -1, -1):
+		var child: ItemStack = stack.contents[i]
+		if not _is_valid_stack(child):
+			stack.contents.remove_at(i)
+			removed += 1
+			continue
+		removed += _prune_contents(child)
+	return removed
+
+
+func _is_valid_stack(stack: ItemStack) -> bool:
+	if stack == null or stack.item == null:
+		return false
+	return stack.count > 0
 
 func _ensure_profile_sane() -> void:
 	# 旧档可能不足 4 个武器槽，补齐（0/1 长枪，2 手枪，3 近战）
@@ -242,6 +306,7 @@ func _ensure_profile_sane() -> void:
 	profile.stats["raids"] = int(profile.stats.get("raids", 0))
 	profile.stats["extractions"] = int(profile.stats.get("extractions", 0))
 	profile.stats["kills"] = int(profile.stats.get("kills", 0))
+	prune_invalid_stacks(profile)
 
 
 # 新游戏：生成默认档案并覆盖指定栏位

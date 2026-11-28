@@ -192,10 +192,12 @@ func _refresh_slots() -> void:
 
 
 func _refresh_stash() -> void:
+	GameState.prune_invalid_stacks()
 	BaseStashView.refresh_stash(self)
 
 
 func _refresh_backpack() -> void:
+	GameState.prune_invalid_stacks()
 	BaseStashView.refresh_backpack(self)
 
 

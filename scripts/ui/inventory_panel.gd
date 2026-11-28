@@ -331,6 +331,7 @@ func _refresh_equipment() -> void:
 
 
 func _refresh_list() -> void:
+	GameState.prune_invalid_stacks()
 	InventoryContainerTab.refresh_list(self)
 
 

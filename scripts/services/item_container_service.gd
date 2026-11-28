@@ -66,8 +66,14 @@ static func take_at(stack: ItemStack, index: int, count: int = -1) -> ItemStack:
 		return null
 	var source := stack.contents[index]
 	if source == null or source.item == null:
+		stack.contents.remove_at(index)
+		return null
+	if source.count <= 0:
+		stack.contents.remove_at(index)
 		return null
 	var want: int = source.count if count <= 0 else mini(count, source.count)
+	if want <= 0:
+		return null
 	var taken := ItemStack.new()
 	taken.item = source.item
 	taken.count = want
