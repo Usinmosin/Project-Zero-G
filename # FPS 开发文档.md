@@ -58,7 +58,7 @@
 
 ### 1.4 测试
 
-**58 套件 / 1314 项，全部通过**。运行方式与套件列表见第 8 节。
+**58 套件 / 1324 项，全部通过**。运行方式与套件列表见第 8 节。
 
 ---
 
@@ -82,8 +82,9 @@
 | 回合/保险 | ✅ | 回合推进、区域补给/警戒、等待、术后虚弱、死亡掉落、武器保险 |
 | HUD/UI | ✅ | 塔科夫式健康人形图、快捷栏 3 档显示、负重数值、UI 主题 |
 | 天空盒 | ✅ | NASA 哈勃火星圆盘贴图，全地图共用 `space_sky.tres` |
+| 光照 | ✅ | 全图共享 `data/environment/raid_env.tres`：环境光 0.16 + 强光池 + 泛光 + 深雾；开火枪口点光瞬间照亮近处 |
 | 存档 | ✅ | 3 栏位，Profile + CampaignState 分开保存，自动 `.bak` |
-| 测试 | ✅ | 58 套件 / 1314 项 |
+| 测试 | ✅ | 58 套件 / 1324 项 |
 
 ---
 
@@ -95,7 +96,7 @@ scripts/  base / data / entities / effects / map / raid / services / ui / world
 data/     items(ammo,tools,throwables) / weapons / attachments / body_modifications /
           equipment / enemies / maps / npcs / loot / skills / music /
           economy / projectiles / sky / tactics / tasks / dialogues / templates /
-          materials(surfaces,groups,wb)
+          materials(surfaces,groups,wb) / environment(raid_env.tres)
 audio/    music / sfx / sfx/enemy
 sprites/  enemies / items(generated) / npcs / ui / weapons
 textures/ 世界贴图 + fx（弹孔/血迹）
@@ -212,7 +213,7 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 
 ### 8.1 规模
 
-**58 套件 / 1314 项**。核心套件：
+**58 套件 / 1324 项**。核心套件：
 
 | 类别 | 套件 |
 |---|---|
@@ -281,8 +282,9 @@ $godot = "F:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
 26. **新内容类型**同时改 `ContentRegistry` 的三张表、scan、register match。
 27. **生产前冷导入 + 导出启动**，不要只跑编辑器。
 28. **改 `UiSkin.build_theme()` 后重新生成 `ui/game_theme.tres`**（`tools/make_ui_theme.gd`）。
-29. **不要用 PowerShell 5.1 `Set-Content -Encoding utf8` 改 `project.godot`**：会写 BOM；用 `[System.IO.File]::WriteAllText(path, text, UTF8Encoding($false))`。
-30. **死亡掉落是难度选项**：新手可选装备保留/不掉落；ALL 下阵亡会掉武器/穿戴物/背包内容，保险 100% 必回但只保武器/穿戴物（含背包内）。
+29. **光照是共享资源**：环境改 `tools/make_raid_env.gd` 后重生成 `data/environment/raid_env.tres`（不用重生成地图）；灯具亮度/衰减在 `build_map.gd` 的 `_build_lights()`，改完必须重跑生成器。不要只改单张地图的 WorldEnvironment。
+30. **不要用 PowerShell 5.1 `Set-Content -Encoding utf8` 改 `project.godot`**：会写 BOM；用 `[System.IO.File]::WriteAllText(path, text, UTF8Encoding($false))`。
+31. **死亡掉落是难度选项**：新手可选装备保留/不掉落；ALL 下阵亡会掉武器/穿戴物/背包内容，保险 100% 必回但只保武器/穿戴物（含背包内）。
 
 ---
 

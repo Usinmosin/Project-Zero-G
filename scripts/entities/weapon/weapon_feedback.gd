@@ -21,9 +21,22 @@ func on_shot(data: WeaponData, shots: int) -> void:
 		_ctx.shoot_player.play()
 	if _ctx.weapon_view != null:
 		_ctx.weapon_view.play_fire()
+	_flash_muzzle(data)
 	for i in range(shots):
 		schedule_shell_drop()
 	schedule_bolt_action()
+
+
+# 枪口火光：挂在 MuzzlePoint 上的点光，开火瞬间照亮近处环境
+func _flash_muzzle(data: WeaponData) -> void:
+	if _ctx.muzzle == null or data.muzzle_flash_energy <= 0.0:
+		return
+	var light := _ctx.muzzle.get_node_or_null("MuzzleFlashLight") as MuzzleFlashLight
+	if light == null:
+		light = MuzzleFlashLight.new()
+		light.name = "MuzzleFlashLight"
+		_ctx.muzzle.add_child(light)
+	light.flash(data.muzzle_flash_energy, data.muzzle_flash_range, data.muzzle_flash_color, data.muzzle_flash_decay)
 
 
 func on_melee(data: WeaponData) -> void:

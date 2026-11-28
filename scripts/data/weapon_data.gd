@@ -57,6 +57,12 @@ enum FireMode {
 @export var bolt_sound: AudioStream
 @export var bolt_action: bool = false          # 栓动武器：开火后播放拉栓声
 
+@export_group("枪口火光")
+@export var muzzle_flash_energy: float = 5.0       # 开火瞬间点光强度；0 = 不发光
+@export var muzzle_flash_range: float = 6.0        # 照亮半径（米）
+@export var muzzle_flash_color: Color = Color(1.0, 0.72, 0.35, 1.0)  # 暖色火光
+@export var muzzle_flash_decay: float = 0.1        # 从最亮到熄灭的秒数
+
 @export_group("换弹动画")
 @export var two_stage_reload: bool = false     # 两段式换弹（单管霰弹枪等）
 @export_range(0.1, 0.9, 0.05) var reload_stage_split: float = 0.45  # 第一段占总换弹时间的比例

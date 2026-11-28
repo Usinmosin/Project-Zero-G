@@ -20,6 +20,7 @@ class_name Enemy
 @onready var _damage_controller: DamageController = $DamageController
 @onready var _agent: NavigationAgent3D = $NavigationAgent3D
 @onready var _shoot_player: AudioStreamPlayer3D = $ShootSound
+var _muzzle_light: MuzzleFlashLight = null
 
 const BLOOD_SPRAY_SCENE := preload("res://scenes/effects/blood_spray.tscn")
 var _scream_player: AudioStreamPlayer3D = null
@@ -605,6 +606,7 @@ func try_ranged_attack() -> void:
 	stack.weapon_state.magazine_ammo -= 1
 	_fire_cooldown = _data_fire_interval()
 	_play_shoot_sound(wd)
+	_flash_muzzle(wd)
 	_spawn_enemy_projectile(wd, stack.weapon_state)
 
 
@@ -614,6 +616,18 @@ func _play_shoot_sound(wd: WeaponData) -> void:
 		return
 	_shoot_player.stream = wd.shoot_sound
 	_shoot_player.play()
+
+
+# 敌人枪口火光：和玩家同一套参数，位置在枪口（不挂阴影）
+func _flash_muzzle(wd: WeaponData) -> void:
+	if wd == null or wd.muzzle_flash_energy <= 0.0:
+		return
+	if _muzzle_light == null or not is_instance_valid(_muzzle_light):
+		_muzzle_light = MuzzleFlashLight.new()
+		_muzzle_light.name = "MuzzleFlashLight"
+		add_child(_muzzle_light)
+	_muzzle_light.global_position = global_position + Vector3.UP * _data_aim_height() - global_transform.basis.z * 0.7
+	_muzzle_light.flash(wd.muzzle_flash_energy, wd.muzzle_flash_range, wd.muzzle_flash_color, wd.muzzle_flash_decay)
 
 
 func _start_reload(wd: WeaponData) -> void:

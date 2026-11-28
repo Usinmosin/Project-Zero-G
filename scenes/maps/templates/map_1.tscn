@@ -1,20 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://dyq4e0g6i71rp" path="res://scenes/entities/player.tscn" id="1_player"]
+[ext_resource type="Environment" path="res://data/environment/raid_env.tres" id="1_nqslo"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/raid_ui.tscn" id="2_ui"]
-[ext_resource type="PackedScene" uid="uid://b8oeuour6us4s" path="res://scenes/entities/extraction_zone.tscn" id="3_zone"]
-[ext_resource type="Script" uid="uid://rpl3kethm3nb" path="res://scripts/raid/raid_session.gd" id="4_session"]
+[ext_resource type="PackedScene" path="res://scenes/entities/extraction_zone.tscn" id="3_zone"]
+[ext_resource type="Script" path="res://scripts/entities/player.gd" id="4_rybm4"]
+[ext_resource type="Script" path="res://scripts/raid/raid_session.gd" id="4_session"]
 [ext_resource type="Script" path="res://scripts/map/nav_region.gd" id="5_nav"]
-[ext_resource type="Sky" path="res://data/sky/space_sky.tres" id="6_sky"]
-
-[sub_resource type="Environment" id="Environment_tpl"]
-background_mode = 2
-sky = ExtResource("6_sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.42, 0.5, 0.68, 1)
-ambient_light_energy = 0.55
-reflected_light_source = 2
-glow_enabled = true
+[ext_resource type="Script" path="res://scripts/entities/extraction_zone.gd" id="8_ym0wm"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(40, 0.2, 40)
@@ -22,56 +15,58 @@ size = Vector3(40, 0.2, 40)
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(40, 0.2, 40)
 
-[node name="MapTemplate" type="Node3D"]
+[node name="MapTemplate" type="Node3D" unique_id=1017405776]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_tpl")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1740961064]
+environment = ExtResource("1_nqslo")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=317253180]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
 shadow_enabled = true
 
-[node name="Map" type="Node3D" parent="."]
+[node name="Map" type="Node3D" parent="." unique_id=397708277]
 
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="Map"]
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="Map" unique_id=1765770282]
 script = ExtResource("5_nav")
-nav_size = Vector2(36, 36)
-nav_center = Vector2(0, 0)
 
-[node name="Ground" type="StaticBody3D" parent="Map"]
+[node name="Ground" type="StaticBody3D" parent="Map" unique_id=1120058692]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 collision_layer = 4
 collision_mask = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Ground"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Map/Ground" unique_id=708189010]
 shape = SubResource("BoxShape3D_floor")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Ground"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Map/Ground" unique_id=467984804]
 mesh = SubResource("BoxMesh_floor")
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=1560298048 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+collision_mask = 5
+script = ExtResource("4_rybm4")
 
-[node name="Enemies" type="Node3D" parent="." groups=["enemy_container"]]
+[node name="Enemies" type="Node3D" parent="." unique_id=1176636178 groups=["enemy_container"]]
 
-[node name="Spawn01" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+[node name="Spawn01" type="Marker3D" parent="Enemies" unique_id=925530734 groups=["enemy_patrol", "enemy_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
 
-[node name="Spawn02" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+[node name="Spawn02" type="Marker3D" parent="Enemies" unique_id=1634249077 groups=["enemy_patrol", "enemy_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 6)
 
-[node name="Spawn03" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+[node name="Spawn03" type="Marker3D" parent="Enemies" unique_id=1866602713 groups=["enemy_patrol", "enemy_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 4)
 
-[node name="Spawn04" type="Marker3D" parent="Enemies" groups=["enemy_spawn", "enemy_patrol"]]
+[node name="Spawn04" type="Marker3D" parent="Enemies" unique_id=1990912185 groups=["enemy_patrol", "enemy_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -8)
 
-[node name="Projectiles" type="Node3D" parent="." groups=["projectiles"]]
+[node name="Projectiles" type="Node3D" parent="." unique_id=152227155 groups=["projectiles"]]
 
-[node name="RaidUI" parent="." instance=ExtResource("2_ui")]
+[node name="RaidUI" type="Node" parent="." unique_id=324931097 instance=ExtResource("2_ui")]
 
-[node name="RaidSession" type="Node" parent="."]
+[node name="RaidSession" type="Node" parent="." unique_id=925019482]
 script = ExtResource("4_session")
 
-[node name="ExtractionZone" parent="." instance=ExtResource("3_zone")]
+[node name="ExtractionZone" type="Area3D" parent="." unique_id=1078696230 instance=ExtResource("3_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 0)
+collision_layer = 16
+script = ExtResource("8_ym0wm")

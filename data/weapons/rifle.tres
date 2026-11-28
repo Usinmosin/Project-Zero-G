@@ -11,6 +11,8 @@
 
 [sub_resource type="Resource" id="Mod_muzzle_rifle"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 6
+muzzle_flash_range = 7
 id = "muzzle"
 display_name = "枪口"
 enabled = true
@@ -19,6 +21,8 @@ description = "AK 枪口装置接口。"
 
 [sub_resource type="Resource" id="Mod_barrel_rifle"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 6
+muzzle_flash_range = 7
 id = "barrel"
 display_name = "枪管"
 enabled = true
@@ -27,6 +31,8 @@ description = "枪管接口：长枪管更准更重，短枪管更灵活但散�
 
 [sub_resource type="Resource" id="Mod_optic_rifle"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 6
+muzzle_flash_range = 7
 id = "optic"
 display_name = "瞄具"
 enabled = true
@@ -35,6 +41,8 @@ description = "机匣顶部光学接口；也可装导轨转接座再转接其�
 
 [sub_resource type="Resource" id="Mod_grip_rifle"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 6
+muzzle_flash_range = 7
 id = "grip"
 display_name = "握把"
 enabled = true
@@ -43,6 +51,8 @@ description = "护木前握把接口。"
 
 [sub_resource type="Resource" id="Mod_magazine_rifle"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 6
+muzzle_flash_range = 7
 id = "magazine"
 display_name = "弹匣"
 enabled = true
@@ -51,6 +61,8 @@ description = "弹匣井接口：直装扩容弹匣，或先装弹匣井转接�
 
 [sub_resource type="Resource" id="Mod_stock_rifle"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 6
+muzzle_flash_range = 7
 id = "stock"
 display_name = "枪托"
 enabled = true

@@ -1,28 +1,23 @@
-[gd_scene format=3 uid="uid://e0kaedbd0lnc"]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://dyq4e0g6i71rp" path="res://scenes/entities/player.tscn" id="1_player"]
+[ext_resource type="Environment" path="res://data/environment/raid_env.tres" id="1_dp3eg"]
+[ext_resource type="PackedScene" path="res://scenes/entities/player.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/raid_ui.tscn" id="2_ui"]
-[ext_resource type="PackedScene" uid="uid://b8oeuour6us4s" path="res://scenes/entities/extraction_zone.tscn" id="3_zone"]
-[ext_resource type="Script" uid="uid://rpl3kethm3nb" path="res://scripts/raid/raid_session.gd" id="4_session"]
-[ext_resource type="Script" uid="uid://bmu6vv4vb4pjx" path="res://scripts/map/nav_region.gd" id="5_nav"]
-[ext_resource type="Script" uid="uid://bjqwiwyd5wrr0" path="res://scripts/raid/ground_loot_spawner.gd" id="6_ground"]
-[ext_resource type="Script" uid="uid://wspimxmqemde" path="res://scripts/raid/enemy_director.gd" id="7_director"]
+[ext_resource type="PackedScene" path="res://scenes/entities/extraction_zone.tscn" id="3_zone"]
+[ext_resource type="Script" path="res://scripts/world/loot_spawn_point.gd" id="4_0ld40"]
+[ext_resource type="Script" path="res://scripts/raid/raid_session.gd" id="4_session"]
+[ext_resource type="Script" path="res://scripts/map/nav_region.gd" id="5_nav"]
+[ext_resource type="Script" path="res://scripts/raid/ground_loot_spawner.gd" id="6_ground"]
+[ext_resource type="Script" path="res://scripts/raid/enemy_director.gd" id="7_director"]
+[ext_resource type="Script" path="res://scripts/world/loot_container.gd" id="8_gqmmt"]
 [ext_resource type="PackedScene" path="res://scenes/loot/loot_spawn_point.tscn" id="8_lootspawn"]
-[ext_resource type="PackedScene" uid="uid://cuanv7mx26sa8" path="res://scenes/loot/loot_container.tscn" id="9_lootbox"]
+[ext_resource type="PackedScene" path="res://scenes/loot/loot_container.tscn" id="9_lootbox"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_basic_supplies.tres" id="10_basic"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_medical_supplies.tres" id="11_medical"]
+[ext_resource type="Script" path="res://scripts/entities/player.gd" id="11_yc10j"]
 [ext_resource type="Resource" path="res://data/loot/pools/pool_weapon_supplies.tres" id="12_weapon"]
-[ext_resource type="Sky" uid="uid://mdxpu00k4rdt" path="res://data/sky/space_sky.tres" id="13_sky"]
-[ext_resource type="Script" uid="uid://dtfmav1e3ykek" path="res://scripts/ui/enemy_showcase.gd" id="14_showcase"]
-
-[sub_resource type="Environment" id="Environment_0wfyh"]
-background_mode = 2
-sky = ExtResource("13_sky")
-ambient_light_source = 2
-ambient_light_color = Color(0.42, 0.5, 0.68, 1)
-ambient_light_energy = 0.55
-reflected_light_source = 2
-glow_enabled = true
+[ext_resource type="Script" path="res://scripts/ui/enemy_showcase.gd" id="14_showcase"]
+[ext_resource type="Script" path="res://scripts/entities/extraction_zone.gd" id="18_jscy8"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wxsdv"]
 size = Vector3(106.54645, 0.2, 35.685425)
@@ -63,7 +58,7 @@ size = Vector3(1.8, 2.05, 0.4)
 [node name="Main" type="Node3D" unique_id=1528218427]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1889367448]
-environment = SubResource("Environment_0wfyh")
+environment = ExtResource("1_dp3eg")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=123761696]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
@@ -249,38 +244,52 @@ font_size = 64
 
 [node name="LootTest" type="Node3D" parent="." unique_id=190000]
 
-[node name="SpawnBasic1" parent="LootTest" unique_id=1426758929 instance=ExtResource("8_lootspawn")]
+[node name="SpawnBasic1" type="Node3D" parent="LootTest" unique_id=1426758929 instance=ExtResource("8_lootspawn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.486374, 0, 6)
+script = ExtResource("4_0ld40")
 pool = ExtResource("10_basic")
 
-[node name="SpawnBasic2" parent="LootTest" unique_id=719089039 instance=ExtResource("8_lootspawn")]
+[node name="SpawnBasic2" type="Node3D" parent="LootTest" unique_id=719089039 instance=ExtResource("8_lootspawn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -3.524478)
+script = ExtResource("4_0ld40")
 pool = ExtResource("10_basic")
 
-[node name="SpawnMedical" parent="LootTest" unique_id=1881311358 instance=ExtResource("8_lootspawn")]
+[node name="SpawnMedical" type="Node3D" parent="LootTest" unique_id=1881311358 instance=ExtResource("8_lootspawn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+script = ExtResource("4_0ld40")
 pool = ExtResource("11_medical")
 count_multiplier_override = 1.5
 
-[node name="ContainerBasic" parent="LootTest" unique_id=1388805216 instance=ExtResource("9_lootbox")]
+[node name="ContainerBasic" type="StaticBody3D" parent="LootTest" unique_id=1388805216 instance=ExtResource("9_lootbox")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("8_gqmmt")
 pool = ExtResource("10_basic")
 display_name = "基础补给箱"
 
-[node name="ContainerMedical" parent="LootTest" unique_id=1898442213 instance=ExtResource("9_lootbox")]
+[node name="ContainerMedical" type="StaticBody3D" parent="LootTest" unique_id=1898442213 instance=ExtResource("9_lootbox")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -2.6984549)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("8_gqmmt")
 pool = ExtResource("11_medical")
 display_name = "医疗补给箱"
 
-[node name="ContainerWeapon" parent="LootTest" unique_id=1195453913 instance=ExtResource("9_lootbox")]
+[node name="ContainerWeapon" type="StaticBody3D" parent="LootTest" unique_id=1195453913 instance=ExtResource("9_lootbox")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4)
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("8_gqmmt")
 pool = ExtResource("12_weapon")
 display_name = "武器补给箱"
 valuable_chance_override = 0.35
 count_multiplier_override = 1.6
 
-[node name="Player" parent="." unique_id=2036528264 instance=ExtResource("1_player")]
+[node name="Player" type="CharacterBody3D" parent="." unique_id=2036528264 instance=ExtResource("1_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+collision_mask = 5
+script = ExtResource("11_yc10j")
 
 [node name="EnemyShowcase" type="Node3D" parent="." unique_id=1668001153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 10)
@@ -321,7 +330,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 0)
 
 [node name="Projectiles" type="Node3D" parent="." unique_id=356158680 groups=["projectiles"]]
 
-[node name="RaidUI" parent="." unique_id=63858775 instance=ExtResource("2_ui")]
+[node name="RaidUI" type="Node" parent="." unique_id=63858775 instance=ExtResource("2_ui")]
 
 [node name="RaidSession" type="Node" parent="." unique_id=1131559694]
 script = ExtResource("4_session")
@@ -329,5 +338,7 @@ script = ExtResource("4_session")
 [node name="EnemyDirector" type="Node" parent="." unique_id=2077114221]
 script = ExtResource("7_director")
 
-[node name="ExtractionZone" parent="." unique_id=2032959586 instance=ExtResource("3_zone")]
+[node name="ExtractionZone" type="Area3D" parent="." unique_id=2032959586 instance=ExtResource("3_zone")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 0)
+collision_layer = 16
+script = ExtResource("18_jscy8")

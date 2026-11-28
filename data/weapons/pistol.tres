@@ -11,6 +11,8 @@
 
 [sub_resource type="Resource" id="Mod_muzzle_pistol"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 4.5
+muzzle_flash_range = 5
 id = "muzzle"
 display_name = "枪口"
 enabled = true
@@ -19,6 +21,8 @@ description = "消音器/补偿器接口。"
 
 [sub_resource type="Resource" id="Mod_magazine_pistol"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 4.5
+muzzle_flash_range = 5
 id = "magazine"
 display_name = "弹匣"
 allowed_tags = Array[String](["extended_mag"])
@@ -26,6 +30,8 @@ description = "M9 暂不开放扩容弹匣。"
 
 [sub_resource type="Resource" id="Mod_optic_pistol"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 4.5
+muzzle_flash_range = 5
 id = "optic"
 display_name = "瞄具"
 enabled = true
@@ -34,6 +40,8 @@ description = "滑套导轨接口：只能先装导轨转接座，再在转接�
 
 [sub_resource type="Resource" id="Mod_stock_pistol"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 4.5
+muzzle_flash_range = 5
 id = "stock"
 display_name = "枪托"
 enabled = true
@@ -42,6 +50,8 @@ description = "加装枪托后按卡宾枪使用（配件在手枪枪托上提�
 
 [sub_resource type="Resource" id="Mod_fire_control_pistol"]
 script = ExtResource("5_modslot")
+muzzle_flash_energy = 4.5
+muzzle_flash_range = 5
 id = "fire_control"
 display_name = "连发组件"
 enabled = true

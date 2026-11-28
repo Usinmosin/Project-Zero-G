@@ -287,28 +287,28 @@ func _restore_pending() -> void:
 # ============================================================ 环境
 
 func _build_environment() -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	var sky := load("res://data/sky/space_sky.tres") as Sky
-	if sky != null:
-		env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.40, 0.44, 0.52)
-	env.ambient_light_energy = float(_theme.get("ambient", 0.9))
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.glow_enabled = false
-	# 老 Doom/Quake 3 的味道：低环境光 + 深色雾 + 高对比
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.045, 0.055, 0.075)
-	env.fog_light_energy = 0.8
-	env.fog_density = float(_theme.get("fog_density", 0.003))
-	env.fog_sky_affect = 0.0
-	env.fog_aerial_perspective = 0.0
-	env.adjustment_enabled = true
-	env.adjustment_brightness = 1.0
-	env.adjustment_contrast = 1.08
-	env.adjustment_saturation = 1.06
-	env.background_energy_multiplier = 1.0
+	# 全地图共用 data/environment/raid_env.tres（低环境光 + 高对比 + 泛光 + 深雾）。
+	# 指向共享资源而不是每图内嵌副本：改一处即可全图生效；资源缺失时才退回内嵌默认值。
+	var env := load("res://data/environment/raid_env.tres") as Environment
+	if env == null:
+		env = Environment.new()
+		env.background_mode = Environment.BG_SKY
+		var sky := load("res://data/sky/space_sky.tres") as Sky
+		if sky != null:
+			env.sky = sky
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.28, 0.33, 0.44)
+		env.ambient_light_energy = 0.18
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+		env.glow_enabled = true
+		env.fog_enabled = true
+		env.fog_light_color = Color(0.025, 0.03, 0.045)
+		env.fog_light_energy = 0.55
+		env.fog_density = 0.0028
+		env.fog_sky_affect = 0.0
+		env.adjustment_enabled = true
+		env.adjustment_contrast = 1.12
+		env.adjustment_saturation = 1.12
 
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
@@ -317,18 +317,16 @@ func _build_environment() -> void:
 	we.owner = scene_root
 	_node_count += 1
 
+	# 太阳只做冷色轮廓光，不参与照明主体，避免冲淡灯具形成的光池
 	var sun := DirectionalLight3D.new()
 	sun.name = "Sun"
 	sun.rotation_degrees = Vector3(-55, -35, 0)
-	sun.light_energy = 0.7
-	sun.light_color = Color(0.72, 0.82, 1.0)
+	sun.light_energy = 0.22
+	sun.light_color = Color(0.62, 0.74, 1.0)
 	sun.shadow_enabled = false
 	scene_root.add_child(sun)
 	sun.owner = scene_root
 	_node_count += 1
-
-
-# ============================================================ 世界
 
 func _build_world() -> void:
 	map = Node3D.new()
@@ -757,20 +755,22 @@ func _build_signs(parent: Node3D) -> void:
 
 
 func _build_lights(parent: Node3D) -> void:
+	# Q3 式照明：环境光很低，灯是主要的体积感来源；不做实时阴影（性能），靠衰减出光池。
+	var light_scale := float(_theme.get("light_scale", 1.0))
 	for l in spec["lights"]:
 		var light := OmniLight3D.new()
 		light.name = "Light_%02d" % parent.get_child_count()
 		light.position = Vector3(float(l["x"]), float(l["y"]), float(l["z"]))
 		light.omni_range = float(l.get("range", 10.0))
-		light.light_energy = float(l.get("energy", 1.0)) * 2.0 * float(_theme.get("light_scale", 1.0))
+		light.light_energy = float(l.get("energy", 1.0)) * 3.4 * light_scale
 		light.light_color = Color(str(l.get("color", "#ffffff")))
+		light.omni_attenuation = 1.5
 		light.shadow_enabled = false
-		light.light_specular = 0.35
+		light.light_specular = 0.55
+		light.light_volumetric_fog_energy = 0.0
 		parent.add_child(light)
 		light.owner = scene_root
 
-
-# ============================================================ 导航
 
 func _bake_navigation() -> void:
 	var nav_mesh := NavigationMesh.new()

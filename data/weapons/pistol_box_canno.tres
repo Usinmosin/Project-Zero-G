@@ -11,6 +11,8 @@
 
 [resource]
 script = ExtResource("1_weapon")
+muzzle_flash_energy = 5
+muzzle_flash_range = 5.5
 weapon_class = 1
 fire_rate = 0.25
 max_ammo = 10
