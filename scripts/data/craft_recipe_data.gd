@@ -16,6 +16,7 @@ class_name CraftRecipeData
 @export var craft_time: float = 0.0        # 已弃用：制造改为即时完成
 @export var batch_max: int = 1            # 已弃用：一次一件，不做批量
 @export var output_count: int = 1
+@export var output_tier: int = 0   # 产出物品的武器等级（铁管枪 T1 = 1）
 @export var base_success_chance: float = 1.0   # 达到最低等级时的成功率；1.0 = 稳定成功
 @export_range(0.0, 1.0, 0.01) var success_chance_per_level: float = 0.1  # 每高一级增加的成功率
 @export var disassemble_yield: Array[CraftIngredientData] = []

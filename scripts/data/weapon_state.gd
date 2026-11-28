@@ -9,6 +9,7 @@ class_name WeaponState
 @export var fire_mode: int = -1  # -1 = 未初始化，按武器 auto_fire 推导
 @export var loaded_ammo_id: String = "" # 记录当前弹匣里装的是什么子弹
 @export var preferred_ammo_id: String = "" # 下一次换弹选择的弹种
+@export var tier: int = 0                  # 自制武器等级：0 = 未分级/制式，1~4 = T1~T4
 @export var hotkey: int = -1             # 武器快捷键：0~9，-1 未绑定（10 键里的 0 用 0 表示）
 @export var reload_stage: int = 0        # 两段式换弹：0 无 / 1 第一段 / 2 第二段
 @export var reload_stage_remaining: float = 0.0  # 当前段剩余时间（切枪后保留）
@@ -28,6 +29,7 @@ func to_dict() -> Dictionary:
 		"action_durability": action_durability,
 		"part_durability": part_durability.duplicate(true),
 		"fire_mode": fire_mode,
+		"tier": tier,
 		"hotkey": hotkey,
 		"reload_stage": reload_stage,
 		"reload_stage_remaining": reload_stage_remaining,
@@ -48,6 +50,7 @@ func from_dict(d: Dictionary) -> void:
 	var parts = d.get("part_durability", {})
 	part_durability = parts.duplicate(true) if typeof(parts) == TYPE_DICTIONARY else {}
 	fire_mode = int(d.get("fire_mode", -1))
+	tier = int(d.get("tier", 0))
 	hotkey = int(d.get("hotkey", -1))
 	reload_stage = int(d.get("reload_stage", 0))
 	reload_stage_remaining = float(d.get("reload_stage_remaining", 0.0))

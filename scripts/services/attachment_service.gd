@@ -161,7 +161,7 @@ static func barrel_max_durability(data: WeaponData, state: WeaponState) -> float
 	var part := barrel_part(state)
 	if part != null:
 		return part.part_max_durability
-	return data.max_durability if data != null else 0.0
+	return WeaponTierService.max_barrel(data, state)
 
 
 static func barrel_durability(data: WeaponData, state: WeaponState) -> float:
@@ -186,7 +186,7 @@ static func action_max_durability(data: WeaponData, state: WeaponState) -> float
 	var part := action_part(state)
 	if part != null:
 		return part.part_max_durability
-	return data.action_max_durability
+	return WeaponTierService.max_action(data, state)
 
 
 static func action_durability(data: WeaponData, state: WeaponState) -> float:
@@ -211,7 +211,7 @@ static func jam_chance(data: WeaponData, state: WeaponState) -> float:
 	var max_chance := clampf(data.jam_chance + (part.jam_chance_delta if part != null else 0.0), 0.0, 1.0)
 	if ratio >= threshold:
 		return 0.0
-	return lerpf(0.0, max_chance, (threshold - ratio) / threshold)
+	return lerpf(0.0, max_chance, (threshold - ratio) / threshold) * WeaponTierService.jam_mult(state.tier)
 
 
 # 拆下部件时取走剩余耐久（UI 写回物品）

@@ -196,6 +196,8 @@ func _build_mod_tab() -> void:
 	if not wd.is_modding_available():
 		_content.add_child(_label("这把武器没有开放改装接口。", 14, Color(1, 1, 1, 0.5)))
 		return
+	if str(wd.series) == "pipe":
+		_build_pipe_upgrade(stack, wd)
 	for slot in wd.get_enabled_mod_slots():
 		_build_mod_row(stack, wd, slot)
 
@@ -381,6 +383,13 @@ func _craft(item: ItemData, recipe_override: CraftRecipeData = null) -> void:
 	var stack := ItemStack.new()
 	stack.item = item
 	stack.count = maxi(recipe.output_count, 1)
+	if item is WeaponData:
+		var ws := WeaponState.new()
+		ws.tier = recipe.output_tier
+		var wd_new := item as WeaponData
+		if ws.tier > 0:
+			WeaponTierService.apply_to_new_state(ws, wd_new)
+		stack.weapon_state = ws
 	GameState.profile.stash.append(stack)
 	if _base != null and _base.has_method("_persist"):
 		_base._persist()
@@ -608,6 +617,91 @@ func _refresh_weapon_picker() -> void:
 	if _weapon_index >= 0 and _weapon_index < _weapon_picker.item_count:
 		_weapon_picker.select(_weapon_index)
 
+
+# ==================== 铁管武器升级 ====================
+const PIPE_UPGRADE_COSTS := {
+	2: {"crafting": 2, "workbench": 1, "materials": [["metal_sheet", 4], ["fastener", 2]]},
+	3: {"crafting": 4, "workbench": 2, "materials": [["metal_sheet", 6], ["soft_metal", 3]]},
+	4: {"crafting": 7, "workbench": 3, "materials": [["metal_sheet", 10], ["soft_metal", 6], ["fastener", 4]]},
+}
+
+
+func _build_pipe_upgrade(stack: ItemStack, wd: WeaponData) -> void:
+	var state := stack.weapon_state
+	var tier := state.tier
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var info := _label("武器等级：%s（耐久 %.0f）" % [WeaponTierService.tier_name(tier), state.current_durability], 14,
+		Color(1, 0.85, 0.4) if tier < 4 else Color(0.5, 1, 0.6))
+	row.add_child(info)
+	if tier >= WeaponTierService.MAX_TIER:
+		row.add_child(_label("已满级", 13, Color(0.5, 1, 0.6)))
+		_content.add_child(row)
+		return
+	var target := tier + 1
+	var cost: Dictionary = PIPE_UPGRADE_COSTS[target]
+	var need_skill: int = int(cost["crafting"])
+	var need_bench: int = int(cost["workbench"])
+	var missing: Array[String] = []
+	if _skill_level("crafting") < need_skill:
+		missing.append("制造 %d" % need_skill)
+	if _workbench_tier() < need_bench:
+		missing.append("工作台 %d" % need_bench)
+	for entry in cost["materials"]:
+		var group_id: String = entry[0]
+		var need: int = int(entry[1])
+		if _group_available(group_id) < need:
+			missing.append("%s×%d" % [_group_label(group_id), need])
+	var button := Button.new()
+	button.text = "升级到 %s" % WeaponTierService.tier_name(target)
+	button.custom_minimum_size = Vector2(150, 32)
+	button.disabled = not missing.is_empty()
+	button.pressed.connect(func(): _do_pipe_upgrade(stack))
+	row.add_child(button)
+	if not missing.is_empty():
+		row.add_child(_label("缺：" + "、".join(missing), 12, Color(1, 0.5, 0.4)))
+	_content.add_child(row)
+
+
+func _group_available(group_id: String) -> int:
+	var group := load("res://data/materials/groups/%s.tres" % group_id) as MaterialGroupData
+	if group == null:
+		return 0
+	return CraftingService.available_group_groups(GameState.profile, group)
+
+
+func _group_label(group_id: String) -> String:
+	var group := load("res://data/materials/groups/%s.tres" % group_id) as MaterialGroupData
+	return group.display_name if group != null and group.display_name != "" else group_id
+
+
+func _do_pipe_upgrade(stack: ItemStack) -> void:
+	if stack == null or stack.weapon_state == null:
+		return
+	var state := stack.weapon_state
+	if not WeaponTierService.can_upgrade(state):
+		return
+	var target := state.tier + 1
+	var cost: Dictionary = PIPE_UPGRADE_COSTS.get(target, {})
+	if cost.is_empty():
+		return
+	if _skill_level("crafting") < int(cost["crafting"]) or _workbench_tier() < int(cost["workbench"]):
+		_status.text = "技能或工作台等级不足。"
+		return
+	for entry in cost["materials"]:
+		var group := load("res://data/materials/groups/%s.tres" % entry[0]) as MaterialGroupData
+		if group == null or not CraftingService.consume_group(GameState.profile, group, int(entry[1])):
+			_status.text = "材料不足，升级失败。"
+			return
+	state.tier = target
+	var wd := stack.item as WeaponData
+	WeaponTierService.apply_to_new_state(state, wd)
+	CraftingService.grant_skill_exp(GameState.profile, "crafting", 8.0)
+	if _base != null and _base.has_method("_persist"):
+		_base._persist()
+	_weapons = _collect_weapons()
+	_refresh()
+	_status.text = "已升级到 %s。" % WeaponTierService.tier_name(target)
 
 func _on_mod_selected(index: int, stack: ItemStack, slot_id: String, ids: Array[String]) -> void:
 	if stack == null or stack.weapon_state == null:

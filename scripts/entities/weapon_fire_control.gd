@@ -183,7 +183,7 @@ func spawn_projectile() -> void:
 	spread_mult *= float(_skill_mods().get("spread", 1.0))
 	if _ctx.aiming:
 		spread_mult *= clampf(_ctx.data.aim_spread_multiplier, 0.0, 2.0)
-	var durability_spread: float = AttachmentService.barrel_spread_multiplier(_ctx.data, _ctx.state)
+	var durability_spread: float = AttachmentService.barrel_spread_multiplier(_ctx.data, _ctx.state) * WeaponTierService.spread_mult(_ctx.state.tier)
 	var base_spread: float = AttachmentService.get_effective_spread(_ctx.data, _ctx.state)
 	var pellets: int = maxi(int(stats.get("pellets", 1)), 1)
 	for i in range(pellets):
