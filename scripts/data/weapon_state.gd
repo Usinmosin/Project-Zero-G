@@ -3,7 +3,8 @@ class_name WeaponState
 
 # 武器运行时状态，原型阶段只存弹匣内弹药
 @export var magazine_ammo: int = 0
-@export var current_durability: float = 1000.0
+@export var current_durability: float = 1000.0   # 枪管耐久（旧字段名，存档兼容）
+@export var action_durability: float = -1.0     # 枪机/枪栓耐久；-1 = 未初始化（按武器满值）
 @export var fire_mode: int = -1  # -1 = 未初始化，按武器 auto_fire 推导
 @export var loaded_ammo_id: String = "" # 记录当前弹匣里装的是什么子弹
 @export var preferred_ammo_id: String = "" # 下一次换弹选择的弹种
@@ -23,6 +24,7 @@ func to_dict() -> Dictionary:
 		"loaded_ammo_id": loaded_ammo_id,
 		"preferred_ammo_id": preferred_ammo_id,
 		"current_durability": current_durability,
+		"action_durability": action_durability,
 		"fire_mode": fire_mode,
 		"hotkey": hotkey,
 		"reload_stage": reload_stage,
@@ -40,6 +42,7 @@ func from_dict(d: Dictionary) -> void:
 	loaded_ammo_id = str(d.get("loaded_ammo_id", ""))
 	preferred_ammo_id = str(d.get("preferred_ammo_id", loaded_ammo_id))
 	current_durability = float(d.get("current_durability", 1000.0))
+	action_durability = float(d.get("action_durability", -1.0))
 	fire_mode = int(d.get("fire_mode", -1))
 	hotkey = int(d.get("hotkey", -1))
 	reload_stage = int(d.get("reload_stage", 0))
@@ -51,6 +54,14 @@ func from_dict(d: Dictionary) -> void:
 	attachment_parents = parents.duplicate(true) if typeof(parents) == TYPE_DICTIONARY else {}
 	custom_name = str(d.get("custom_name", ""))
 
+
+# 枪机当前耐久；-1（旧档/未初始化）按满耐久
+func action_current(wd: WeaponData) -> float:
+	if wd == null or not wd.action_durability_enabled():
+		return 0.0
+	if action_durability < 0.0:
+		return wd.action_max_durability
+	return clampf(action_durability, 0.0, wd.action_max_durability)
 
 func copy() -> WeaponState:
 	var ws := WeaponState.new()

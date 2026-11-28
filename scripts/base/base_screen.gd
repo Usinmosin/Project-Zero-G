@@ -684,16 +684,22 @@ func _context_repair(source: String, index: int) -> void:
 		if stack.weapon_state == null:
 			stack.weapon_state = WeaponState.new()
 		var current := stack.weapon_state.current_durability
-		if current >= wd.max_durability:
+		var barrel_missing := maxf(wd.max_durability - current, 0.0)
+		var action_missing := 0.0
+		if wd.action_durability_enabled():
+			action_missing = maxf(wd.action_max_durability - stack.weapon_state.action_current(wd), 0.0)
+		if barrel_missing <= 0.0 and action_missing <= 0.0:
 			_set_status("%s 耐久已满。" % stack.get_display_name())
 			return
-		var weapon_cost := int(ceil((wd.max_durability - current) * 0.2))
+		var weapon_cost := int(ceil((barrel_missing + action_missing) * 0.2))
 		if GameState.profile.currency < weapon_cost:
 			_set_status("修理 %s 需要 ¥%d，资金不足。" % [stack.get_display_name(), weapon_cost])
 			return
 		GameState.profile.currency -= weapon_cost
 		stack.weapon_state.current_durability = wd.max_durability
-		_set_status("已修理 %s，花费 ¥%d（耐久上限不变）。" % [stack.get_display_name(), weapon_cost])
+		if wd.action_durability_enabled():
+			stack.weapon_state.action_durability = wd.action_max_durability
+		_set_status("已修理 %s（枪管/枪机），花费 ¥%d（耐久上限不变）。" % [stack.get_display_name(), weapon_cost])
 		_persist()
 		_refresh_all()
 		return

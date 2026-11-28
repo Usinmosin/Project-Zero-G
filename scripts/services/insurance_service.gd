@@ -83,7 +83,10 @@ static func _condition(stack: ItemStack) -> float:
 	if stack.item is WeaponData:
 		var weapon := stack.item as WeaponData
 		if stack.weapon_state != null and weapon.max_durability > 0.0:
-			return clampf(stack.weapon_state.current_durability / weapon.max_durability, 0.5, 1.0)
+			var ratio := clampf(stack.weapon_state.current_durability / weapon.max_durability, 0.0, 1.0)
+			if weapon.action_durability_enabled():
+				ratio = minf(ratio, weapon.get_action_ratio(stack.weapon_state.action_current(weapon)))
+			return clampf(ratio, 0.5, 1.0)
 		return 1.0
 	var gear := stack.item as GearData
 	if gear != null and gear.max_durability > 0.0:

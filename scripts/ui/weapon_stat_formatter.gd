@@ -28,12 +28,19 @@ static func core_rows(wd: WeaponData, state: WeaponState, opts: Dictionary = {})
 		current_ammo = state.magazine_ammo
 		current_durability = state.current_durability
 		rows.append(_row("当前弹匣", "%d / %d" % [current_ammo, wd.max_ammo]))
-		rows.append(_row("耐久", "%.0f / %.0f" % [current_durability, wd.max_durability]))
+		rows.append(_row("枪管耐久", "%.0f / %.0f" % [current_durability, wd.max_durability]))
 		var spread_mult := wd.get_durability_spread_multiplier(current_durability)
 		if spread_mult > 1.01:
-			rows.append(_row("耐久散布", "×%.2f" % spread_mult))
-		if wd.jam_chance > 0.0:
-			rows.append(_row("卡壳率", "%.0f%%（占位）" % (wd.jam_chance * 100.0)))
+			rows.append(_row("枪管磨损散布", "×%.2f" % spread_mult))
+		if wd.action_durability_enabled():
+			var action_now := state.action_current(wd)
+			var action_ratio := wd.get_action_ratio(action_now)
+			var action_text := "%.0f / %.0f（%.0f%%）" % [action_now, wd.action_max_durability, action_ratio * 100.0]
+			if wd.jam_chance > 0.0 and action_ratio < wd.jam_threshold:
+				action_text += " · 卡壳风险 %.1f%%" % (wd.get_jam_chance(action_now) * 100.0)
+			rows.append(_row("枪机/枪栓", action_text))
+		elif not wd.is_melee():
+			rows.append(_row("枪机/枪栓", "无（故障率低）"))
 
 	rows.append(_row("射速", "%.1f 发/秒" % (1.0 / maxf(wd.fire_rate, 0.01))))
 	rows.append(_row("换弹时间", "%.2f 秒" % wd.reload_time))

@@ -42,9 +42,15 @@ func try_fire() -> void:
 	_ctx.state.magazine_ammo -= shots
 	var skill_mods := _skill_mods()
 	var durability_mult := float(skill_mods.get("durability", 1.0))
+	# 枪管与枪机分开磨损：枪管影响散布，枪机影响卡壳风险（卡壳预留）
 	_ctx.state.current_durability = maxf(
 		_ctx.state.current_durability - maxf(_ctx.data.durability_loss_per_shot, 0.0) * shots * durability_mult, 0.0
 	)
+	if _ctx.data.action_durability_enabled():
+		var action_now := _ctx.state.action_current(_ctx.data)
+		_ctx.state.action_durability = maxf(
+			action_now - maxf(_ctx.data.action_loss_per_shot, 0.0) * shots * durability_mult, 0.0
+		)
 	_c.ammo_changed.emit(_ctx.state.magazine_ammo, _ctx.capacity())
 
 	if _fb != null:

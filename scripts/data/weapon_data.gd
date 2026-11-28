@@ -30,12 +30,18 @@ enum FireMode {
 @export var can_toggle_single_auto: bool = false  # 是否允许 单发 <-> 连发
 @export var can_toggle_single_double: bool = false # 是否允许 单发 <-> 双击发（双管）
 
-@export var max_durability: float = 1000.0    # 最大耐久
-@export var durability_loss_per_shot: float = 5.0 # 每发消耗
-@export_range(0.0, 1.0, 0.05) var durability_accuracy_threshold: float = 0.6 # 低于该比例开始掉精度
-@export var durability_max_spread_multiplier: float = 2.0 # 耐久为 0 时的散布倍率
-@export var jam_threshold: float = 0.2       # 占位：未来卡壳阈值
-@export var jam_chance: float = 0.0          # 占位：未来每发卡壳率
+@export_group("枪管耐久")
+@export var max_durability: float = 1000.0    # 枪管耐久上限（沿用旧字段名，存档兼容）
+@export var durability_loss_per_shot: float = 5.0 # 枪管每发损耗
+@export_range(0.0, 1.0, 0.05) var durability_accuracy_threshold: float = 0.6 # 枪管低于该比例开始掉精度
+@export var durability_max_spread_multiplier: float = 2.0 # 枪管耐久为 0 时的散布倍率
+
+@export_group("枪机 / 枪栓耐久")
+@export var has_action: bool = true          # 双管霰弹枪等没有枪机/枪栓，直接关掉
+@export var action_max_durability: float = 1000.0
+@export var action_loss_per_shot: float = 1.5
+@export var jam_threshold: float = 0.2       # 枪机耐久低于该比例开始有卡壳风险（预留，暂不触发）
+@export var jam_chance: float = 0.0          # 枪机磨损到 0 时每发卡壳率（预留，暂不触发）
 
 # 霰弹枪等“多发”由 AmmoData.pellets_per_shot 决定，武器只负责散布
 # 基础散布（度）：0 = 绝对精准；配件（枪管/枪口/握把等）会在它基础上加减
@@ -221,6 +227,31 @@ func get_durability_spread_multiplier(current_durability: float) -> float:
 	var span := maxf(durability_accuracy_threshold, 0.001)
 	var t := clampf((durability_accuracy_threshold - ratio) / span, 0.0, 1.0)
 	return lerpf(1.0, maxf(durability_max_spread_multiplier, 1.0), t)
+
+# ==================== 枪机 / 枪栓 ====================
+# 这类武器没有独立枪机（或枪机不可磨损），故障率天然更低。
+func action_durability_enabled() -> bool:
+	return has_action and action_max_durability > 0.0 and not is_melee()
+
+
+# 枪机耐久比例；-1（未初始化）按满耐久算
+func get_action_ratio(current_action: float) -> float:
+	if not action_durability_enabled():
+		return 1.0
+	if current_action < 0.0:
+		return 1.0
+	return clampf(current_action / action_max_durability, 0.0, 1.0)
+
+
+# 预留的卡壳概率：目前只用于界面/调试展示，不会真的卡壳
+func get_jam_chance(current_action: float) -> float:
+	if not action_durability_enabled():
+		return 0.0
+	var ratio := get_action_ratio(current_action)
+	var threshold := maxf(jam_threshold, 0.001)
+	if ratio >= threshold:
+		return 0.0
+	return lerpf(0.0, clampf(jam_chance, 0.0, 1.0), (threshold - ratio) / threshold)
 
 # ==================== 后坐力（数据在武器 .tres 里，便于逐把武器调）====================
 # 实际应用由 Player/RecoilComponent 完成，这里只描述“这把枪有多跳”
