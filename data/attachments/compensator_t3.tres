@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="AttachmentData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attachment_data.gd" id="1_att"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/compensator.png" id="icon"]
+[ext_resource type="Script" path="res://scripts/data/craft_ingredient_data.gd" id="craft_ing"]
+[ext_resource type="Script" path="res://scripts/data/craft_recipe_data.gd" id="craft_recipe"]
+[ext_resource type="Resource" path="res://data/materials/groups/metal_sheet.tres" id="grp_1"]
+[ext_resource type="Resource" path="res://data/materials/groups/fastener.tres" id="grp_2"]
+
+[sub_resource type="Resource" id="Ing_prev"]
+script = ExtResource("craft_ing")
+item_id = "compensator_t2"
+count = 1
+
+[sub_resource type="Resource" id="Ing_g0"]
+script = ExtResource("craft_ing")
+item_id = ""
+count = 0
+material_group = ExtResource("grp_1")
+group_count = 4
+
+[sub_resource type="Resource" id="Ing_g1"]
+script = ExtResource("craft_ing")
+item_id = ""
+count = 0
+material_group = ExtResource("grp_2")
+group_count = 1
+
+[sub_resource type="Resource" id="Ing_i0"]
+script = ExtResource("craft_ing")
+item_id = "rare_alloy"
+count = 1
+
+[sub_resource type="Resource" id="Recipe_compensator_t3"]
+script = ExtResource("craft_recipe")
+required_crafting_level = 5
+required_qualities = Array[String](["gunsmithing:2"])
+ingredients = Array[ExtResource("craft_ing")]([SubResource("Ing_prev"), SubResource("Ing_g0"), SubResource("Ing_g1"), SubResource("Ing_i0")])
+station_tier = 2
+base_success_chance = 0.80
+variant_name = "升级 T3"
+variant_note = "消耗上一级配件 + 材料升级。"
+
+[resource]
+script = ExtResource("1_att")
+icon = ExtResource("icon")
+id = "compensator_t3"
+display_name = "补偿器 T3"
+description = "由 补偿器 升级而来。"
+slot_id = "muzzle"
+tags = Array[String](["compensator"])
+part_kind = 0
+part_max_durability = 0
+part_wear_mult = 1.0
+spread_delta = -0.14
+spread_mult = 0.86
+recoil_yaw_mult = 0.56
+ergonomics_delta = 2.0
+volume = 0.5
+weight = 0.4
+max_stack = 1
+base_value = 400
+item_type = 6
+craft_recipes = Array[ExtResource("craft_recipe")]([SubResource("Recipe_compensator_t3")])
