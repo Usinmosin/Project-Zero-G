@@ -8,7 +8,6 @@
 [ext_resource type="Script" uid="uid://dvq7iuyvmhc3s" path="res://scripts/data/weapon_mod_slot_data.gd" id="5_modslot"]
 [ext_resource type="AudioStream" uid="uid://ojf2fqwfcymg" path="res://audio/sfx/reload_pistol.wav" id="6_reload"]
 [ext_resource type="Resource" path="res://data/projectiles/visual_pistol.tres" id="7_visual"]
-[ext_resource type="Script" path="res://scripts/data/weapon_mod_slot_data.gd" id="20_modslot"]
 
 [sub_resource type="Resource" id="Mod_muzzle_pistol"]
 script = ExtResource("5_modslot")
@@ -49,27 +48,8 @@ enabled = true
 allowed_tags = Array[String](["trigger_group"])
 description = "加装连发组件后按冲锋枪使用（配件在连发组件上提供 smg 标签）。"
 
-[sub_resource type="Resource" id="Mod_barrel_pistol"]
-script = ExtResource("20_modslot")
-id = "barrel"
-part_kind = 1
-display_name = "枪管"
-enabled = true
-allowed_tags = Array[String](["barrel"])
-description = "枪管部件接口。"
-
-[sub_resource type="Resource" id="Mod_action_pistol"]
-script = ExtResource("20_modslot")
-id = "action"
-part_kind = 2
-display_name = "枪机 / 枪栓"
-enabled = true
-allowed_tags = Array[String](["action"])
-description = "枪机 / 枪栓部件接口。"
-
 [resource]
 script = ExtResource("1_f1n8n")
-series = &"pistol_m9"
 muzzle_flash_energy = 4.5
 muzzle_flash_range = 5
 weapon_class = 1
@@ -90,7 +70,7 @@ shoot_sound = ExtResource("3_rosya")
 reload_sound = ExtResource("6_reload")
 ergonomics = 78.0
 modding_enabled = true
-mod_slots = Array[ExtResource("5_modslot")]([SubResource("Mod_muzzle_pistol"), SubResource("Mod_magazine_pistol"), SubResource("Mod_optic_pistol"), SubResource("Mod_stock_pistol"), SubResource("Mod_fire_control_pistol"), SubResource("Mod_barrel_pistol"), SubResource("Mod_action_pistol")])
+mod_slots = Array[ExtResource("5_modslot")]([SubResource("Mod_muzzle_pistol"), SubResource("Mod_magazine_pistol"), SubResource("Mod_optic_pistol"), SubResource("Mod_stock_pistol"), SubResource("Mod_fire_control_pistol")])
 tags = Array[String](["pistol"])
 recoil_pitch = 2.4
 recoil_yaw = 0.55

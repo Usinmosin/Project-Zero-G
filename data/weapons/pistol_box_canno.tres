@@ -33,7 +33,6 @@ script = ExtResource("1_weapon")
 series = &"pistol_box"
 modding_enabled = true
 mod_slots = Array[ExtResource("20_modslot")]([SubResource("Mod_barrel_pistol_box_canno"), SubResource("Mod_action_pistol_box_canno")])
-series = &"pistol_box"
 muzzle_flash_energy = 5
 muzzle_flash_range = 5.5
 weapon_class = 1

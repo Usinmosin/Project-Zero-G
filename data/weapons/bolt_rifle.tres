@@ -8,32 +8,9 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/reload_rifle.wav" id="6_reload"]
 [ext_resource type="AudioStream" path="res://audio/sfx/bolt_action.mp3" id="7_bolt"]
 [ext_resource type="SpriteFrames" path="res://data/weapons/frames/rifle_frames.tres" id="8_frames"]
-[ext_resource type="Script" path="res://scripts/data/weapon_mod_slot_data.gd" id="20_modslot"]
-
-[sub_resource type="Resource" id="Mod_barrel_bolt_rifle"]
-script = ExtResource("20_modslot")
-id = "barrel"
-part_kind = 1
-display_name = "枪管"
-enabled = true
-allowed_tags = Array[String](["barrel"])
-description = "枪管部件接口。"
-
-[sub_resource type="Resource" id="Mod_action_bolt_rifle"]
-script = ExtResource("20_modslot")
-id = "action"
-part_kind = 2
-display_name = "枪机 / 枪栓"
-enabled = true
-allowed_tags = Array[String](["action"])
-description = "枪机 / 枪栓部件接口。"
 
 [resource]
 script = ExtResource("1_weapon")
-series = &"bolt_mosin"
-modding_enabled = true
-mod_slots = Array[ExtResource("20_modslot")]([SubResource("Mod_barrel_bolt_rifle"), SubResource("Mod_action_bolt_rifle")])
-series = &"bolt_mosin"
 muzzle_flash_energy = 6.5
 muzzle_flash_range = 8
 weapon_class = 0
