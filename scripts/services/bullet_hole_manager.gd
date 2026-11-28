@@ -31,7 +31,7 @@ func spawn(world_position: Vector3, normal: Vector3) -> void:
 
 	var basis := _surface_basis(n)
 	basis = basis.rotated(n, randf_range(0.0, TAU))
-	var size := randf_range(0.24, 0.34)
+	var size := randf_range(0.18, 0.26)
 	basis = basis.scaled(Vector3.ONE * size)
 	var transform := Transform3D(basis, world_position + n * 0.012)
 
@@ -89,11 +89,11 @@ func _rebuild(scene: Node, capacity: int) -> void:
 	quad.size = Vector2.ONE
 	var material := StandardMaterial3D.new()
 	material.albedo_texture = HOLE_TEXTURE
-	material.albedo_color = Color(1, 1, 1, 1)
+	material.albedo_color = Color(0.92, 0.92, 0.92, 1)
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
