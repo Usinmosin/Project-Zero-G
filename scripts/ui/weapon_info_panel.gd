@@ -380,7 +380,7 @@ func _refresh() -> void:
 		(n as TextureRect).texture = _wd.icon
 		(n as TextureRect).visible = _wd.icon != null
 
-	_add_stat("类型", _wd.get_class_label())
+	_add_stat("类型", AttachmentService.class_label(_wd, _state))
 	_add_stat("原名", _wd.display_name)
 	for row in WeaponStatFormatter.core_rows(_wd, _state, {
 		"include_ammo_name": true,

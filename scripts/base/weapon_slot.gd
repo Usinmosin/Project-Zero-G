@@ -117,7 +117,7 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if not (stack.item is WeaponData):
 		return false
 	var wd := stack.item as WeaponData
-	return wd.can_equip_to_slot(slot_index)
+	return AttachmentService.can_equip_to_slot(wd, slot_index, stack.weapon_state)
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:

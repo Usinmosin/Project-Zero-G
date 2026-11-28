@@ -66,7 +66,7 @@ static func weapon_at_slot(p, index: int, slot_index: int) -> void:
 	if not wd.is_equippable_weapon():
 		p._status("这件工具不能当武器使用。")
 		return
-	if not wd.can_equip_to_slot(slot_index):
+	if not AttachmentService.can_equip_to_slot(wd, slot_index, stack.weapon_state):
 		p._status("这个物品不能放进该武器槽。")
 		return
 	if p._wc._slots[slot_index] != null:
@@ -101,7 +101,7 @@ static func swap_weapon_slots(p, from_slot: int, to_slot: int) -> void:
 		return
 	if to_stack == null:
 		return
-	if not (from_stack.item as WeaponData).can_equip_to_slot(to_slot):
+	if not AttachmentService.can_equip_to_slot(from_stack.item as WeaponData, to_slot, from_stack.weapon_state):
 		return
 	p._wc._slots[from_slot] = to_stack
 	p._wc._slots[to_slot] = from_stack

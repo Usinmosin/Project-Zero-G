@@ -67,7 +67,7 @@ func activate(index: int) -> ItemStack:
 	var data := stack.item as WeaponData
 	if data == null:
 		return null
-	if not slot_accepts(index, data):
+	if not slot_accepts(index, data, stack.weapon_state):
 		return null
 	if stack.weapon_state == null:
 		stack.weapon_state = WeaponState.new()
@@ -79,10 +79,10 @@ func clear_current() -> void:
 	current_index = -1
 
 
-func slot_accepts(index: int, data: WeaponData) -> bool:
+func slot_accepts(index: int, data: WeaponData, state: WeaponState = null) -> bool:
 	if data == null:
 		return false
-	if not data.can_equip_to_slot(index):
+	if not AttachmentService.can_equip_to_slot(data, index, state):
 		if not data.is_equippable_weapon():
 			print("这件工具不能当武器使用！")
 		elif index in [0, 1]:
@@ -94,7 +94,7 @@ func slot_accepts(index: int, data: WeaponData) -> bool:
 		return false
 	return true
 # 根据武器类型/标签找槽位。allow_replace=false 时只找空槽。
-func target_slot_for(data: WeaponData, allow_replace: bool) -> int:
+func target_slot_for(data: WeaponData, allow_replace: bool, state: WeaponState = null) -> int:
 	if data == null:
 		return -1
 	if not data.is_equippable_weapon():
@@ -107,11 +107,14 @@ func target_slot_for(data: WeaponData, allow_replace: bool) -> int:
 		if slots[3] == null:
 			return 3
 		return 3 if allow_replace else -1
-	if data.is_pistol():
+	# 手枪栏优先：截短步枪/冲锋枪改装都带 pistol 标签
+	if AttachmentService.can_equip_to_slot(data, 2, state):
 		if slots[2] == null:
 			return 2
-		return 2 if allow_replace else -1
-	if data.weapon_class == WeaponData.WeaponClass.LONG:
+		if allow_replace:
+			return 2
+	# 长枪栏：基础 LONG 或有效 rifle/carbine/smg 标签
+	if AttachmentService.can_equip_to_slot(data, 0, state):
 		if slots[0] == null:
 			return 0
 		if slots[1] == null:
@@ -193,7 +196,7 @@ func try_pickup_weapon(stack: ItemStack) -> bool:
 	if not (stack.item is WeaponData):
 		return false
 	var data := stack.item as WeaponData
-	var target := target_slot_for(data, false)
+	var target := target_slot_for(data, false, stack.weapon_state)
 	if target == -1:
 		print("槽位已满，无法拾取该武器！")
 		return false
@@ -215,9 +218,9 @@ func equip_from_backpack(stack: ItemStack) -> bool:
 		stack.weapon_state.loaded_ammo_id = ContentRegistry.find_ammo_id_for_caliber(data.caliber)
 		stack.weapon_state.current_durability = data.max_durability
 
-	var target := target_slot_for(data, false)
+	var target := target_slot_for(data, false, stack.weapon_state)
 	if target == -1:
-		target = target_slot_for(data, true)
+		target = target_slot_for(data, true, stack.weapon_state)
 		if target == -1:
 			return false
 		var old_stack: ItemStack = slots[target]

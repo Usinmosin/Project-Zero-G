@@ -76,7 +76,7 @@ static func context_equip(p, source: String, index: int) -> void:
 		if not wd.is_equippable_weapon():
 			p._set_status("%s 是工具，不能当武器使用。" % wd.display_name)
 			return
-		var slot_index := find_slot_for(wd)
+		var slot_index := find_slot_for(wd, stack.weapon_state)
 		if slot_index < 0:
 			p._set_status("没有适合 %s 的武器槽。" % wd.display_name)
 			return
@@ -136,8 +136,8 @@ static func equip_from_stash(p, stash_index: int) -> void:
 	if not wd.is_equippable_weapon():
 		p._set_status("%s 是工具，不能当武器使用。" % wd.display_name)
 		return
-	var slot_index := find_slot_for(wd)
-	if slot_index < 0 or not wd.can_equip_to_slot(slot_index):
+	var slot_index := find_slot_for(wd, stack.weapon_state)
+	if slot_index < 0 or not AttachmentService.can_equip_to_slot(wd, slot_index, stack.weapon_state):
 		p._set_status("没有适合 %s 的武器槽。" % wd.display_name)
 		return
 	stash.remove_at(stash_index)
@@ -146,26 +146,28 @@ static func equip_from_stash(p, stash_index: int) -> void:
 	p._persist()
 
 
-static func find_slot_for(wd: WeaponData) -> int:
+static func find_slot_for(wd: WeaponData, state: WeaponState = null) -> int:
 	if wd == null or not wd.is_equippable_weapon():
 		return -1
 	if wd.is_tool() or wd.is_melee():
 		return 3 if wd.can_equip_to_slot(3) else -1
-	if wd.is_pistol():
-		return 2 if wd.can_equip_to_slot(2) else -1
-	if wd.weapon_class == WeaponData.WeaponClass.LONG:
+	if AttachmentService.can_equip_to_slot(wd, 2, state) and GameState.profile.equipped_weapons[2] == null:
+		return 2
+	if wd.can_equip_to_slot(0) or wd.weapon_class == WeaponData.WeaponClass.LONG:
 		if GameState.profile.equipped_weapons[0] == null:
 			return 0
 		if GameState.profile.equipped_weapons[1] == null:
 			return 1
 		return 0
+	if AttachmentService.can_equip_to_slot(wd, 2, state):
+		return 2
 	return -1
 
 static func place_in_slot(p, slot_index: int, stack: ItemStack) -> void:
 	if stack == null or not (stack.item is WeaponData):
 		return
 	var wd := stack.item as WeaponData
-	if slot_index < 0 or slot_index > 3 or not wd.can_equip_to_slot(slot_index):
+	if slot_index < 0 or slot_index > 3 or not AttachmentService.can_equip_to_slot(wd, slot_index, stack.weapon_state):
 		p._set_status("%s 不能放进槽位 %d。" % [wd.display_name, slot_index + 1])
 		return
 	var old_stack: ItemStack = GameState.profile.equipped_weapons[slot_index]
@@ -197,11 +199,11 @@ static func unequip_slot_to_backpack(p, slot_index: int) -> void:
 	p._persist()
 
 
-static func slot_accepts(slot_index: int, item: ItemData) -> bool:
+static func slot_accepts(slot_index: int, item: ItemData, state: WeaponState = null) -> bool:
 	var wd := item as WeaponData
 	if wd == null:
 		return false
-	return wd.can_equip_to_slot(slot_index)
+	return AttachmentService.can_equip_to_slot(wd, slot_index, state)
 
 
 # ==================== 拖拽落点 ====================
@@ -243,7 +245,7 @@ static func assign_stash_to_slot(p, stash_index: int, slot_index: int) -> void:
 	if stack == null or not (stack.item is WeaponData):
 		p._set_status("这个槽位只能放武器。")
 		return
-	if not slot_accepts(slot_index, stack.item):
+	if not slot_accepts(slot_index, stack.item, stack.weapon_state):
 		p._set_status("%s 不能放进这个槽位。" % stack.item.display_name)
 		return
 	stash.remove_at(stash_index)
@@ -260,7 +262,7 @@ static func assign_backpack_to_slot(p, bp_index: int, slot_index: int) -> void:
 	if stack == null or not (stack.item is WeaponData):
 		p._set_status("这个槽位只能放武器。")
 		return
-	if not slot_accepts(slot_index, stack.item):
+	if not slot_accepts(slot_index, stack.item, stack.weapon_state):
 		p._set_status("%s 不能放进这个槽位。" % stack.item.display_name)
 		return
 
@@ -281,7 +283,7 @@ static func swap_slots(p, from_slot: int, to_slot: int) -> void:
 	var from_stack: ItemStack = GameState.profile.equipped_weapons[from_slot]
 	if from_stack == null or from_stack.item == null:
 		return
-	if not slot_accepts(to_slot, from_stack.item):
+	if not slot_accepts(to_slot, from_stack.item, from_stack.weapon_state):
 		p._set_status("%s 不能放进这个槽位。" % from_stack.item.display_name)
 		return
 	GameState.profile.equipped_weapons[from_slot] = GameState.profile.equipped_weapons[to_slot]

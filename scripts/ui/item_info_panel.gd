@@ -85,7 +85,7 @@ func _show_tool(tool: ToolData) -> void:
 
 
 func _show_weapon(wd: WeaponData, stack: ItemStack) -> void:
-	_add_stat("武器类型", wd.get_class_label())
+	_add_stat("武器类型", AttachmentService.class_label(wd, stack.weapon_state))
 	_add_stat("原名", wd.display_name)
 	for row in WeaponStatFormatter.core_rows(wd, stack.weapon_state, {
 		"include_pellets": true,

@@ -271,7 +271,7 @@ func _ensure_profile_sane() -> void:
 			profile.stash.append(equipped)
 			profile.equipped_weapons[i] = null
 			continue
-		if not wd.can_equip_to_slot(i):
+		if not AttachmentService.can_equip_to_slot(wd, i, equipped.weapon_state):
 			profile.stash.append(equipped)
 			profile.equipped_weapons[i] = null
 			print("[GameState] 槽位 %d 不能放 %s，已退回仓库" % [i + 1, wd.display_name])

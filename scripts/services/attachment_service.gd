@@ -222,6 +222,89 @@ static func take_part_durability(state: WeaponState, slot_id: String) -> float:
 	state.part_durability.erase(slot_id)
 	return value
 
+# ==================== 类别标签 / 栏位资格 ====================
+# 早期设计（《武器标签、技能与换弹动画》《物品与武器TRES》）：标签即武器类别，
+# 配件 granted_tags 可以改类别，也就改栏位归属。这里统一算「有效类别」。
+const CLASS_TAGS := [
+	"pistol", "revolver", "machine_pistol", "smg", "carbine", "rifle",
+	"automatic_rifle", "semi_auto_rifle", "bolt_action_rifle", "dmr",
+	"sniper_rifle", "lmg", "shotgun", "melee",
+]
+const LONG_TAGS := ["rifle", "carbine", "smg", "automatic_rifle", "semi_auto_rifle", "bolt_action_rifle", "dmr", "sniper_rifle", "lmg"]
+const PISTOL_TAGS := ["pistol", "手枪", "revolver", "machine_pistol"]
+
+
+static func class_tags(data: WeaponData, state: WeaponState = null) -> Array[String]:
+	var out: Array[String] = []
+	if data == null:
+		return out
+	for tag in get_effective_tags(data, state):
+		if CLASS_TAGS.has(tag) and not out.has(tag):
+			out.append(tag)
+	return out
+
+
+# 有效栏位资格：优先看有效标签，基础 weapon_class 作为兜底
+static func can_equip_to_slot(data: WeaponData, index: int, state: WeaponState = null) -> bool:
+	if data == null:
+		return false
+	if data.is_tool():
+		return data.can_equip_to_slot(index)
+	if index < 0 or index > 3:
+		return false
+	var eff := get_effective_tags(data, state)
+	match index:
+		0, 1:
+			if data.weapon_class == WeaponData.WeaponClass.LONG:
+				return true
+			for tag in LONG_TAGS:
+				if eff.has(tag):
+					return true
+			return false
+		2:
+			for tag in PISTOL_TAGS:
+				if eff.has(tag):
+					return true
+			return false
+		3:
+			return data.is_melee()
+	return false
+
+
+static func class_label(data: WeaponData, state: WeaponState = null) -> String:
+	if data == null:
+		return ""
+	if state == null:
+		return data.get_class_label()
+	var labels: Array[String] = []
+	for tag in class_tags(data, state):
+		var skill := ContentRegistry.get_skill(tag)
+		var label := skill.display_name if skill != null and skill.display_name != "" else _tag_fallback(tag)
+		if not labels.has(label):
+			labels.append(label)
+	if labels.is_empty():
+		return data.get_class_label()
+	return " / ".join(labels)
+
+
+static func _tag_fallback(tag: String) -> String:
+	match tag:
+		"pistol": return "手枪"
+		"revolver": return "左轮"
+		"machine_pistol": return "冲锋手枪"
+		"smg": return "冲锋枪"
+		"carbine": return "卡宾枪"
+		"rifle": return "步枪"
+		"automatic_rifle": return "自动步枪"
+		"semi_auto_rifle": return "半自动步枪"
+		"bolt_action_rifle": return "栓动步枪"
+		"dmr": return "精确射手步枪"
+		"sniper_rifle": return "狙击步枪"
+		"lmg": return "轻机枪"
+		"shotgun": return "霰弹枪"
+		"melee": return "近战"
+	return tag
+
 # ==================== 有效标签 ====================
 
 static func get_effective_tags(data: WeaponData, state: WeaponState) -> Array[String]:
