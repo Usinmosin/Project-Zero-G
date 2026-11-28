@@ -118,6 +118,38 @@ func is_pistol() -> bool:
 
 
 # 近战槽判定：标签里带 melee / 近战，或 weapon_class = MELEE
+# ==================== 槽位规则（唯一入口） ====================
+# 0/1 长枪、2 手枪、3 近战。
+# 工具只有 usable_as_weapon=true 且不是套件的才能进近战槽（撬棍、管钳），
+# 其余工具/套件永远不能当武器装备。
+func is_tool() -> bool:
+	return item_type == ItemType.TOOL
+
+
+func tool_usable_as_weapon() -> bool:
+	return bool(get("usable_as_weapon")) and not bool(get("is_kit"))
+
+
+func is_equippable_weapon() -> bool:
+	if is_tool():
+		return tool_usable_as_weapon()
+	return true
+
+
+func can_equip_to_slot(index: int) -> bool:
+	if index < 0 or index > 3:
+		return false
+	if is_tool():
+		return index == 3 and is_melee() and tool_usable_as_weapon()
+	match index:
+		0, 1:
+			return weapon_class == WeaponClass.LONG
+		2:
+			return is_pistol()
+		3:
+			return is_melee()
+	return false
+
 func is_melee() -> bool:
 	return weapon_class == WeaponClass.MELEE or tags.has("melee") or tags.has("近战")
 

@@ -63,14 +63,11 @@ static func weapon_at_slot(p, index: int, slot_index: int) -> void:
 	if stack == null or not (stack.item is WeaponData):
 		return
 	var wd := stack.item as WeaponData
-	if slot_index in [0, 1] and wd.weapon_class != WeaponData.WeaponClass.LONG:
-		p._status("这个槽位只能放长枪。")
+	if not wd.is_equippable_weapon():
+		p._status("这件工具不能当武器使用。")
 		return
-	if slot_index == 2 and not wd.is_pistol():
-		p._status("这个槽位只能放带手枪标签的武器。")
-		return
-	if slot_index == 3 and not wd.is_melee():
-		p._status("这个槽位只能放近战武器。")
+	if not wd.can_equip_to_slot(slot_index):
+		p._status("这个物品不能放进该武器槽。")
 		return
 	if p._wc._slots[slot_index] != null:
 		p._status("目标武器槽已被占用。")
@@ -104,11 +101,7 @@ static func swap_weapon_slots(p, from_slot: int, to_slot: int) -> void:
 		return
 	if to_stack == null:
 		return
-	if to_slot in [0, 1] and (from_stack.item as WeaponData).weapon_class != WeaponData.WeaponClass.LONG:
-		return
-	if to_slot == 2 and not (from_stack.item as WeaponData).is_pistol():
-		return
-	if to_slot == 3 and not (from_stack.item as WeaponData).is_melee():
+	if not (from_stack.item as WeaponData).can_equip_to_slot(to_slot):
 		return
 	p._wc._slots[from_slot] = to_stack
 	p._wc._slots[to_slot] = from_stack

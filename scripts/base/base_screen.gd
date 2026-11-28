@@ -367,7 +367,9 @@ func _open_context(stack: ItemStack, source: String, index: int) -> void:
 	else:
 		if stack.item is WeaponData:
 			var wd := stack.item as WeaponData
-			if wd.is_melee():
+			if not wd.is_equippable_weapon():
+				actions = ["view", "drop"]
+			elif wd.is_melee():
 				actions = ["equip", "repair", "rename", "view", "drop"]
 			else:
 				actions = ["equip", "unload", "reload", "change_ammo", "repair", "rename", "view", "drop"]

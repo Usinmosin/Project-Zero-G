@@ -74,7 +74,10 @@ func _update_visual() -> void:
 		_hint_label.text = "类型错误"
 		return
 	if wd.is_melee():
-		_hint_label.text = "近战 · 伤害 %.0f · 范围 %.1f" % [wd.melee_damage, wd.melee_range]
+		if wd.is_tool() and not wd.tool_usable_as_weapon():
+			_hint_label.text = "工具 · 不能当武器"
+		else:
+			_hint_label.text = "近战 · 伤害 %.0f · 范围 %.1f" % [wd.melee_damage, wd.melee_range]
 		return
 	var mag := 0
 	if _stack.weapon_state != null:
@@ -114,11 +117,7 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if not (stack.item is WeaponData):
 		return false
 	var wd := stack.item as WeaponData
-	if accepts_melee:
-		return wd.is_melee()
-	if accepts_pistol:
-		return wd.is_pistol()
-	return wd.weapon_class == WeaponData.WeaponClass.LONG
+	return wd.can_equip_to_slot(slot_index)
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:

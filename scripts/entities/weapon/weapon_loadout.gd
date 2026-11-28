@@ -82,36 +82,24 @@ func clear_current() -> void:
 func slot_accepts(index: int, data: WeaponData) -> bool:
 	if data == null:
 		return false
-	if data is ToolData:
-		if not data.usable_as_weapon:
-			return false
-		if index != 3:
-			return false
-		return data.is_melee()
-	if index in [0, 1]:
-		if data.weapon_class != WeaponData.WeaponClass.LONG:
+	if not data.can_equip_to_slot(index):
+		if not data.is_equippable_weapon():
+			print("这件工具不能当武器使用！")
+		elif index in [0, 1]:
 			print("槽位 ", index, " 只能放长枪！")
-			return false
-	elif index == 2:
-		if not data.is_pistol():
+		elif index == 2:
 			print("槽位 2 只能放带手枪标签的武器！")
-			return false
-	elif index == 3:
-		if not data.is_melee():
+		elif index == 3:
 			print("槽位 3 只能放近战武器！")
-			return false
-	else:
 		return false
 	return true
-
-
 # 根据武器类型/标签找槽位。allow_replace=false 时只找空槽。
 func target_slot_for(data: WeaponData, allow_replace: bool) -> int:
 	if data == null:
 		return -1
-	if data is ToolData:
-		if not data.usable_as_weapon:
-			return -1
+	if not data.is_equippable_weapon():
+		return -1
+	if data.is_tool():
 		if slots[3] == null:
 			return 3
 		return 3 if allow_replace else -1

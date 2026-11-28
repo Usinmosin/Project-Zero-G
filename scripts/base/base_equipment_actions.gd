@@ -72,7 +72,14 @@ static func context_equip(p, source: String, index: int) -> void:
 		return
 
 	if stack.item is WeaponData:
-		var slot_index := find_slot_for(stack.item as WeaponData)
+		var wd := stack.item as WeaponData
+		if not wd.is_equippable_weapon():
+			p._set_status("%s 是工具，不能当武器使用。" % wd.display_name)
+			return
+		var slot_index := find_slot_for(wd)
+		if slot_index < 0:
+			p._set_status("没有适合 %s 的武器槽。" % wd.display_name)
+			return
 		on_weapon_dropped(p, slot_index, {"source": source, "index": index, "stack": stack})
 	elif stack.item is GearData and p._gear_layout != null:
 		for slot in p._gear_layout.get_slots_sorted():
@@ -126,7 +133,13 @@ static func equip_from_stash(p, stash_index: int) -> void:
 	if stack == null or not (stack.item is WeaponData):
 		return
 	var wd := stack.item as WeaponData
+	if not wd.is_equippable_weapon():
+		p._set_status("%s 是工具，不能当武器使用。" % wd.display_name)
+		return
 	var slot_index := find_slot_for(wd)
+	if slot_index < 0 or not wd.can_equip_to_slot(slot_index):
+		p._set_status("没有适合 %s 的武器槽。" % wd.display_name)
+		return
 	stash.remove_at(stash_index)
 	place_in_slot(p, slot_index, stack)
 	p._set_status("已装备 %s 到槽位 %d。" % [wd.display_name, slot_index + 1])
@@ -134,10 +147,12 @@ static func equip_from_stash(p, stash_index: int) -> void:
 
 
 static func find_slot_for(wd: WeaponData) -> int:
-	if wd.is_melee():
-		return 3
+	if wd == null or not wd.is_equippable_weapon():
+		return -1
+	if wd.is_tool() or wd.is_melee():
+		return 3 if wd.can_equip_to_slot(3) else -1
 	if wd.is_pistol():
-		return 2
+		return 2 if wd.can_equip_to_slot(2) else -1
 	if wd.weapon_class == WeaponData.WeaponClass.LONG:
 		if GameState.profile.equipped_weapons[0] == null:
 			return 0
@@ -146,8 +161,13 @@ static func find_slot_for(wd: WeaponData) -> int:
 		return 0
 	return -1
 
-
 static func place_in_slot(p, slot_index: int, stack: ItemStack) -> void:
+	if stack == null or not (stack.item is WeaponData):
+		return
+	var wd := stack.item as WeaponData
+	if slot_index < 0 or slot_index > 3 or not wd.can_equip_to_slot(slot_index):
+		p._set_status("%s 不能放进槽位 %d。" % [wd.display_name, slot_index + 1])
+		return
 	var old_stack: ItemStack = GameState.profile.equipped_weapons[slot_index]
 	GameState.profile.equipped_weapons[slot_index] = stack
 	if old_stack != null:
@@ -181,13 +201,7 @@ static func slot_accepts(slot_index: int, item: ItemData) -> bool:
 	var wd := item as WeaponData
 	if wd == null:
 		return false
-	if slot_index in [0, 1]:
-		return wd.weapon_class == WeaponData.WeaponClass.LONG
-	if slot_index == 2:
-		return wd.is_pistol()
-	if slot_index == 3:
-		return wd.is_melee()
-	return false
+	return wd.can_equip_to_slot(slot_index)
 
 
 # ==================== 拖拽落点 ====================

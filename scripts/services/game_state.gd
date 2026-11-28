@@ -197,6 +197,20 @@ func _ensure_profile_sane() -> void:
 	# 旧档可能不足 4 个武器槽，补齐（0/1 长枪，2 手枪，3 近战）
 	while profile.equipped_weapons.size() < 4:
 		profile.equipped_weapons.append(null)
+	# 旧档可能把工具/套件塞进了武器槽：不合法的一律退回仓库
+	for i in range(profile.equipped_weapons.size()):
+		var equipped: ItemStack = profile.equipped_weapons[i]
+		if equipped == null or equipped.item == null:
+			continue
+		var wd := equipped.item as WeaponData
+		if wd == null:
+			profile.stash.append(equipped)
+			profile.equipped_weapons[i] = null
+			continue
+		if not wd.can_equip_to_slot(i):
+			profile.stash.append(equipped)
+			profile.equipped_weapons[i] = null
+			print("[GameState] 槽位 %d 不能放 %s，已退回仓库" % [i + 1, wd.display_name])
 	if profile.unlocked_maps.is_empty():
 		var maps: Array[String] = ["map_graybox"]
 		profile.unlocked_maps = maps
