@@ -8,9 +8,32 @@
 [ext_resource type="AudioStream" path="res://audio/sfx/shotgun_reload.mp3" id="5_reload"]
 [ext_resource type="AudioStream" path="res://audio/sfx/shotgun_rack.mp3" id="6_rack"]
 [ext_resource type="SpriteFrames" path="res://data/weapons/frames/shotgun_frames.tres" id="7_frames"]
+[ext_resource type="Script" path="res://scripts/data/weapon_mod_slot_data.gd" id="20_modslot"]
+
+[sub_resource type="Resource" id="Mod_barrel_shotgun"]
+script = ExtResource("20_modslot")
+id = "barrel"
+part_kind = 1
+display_name = "枪管"
+enabled = true
+allowed_tags = Array[String](["barrel"])
+description = "枪管部件接口。"
+
+[sub_resource type="Resource" id="Mod_action_shotgun"]
+script = ExtResource("20_modslot")
+id = "action"
+part_kind = 2
+display_name = "枪机 / 枪栓"
+enabled = true
+allowed_tags = Array[String](["action"])
+description = "枪机 / 枪栓部件接口。"
 
 [resource]
 script = ExtResource("1_weapon")
+series = &"shotgun_pump"
+modding_enabled = true
+mod_slots = Array[ExtResource("20_modslot")]([SubResource("Mod_barrel_shotgun"), SubResource("Mod_action_shotgun")])
+series = &"shotgun_pump"
 muzzle_flash_energy = 9
 muzzle_flash_range = 8.5
 weapon_class = 0

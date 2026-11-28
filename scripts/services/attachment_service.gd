@@ -101,12 +101,16 @@ static func can_install(data: WeaponData, state: WeaponState, attachment: Attach
 	return true
 
 
-static func install(data: WeaponData, state: WeaponState, attachment: AttachmentData, parent_id: String = "") -> bool:
+static func install(data: WeaponData, state: WeaponState, attachment: AttachmentData, parent_id: String = "", durability: float = -1.0) -> bool:
 	if not can_install(data, state, attachment, parent_id):
 		return false
 	state.installed_attachments.append(attachment.id)
 	if parent_id != "":
 		state.attachment_parents[attachment.id] = parent_id
+	# 部件自带耐久：-1 = 满耐久，否则继承物品上带的磨损
+	if attachment.part_max_durability > 0.0:
+		var value := attachment.part_max_durability if durability < 0.0 else clampf(durability, 0.0, attachment.part_max_durability)
+		state.part_durability[attachment.slot_id] = value
 	clear_cache()
 	return true
 
@@ -136,6 +140,87 @@ static func uninstall(state: WeaponState, slot_id: String, parent_id: String = "
 	var removed := uninstall_group(state, slot_id, parent_id)
 	return removed[0] if not removed.is_empty() else null
 
+
+# ==================== 部件耐久 / 卡壳 ====================
+static func get_part_in_slot(state: WeaponState, slot_id: String) -> AttachmentData:
+	var att := get_installed_in_slot(state, slot_id)
+	if att == null or att.part_max_durability <= 0.0:
+		return null
+	return att
+
+
+static func barrel_part(state: WeaponState) -> AttachmentData:
+	return get_part_in_slot(state, "barrel")
+
+
+static func action_part(state: WeaponState) -> AttachmentData:
+	return get_part_in_slot(state, "action")
+
+
+static func barrel_max_durability(data: WeaponData, state: WeaponState) -> float:
+	var part := barrel_part(state)
+	if part != null:
+		return part.part_max_durability
+	return data.max_durability if data != null else 0.0
+
+
+static func barrel_durability(data: WeaponData, state: WeaponState) -> float:
+	var part := barrel_part(state)
+	if part != null:
+		return float(state.part_durability.get("barrel", part.part_max_durability))
+	return state.current_durability if state != null else (data.max_durability if data != null else 0.0)
+
+
+static func barrel_spread_multiplier(data: WeaponData, state: WeaponState) -> float:
+	if data == null:
+		return 1.0
+	var max_dur := barrel_max_durability(data, state)
+	if max_dur <= 0.0:
+		return 1.0
+	return data.get_durability_spread_multiplier_ratio(barrel_durability(data, state) / max_dur)
+
+
+static func action_max_durability(data: WeaponData, state: WeaponState) -> float:
+	if data == null or not data.action_durability_enabled():
+		return 0.0
+	var part := action_part(state)
+	if part != null:
+		return part.part_max_durability
+	return data.action_max_durability
+
+
+static func action_durability(data: WeaponData, state: WeaponState) -> float:
+	if data == null or not data.action_durability_enabled():
+		return 0.0
+	var part := action_part(state)
+	if part != null:
+		return float(state.part_durability.get("action", part.part_max_durability))
+	return state.action_current(data) if state != null else data.action_max_durability
+
+
+# 预留：实际卡壳概率（目前只展示，不触发）
+static func jam_chance(data: WeaponData, state: WeaponState) -> float:
+	if data == null or not data.action_durability_enabled():
+		return 0.0
+	var max_dur := action_max_durability(data, state)
+	if max_dur <= 0.0:
+		return 0.0
+	var ratio := clampf(action_durability(data, state) / max_dur, 0.0, 1.0)
+	var part := action_part(state)
+	var threshold := clampf(data.jam_threshold + (part.jam_threshold_delta if part != null else 0.0), 0.001, 1.0)
+	var max_chance := clampf(data.jam_chance + (part.jam_chance_delta if part != null else 0.0), 0.0, 1.0)
+	if ratio >= threshold:
+		return 0.0
+	return lerpf(0.0, max_chance, (threshold - ratio) / threshold)
+
+
+# 拆下部件时取走剩余耐久（UI 写回物品）
+static func take_part_durability(state: WeaponState, slot_id: String) -> float:
+	if state == null or not state.part_durability.has(slot_id):
+		return -1.0
+	var value := float(state.part_durability[slot_id])
+	state.part_durability.erase(slot_id)
+	return value
 
 # ==================== 有效标签 ====================
 

@@ -5,6 +5,7 @@ class_name WeaponState
 @export var magazine_ammo: int = 0
 @export var current_durability: float = 1000.0   # 枪管耐久（旧字段名，存档兼容）
 @export var action_durability: float = -1.0     # 枪机/枪栓耐久；-1 = 未初始化（按武器满值）
+@export var part_durability: Dictionary = {}      # 槽id -> 部件剩余耐久；缺省 = 原装
 @export var fire_mode: int = -1  # -1 = 未初始化，按武器 auto_fire 推导
 @export var loaded_ammo_id: String = "" # 记录当前弹匣里装的是什么子弹
 @export var preferred_ammo_id: String = "" # 下一次换弹选择的弹种
@@ -25,6 +26,7 @@ func to_dict() -> Dictionary:
 		"preferred_ammo_id": preferred_ammo_id,
 		"current_durability": current_durability,
 		"action_durability": action_durability,
+		"part_durability": part_durability.duplicate(true),
 		"fire_mode": fire_mode,
 		"hotkey": hotkey,
 		"reload_stage": reload_stage,
@@ -43,6 +45,8 @@ func from_dict(d: Dictionary) -> void:
 	preferred_ammo_id = str(d.get("preferred_ammo_id", loaded_ammo_id))
 	current_durability = float(d.get("current_durability", 1000.0))
 	action_durability = float(d.get("action_durability", -1.0))
+	var parts = d.get("part_durability", {})
+	part_durability = parts.duplicate(true) if typeof(parts) == TYPE_DICTIONARY else {}
 	fire_mode = int(d.get("fire_mode", -1))
 	hotkey = int(d.get("hotkey", -1))
 	reload_stage = int(d.get("reload_stage", 0))

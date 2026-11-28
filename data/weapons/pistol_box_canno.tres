@@ -8,9 +8,32 @@
 [ext_resource type="SpriteFrames" uid="uid://cu3nxr5tnx3o1" path="res://data/weapons/frames/pistol_box_canno.tres" id="5_frames"]
 [ext_resource type="AudioStream" uid="uid://c0ww8numrhwqw" path="res://audio/sfx/pistol_shot.mp3" id="6_shoot"]
 [ext_resource type="AudioStream" uid="uid://ojf2fqwfcymg" path="res://audio/sfx/reload_pistol.wav" id="7_reload"]
+[ext_resource type="Script" path="res://scripts/data/weapon_mod_slot_data.gd" id="20_modslot"]
+
+[sub_resource type="Resource" id="Mod_barrel_pistol_box_canno"]
+script = ExtResource("20_modslot")
+id = "barrel"
+part_kind = 1
+display_name = "枪管"
+enabled = true
+allowed_tags = Array[String](["barrel"])
+description = "枪管部件接口。"
+
+[sub_resource type="Resource" id="Mod_action_pistol_box_canno"]
+script = ExtResource("20_modslot")
+id = "action"
+part_kind = 2
+display_name = "枪机 / 枪栓"
+enabled = true
+allowed_tags = Array[String](["action"])
+description = "枪机 / 枪栓部件接口。"
 
 [resource]
 script = ExtResource("1_weapon")
+series = &"pistol_box"
+modding_enabled = true
+mod_slots = Array[ExtResource("20_modslot")]([SubResource("Mod_barrel_pistol_box_canno"), SubResource("Mod_action_pistol_box_canno")])
+series = &"pistol_box"
 muzzle_flash_energy = 5
 muzzle_flash_range = 5.5
 weapon_class = 1

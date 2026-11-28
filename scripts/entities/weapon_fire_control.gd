@@ -42,15 +42,10 @@ func try_fire() -> void:
 	_ctx.state.magazine_ammo -= shots
 	var skill_mods := _skill_mods()
 	var durability_mult := float(skill_mods.get("durability", 1.0))
-	# 枪管与枪机分开磨损：枪管影响散布，枪机影响卡壳风险（卡壳预留）
-	_ctx.state.current_durability = maxf(
-		_ctx.state.current_durability - maxf(_ctx.data.durability_loss_per_shot, 0.0) * shots * durability_mult, 0.0
-	)
+	# 枪管与枪机分开磨损：装了部件就磨损部件，否则磨损原装
+	_wear_part_or_builtin("barrel", maxf(_ctx.data.durability_loss_per_shot, 0.0) * shots * durability_mult)
 	if _ctx.data.action_durability_enabled():
-		var action_now := _ctx.state.action_current(_ctx.data)
-		_ctx.state.action_durability = maxf(
-			action_now - maxf(_ctx.data.action_loss_per_shot, 0.0) * shots * durability_mult, 0.0
-		)
+		_wear_part_or_builtin("action", maxf(_ctx.data.action_loss_per_shot, 0.0) * shots * durability_mult)
 	_c.ammo_changed.emit(_ctx.state.magazine_ammo, _ctx.capacity())
 
 	if _fb != null:
@@ -67,6 +62,20 @@ func try_fire() -> void:
 	if owner_node != null:
 		EventBus.noise_emitted.emit(owner_node.global_position, 35.0, "gunshot")
 
+
+# 装了对应部件就磨损部件，否则磨损武器原装那段
+func _wear_part_or_builtin(slot_id: String, amount: float) -> void:
+	if amount <= 0.0:
+		return
+	var part := AttachmentService.get_part_in_slot(_ctx.state, slot_id)
+	if part != null:
+		var current := float(_ctx.state.part_durability.get(slot_id, part.part_max_durability))
+		_ctx.state.part_durability[slot_id] = maxf(current - amount * maxf(part.part_wear_mult, 0.0), 0.0)
+		return
+	if slot_id == "action":
+		_ctx.state.action_durability = maxf(_ctx.state.action_current(_ctx.data) - amount, 0.0)
+	else:
+		_ctx.state.current_durability = maxf(_ctx.state.current_durability - amount, 0.0)
 
 func melee_attack() -> void:
 	if _c == null or _ctx == null or _ctx.data == null or not _ctx.data.is_melee():
@@ -174,7 +183,7 @@ func spawn_projectile() -> void:
 	spread_mult *= float(_skill_mods().get("spread", 1.0))
 	if _ctx.aiming:
 		spread_mult *= clampf(_ctx.data.aim_spread_multiplier, 0.0, 2.0)
-	var durability_spread := _ctx.data.get_durability_spread_multiplier(_ctx.state.current_durability)
+	var durability_spread: float = AttachmentService.barrel_spread_multiplier(_ctx.data, _ctx.state)
 	var base_spread: float = AttachmentService.get_effective_spread(_ctx.data, _ctx.state)
 	var pellets: int = maxi(int(stats.get("pellets", 1)), 1)
 	for i in range(pellets):

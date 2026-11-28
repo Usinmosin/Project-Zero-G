@@ -17,6 +17,7 @@ enum FireMode {
 }
 
 @export var weapon_class: WeaponClass = WeaponClass.LONG
+@export var series: StringName = &""   # 武器系列（配件只跟同系列通用；空 = 未分类/全通用）
 
 # 射击参数
 @export var fire_rate: float = 0.15
@@ -206,6 +207,9 @@ func get_mod_slot(slot_id: String) -> WeaponModSlotData:
 func accepts_attachment(attachment: AttachmentData) -> bool:
 	if attachment == null:
 		return false
+	# 配件系列：空 = 通用（旧数据兼容）；非空必须与武器系列一致
+	if attachment.series != &"" and attachment.series != series:
+		return false
 	var slot := get_mod_slot(attachment.slot_id)
 	if slot == null:
 		return false
@@ -221,7 +225,12 @@ func accepts_attachment(attachment: AttachmentData) -> bool:
 func get_durability_spread_multiplier(current_durability: float) -> float:
 	if max_durability <= 0.0:
 		return 1.0
-	var ratio := clampf(current_durability / max_durability, 0.0, 1.0)
+	return get_durability_spread_multiplier_ratio(current_durability / max_durability)
+
+
+# 按耐久比例算枪管散布；部件有自己的上限时用这个
+func get_durability_spread_multiplier_ratio(ratio_in: float) -> float:
+	var ratio := clampf(ratio_in, 0.0, 1.0)
 	if ratio >= durability_accuracy_threshold:
 		return 1.0
 	var span := maxf(durability_accuracy_threshold, 0.001)

@@ -167,6 +167,14 @@ func _has(list: Array[AttachmentData], att: AttachmentData) -> bool:
 	return false
 
 
+func _stack_durability_in_inventory(att: AttachmentData) -> float:
+	if _player == null or _player.inventory == null or att == null:
+		return -1.0
+	for stack in _player.inventory.items:
+		if stack != null and stack.item == att and stack.count > 0:
+			return stack.durability
+	return -1.0
+
 func _on_slot_selected(slot_id: String, ids: Array[String], index: int) -> void:
 	if _slot_index < 0 or _wc == null:
 		return
@@ -188,16 +196,24 @@ func _on_slot_selected(slot_id: String, ids: Array[String], index: int) -> void:
 		_rebuild_slots()
 		return
 
-	# 先卸载当前配件（退回背包）
+	# 先卸载当前配件（退回背包，部件磨损跟着物品走）
 	if current != null:
+		var part_left := AttachmentService.take_part_durability(state, slot_id)
 		var removed := AttachmentService.uninstall_group(state, slot_id)
 		for att in removed:
 			if _player != null and _player.inventory != null:
-				_player.inventory.add(att, 1)
+				var att_stack := ItemStack.new()
+				att_stack.item = att
+				att_stack.count = 1
+				if att.part_max_durability > 0.0 and part_left >= 0.0:
+					att_stack.durability = part_left
+					part_left = -1.0
+				_player.inventory.add_stack(att_stack)
 
-	# 再安装新选择的配件（从背包消耗）
+	# 再安装新选择的配件（从背包消耗，继承该物品的磨损）
 	if target != null:
-		if AttachmentService.install(wd, state, target):
+		var incoming := _stack_durability_in_inventory(target)
+		if AttachmentService.install(wd, state, target, "", incoming):
 			if _player != null and _player.inventory != null:
 				_player.inventory.remove_item(target.id, 1)
 			_status.text = "已安装 %s。" % target.display_name

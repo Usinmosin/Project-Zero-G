@@ -61,9 +61,9 @@ func _build_tooltip() -> String:
 		var wd := item as WeaponData
 		lines.append("口径 %s · 弹匣容量 %d" % [wd.caliber, wd.max_ammo])
 		if stack.weapon_state != null:
-			var dur_text := "枪管 %.0f" % stack.weapon_state.current_durability
+			var dur_text := "枪管 %.0f" % AttachmentService.barrel_durability(wd, stack.weapon_state)
 			if wd.action_durability_enabled():
-				dur_text += " · 枪机 %.0f" % stack.weapon_state.action_current(wd)
+				dur_text += " · 枪机 %.0f" % AttachmentService.action_durability(wd, stack.weapon_state)
 			lines.append("当前弹匣 %d · %s" % [stack.weapon_state.magazine_ammo, dur_text])
 	if item is WeaponData:
 		lines.append("右键：装备/装填/退出弹匣/查看/丢弃")

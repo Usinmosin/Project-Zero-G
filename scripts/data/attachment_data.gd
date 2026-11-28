@@ -8,6 +8,14 @@ class_name AttachmentData
 # - icon：背包/UI 图标；weapon_overlay：旧版单张静态 overlay（兼容）
 # - visuals：按武器配置的 2D 图层（frames 可跟随底枪动画；没有美术则不显示）
 
+@export_group("系列 / 部件")
+@export var series: StringName = &""            # 空 = 通用；非空只装到同系列武器（如 pistol_m9）
+enum PartKind { NONE = 0, BARREL = 1, ACTION = 2 }
+@export var part_kind: PartKind = PartKind.NONE # 部件槽用：枪管 / 枪机
+@export var part_max_durability: float = 0.0    # 部件耐久上限（0 = 普通配件，不吃耐久）
+@export var part_wear_mult: float = 1.0         # 部件每发磨损倍率
+@export var jam_threshold_delta: float = 0.0    # 枪机：卡壳阈值增减（预留）
+@export var jam_chance_delta: float = 0.0       # 枪机：卡壳率增减（预留）
 @export_group("改装")
 @export var slot_id: String = ""                 # 装到哪个接口
 @export var tags: Array[String] = []              # 兼容标签（与武器接口 allowed_tags 匹配）

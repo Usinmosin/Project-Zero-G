@@ -216,7 +216,7 @@ func _drop_on_slot(data: Variant, parent_id: String, slot_id: String) -> void:
 	if not _remove_from_source(att.id):
 		_status.text = "背包/仓库里找不到这个配件。"
 		return
-	if not AttachmentService.install(_wd, _state, att, parent_id):
+	if not AttachmentService.install(_wd, _state, att, parent_id, _source_durability(att.id)):
 		_return_to_source(att)
 		_status.text = "安装失败。"
 		return
@@ -550,7 +550,7 @@ func _install(_unused: String, parent_id: String, slot_id: String, picker: Optio
 	if not _remove_from_source(att.id):
 		_status.text = "背包/仓库里找不到这个配件。"
 		return
-	if not AttachmentService.install(_wd, _state, att, parent_id):
+	if not AttachmentService.install(_wd, _state, att, parent_id, _source_durability(att.id)):
 		_return_to_source(att)
 		_status.text = "安装失败。"
 		return
@@ -559,11 +559,15 @@ func _install(_unused: String, parent_id: String, slot_id: String, picker: Optio
 
 
 func _uninstall(parent_id: String, slot_id: String) -> void:
+	var part_left := AttachmentService.take_part_durability(_state, slot_id)
 	var group := AttachmentService.uninstall_group(_state, slot_id, parent_id)
 	if group.is_empty():
 		return
 	for att in group:
-		_return_to_source(att)
+		var att_dur := part_left if att.part_max_durability > 0.0 and part_left >= 0.0 else -1.0
+		if att_dur >= 0.0:
+			part_left = -1.0
+		_return_to_source(att, att_dur)
 	_commit()
 	_status.text = "已卸下 %d 个配件。" % group.size()
 
@@ -597,23 +601,41 @@ func _remove_from_source(att_id: String) -> bool:
 	return false
 
 
-func _return_to_source(att: AttachmentData) -> void:
+func _return_to_source(att: AttachmentData, durability: float = -1.0) -> void:
 	if att == null:
 		return
 	if UiState.is_raid():
 		var player = get_tree().get_first_node_in_group("player")
 		if player != null and player.inventory != null:
-			if player.inventory.add(att, 1) != 0:
-				GameState.profile.stash.append(_stack_of(att))
+			if player.inventory.add_stack(_stack_of(att, durability)) != 0:
+				GameState.profile.stash.append(_stack_of(att, durability))
 		return
 	if GameState.profile != null:
-		GameState.profile.stash.append(_stack_of(att))
+		GameState.profile.stash.append(_stack_of(att, durability))
 
 
-func _stack_of(att: AttachmentData) -> ItemStack:
+# 安装前找出这件配件在来源里的磨损，安装后继续沿用
+func _source_durability(att_id: String) -> float:
+	var lists: Array = []
+	if UiState.is_raid():
+		var player = get_tree().get_first_node_in_group("player")
+		if player != null and player.inventory != null:
+			lists.append(player.inventory.items)
+	elif GameState.profile != null:
+		lists.append(GameState.profile.stash)
+		lists.append(GameState.profile.backpack)
+	for list in lists:
+		for stack in list:
+			if stack != null and stack.item != null and stack.item.id == att_id and stack.count > 0:
+				return stack.durability
+	return -1.0
+
+func _stack_of(att: AttachmentData, durability: float = -1.0) -> ItemStack:
 	var stack := ItemStack.new()
 	stack.item = att
 	stack.count = 1
+	if durability >= 0.0:
+		stack.durability = durability
 	return stack
 
 

@@ -683,11 +683,11 @@ func _context_repair(source: String, index: int) -> void:
 		var wd := stack.item as WeaponData
 		if stack.weapon_state == null:
 			stack.weapon_state = WeaponState.new()
-		var current := stack.weapon_state.current_durability
-		var barrel_missing := maxf(wd.max_durability - current, 0.0)
+		var ws := stack.weapon_state
+		var barrel_missing := maxf(AttachmentService.barrel_max_durability(wd, ws) - AttachmentService.barrel_durability(wd, ws), 0.0)
 		var action_missing := 0.0
 		if wd.action_durability_enabled():
-			action_missing = maxf(wd.action_max_durability - stack.weapon_state.action_current(wd), 0.0)
+			action_missing = maxf(AttachmentService.action_max_durability(wd, ws) - AttachmentService.action_durability(wd, ws), 0.0)
 		if barrel_missing <= 0.0 and action_missing <= 0.0:
 			_set_status("%s 耐久已满。" % stack.get_display_name())
 			return
@@ -696,9 +696,18 @@ func _context_repair(source: String, index: int) -> void:
 			_set_status("修理 %s 需要 ¥%d，资金不足。" % [stack.get_display_name(), weapon_cost])
 			return
 		GameState.profile.currency -= weapon_cost
-		stack.weapon_state.current_durability = wd.max_durability
+		# 装了部件就修部件，否则修原装
+		var barrel_part := AttachmentService.barrel_part(ws)
+		if barrel_part != null:
+			ws.part_durability["barrel"] = barrel_part.part_max_durability
+		else:
+			ws.current_durability = wd.max_durability
 		if wd.action_durability_enabled():
-			stack.weapon_state.action_durability = wd.action_max_durability
+			var action_part := AttachmentService.action_part(ws)
+			if action_part != null:
+				ws.part_durability["action"] = action_part.part_max_durability
+			else:
+				ws.action_durability = wd.action_max_durability
 		_set_status("已修理 %s（枪管/枪机），花费 ¥%d（耐久上限不变）。" % [stack.get_display_name(), weapon_cost])
 		_persist()
 		_refresh_all()

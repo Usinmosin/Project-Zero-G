@@ -617,11 +617,15 @@ func _on_mod_selected(index: int, stack: ItemStack, slot_id: String, ids: Array[
 	var current := AttachmentService.get_installed_in_slot(stack.weapon_state, slot_id)
 	var target := AttachmentService.get_attachment(target_id) if target_id != "" else null
 	if current != null:
+		var part_left := AttachmentService.take_part_durability(stack.weapon_state, slot_id)
 		var removed := AttachmentService.uninstall_group(stack.weapon_state, slot_id)
 		for att in removed:
-			_add_to_stash(att)
+			var att_dur := part_left if att.part_max_durability > 0.0 and part_left >= 0.0 else -1.0
+			if att_dur >= 0.0:
+				part_left = -1.0
+			_add_to_stash(att, att_dur)
 	if target != null:
-		if AttachmentService.install(wd, stack.weapon_state, target):
+		if AttachmentService.install(wd, stack.weapon_state, target, "", _stash_durability(target)):
 			_consume_item(target.id, 1)
 			_status.text = "已安装 %s。" % target.display_name
 		else:
@@ -695,11 +699,28 @@ func _consume_item(item_id: String, count: int) -> int:
 	return count - remaining
 
 
-func _add_to_stash(att: AttachmentData) -> void:
+func _add_to_stash(att: AttachmentData, durability: float = -1.0) -> void:
 	var stack := ItemStack.new()
 	stack.item = att
 	stack.count = 1
+	if durability >= 0.0:
+		stack.durability = durability
 	GameState.profile.stash.append(stack)
+
+
+# 找出仓库/背包里这件配件当前的磨损（安装时继承）
+func _stash_durability(att: AttachmentData) -> float:
+	for list in [GameState.profile.stash, profile_backpack_items()]:
+		for stack in list:
+			if stack != null and stack.item == att and stack.count > 0:
+				return stack.durability
+	return -1.0
+
+
+func profile_backpack_items() -> Array:
+	if _base != null and _base.get("_backpack_model") != null:
+		return _base._backpack_model.items
+	return []
 
 
 func _label(text: String, size: int, color: Color) -> Label:

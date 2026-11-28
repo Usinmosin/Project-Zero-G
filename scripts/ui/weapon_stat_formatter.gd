@@ -28,17 +28,25 @@ static func core_rows(wd: WeaponData, state: WeaponState, opts: Dictionary = {})
 		current_ammo = state.magazine_ammo
 		current_durability = state.current_durability
 		rows.append(_row("当前弹匣", "%d / %d" % [current_ammo, wd.max_ammo]))
-		rows.append(_row("枪管耐久", "%.0f / %.0f" % [current_durability, wd.max_durability]))
-		var spread_mult := wd.get_durability_spread_multiplier(current_durability)
+		var barrel_part := AttachmentService.barrel_part(state)
+		var barrel_current := AttachmentService.barrel_durability(wd, state)
+		var barrel_max := AttachmentService.barrel_max_durability(wd, state)
+		var barrel_name := "原装枪管" if barrel_part == null else barrel_part.display_name
+		rows.append(_row("枪管（%s）" % barrel_name, "%.0f / %.0f" % [barrel_current, barrel_max]))
+		var spread_mult := AttachmentService.barrel_spread_multiplier(wd, state)
 		if spread_mult > 1.01:
 			rows.append(_row("枪管磨损散布", "×%.2f" % spread_mult))
 		if wd.action_durability_enabled():
-			var action_now := state.action_current(wd)
-			var action_ratio := wd.get_action_ratio(action_now)
-			var action_text := "%.0f / %.0f（%.0f%%）" % [action_now, wd.action_max_durability, action_ratio * 100.0]
-			if wd.jam_chance > 0.0 and action_ratio < wd.jam_threshold:
-				action_text += " · 卡壳风险 %.1f%%" % (wd.get_jam_chance(action_now) * 100.0)
-			rows.append(_row("枪机/枪栓", action_text))
+			var action_part := AttachmentService.action_part(state)
+			var action_now := AttachmentService.action_durability(wd, state)
+			var action_max := AttachmentService.action_max_durability(wd, state)
+			var action_ratio := 1.0 if action_max <= 0.0 else action_now / action_max
+			var action_name := "原装枪机" if action_part == null else action_part.display_name
+			var action_text := "%.0f / %.0f（%.0f%%）" % [action_now, action_max, action_ratio * 100.0]
+			var jam := AttachmentService.jam_chance(wd, state)
+			if jam > 0.0:
+				action_text += " · 卡壳风险 %.1f%%" % (jam * 100.0)
+			rows.append(_row("枪机/枪栓（%s）" % action_name, action_text))
 		elif not wd.is_melee():
 			rows.append(_row("枪机/枪栓", "无（故障率低）"))
 
