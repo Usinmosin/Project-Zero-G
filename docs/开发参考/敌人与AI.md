@@ -185,7 +185,8 @@ Enemy: move_towards_player()          # 使用战术目标
 - `EnemyTacticsRunner`（4 项）：战术数据、Tactics 组件、3 人小队 point/flank/support、flank 目标
 - `EnemyDirectorRunner`（7 项）：main 挂载导演、min/max 存活配置、测试场掩护点、保留刷怪点、战术敌人已注册、清场后无敌人、导演补人
 - `EnemyHitboxRunner`（8 项）：7 个部位盒、主胶囊不挡子弹、盒在 Enemy 层、头部命中扣头部血、头部伤害不误伤胸部、腹部命中扣腹部血、可被击杀、死亡后命中盒关闭
-- `EnemyBodyPlanRunner`（16 项）：注册三例、四足/无人机/炮塔体型、四足只保留头胸腹且 80% 生命在胸部、无人机无重力全身机械免疫流血中 EMP、炮塔不水平移动、核心部位归零即死\n- `tools/test_blood_scream.tscn`：生物命中生成血雾、惨叫播放且音高/变体变化、机械体不触发（手动验证）
+- `EnemyBodyPlanRunner`（16 项）：注册三例、四足/无人机/炮塔体型、四足只保留头胸腹且 80% 生命在胸部、无人机无重力全身机械免疫流血中 EMP、炮塔不水平移动、核心部位归零即死
+- `tools/test_blood_scream.tscn`：生物命中生成血雾、惨叫播放且音高/变体变化、机械体不触发（手动验证）
 
 ```powershell
 & "C:\...\_tools\run_all_suites.ps1" -Only enemy_body_plan

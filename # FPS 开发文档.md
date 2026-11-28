@@ -1,6 +1,6 @@
 # Project: Zero-G · 开发文档 v2.25
 
-最后更新：2026-11-25
+最后更新：2026-11-28（文档校对：工具架 v2 / 区域表 / ItemType / Profile 字段）
 项目路径：`D:\doomlike\Project Zero-G`  
 引擎：Godot 4.7.2（Forward+ / Jolt / Windows）
 
@@ -89,16 +89,17 @@
 ## 3. 目录
 
 ```text
-scenes/   main.tscn / base.tscn / entities / loot / maps / ui
-scripts/  base / data / entities / map / raid / services / ui / world
-data/     items(ammo,tools) / weapons / attachments / body_modifications /
+scenes/   main.tscn / base.tscn / entities / loot / maps / ui / world / effects / items
+scripts/  base / data / entities / effects / map / raid / services / ui / world
+data/     items(ammo,tools,throwables) / weapons / attachments / body_modifications /
           equipment / enemies / maps / npcs / loot / skills / music /
-          economy / projectiles / sky / tactics / templates
-audio/    music / sfx
-sprites/  enemies / items / npcs / ui / weapons
-textures/ 世界贴图
+          economy / projectiles / sky / tactics / tasks / dialogues / templates /
+          materials(surfaces,groups,wb)
+audio/    music / sfx / sfx/enemy
+sprites/  enemies / items(generated) / npcs / ui / weapons
+textures/ 世界贴图 + fx（弹孔/血迹）
 ui/       game_theme.tres
-tools/    武器贴图对齐 / SpriteFrames 打包 / 主题生成 / 导出配置
+tools/    武器贴图对齐 / SpriteFrames 打包 / 主题生成 / 弹孔压测 / mapgen 白模生成器
 tests/    外部测试依赖说明
 ```
 
@@ -112,15 +113,18 @@ tests/    外部测试依赖说明
 
 ### 4.1 持久数据
 
-`Profile`（`user://profile_<slot>.json`）：
+`Profile`（`user://profile_<slot>.json`，`VERSION = 6`）：
 
 ```text
 stash / backpack
 equipped_weapons[4] / equipment
 skills / body_modifications / blacked_parts
-known_recipes / workbench_tools / workbench_tier / medical_tool
-npc_affinity / unlocked_maps / currency
-death_drop_mode / stats / quick_items[10]
+known_recipes / workbench_tier
+station_tools{workbench[],medical[]}     ← 工具架 v2
+workbench_tools / medical_tool           ← 旧字段，仅迁移兼容
+npc_affinity / dialogue_flags / unlocked_maps / currency
+death_drop_mode / difficulty / stats / quick_items[10]
+active_tasks / completed_tasks / task_progress
 ```
 
 `CampaignState`（`user://campaign_<slot>.json`，TurnService 持有）：
@@ -227,8 +231,8 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 
 ### 5.7 制造 / 经济 / NPC
 
-- 工作台 + 工具槽（制造/改枪/医疗/工具类型）；配方 `CraftRecipeData` 支持技能、材料、工作台等级、工具品质、成功率、时间、批量、拆解。
-- 制造/拆解即时完成；材料替代组 `alternatives`。
+- 工作台 + 工具架 v2（`StationToolRack`：不限格、按 `station_tags` 过滤、同品质取最高不叠加）+ 医疗终端工具架；配方 `CraftRecipeData` 支持技能、材料、工作台等级、工具品质、成功率、时间、批量、拆解。
+- 制造/拆解即时完成；材料替代走 `MaterialGroupData`（`CraftIngredientData.material_group`），同一物品可用 `ItemData.craft_recipes` 配多个配方变体。
 - 资金：`Profile.currency`；撤离津贴 = 保底 + 带出估值比例；商人物品/收购/好感度。
 - 医疗终端：安装/卸下身体改造，需要医疗工具/等级/材料；失败率由 `install_risk` × 难度。
 - 商人对话：`data/dialogues/<npc_id>.tres` + `DialogueService`；选项支持好感门槛、一次性旗标、给物品/解锁/资金等 effects，见 `docs/开发参考/商人对话.md`。
@@ -246,7 +250,9 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 
 | 类 | 关键字段 |
 |---|---|
-| `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type, caliber, craft_recipe |
+| `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type(0–9), caliber, craft_recipe / craft_recipes, material_tags / material_form / material_tier |
+| `CraftRecipeData` | required_skill_id/level, required_crafting_level, base_success_chance, success_chance_per_level, station_tier, required_qualities, ingredients, output_count, disassemble_yield, variant_name |
+| `MaterialGroupData` | id, display_name, members（可替代材料） |
 | `WeaponData` | weapon_class, fire_mode, fire_rate, max_ammo, reload_time, spread_angle, max_durability, mod_slots, tags, aim_fov, 音效/动画, 近战参数 |
 | `WeaponState` | fire_mode, magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
 | `ItemStack` | item, count, weapon_state, durability, contents |
@@ -273,15 +279,19 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 | 配件 | `data/attachments/*.tres` | `AttachmentData`，槽位/标签/转接口 |
 | 弹药 | `data/items/ammo/*.tres` | `AmmoData`，生物/机械/护甲系数 |
 | 身体改造 | `data/body_modifications/*.tres` | `BodyModifierData` + 医疗等级/材料 |
-| 制造配方 | 物品 `.tres` 的 `craft_recipe` | 技能/配方/材料/工作台/工具品质/时间/拆解 |
+| 制造配方 | 物品 `.tres` 的 `craft_recipe` / `craft_recipes` | 技能/材料组/工作台/工具品质/成功率；多变体各出一张卡 |
+| 材料组 | `data/materials/groups/*.tres` | `MaterialGroupData`，配方用 `material_group + group_count` |
+| 投掷物 | `data/items/throwables/*.tres` | `ThrowableData`，`detonation_type` 决定破片/高爆/EMP |
 | 装备 | `data/items/*.tres` | `GearData`，`gear_slot` 对应布局 |
 | 敌人 | `data/enemies/*.tres` | `EnemyData` + 装备/掉落；可选 tactics |
 | 战术/掩体 | `data/tactics/*.tres` / Marker3D | `enemy_cover` 组优先 |
 | 掉落/物资池 | `data/loot/*.tres` / `pools/*.tres` | 表 + `LootPoolData` |
-| 地图 | `data/maps/*.tres` + 场景 | `MapData` + 刷怪/撤离/导航 |
+| 地图 | `data/maps/*.tres` + 场景 | `MapData` + 刷怪/撤离/导航；白模走 `tools/mapgen/` |
+| 任务 | `data/tasks/*.tres` | `TaskData` + 目标/奖励；`TaskService` 扫描，不改注册代码 |
+| 商人对话 | `data/dialogues/<npc_id>.tres` | `DialogueData` 树，好感门槛/一次性旗标/effects |
 | BGM | `data/music/*.tres` | `MusicTrackData` |
 
-新增内容不改注册代码；`ContentRegistry` 按目录扫描，物品/武器/配件/改造共用 `ITEM_DIRS`。
+新增内容不改注册代码；`ContentRegistry` 按目录扫描，物品/武器/配件/改造共用 `ITEM_DIRS`；任务/对话/材料组各有独立 Service 扫描。
 
 ---
 
@@ -406,4 +416,4 @@ $godot = "F:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
 ---
 
 文档版本：v2.25
-最后更新：2026-11-26，任务系统与灵敏度下调。
+最后更新：2026-11-28，文档校对（与代码对齐：`Profile.VERSION = 6`、`station_tools`、`TurnService.AREA_PROFILES` 四图、`ItemType` 0–9、材料组替代）。
