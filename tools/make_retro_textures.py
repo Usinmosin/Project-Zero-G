@@ -26,6 +26,7 @@ UPSCALE = 2
 PALETTE = 24
 
 # ramp = (暗部, 中间调, 亮部)；panel = wall/floor/ceil/None
+# 只保留用户选中的两套 + 一个集装箱材质（原 B 套的墙）。
 SETS = [
     {
         "id": "doom_base",
@@ -34,37 +35,16 @@ SETS = [
         "ceil": ("proj", "metal_dark_panel.png", dict(ramp=((14, 12, 12), (56, 52, 48), (128, 120, 110)), grime=0.6, panel="ceil")),
     },
     {
-        "id": "q3_rust",
-        "wall": ("proj", "metal_corrugated_rust.png", dict(ramp=((28, 14, 8), (104, 54, 26), (190, 118, 58)), grime=0.45, panel="wall")),
-        "floor": ("proj", "metal_grate.png", dict(ramp=((10, 9, 8), (44, 38, 30), (104, 92, 74)), grime=0.2, panel=None)),
-        "ceil": ("proj", "metal_deck.png", dict(ramp=((14, 12, 10), (70, 56, 40), (140, 112, 78)), grime=0.25, panel="ceil")),
-    },
-    {
-        "id": "q3_blue",
-        "wall": ("proj", "metal_corrugated_256.png", dict(ramp=((8, 12, 20), (38, 58, 82), (120, 156, 188)), grime=0.35, panel="wall")),
-        "floor": ("proj", "metal_panel.png", dict(ramp=((8, 10, 16), (42, 54, 70), (112, 132, 160)), grime=0.5, panel="floor")),
-        "ceil": ("proj", "metal_panel_v.png", dict(ramp=((8, 10, 14), (34, 44, 60), (110, 132, 164)), grime=0.55, panel="ceil")),
-    },
-    {
         "id": "doom_toxic",
         "wall": ("proj", "wall_painted_green.png", dict(ramp=((12, 18, 10), (52, 66, 32), (108, 122, 62)), grime=0.6, panel="wall")),
         "floor": ("proj", "floor_concrete_02.png", dict(ramp=((12, 16, 10), (52, 62, 34), (116, 130, 74)), grime=0.6, panel="floor")),
         "ceil": ("proj", "ceil_concrete.png", dict(ramp=((14, 16, 12), (56, 60, 46), (128, 132, 108)), grime=0.3, panel="ceil")),
     },
-    {
-        "id": "quake_stone",
-        "wall": ("web", "Bricks097.jpg", dict(ramp=((10, 8, 8), (48, 38, 34), (120, 102, 92)), grime=0.6, panel=None)),
-        "floor": ("web", "Tiles143.jpg", dict(ramp=((16, 16, 16), (72, 70, 64), (162, 158, 146)), grime=0.55, panel="floor")),
-        "ceil": ("web", "Rock030.jpg", dict(ramp=((14, 12, 10), (62, 54, 46), (138, 126, 108)), grime=0.3, panel=None)),
-    },
-    {
-        "id": "doom_marble",
-        "wall": ("web", "Marble016.jpg", dict(ramp=((6, 10, 6), (26, 54, 30), (84, 126, 86)), grime=0.4, panel="wall")),
-        "floor": ("web", "Onyx015.jpg", dict(ramp=((6, 8, 6), (30, 52, 32), (120, 150, 120)), grime=0.45, panel="floor")),
-        "ceil": ("web", "Travertine009.jpg", dict(ramp=((14, 15, 13), (62, 66, 56), (146, 150, 132)), grime=0.4, panel="ceil")),
-    },
 ]
 
+# 单张材质：集装箱外皮（橙锈波纹铁，无面板线，6m 货柜可平铺）
+CONTAINER = ("proj", "metal_corrugated_rust.png",
+             dict(ramp=((28, 14, 8), (104, 54, 26), (190, 118, 58)), grime=0.45, panel=None))
 
 def load_luminance(kind: str, name: str) -> np.ndarray:
     path = os.path.join(SRC_DIR if kind == "proj" else WEB_DIR, name)
@@ -172,6 +152,12 @@ def main() -> None:
             im.save(out)
             count += 1
             print(f"[retro] {spec['id']:<12} {surface:<5} <- {name}")
+    kind, name, params = CONTAINER
+    im = render(kind, name, params, seed=4242)
+    out = os.path.join(OUT_DIR, "container_rust.png")
+    im.save(out)
+    count += 1
+    print(f"[retro] container    皮      <- {name}")
     print(f"[retro] 完成 {count} 张 -> textures/world/retro/")
 
 

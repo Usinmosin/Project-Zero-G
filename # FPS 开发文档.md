@@ -29,9 +29,8 @@
 | 主菜单 | `scenes/ui/main_menu.tscn` |
 | 基地 | `scenes/base.tscn` |
 | 灰盒关卡 / 默认主场景 | `scenes/main.tscn` |
-| 生活区（新手图） | `scenes/maps/life_1.tscn` + `data/maps/life_1.tres` |
-| 仓库区（中等图） | `scenes/maps/depot_1.tscn` + `data/maps/depot_1.tres` |
-| 武装区占位 | `scenes/maps/templates/map_1.tscn` |
+| 灰盒测试图（唯一地图） | `scenes/main.tscn` + `data/maps/graybox.tres` |
+| 地图模板（脚手架） | `scenes/maps/templates/map_template.tscn` |
 | 玩家 / 敌人 | `scenes/entities/player.tscn` / `enemy.tscn` |
 | 导出 preset | `Project-Zero-G` → `../Project-Zero-G.exe` |
 | 正式 user 数据 | `%APPDATA%\Godot\app_userdata\Project- Zero-G` |
@@ -101,7 +100,7 @@ audio/    music / sfx / sfx/enemy
 sprites/  enemies / items(generated) / npcs / ui / weapons
 textures/ 世界贴图 + fx（弹孔/血迹）
 ui/       game_theme.tres
-tools/    武器贴图对齐 / SpriteFrames 打包 / 主题生成 / 弹孔压测 / mapgen 白模生成器
+tools/    武器贴图对齐 / SpriteFrames 打包 / 主题生成 / 弹孔压测 / 环境生成 / retro 材质生成
 tests/    外部测试依赖说明
 ```
 
@@ -183,7 +182,7 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 | 制造 / 经济 / NPC | 工具架 v2（同品质取最高不叠加）；材料组替代、多配方变体；撤离津贴 + 商人好感 | [制造与经济](docs/开发参考/制造与经济.md) |
 | 任务 / 对话 | `.tres` 数据驱动、事件推进；基地顶栏与 Tab 打开同一个面板 | [任务与商人对话](docs/开发参考/任务与商人对话.md) |
 | 回合 / 区域 / 保险 | 每次出击 +1 回合；补给/警戒影响敌人数量与物资；保费 12%、3 回合 100% 回仓 | [回合制时间与区域状态](docs/开发参考/回合制时间与区域状态.md) |
-| 世界 / 地图 | 地图 = 场景 + `MapData`；白模走 `tools/mapgen/`；门/门禁、物资池见文档 | [世界与地图](docs/开发参考/世界与地图.md) |
+| 世界 / 地图 | 地图 = 场景 + `MapData`（当前只有灰盒 `map_graybox`）；门/门禁、物资池见文档 | [世界与地图](docs/开发参考/世界与地图.md) |
 | 音乐 / 天空 / 存档 | 3 栏位；Profile 与 CampaignState 分开存 | [设置与存档](docs/开发参考/设置与存档.md)、[太空天空盒](docs/开发参考/太空天空盒.md) |
 | 规划 / 待拍板 | 三条深化线的已定规则与未做项；需要拍板的清单 | [深化规划](docs/开发参考/深化规划.md)、[下一步决定](docs/下一步决定.md) |
 
@@ -240,12 +239,6 @@ cd C:\Users\Pagliacci\Documents\deepseek-harness\default-workspace
 .\_tools\run_ui_snapshots.ps1
 .\_tools\run_ui_snapshots.ps1 -Update
 
-# 地图白模：生成 + 验证（仓库区参数换 --spec/--out）
-$godot = "F:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
-& $godot --headless --path "D:\doomlike\Project Zero-G" --script res://tools/mapgen/build_map.gd
-& $godot --headless --path "D:\doomlike\Project Zero-G" res://tools/mapgen/validate_life.tscn
-& $godot --headless --path "D:\doomlike\Project Zero-G" res://tools/mapgen/validate_depot.tscn
-```
 
 日志在 `_tools\_suite_logs\`；UI 基线在 `%APPDATA%\Godot\app_userdata\doomlike_devtest\ui_snapshots\`。
 测试只清 `doomlike_devtest`，不碰正式存档。
@@ -295,7 +288,7 @@ $godot = "F:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
 当前最靠前的三件事：
 
 1. **关卡内容**：把已实现的 `AccessGate` 接到 D 区 / 保税笼 / 医疗区钥匙房（需定解锁条件），再排医疗区。
-2. **精英/BOSS 原型**：按 [未来规划 §8 技术选型](docs/未来规划.md) 用 Beehave 做一个仓库区精英，不动现有状态机。
+2. **精英/BOSS 原型**：按 [未来规划 §8 技术选型](docs/未来规划.md) 用 Beehave 在灰盒里做一个精英原型，不动现有状态机。
 3. **技术债**：拆 `base_screen.gd` / `inventory_panel.gd` / 缓存 `_limb_penalties()`，见未来规划 §6。
 
 ### 暂不做
@@ -321,7 +314,7 @@ $godot = "F:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
 | 工具/技能/材料深化 | [docs/开发参考/深化规划.md](docs/开发参考/深化规划.md) |
 | 回合/区域/保险 | [docs/开发参考/回合制时间与区域状态.md](docs/开发参考/回合制时间与区域状态.md) |
 | 设置/按键/存档/体力/音乐 | [docs/开发参考/设置与存档.md](docs/开发参考/设置与存档.md) |
-| 世界/地图/物资/导出 | [docs/开发参考/世界与地图.md](docs/开发参考/世界与地图.md)、[docs/设计图/生活区设计.md](docs/设计图/生活区设计.md)、[docs/设计图/仓库区设计.md](docs/设计图/仓库区设计.md) |
+| 世界/地图/物资/导出 | [docs/开发参考/世界与地图.md](docs/开发参考/世界与地图.md) |
 | 内容注册/命名空间 | [docs/ContentRegistry 与命名空间.md](<docs/ContentRegistry 与命名空间.md>) |
 | 天空盒 | [docs/开发参考/太空天空盒.md](docs/开发参考/太空天空盒.md) |
 | 路线/待拍板 | [docs/未来规划.md](docs/未来规划.md)、[docs/下一步决定.md](docs/下一步决定.md) |

@@ -1,14 +1,14 @@
 class_name MaterialShowcase
 extends Node3D
 
-# 材质展示区：6 个并排展位，每个展位是天/地/两面墙 + 一盏灯 + 标签。
-# 只用来「看材质」，所以不生成碰撞、不进敌人容器，放在灰模地图的空地上。
-# 用脚本生成而不是手摆节点：改颜色/材质只改下面的 SETS。
+# 材质展示区：两套正式材质（Doom 科技基地 / Doom 毒废料）+ 一个集装箱材质。
+# 只用来「看材质」，不生成碰撞、不进敌人容器，放在灰模地图的空地上。
+# 改颜色/材质只改下面的 SETS / CONTAINER。
 
 const BOOTH_W := 2.8
 const BOOTH_D := 2.8
 const BOOTH_H := 2.75
-const PITCH := 3.3
+const PITCH := 3.6
 const BASE_Y := 0.20   # 展台顶面高度，展位都坐在上面
 
 const SETS := [
@@ -20,41 +20,16 @@ const SETS := [
 		"energy": 2.6,
 	},
 	{
-		"id": "q3_rust",
-		"title": "B · Q3 铁锈厂房",
-		"desc": "橙锈波纹铁 / 铁格栅地 / 锈蚀顶板",
-		"light": Color(1.0, 0.76, 0.55),
-		"energy": 2.6,
-	},
-	{
-		"id": "q3_blue",
-		"title": "C · Q3 蓝钢科技",
-		"desc": "冷蓝钢板 / 铆钉地板 / 通风格顶",
-		"light": Color(0.82, 0.90, 1.0),
-		"energy": 2.8,
-	},
-	{
 		"id": "doom_toxic",
 		"title": "D · Doom 毒废料",
 		"desc": "毒绿涂装 / 污渍水泥地 / 脏顶板",
 		"light": Color(0.88, 1.0, 0.78),
 		"energy": 2.4,
 	},
-	{
-		"id": "quake_stone",
-		"title": "E · Quake 哥特石厅",
-		"desc": "旧砖墙 / 冷灰石地 / 粗石顶",
-		"light": Color(1.0, 0.88, 0.76),
-		"energy": 2.6,
-	},
-	{
-		"id": "doom_marble",
-		"title": "F · Doom 绿大理石",
-		"desc": "暗绿大理 / 墨绿纹地 / 灰绿石顶",
-		"light": Color(0.88, 1.0, 0.88),
-		"energy": 2.4,
-	},
 ]
+
+const CONTAINER_TITLE := "集装箱 · 橙锈波纹铁"
+const CONTAINER_DESC := "原 B 套墙材质，已用于货柜箱体"
 
 
 func _ready() -> void:
@@ -63,20 +38,22 @@ func _ready() -> void:
 	for entry in SETS:
 		_build_booth(entry, float(index) * PITCH)
 		index += 1
+	_build_containers(float(SETS.size()) * PITCH + 0.6)
 
 
 # 深色展台：隔开灰模的白地面，也让展位有统一的"底座"
 func _build_platform() -> void:
+	var width := PITCH * float(SETS.size()) + 6.4
 	var plat := MeshInstance3D.new()
 	plat.name = "ShowcasePlatform"
 	var box := BoxMesh.new()
-	box.size = Vector3(PITCH * float(SETS.size()) + 0.8, 0.4, BOOTH_D + 2.4)
+	box.size = Vector3(width, 0.4, BOOTH_D + 2.4)
 	plat.mesh = box
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.09, 0.09, 0.10)
 	mat.roughness = 0.9
 	plat.material_override = mat
-	plat.position = Vector3(PITCH * float(SETS.size() - 1) * 0.5, BASE_Y - 0.2, 0.0)
+	plat.position = Vector3(width * 0.5 - 2.2, BASE_Y - 0.2, 0.0)
 	plat.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(plat)
 
@@ -91,17 +68,16 @@ func _build_booth(entry: Dictionary, offset_x: float) -> void:
 	var floor_mat := _material(str(entry["id"]) + "_floor")
 	var ceil_mat := _material(str(entry["id"]) + "_ceil")
 
-	# 地 / 顶
+	# 地 / 顶 / 背墙 / 左墙（正面朝观察者，右面敞开）
 	_add_box(booth, "Floor", Vector3(BOOTH_W, 0.10, BOOTH_D), Vector3(0, 0.05, 0), floor_mat)
 	_add_box(booth, "Ceiling", Vector3(BOOTH_W, 0.10, BOOTH_D), Vector3(0, BOOTH_H + 0.15, 0), ceil_mat)
-	# 背墙 / 左墙（正面朝观察者，右面敞开）
 	_add_box(booth, "WallBack", Vector3(BOOTH_W, BOOTH_H, 0.10), Vector3(0, BOOTH_H * 0.5 + 0.10, -BOOTH_D * 0.5), wall_mat)
 	_add_box(booth, "WallLeft", Vector3(0.10, BOOTH_H, BOOTH_D), Vector3(-BOOTH_W * 0.5, BOOTH_H * 0.5 + 0.10, 0), wall_mat)
 
 	# 一个 0.5m 立方体做尺度参考（同墙材质）
 	_add_box(booth, "ScaleCube", Vector3(0.5, 0.5, 0.5), Vector3(-BOOTH_W * 0.5 + 0.45, 0.35, -BOOTH_D * 0.5 + 0.45), wall_mat)
 
-	# 灯：贴着顶，别让展位外溢太多
+	# 灯：开口前上方，别烤白天花板
 	var light := OmniLight3D.new()
 	light.name = "BoothLight"
 	light.position = Vector3(0.15, BOOTH_H - 0.45, 1.35)
@@ -119,11 +95,46 @@ func _build_booth(entry: Dictionary, offset_x: float) -> void:
 	label.font_size = 34
 	label.outline_size = 10
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.no_depth_test = false
 	label.position = Vector3(0, BOOTH_H + 0.6, 0.9)
 	label.pixel_size = 0.0038
 	label.modulate = Color(0.96, 0.94, 0.88)
 	booth.add_child(label)
+
+
+# 集装箱：三种尺寸的货柜，检查橙锈波纹铁平铺和接缝
+func _build_containers(offset_x: float) -> void:
+	var group := Node3D.new()
+	group.name = "ContainerDisplay"
+	group.position = Vector3(offset_x, BASE_Y, -0.4)
+	add_child(group)
+
+	var mat := _material("container_rust")
+	_add_box(group, "ContainerBig", Vector3(2.2, 1.5, 1.5), Vector3(0, 0.75, 0), mat)
+	_add_box(group, "ContainerMid", Vector3(1.6, 1.2, 1.2), Vector3(2.0, 0.6, 0.5), mat)
+	_add_box(group, "ContainerSmall", Vector3(0.9, 0.9, 0.9), Vector3(3.5, 0.45, 0.9), mat)
+	# 顶上一个竖直货柜，检查竖纹方向
+	_add_box(group, "ContainerUpright", Vector3(1.2, 2.0, 1.0), Vector3(-1.8, 1.0, 0.6), mat)
+
+	var light := OmniLight3D.new()
+	light.name = "ContainerLight"
+	light.position = Vector3(1.0, 2.6, 2.2)
+	light.omni_range = 7.0
+	light.omni_attenuation = 0.9
+	light.light_energy = 2.6
+	light.light_color = Color(1.0, 0.80, 0.62)
+	light.shadow_enabled = false
+	group.add_child(light)
+
+	var label := Label3D.new()
+	label.name = "Title"
+	label.text = "%s\n%s" % [CONTAINER_TITLE, CONTAINER_DESC]
+	label.font_size = 34
+	label.outline_size = 10
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.position = Vector3(1.0, 2.55, 1.9)
+	label.pixel_size = 0.0038
+	label.modulate = Color(0.96, 0.94, 0.88)
+	group.add_child(label)
 
 
 func _material(surface_id: String) -> Material:

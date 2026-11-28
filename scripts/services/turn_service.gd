@@ -10,24 +10,7 @@ const AREA_PROFILES := {
 		"supply_growth": 14.0, "pressure_growth": -2.0,
 		"supply_cap": 70.0, "pressure_floor": 10.0,
 	},
-	"map_z_1": {
-		"label": "武装区",
-		"supply": 35.0, "pressure": 45.0,
-		"supply_growth": 6.0, "pressure_growth": 10.0,
-		"supply_cap": 100.0, "pressure_floor": 0.0,
-	},
-	"map_life_1": {
-		"label": "生活区",
-		"supply": 45.0, "pressure": 15.0,
-		"supply_growth": 15.0, "pressure_growth": -3.0,
-		"supply_cap": 75.0, "pressure_floor": 10.0,
-	},
-	"map_depot_1": {
-		"label": "仓库区",
-		"supply": 38.0, "pressure": 32.0,
-		"supply_growth": 9.0, "pressure_growth": 6.0,
-		"supply_cap": 95.0, "pressure_floor": 0.0,
-	},
+
 }
 const DEFAULT_AREA := {
 	"label": "区域",

@@ -8,13 +8,10 @@ const SCENE := "res://scenes/main.tscn"
 const DEFAULT_OUT := "user://material_showcase/"
 
 const SHOTS := [
-	{"name": "overview", "pos": Vector3(16.2, 4.6, 27.5), "look": Vector3(16.2, 0.9, 19.0), "fov": 74.0},
+	{"name": "overview", "pos": Vector3(12.0, 3.8, 27.0), "look": Vector3(12.0, 0.9, 19.0), "fov": 70.0},
 	{"name": "close_a_doom_base", "pos": Vector3(8.0, 1.55, 21.7), "look": Vector3(8.0, 1.5, 19.0), "fov": 58.0},
-	{"name": "close_b_q3_rust", "pos": Vector3(11.3, 1.55, 21.7), "look": Vector3(11.3, 1.5, 19.0), "fov": 58.0},
-	{"name": "close_c_q3_blue", "pos": Vector3(14.6, 1.55, 21.7), "look": Vector3(14.6, 1.5, 19.0), "fov": 58.0},
-	{"name": "close_d_doom_toxic", "pos": Vector3(17.9, 1.55, 21.7), "look": Vector3(17.9, 1.5, 19.0), "fov": 58.0},
-	{"name": "close_e_quake_stone", "pos": Vector3(21.2, 1.55, 21.7), "look": Vector3(21.2, 1.5, 19.0), "fov": 58.0},
-	{"name": "close_f_doom_marble", "pos": Vector3(24.5, 1.55, 21.7), "look": Vector3(24.5, 1.5, 19.0), "fov": 58.0},
+	{"name": "close_d_doom_toxic", "pos": Vector3(11.6, 1.55, 21.7), "look": Vector3(11.6, 1.5, 19.0), "fov": 58.0},
+	{"name": "close_container", "pos": Vector3(17.2, 2.4, 23.8), "look": Vector3(17.0, 1.0, 19.2), "fov": 62.0},
 ]
 
 

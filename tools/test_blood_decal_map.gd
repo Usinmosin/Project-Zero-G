@@ -2,7 +2,7 @@ extends Node
 
 
 func _ready() -> void:
-	var map := (load("res://scenes/maps/life_1.tscn") as PackedScene).instantiate()
+	var map := (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(map)
 	await get_tree().create_timer(0.4).timeout
 	var enemy := get_tree().get_first_node_in_group("enemy") as Enemy

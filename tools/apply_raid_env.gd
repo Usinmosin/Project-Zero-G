@@ -1,7 +1,7 @@
 extends SceneTree
 
 # 把手工维护的地图场景接到共享环境资源 data/environment/raid_env.tres。
-# 生成的地图（life_1 / depot_1）由 tools/mapgen/build_map.gd 自己接，不用跑这个。
+# 当前项目只剩 main.tscn 和地图模板，两者都在下面的列表里。
 # 运行（headless 即可）：
 #   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/apply_raid_env.gd
 
@@ -9,7 +9,6 @@ const ENV_PATH := "res://data/environment/raid_env.tres"
 const SCENES := [
 	"res://scenes/main.tscn",
 	"res://scenes/maps/templates/map_template.tscn",
-	"res://scenes/maps/templates/map_1.tscn",
 ]
 
 
