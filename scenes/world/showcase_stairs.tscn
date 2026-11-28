@@ -1,0 +1,1201 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/stair_showcase.gd" id="1_5degv"]
+[ext_resource type="PackedScene" path="res://scenes/world/stairs.tscn" id="2_51hvc"]
+[ext_resource type="Script" path="res://scripts/world/stairs.gd" id="3_bpw1q"]
+[ext_resource type="Material" path="res://data/materials/kit/wood_plank.tres" id="4_6inns"]
+[ext_resource type="Material" path="res://data/materials/kit/grate_tread.tres" id="5_u72e7"]
+[ext_resource type="Material" path="res://data/materials/kit/rust_wall.tres" id="6_636oc"]
+[ext_resource type="Material" path="res://data/materials/kit/metal_tread.tres" id="7_6q7h2"]
+[ext_resource type="Material" path="res://data/materials/kit/concrete_wall.tres" id="8_10dod"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5degv"]
+albedo_color = Color(0.08, 0.08, 0.09, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_51hvc"]
+size = Vector3(9.2, 0.3, 7.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bpw1q"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6inns"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u72e7"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_636oc"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6q7h2"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_10dod"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ntbl5"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wbwnt"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_477er"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vbkgc"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q10sm"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oy4e3"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_emuak"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_16n8d"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v0foh"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d65sq"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8n66u"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1c6n7"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4t6sv"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ta0xv"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_448ni"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jrt1k"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arrio"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jrd12"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oqk7u"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mk0j5"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ofger"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x7bjo"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_entlv"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a60lu"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v63vu"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_47cj2"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inh0v"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jex3b"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x2q23"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dfndr"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aurd7"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_klrhd"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ddxrj"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5rovp"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xobg1"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jscn4"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3w2bg"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fcpcm"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p71ar"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2al32"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_racna"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yva0j"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hh33v"]
+size = Vector3(1.4, 0.25, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x7qc3"]
+size = Vector3(1.8, 0.2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_avym8"]
+size = Vector3(1.8, 0.2, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1k6ex"]
+size = Vector3(0.12, 4.36, 5.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6wfw1"]
+size = Vector3(0.12, 4.36, 5.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xfpli"]
+size = Vector3(1.9, 4.36, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rfh4n"]
+size = Vector3(1.9, 4.36, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7kcn5"]
+size = Vector3(0.05, 0.07, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fkpdv"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_brp44"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xdvy7"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7nnjl"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bgbqt"]
+size = Vector3(0.05, 0.07, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eiwr1"]
+size = Vector3(0.05, 0.07, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ejf53"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rec1h"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w2ec1"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rhghe"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ioi4e"]
+size = Vector3(0.05, 0.07, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a3kbn"]
+size = Vector3(0.08, 0.32, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bp5y2"]
+size = Vector3(0.08, 0.32, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x1qd1"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1nf53"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5v1kb"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3j5j5"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ecrlc"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bisgc"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_smrgf"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xf2y6"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vw5j5"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0x4qo"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5h1ea"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_viovf"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xx4ac"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1c40u"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xok0v"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fjld0"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d5ymr"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8430q"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4aprv"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l8ejx"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kkvfb"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ionk1"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hfyqx"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_85f4k"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_00ryu"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_flh3e"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q7y0v"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_03jwh"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_34iyd"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1rwx1"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ae1nt"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6qg8a"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p7dqm"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tfeex"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3wn15"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mff8a"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p5uw4"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1rkme"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aaqob"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rvb53"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jk7ot"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4gudp"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d58vm"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_flms3"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3b4xj"]
+size = Vector3(1.4, 0.05, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gnk0i"]
+size = Vector3(1.34, 0.05, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vkqxt"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxMesh" id="BoxMesh_toj3n"]
+size = Vector3(0.07, 0.12, 0.246)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3q5fq"]
+size = Vector3(1.4, 0.25, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7d8gv"]
+size = Vector3(1.8, 0.2, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c8xvp"]
+size = Vector3(1.8, 0.2, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kv4tl"]
+size = Vector3(0.12, 4.36, 5.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nrhva"]
+size = Vector3(0.12, 4.36, 5.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n1q4y"]
+size = Vector3(0.12, 4.36, 5.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2hhmw"]
+size = Vector3(0.12, 4.36, 5.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6r3qh"]
+size = Vector3(1.9, 4.36, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kki06"]
+size = Vector3(1.9, 4.36, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fj8j3"]
+size = Vector3(0.05, 0.07, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tt6lt"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k5sk1"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g8jfu"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xhddr"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pfykh"]
+size = Vector3(0.05, 0.07, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tva23"]
+size = Vector3(0.05, 0.07, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8y83o"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7qoo8"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fequh"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_43i3w"]
+size = Vector3(0.06, 0.95, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_layno"]
+size = Vector3(0.05, 0.07, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fketg"]
+size = Vector3(0.08, 0.32, 4.1982856)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xopx2"]
+size = Vector3(0.08, 0.32, 4.1982856)
+
+[node name="StairShowcase" type="Node3D" unique_id=654244454]
+script = ExtResource("1_5degv")
+
+[node name="StairPlatform" type="MeshInstance3D" parent="." unique_id=1234202822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, -0.13, 2.7)
+material_override = SubResource("StandardMaterial3D_5degv")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_51hvc")
+
+[node name="Stairs_MetalWood" type="StaticBody3D" parent="." unique_id=1897711274 instance=ExtResource("2_51hvc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.02, 0)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_bpw1q")
+wall_sides = 2
+label_text = "A · 金属镂空踏步 + 木墙（参考图）"
+wall_material = ExtResource("4_6inns")
+
+[node name="Tread00" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=2062707604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.155, 0.15)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_bpw1q")
+
+[node name="Beam00" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1469099392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_6inns")
+
+[node name="Bracket00L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1012313612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.08, 0.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_u72e7")
+
+[node name="Bracket00R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1360982390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.08, 0.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_636oc")
+
+[node name="Tread01" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1983847722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.335, 0.45)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_6q7h2")
+
+[node name="Beam01" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1073344362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_10dod")
+
+[node name="Bracket01L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=216910409]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.26, 0.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_ntbl5")
+
+[node name="Bracket01R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1414775647]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.26, 0.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_wbwnt")
+
+[node name="Tread02" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1927692147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.515, 0.75)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_477er")
+
+[node name="Beam02" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1180755901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0.75)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_vbkgc")
+
+[node name="Bracket02L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1238165561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.44, 0.75)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_q10sm")
+
+[node name="Bracket02R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1636119267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.44, 0.75)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_oy4e3")
+
+[node name="Tread03" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=315889180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.695, 1.05)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_emuak")
+
+[node name="Beam03" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=786752380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.635, 1.05)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_16n8d")
+
+[node name="Bracket03L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=309352227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.62, 1.05)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_v0foh")
+
+[node name="Bracket03R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1670857621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.62, 1.05)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_d65sq")
+
+[node name="Tread04" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=848021328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 1.35)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_8n66u")
+
+[node name="Beam04" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1594172867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.815, 1.35)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_1c6n7")
+
+[node name="Bracket04L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=472926852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.8, 1.35)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_4t6sv")
+
+[node name="Bracket04R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=663732812]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.8, 1.35)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_ta0xv")
+
+[node name="Tread05" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1705464825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.055, 1.65)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_448ni")
+
+[node name="Beam05" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=400038379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.995, 1.65)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_jrt1k")
+
+[node name="Bracket05L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1288687793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.98, 1.65)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_arrio")
+
+[node name="Bracket05R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=854065744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.98, 1.65)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_jrd12")
+
+[node name="Tread06" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1704992676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.235, 1.95)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_oqk7u")
+
+[node name="Beam06" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1961151608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 1.95)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_mk0j5")
+
+[node name="Bracket06L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1926113165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.16, 1.95)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_ofger")
+
+[node name="Bracket06R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1499349779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.16, 1.95)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_x7bjo")
+
+[node name="Tread07" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1079542927]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.415, 2.25)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_entlv")
+
+[node name="Beam07" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1246409770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.355, 2.25)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_a60lu")
+
+[node name="Bracket07L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1929434818]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.34, 2.25)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_v63vu")
+
+[node name="Bracket07R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=753415994]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.34, 2.25)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_47cj2")
+
+[node name="Tread08" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1031229003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.595, 2.55)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_inh0v")
+
+[node name="Beam08" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=212323434]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.535, 2.55)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_jex3b")
+
+[node name="Bracket08L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=2041261551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.52, 2.55)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_x2q23")
+
+[node name="Bracket08R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1564318478]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.52, 2.55)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_dfndr")
+
+[node name="Tread09" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1914486872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.775, 2.85)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_aurd7")
+
+[node name="Beam09" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=246031832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.715, 2.85)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_klrhd")
+
+[node name="Bracket09L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=66413405]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.7, 2.85)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_ddxrj")
+
+[node name="Bracket09R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1745076030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.7, 2.85)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_5rovp")
+
+[node name="Tread10" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=2052282701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.955, 3.15)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_xobg1")
+
+[node name="Beam10" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=164971265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.895, 3.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_jscn4")
+
+[node name="Bracket10L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1930913450]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.88, 3.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_3w2bg")
+
+[node name="Bracket10R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1062029208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.88, 3.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_fcpcm")
+
+[node name="Tread11" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=621082280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.135, 3.45)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_p71ar")
+
+[node name="Beam11" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=16106261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.075, 3.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_2al32")
+
+[node name="Bracket11L" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=402040510]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 2.06, 3.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_racna")
+
+[node name="Bracket11R" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=355695005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 2.06, 3.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_yva0j")
+
+[node name="@CollisionShape3D@62" type="CollisionShape3D" parent="Stairs_MetalWood" unique_id=1463407350]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0, 0.9728134, 1.8643119)
+shape = SubResource("BoxShape3D_hh33v")
+
+[node name="Landing" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1737087063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, 4.6)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_x7qc3")
+
+[node name="@CollisionShape3D@63" type="CollisionShape3D" parent="Stairs_MetalWood" unique_id=990765190]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, 4.6)
+shape = SubResource("BoxShape3D_avym8")
+
+[node name="WallR" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=24967394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 2.18, 2.8)
+material_override = ExtResource("4_6inns")
+mesh = SubResource("BoxMesh_1k6ex")
+
+[node name="@CollisionShape3D@64" type="CollisionShape3D" parent="Stairs_MetalWood" unique_id=1924380371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 2.18, 2.8)
+shape = SubResource("BoxShape3D_6wfw1")
+
+[node name="BackWall" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=444364225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, 5.66)
+material_override = ExtResource("4_6inns")
+mesh = SubResource("BoxMesh_xfpli")
+
+[node name="@CollisionShape3D@65" type="CollisionShape3D" parent="Stairs_MetalWood" unique_id=684555700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, 5.66)
+shape = SubResource("BoxShape3D_rfh4n")
+
+[node name="RailL" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=155391020]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, -0.65, 1.8946183, 1.311229)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_7kcn5")
+
+[node name="PostL00" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1584808823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.475, 0)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_fkpdv")
+
+[node name="PostL01" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1213771991]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.195, 1.2)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_brp44")
+
+[node name="PostL02" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1937049499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.915, 2.4)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_xdvy7")
+
+[node name="PostL03" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=407466954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 2.635, 3.6)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_7nnjl")
+
+[node name="LandingRailL" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=450128370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 3.11, 4.6)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_bgbqt")
+
+[node name="RailR" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1514784666]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0.65, 1.8946183, 1.311229)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_eiwr1")
+
+[node name="PostR00" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1995349456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.475, 0)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_ejf53")
+
+[node name="PostR01" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=577726195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.195, 1.2)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_rec1h")
+
+[node name="PostR02" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=903606185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.915, 2.4)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_w2ec1")
+
+[node name="PostR03" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=768349303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 2.635, 3.6)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_rhghe")
+
+[node name="LandingRailR" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1244864929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 3.11, 4.6)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_ioi4e")
+
+[node name="StringerL" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1333630338]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, -0.67, 0.8056023, 1.9646386)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_a3kbn")
+
+[node name="StringerR" type="MeshInstance3D" parent="Stairs_MetalWood" unique_id=1036621874]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0.67, 0.8056023, 1.9646386)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_bp5y2")
+
+[node name="Title" type="Label3D" parent="Stairs_MetalWood" unique_id=483847031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.06, 4.4)
+pixel_size = 0.0038
+billboard = 1
+modulate = Color(0.96, 0.94, 0.88, 1)
+text = "A · 金属镂空踏步 + 木墙（参考图）"
+font_size = 34
+outline_size = 10
+
+[node name="LightBottom_MetalWood" type="OmniLight3D" parent="." unique_id=2047094364]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 2.5, 2.6)
+light_color = Color(1, 0.88, 0.74, 1)
+light_energy = 3.6
+omni_range = 9.0
+omni_attenuation = 0.8
+
+[node name="LightTop_MetalWood" type="OmniLight3D" parent="." unique_id=1081858401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 4.3, 6.2)
+light_color = Color(0.94, 0.92, 0.88, 1)
+light_energy = 2.2
+omni_range = 6.5
+omni_attenuation = 0.9
+
+[node name="Stairs_MetalConcrete" type="StaticBody3D" parent="." unique_id=822185668 instance=ExtResource("2_51hvc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.02, 0)
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("3_bpw1q")
+wall_sides = 3
+label_text = "B · 金属镂空踏步 + 混凝土墙"
+wall_material = ExtResource("8_10dod")
+
+[node name="Tread00" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=565776800]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.155, 0.15)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_x1qd1")
+
+[node name="Beam00" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1056024665]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_1nf53")
+
+[node name="Bracket00L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1683237176]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.08, 0.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_5v1kb")
+
+[node name="Bracket00R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1135368781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.08, 0.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_3j5j5")
+
+[node name="Tread01" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=925386267]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.335, 0.45)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_ecrlc")
+
+[node name="Beam01" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=166681562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_bisgc")
+
+[node name="Bracket01L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=785523414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.26, 0.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_smrgf")
+
+[node name="Bracket01R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1950356371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.26, 0.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_xf2y6")
+
+[node name="Tread02" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1287929620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.515, 0.75)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_vw5j5")
+
+[node name="Beam02" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1770449352]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.455, 0.75)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_0x4qo")
+
+[node name="Bracket02L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=2016437637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.44, 0.75)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_5h1ea")
+
+[node name="Bracket02R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=195544700]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.44, 0.75)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_viovf")
+
+[node name="Tread03" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=424352827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.695, 1.05)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_xx4ac")
+
+[node name="Beam03" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=224364437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.635, 1.05)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_1c40u")
+
+[node name="Bracket03L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=2145215052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.62, 1.05)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_xok0v")
+
+[node name="Bracket03R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=392958318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.62, 1.05)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_fjld0")
+
+[node name="Tread04" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1959210913]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, 1.35)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_d5ymr")
+
+[node name="Beam04" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=854479100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.815, 1.35)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_8430q")
+
+[node name="Bracket04L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=40519077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.8, 1.35)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_4aprv")
+
+[node name="Bracket04R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1387396199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.8, 1.35)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_l8ejx")
+
+[node name="Tread05" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1524224227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.055, 1.65)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_kkvfb")
+
+[node name="Beam05" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1436143913]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.995, 1.65)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_ionk1")
+
+[node name="Bracket05L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1195569767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 0.98, 1.65)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_hfyqx")
+
+[node name="Bracket05R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1912519503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 0.98, 1.65)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_85f4k")
+
+[node name="Tread06" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1078526427]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.235, 1.95)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_00ryu")
+
+[node name="Beam06" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=943976309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.175, 1.95)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_flh3e")
+
+[node name="Bracket06L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1944829707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.16, 1.95)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_q7y0v")
+
+[node name="Bracket06R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=67198431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.16, 1.95)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_03jwh")
+
+[node name="Tread07" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1623969878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.415, 2.25)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_34iyd")
+
+[node name="Beam07" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1198297569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.355, 2.25)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_1rwx1")
+
+[node name="Bracket07L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1492953772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.34, 2.25)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_ae1nt")
+
+[node name="Bracket07R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1664628677]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.34, 2.25)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_6qg8a")
+
+[node name="Tread08" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=178962922]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.595, 2.55)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_p7dqm")
+
+[node name="Beam08" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1825951864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.535, 2.55)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_tfeex")
+
+[node name="Bracket08L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=2061399088]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.52, 2.55)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_3wn15")
+
+[node name="Bracket08R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1045030788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.52, 2.55)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_mff8a")
+
+[node name="Tread09" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=36046036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.775, 2.85)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_p5uw4")
+
+[node name="Beam09" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=867197051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.715, 2.85)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_1rkme")
+
+[node name="Bracket09L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1794054109]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.7, 2.85)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_aaqob")
+
+[node name="Bracket09R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=389877848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.7, 2.85)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_rvb53")
+
+[node name="Tread10" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1496686361]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.955, 3.15)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_jk7ot")
+
+[node name="Beam10" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1392154004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.895, 3.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_4gudp")
+
+[node name="Bracket10L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1493248119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 1.88, 3.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_d58vm")
+
+[node name="Bracket10R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1429081679]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 1.88, 3.15)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_flms3")
+
+[node name="Tread11" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=926559468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.135, 3.45)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_3b4xj")
+
+[node name="Beam11" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1239333309]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.075, 3.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_gnk0i")
+
+[node name="Bracket11L" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=988111022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.655, 2.06, 3.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_vkqxt")
+
+[node name="Bracket11R" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=447011713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.655, 2.06, 3.45)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_toj3n")
+
+[node name="@CollisionShape3D@66" type="CollisionShape3D" parent="Stairs_MetalConcrete" unique_id=1456107712]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0, 0.9728134, 1.8643119)
+shape = SubResource("BoxShape3D_3q5fq")
+
+[node name="Landing" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1897201673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, 4.6)
+material_override = ExtResource("5_u72e7")
+mesh = SubResource("BoxMesh_7d8gv")
+
+[node name="@CollisionShape3D@67" type="CollisionShape3D" parent="Stairs_MetalConcrete" unique_id=1407101727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.06, 4.6)
+shape = SubResource("BoxShape3D_c8xvp")
+
+[node name="WallL" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=518369668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 2.18, 2.8)
+material_override = ExtResource("8_10dod")
+mesh = SubResource("BoxMesh_kv4tl")
+
+[node name="@CollisionShape3D@68" type="CollisionShape3D" parent="Stairs_MetalConcrete" unique_id=1166107491]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 2.18, 2.8)
+shape = SubResource("BoxShape3D_nrhva")
+
+[node name="WallR" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=390540748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 2.18, 2.8)
+material_override = ExtResource("8_10dod")
+mesh = SubResource("BoxMesh_n1q4y")
+
+[node name="@CollisionShape3D@69" type="CollisionShape3D" parent="Stairs_MetalConcrete" unique_id=855725580]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.82, 2.18, 2.8)
+shape = SubResource("BoxShape3D_2hhmw")
+
+[node name="BackWall" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1846992168]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, 5.66)
+material_override = ExtResource("8_10dod")
+mesh = SubResource("BoxMesh_6r3qh")
+
+[node name="@CollisionShape3D@70" type="CollisionShape3D" parent="Stairs_MetalConcrete" unique_id=1434293271]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, 5.66)
+shape = SubResource("BoxShape3D_kki06")
+
+[node name="RailL" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1187076574]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, -0.65, 1.8946183, 1.311229)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_fj8j3")
+
+[node name="PostL00" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1661977998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 0.475, 0)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_tt6lt")
+
+[node name="PostL01" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=777718917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.195, 1.2)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_k5sk1")
+
+[node name="PostL02" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=739199218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 1.915, 2.4)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_g8jfu")
+
+[node name="PostL03" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=364121004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 2.635, 3.6)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_xhddr")
+
+[node name="LandingRailL" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1359119288]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65, 3.11, 4.6)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_pfykh")
+
+[node name="RailR" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1538302979]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0.65, 1.8946183, 1.311229)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_tva23")
+
+[node name="PostR00" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=696302475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 0.475, 0)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_8y83o")
+
+[node name="PostR01" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1370816249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.195, 1.2)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_7qoo8")
+
+[node name="PostR02" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=669626158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.915, 2.4)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_fequh")
+
+[node name="PostR03" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=257734507]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 2.635, 3.6)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_43i3w")
+
+[node name="LandingRailR" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=508487123]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 3.11, 4.6)
+material_override = ExtResource("7_6q7h2")
+mesh = SubResource("BoxMesh_layno")
+
+[node name="StringerL" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=657950888]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, -0.67, 0.8056023, 1.9646386)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_fketg")
+
+[node name="StringerR" type="MeshInstance3D" parent="Stairs_MetalConcrete" unique_id=1403926840]
+transform = Transform3D(1, 0, 0, 0, 0.8574929, 0.5144958, 0, -0.5144958, 0.8574929, 0.67, 0.8056023, 1.9646386)
+material_override = ExtResource("6_636oc")
+mesh = SubResource("BoxMesh_xopx2")
+
+[node name="Title" type="Label3D" parent="Stairs_MetalConcrete" unique_id=217983614]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.06, 4.4)
+pixel_size = 0.0038
+billboard = 1
+modulate = Color(0.96, 0.94, 0.88, 1)
+text = "B · 金属镂空踏步 + 混凝土墙"
+font_size = 34
+outline_size = 10
+
+[node name="LightBottom_MetalConcrete" type="OmniLight3D" parent="." unique_id=2110379265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 2.5, 2.6)
+light_color = Color(0.92, 0.94, 1, 1)
+light_energy = 3.6
+omni_range = 9.0
+omni_attenuation = 0.8
+
+[node name="LightTop_MetalConcrete" type="OmniLight3D" parent="." unique_id=1014165544]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 4.3, 6.2)
+light_color = Color(0.94, 0.92, 0.88, 1)
+light_energy = 2.2
+omni_range = 6.5
+omni_attenuation = 0.9

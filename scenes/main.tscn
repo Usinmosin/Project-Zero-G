@@ -18,8 +18,8 @@
 [ext_resource type="Resource" path="res://data/loot/pools/pool_weapon_supplies.tres" id="12_weapon"]
 [ext_resource type="Script" path="res://scripts/ui/enemy_showcase.gd" id="14_showcase"]
 [ext_resource type="Script" path="res://scripts/entities/extraction_zone.gd" id="18_jscy8"]
-[ext_resource type="Script" path="res://scripts/world/material_showcase.gd" id="19_matshow"]
-[ext_resource type="Script" path="res://scripts/world/stair_showcase.gd" id="20_stairshow"]
+[ext_resource type="PackedScene" path="res://scenes/world/showcase_materials.tscn" id="19_matshow"]
+[ext_resource type="PackedScene" path="res://scenes/world/showcase_stairs.tscn" id="20_stairshow"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wxsdv"]
 size = Vector3(106.54645, 0.2, 35.685425)
@@ -293,13 +293,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 collision_mask = 5
 script = ExtResource("11_yc10j")
 
-[node name="StairShowcase" type="Node3D" parent="."]
+[node name="StairShowcase" parent="." instance=ExtResource("20_stairshow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 12)
-script = ExtResource("20_stairshow")
 
-[node name="MaterialShowcase" type="Node3D" parent="."]
+[node name="MaterialShowcase" parent="." instance=ExtResource("19_matshow")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 19)
-script = ExtResource("19_matshow")
 
 [node name="EnemyShowcase" type="Node3D" parent="." unique_id=1668001153]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 10)

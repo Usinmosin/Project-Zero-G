@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/material_showcase.gd" id="1_c2udo"]
+[ext_resource type="Material" path="res://data/materials/showcase/doom_base_floor.tres" id="2_vyk38"]
+[ext_resource type="Material" path="res://data/materials/showcase/doom_base_ceil.tres" id="3_50epo"]
+[ext_resource type="Material" path="res://data/materials/showcase/doom_base_wall.tres" id="4_ncwxx"]
+[ext_resource type="Material" path="res://data/materials/showcase/doom_toxic_floor.tres" id="5_vohje"]
+[ext_resource type="Material" path="res://data/materials/showcase/doom_toxic_ceil.tres" id="6_npoti"]
+[ext_resource type="Material" path="res://data/materials/showcase/doom_toxic_wall.tres" id="7_py0lb"]
+[ext_resource type="Material" path="res://data/materials/showcase/container_rust.tres" id="8_h3g6h"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c2udo"]
+albedo_color = Color(0.09, 0.09, 0.1, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_vyk38"]
+size = Vector3(13.6, 0.4, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_50epo"]
+size = Vector3(2.8, 0.1, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ncwxx"]
+size = Vector3(2.8, 0.1, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vohje"]
+size = Vector3(2.8, 2.75, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_npoti"]
+size = Vector3(0.1, 2.75, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_py0lb"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h3g6h"]
+size = Vector3(2.8, 0.1, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0d7f1"]
+size = Vector3(2.8, 0.1, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ffnv"]
+size = Vector3(2.8, 2.75, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f6b3v"]
+size = Vector3(0.1, 2.75, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lj2tp"]
+size = Vector3(0.5, 0.5, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vimsy"]
+size = Vector3(2.2, 1.5, 1.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t8i7g"]
+size = Vector3(1.6, 1.2, 1.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lavw3"]
+size = Vector3(0.9, 0.9, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8yx55"]
+size = Vector3(1.2, 2, 1)
+
+[node name="MaterialShowcase" type="Node3D" unique_id=12208345]
+script = ExtResource("1_c2udo")
+
+[node name="ShowcasePlatform" type="MeshInstance3D" parent="." unique_id=1021073833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, 0)
+material_override = SubResource("StandardMaterial3D_c2udo")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vyk38")
+
+[node name="Booth_doom_base" type="Node3D" parent="." unique_id=1346018042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="Booth_doom_base" unique_id=341099115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = ExtResource("2_vyk38")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_50epo")
+
+[node name="Ceiling" type="MeshInstance3D" parent="Booth_doom_base" unique_id=1129267319]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+material_override = ExtResource("3_50epo")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ncwxx")
+
+[node name="WallBack" type="MeshInstance3D" parent="Booth_doom_base" unique_id=338275446]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.475, -1.4)
+material_override = ExtResource("4_ncwxx")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vohje")
+
+[node name="WallLeft" type="MeshInstance3D" parent="Booth_doom_base" unique_id=1932889645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.475, 0)
+material_override = ExtResource("4_ncwxx")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_npoti")
+
+[node name="ScaleCube" type="MeshInstance3D" parent="Booth_doom_base" unique_id=227909416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.35, -0.95)
+material_override = ExtResource("4_ncwxx")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_py0lb")
+
+[node name="BoothLight" type="OmniLight3D" parent="Booth_doom_base" unique_id=1481748979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 2.3, 1.35)
+light_color = Color(1, 0.84, 0.66, 1)
+light_energy = 2.6
+omni_range = 6.0
+omni_attenuation = 0.9
+
+[node name="Title" type="Label3D" parent="Booth_doom_base" unique_id=1706646845]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0.9)
+pixel_size = 0.0038
+billboard = 1
+modulate = Color(0.96, 0.94, 0.88, 1)
+text = "A · Doom 科技基地
+棕锈钢板 / 灰棕方格地 / 深灰顶板"
+font_size = 34
+outline_size = 10
+
+[node name="Booth_doom_toxic" type="Node3D" parent="." unique_id=1803828492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.2, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="Booth_doom_toxic" unique_id=1220329359]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = ExtResource("5_vohje")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_h3g6h")
+
+[node name="Ceiling" type="MeshInstance3D" parent="Booth_doom_toxic" unique_id=1930099372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+material_override = ExtResource("6_npoti")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0d7f1")
+
+[node name="WallBack" type="MeshInstance3D" parent="Booth_doom_toxic" unique_id=1262964286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.475, -1.4)
+material_override = ExtResource("7_py0lb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0ffnv")
+
+[node name="WallLeft" type="MeshInstance3D" parent="Booth_doom_toxic" unique_id=1167167346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.475, 0)
+material_override = ExtResource("7_py0lb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_f6b3v")
+
+[node name="ScaleCube" type="MeshInstance3D" parent="Booth_doom_toxic" unique_id=712548171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.35, -0.95)
+material_override = ExtResource("7_py0lb")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lj2tp")
+
+[node name="BoothLight" type="OmniLight3D" parent="Booth_doom_toxic" unique_id=1788964008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 2.3, 1.35)
+light_color = Color(0.88, 1, 0.78, 1)
+light_energy = 2.4
+omni_range = 6.0
+omni_attenuation = 0.9
+
+[node name="Title" type="Label3D" parent="Booth_doom_toxic" unique_id=39134641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0.9)
+pixel_size = 0.0038
+billboard = 1
+modulate = Color(0.96, 0.94, 0.88, 1)
+text = "D · Doom 毒废料
+毒绿涂装 / 污渍水泥地 / 脏顶板"
+font_size = 34
+outline_size = 10
+
+[node name="ContainerDisplay" type="Node3D" parent="." unique_id=451403452]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 0.2, -0.4)
+
+[node name="ContainerBig" type="MeshInstance3D" parent="ContainerDisplay" unique_id=1706102413]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = ExtResource("8_h3g6h")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vimsy")
+
+[node name="ContainerMid" type="MeshInstance3D" parent="ContainerDisplay" unique_id=889696369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.6, 0.5)
+material_override = ExtResource("8_h3g6h")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_t8i7g")
+
+[node name="ContainerSmall" type="MeshInstance3D" parent="ContainerDisplay" unique_id=1842555788]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0.45, 0.9)
+material_override = ExtResource("8_h3g6h")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lavw3")
+
+[node name="ContainerUpright" type="MeshInstance3D" parent="ContainerDisplay" unique_id=158603914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1, 0.6)
+material_override = ExtResource("8_h3g6h")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8yx55")
+
+[node name="ContainerLight" type="OmniLight3D" parent="ContainerDisplay" unique_id=2097779459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.6, 2.2)
+light_color = Color(1, 0.8, 0.62, 1)
+light_energy = 2.6
+omni_range = 7.0
+omni_attenuation = 0.9
+
+[node name="Title" type="Label3D" parent="ContainerDisplay" unique_id=1165082512]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2.55, 1.9)
+pixel_size = 0.0038
+billboard = 1
+modulate = Color(0.96, 0.94, 0.88, 1)
+text = "集装箱 · 橙锈波纹铁
+原 B 套墙材质，已用于货柜箱体"
+font_size = 34
+outline_size = 10

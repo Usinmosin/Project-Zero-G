@@ -28,6 +28,8 @@ const RUNS := [
 
 
 func _ready() -> void:
+	if get_child_count() > 0:
+		return  # 已烘焙成场景节点，不再重复生成
 	_build_platform(9.2, 7.6)
 	for entry in RUNS:
 		_build_run(entry)

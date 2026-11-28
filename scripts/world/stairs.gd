@@ -36,6 +36,8 @@ var _rail_mat: Material
 
 
 func _ready() -> void:
+	if get_child_count() > 0:
+		return  # 已烘焙成场景节点，不再重复生成
 	collision_layer = 4     # World
 	collision_mask = 0
 	_resolve_materials()

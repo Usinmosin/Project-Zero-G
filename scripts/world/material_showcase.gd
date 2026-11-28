@@ -33,6 +33,8 @@ const CONTAINER_DESC := "原 B 套墙材质，已用于货柜箱体"
 
 
 func _ready() -> void:
+	if get_child_count() > 0:
+		return  # 已烘焙成场景节点，不再重复生成
 	_build_platform()
 	var index := 0
 	for entry in SETS:
