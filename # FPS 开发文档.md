@@ -170,133 +170,44 @@ WeaponState = magazine_ammo / loaded_ammo_id / current_durability /
 
 ## 5. 系统速查
 
-### 5.1 输入 / UI
+> 只给一句话定位；字段、公式、坑一律看对应参考文档，本文不维护第二份字段表。
 
-| 输入 | 行为 |
-|---|---|
-| WASD / Space / Shift / C | 移动 / 跳 / 跑 / 蹲 |
-| 鼠标左/右 | 开火 / 瞄准 |
-| R | 换弹 |
-| B | 射击模式（支持的枪） |
-| X | 切换弹种 |
-| E | 互动/搜刮 |
-| Tab | 背包 |
-| F1 | 调试面板 |
-| 1~0 | 武器或快捷物品 |
-| Esc | 关最上层界面/暂停 |
-
-### 5.2 武器 / 弹药 / 配件
-
-- `WeaponData`：`weapon_class / fire_rate / max_ammo / reload_time / spread_angle / max_durability / mod_slots / tags / aim_fov / 近战参数 / 音效/动画`。
-- 第一人称贴图位置：`screen_offset / screen_scale / sprite_offset` 用 `tools/weapon_aligner.tscn` 可视化调，导入新图先跑 `--audit` 体检（见《操作指南/武器贴图对齐》）。
-- `WeaponState` 随武器保存弹匣、弹种、耐久、配件、热键、自定义名。
-- 弹种：`AmmoData` 决定伤害、弹丸数、对生物/机械/护甲系数、状态效果；X 只列已拥有弹种。
-- 配件：`AttachmentData` 用 `slot_id/tags/granted_tags` 匹配；转接口允许嵌套；`AttachmentService` 缓存有效属性。
-- 换弹：普通、两段式、逐发；切枪会保留/取消阶段；无动画时贴图移出屏幕。
-- 耐久：1000 制，`WeaponState.current_durability`；低于阈值散布变差。
-- 近战：`WeaponClass.MELEE`，扇形判定；三棱军刺 `melee_sanleng`。
-
-### 5.3 生命 / 黑肢 / 改造
-
-- `HealthComponent`：7 部位（头/胸/腹/左右手/左右腿），头/胸归零死亡，其他黑肢。
-- 黑肢惩罚统一 `get_limb_penalties()`：移动/跳跃/散布/换弹/后坐。
-- 护甲按部位覆盖；`ItemStack.durability` 存耐久。
-- `BodyModifierData` 是物品，安装到 `Profile.body_modifications`；效果由 `HealthComponent` 应用。
-- 术后虚弱：安装后 1 回合 `post_op_weakness`（最大生命/体力/散布/换弹），可在基地等待恢复；`TurnService.EFFECT_DEFS` 可扩展。
-- 手术包：`ConsumableData.restore_blacked_parts`，修复一个黑肢；头/胸不可手术。
-
-### 5.4 敌人 / AI
-
-- `EnemyData`：`body_plan`（人形/四足/无人机/炮塔）、生物/机械、感知/攻击/巡逻、装备、掉落、立绘。
-- `EnemyStateMachine`：idle/patrol/chase/search/attack；战术组件只提供移动目标。
-- 战术：`EnemyTacticsComponent` 分配 point/flank/support；掩体 Marker3D 组 `enemy_cover`。
-- `EnemyDirector` 控制补人/节奏，不直接操作单个敌人。
-- 掉落：武器必掉；护甲/头盔/弹挂按 `equipment_drop_chance`；额外 `loot_table`。
-
-### 5.5 物资 / 地图
-
-- 地面刷新：`LootSpawnPoint` + `LootPoolData`；容器：`LootContainer` + E 搜索。
-- `LootPoolData`：基础表、贵重表、贵重率、数量倍率、最大堆数、空箱率；实例可覆盖。
-- 回合补给会乘到数量/贵重率（`TurnService.get_loot_modifiers`）。
-- `MapData`：id/display_name/scene/min_level/enemy_count_range/roster/时限/撤离停留；地图是 Godot 场景/CSG/模型，生活区与仓库区用 `tools/mapgen/` 白模生成器。
-- 门与门禁：普通门 `scenes/world/door.tscn`（E 开关）；条件门禁 `scenes/world/access_gate.tscn`（`required_item_id` / `consume_key` / `min_total_level` / `required_flag`，解锁只在本次战局有效），白模 spec 里 opening 写 `kind: "gate"` 即生成。
-- 当前地图：`map_life_1`（生活区·栖木环，新手）、`map_depot_1`（仓库区·锚点坞，中等）、`map_z_1`（武装区占位）、`map_graybox`（灰盒测试）。
-
-### 5.6 回合 / 区域 / 保险
-
-- 1 次出击结束 = +1 回合；基地等待 1/3/5 回合；任何难度死亡都 +1。
-- 区域：补给/警戒；等待时生活区警戒下降、医疗/武装上升；高警戒压补给。
-- 敌人数量按警戒插值；物资按补给缩放。
-- 死亡掉落：新档难度可选全部掉落 / 武器/穿戴物保留 / 不掉落；标准/困难默认 ALL，简单默认装备保留；超时/放弃保留装备；仓库安全。
-- 保险：所有已装备/背包内武器与穿戴物都可投保；只收保费（12%，最低 ¥10，按耐久），无件数上限，死亡后 3 回合（高警戒 +1）**100% 必回仓库**；不自动装备。
-- 详细规则见 `docs/开发参考/回合制时间与区域状态.md`。
-
-### 5.7 制造 / 经济 / NPC
-
-- 工作台 + 工具架 v2（`StationToolRack`：不限格、按 `station_tags` 过滤、同品质取最高不叠加）+ 医疗终端工具架；配方 `CraftRecipeData` 支持技能、材料、工作台等级、工具品质、成功率、时间、批量、拆解。
-- 制造/拆解即时完成；材料替代走 `MaterialGroupData`（`CraftIngredientData.material_group`），同一物品可用 `ItemData.craft_recipes` 配多个配方变体。
-- 资金：`Profile.currency`；撤离津贴 = 保底 + 带出估值比例；商人物品/收购/好感度。
-- 医疗终端：安装/卸下身体改造，需要医疗工具/等级/材料；失败率由 `install_risk` × 难度。
-- 商人对话：`data/dialogues/<npc_id>.tres` + `DialogueService`；选项支持好感门槛、一次性旗标、给物品/解锁/资金等 effects，见 `docs/开发参考/商人对话.md`。
-- 任务：`data/tasks/*.tres` + `TaskService`；击杀/撤离/对话/购买事件推进，基地顶栏和 Tab 顶部「任务」打开同一个 `TaskPanel`，见 `docs/开发参考/任务系统.md`。
-
-### 5.8 音乐 / 天空盒 / 存档
-
-- `MusicManager`：菜单/基地/关卡/战斗音乐，交叉淡化；WAV/OGG/MP3 循环。
-- 天空盒：`data/sky/space_sky.tres` 全地图共用；程序化星云/星点 + NASA 哈勃火星圆盘贴图。
-- 存档：3 栏位；`SaveSystem` 存 Profile + CampaignState；测试副本改 `doomlike_devtest`。
+| 系统 | 一句话 | 文档 |
+|---|---|---|
+| 输入 / UI | WASD 移动、左右键开火/瞄准、R 换弹、B 射击模式、X 弹种、E 互动、Tab 背包、F1 调试、1~0 武器/快捷物品、Esc 关界面 | [物品与界面](docs/开发参考/物品与界面.md)、[设置与存档](docs/开发参考/设置与存档.md) |
+| 武器 / 弹药 / 配件 | 伤害在弹药；4 槽；1000 制耐久；普通/两段式/逐发换弹；配件按 `slot_id + tags` 匹配、可转接 | [武器系统](docs/开发参考/武器系统.md) |
+| 投掷物 | 67 式破片 / 高爆 / EMP；数字键拿起、左键投掷 | [投掷物与爆炸物](docs/开发参考/投掷物与爆炸物.md) |
+| 生命 / 黑肢 / 改造 | 7 部位、头胸归零死亡；黑肢惩罚统一 `get_limb_penalties()`；改造是物品，基地医疗终端安装 | [生命与改造](docs/开发参考/生命与改造.md) |
+| 敌人 / AI | 人形/四足/无人机/炮塔；状态机 + 战术组件 + AI 导演；命中盒独立 | [敌人与AI](docs/开发参考/敌人与AI.md) |
+| 制造 / 经济 / NPC | 工具架 v2（同品质取最高不叠加）；材料组替代、多配方变体；撤离津贴 + 商人好感 | [制造与经济](docs/开发参考/制造与经济.md) |
+| 任务 / 对话 | `.tres` 数据驱动、事件推进；基地顶栏与 Tab 打开同一个面板 | [任务与商人对话](docs/开发参考/任务与商人对话.md) |
+| 回合 / 区域 / 保险 | 每次出击 +1 回合；补给/警戒影响敌人数量与物资；保费 12%、3 回合 100% 回仓 | [回合制时间与区域状态](docs/开发参考/回合制时间与区域状态.md) |
+| 世界 / 地图 | 地图 = 场景 + `MapData`；白模走 `tools/mapgen/`；门/门禁、物资池见文档 | [世界与地图](docs/开发参考/世界与地图.md) |
+| 音乐 / 天空 / 存档 | 3 栏位；Profile 与 CampaignState 分开存 | [设置与存档](docs/开发参考/设置与存档.md)、[太空天空盒](docs/开发参考/太空天空盒.md) |
+| 规划 / 待拍板 | 三条深化线的已定规则与未做项；需要拍板的清单 | [深化规划](docs/开发参考/深化规划.md)、[下一步决定](docs/下一步决定.md) |
 
 ---
 
 ## 6. 核心数据类
 
-| 类 | 关键字段 |
-|---|---|
-| `ItemData` | id, display_name, description, icon, volume, weight, max_stack, base_value, item_type(0–9), caliber, craft_recipe / craft_recipes, material_tags / material_form / material_tier |
-| `CraftRecipeData` | required_skill_id/level, required_crafting_level, base_success_chance, success_chance_per_level, station_tier, required_qualities, ingredients, output_count, disassemble_yield, variant_name |
-| `MaterialGroupData` | id, display_name, members（可替代材料） |
-| `WeaponData` | weapon_class, fire_mode, fire_rate, max_ammo, reload_time, spread_angle, max_durability, mod_slots, tags, aim_fov, 音效/动画, 近战参数 |
-| `WeaponState` | fire_mode, magazine_ammo, loaded_ammo_id, preferred_ammo_id, current_durability, reload_stage, installed_attachments, hotkey, custom_name |
-| `ItemStack` | item, count, weapon_state, durability, contents |
-| `GearData` | gear_slot, armor_value, max_durability, covered_slots, layer, encumbrance, storage_volume/weight/accepts, status_resistance |
-| `AttachmentData` | slot_id, tags, granted_tags, adapter_slot_id, visuals, 属性修正, aim_fov_override, requires_workbench/skill/items |
-| `BodyModifierData` | category, part_id, health_bonus, damage_multiplier, replace_limb, install_risk, post_op_effect_id/turns, required_skill/items |
-| `AmmoData` | damage, pellets_per_shot, is_default, 对生物/机械/护甲系数, 状态效果, projectile_speed, gravity, whiz_sound |
-| `ConsumableData` | heal_amount, use_time, restore_blacked_parts, cure_bleed/burn/poison/emp |
-| `EnemyData` | body_plan, is_biological, max_health, behavior, 感知/攻击/巡逻, equipment, carried_items, loot_table, sprite |
-| `MapData` | id, display_name, scene, min_level, enemy_count_range, enemy_roster_ids, raid_time_limit, extraction_hold_time |
-| `LootPoolData` | loot_table, valuable_table, valuable_chance, count_multiplier, max_total_stacks, empty_chance |
-| `Profile` | 见 4.1 |
-| `CampaignState` | turn, areas, player_effects, insurance_claims, log |
-| `DialogueData` / `DialogueNodeData` / `DialogueChoiceData` | npc_id/start_node；节点文本/next/choices；选项条件/好感/once/effects |
+数据类全在 `scripts/data/`，字段以代码 `@export` 与对应参考文档为准：
+
+- **物品链**：`ItemData`（`item_type` 0–9）→ `WeaponData` / `GearData` / `AmmoData` / `AttachmentData` / `ConsumableData` / `ToolData` / `ThrowableData` / `BodyModifierData`。
+- **配方**：`CraftRecipeData` / `CraftIngredientData` / `MaterialGroupData`。
+- **实例**：`ItemStack`（item + count + `weapon_state` + durability + contents）、`WeaponState`。
+- **世界与敌人**：`EnemyData` / `MapData` / `LootPoolData` / `LootTableData` / `EnemyTacticsData`。
+- **存档**：`Profile`（见 4.1）、`CampaignState`、`DifficultySettings`。
+- **任务/对话**：`TaskData` / `TaskObjectiveData` / `TaskRewardData`；`DialogueData` / `DialogueNodeData` / `DialogueChoiceData`。
 
 ---
 
 ## 7. 内容扩展工作流
 
-| 加什么 | 放哪里 | 关键点 |
-|---|---|---|
-| 物品 | `data/items/*.tres` | `ItemData`，id 唯一；堆叠/重量/价值 |
-| 武器 | `data/weapons/*.tres` | `WeaponData`，弹道/音效/动画/后坐力 |
-| 配件 | `data/attachments/*.tres` | `AttachmentData`，槽位/标签/转接口 |
-| 弹药 | `data/items/ammo/*.tres` | `AmmoData`，生物/机械/护甲系数 |
-| 身体改造 | `data/body_modifications/*.tres` | `BodyModifierData` + 医疗等级/材料 |
-| 制造配方 | 物品 `.tres` 的 `craft_recipe` / `craft_recipes` | 技能/材料组/工作台/工具品质/成功率；多变体各出一张卡 |
-| 材料组 | `data/materials/groups/*.tres` | `MaterialGroupData`，配方用 `material_group + group_count` |
-| 投掷物 | `data/items/throwables/*.tres` | `ThrowableData`，`detonation_type` 决定破片/高爆/EMP |
-| 装备 | `data/items/*.tres` | `GearData`，`gear_slot` 对应布局 |
-| 敌人 | `data/enemies/*.tres` | `EnemyData` + 装备/掉落；可选 tactics |
-| 战术/掩体 | `data/tactics/*.tres` / Marker3D | `enemy_cover` 组优先 |
-| 掉落/物资池 | `data/loot/*.tres` / `pools/*.tres` | 表 + `LootPoolData` |
-| 地图 | `data/maps/*.tres` + 场景 | `MapData` + 刷怪/撤离/导航；白模走 `tools/mapgen/` |
-| 任务 | `data/tasks/*.tres` | `TaskData` + 目标/奖励；`TaskService` 扫描，不改注册代码 |
-| 商人对话 | `data/dialogues/<npc_id>.tres` | `DialogueData` 树，好感门槛/一次性旗标/effects |
-| BGM | `data/music/*.tres` | `MusicTrackData` |
+加内容只写 `.tres`，不改注册代码：`ContentRegistry` 递归扫描 `data/` 固定目录（物品/武器/配件/改造共用 `ITEM_DIRS`），任务/对话/材料组各有独立 Service 扫描。
 
-新增内容不改注册代码；`ContentRegistry` 按目录扫描，物品/武器/配件/改造共用 `ITEM_DIRS`；任务/对话/材料组各有独立 Service 扫描。
+**放哪个目录、必填哪些字段、怎么验证**统一见 [操作指南](docs/操作指南.md)；注册与命名空间见 [ContentRegistry 与命名空间](docs/ContentRegistry%20与命名空间.md)。
 
 ---
-
 ## 8. 测试与验收
 
 ### 8.1 规模
@@ -377,13 +288,13 @@ $godot = "F:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
 
 ## 10. 下一步
 
-### 建议优先
+路线与优先级只维护在 [未来规划](docs/未来规划.md)；需要拍板的事项只在 [下一步决定](docs/下一步决定.md)。本文不重复列表。
 
-1. **精英/BOSS 迁移**：设计讨论里的 `EliteData` 路线；当前未实现。
-2. **回合系统深化**：事件卡、合约、动态商人、情报精度；先试玩当前等待/保险数值。
-3. **敌人 AI**：压制、撤退、换弹掩护、掩体导航可达性。
-4. **内容/地图**：生活区/仓库区已出白模；下一步做通用 `AccessGate`（D 区/保税笼/医疗钥匙房）、医疗区，再补正式美术。
-5. **UI/UX/音频**：本地化、脚步/换弹/搜刮细分、AI 听觉联动。
+当前最靠前的三件事：
+
+1. **关卡内容**：把已实现的 `AccessGate` 接到 D 区 / 保税笼 / 医疗区钥匙房（需定解锁条件），再排医疗区。
+2. **精英/BOSS 原型**：按 [未来规划 §8 技术选型](docs/未来规划.md) 用 Beehave 做一个仓库区精英，不动现有状态机。
+3. **技术债**：拆 `base_screen.gd` / `inventory_panel.gd` / 缓存 `_limb_penalties()`，见未来规划 §6。
 
 ### 暂不做
 
@@ -391,31 +302,31 @@ $godot = "F:\Godot_v4.7.2\Godot_v4.7.2-stable_win64_console.exe"
 - 完整器官义体树（先跑通现有安装/卸下/存档/效果）。
 - 为配件组合烘焙整套枪图（分层够用）。
 
-> 需要拍板的事项集中记录在 `docs/下一步决定.md`。
-
 ---
 
 ## 11. 文档索引
 
 | 主题 | 文档 |
 |---|---|
-| 操作/调试/内容制作 | `docs/操作指南/调试与测试.md`、`docs/操作指南/内容制作速查.md` |
-| 武器/配件/换弹/近战 | `docs/开发参考/武器系统.md` |
-| 物品/UI/HUD/快捷栏 | `docs/开发参考/物品与界面.md` |
-| 生命/黑肢/改造 | `docs/开发参考/生命与改造.md` |
-| 敌人/AI/掉落 | `docs/开发参考/敌人与AI.md` |
-| 制造/经济/NPC | `docs/开发参考/制造与经济.md` |
-| 商人对话/好感度 | `docs/开发参考/商人对话.md` |
-| 任务/进度/奖励 | `docs/开发参考/任务系统.md` |
-| 世界/地图/物资/导出 | `docs/开发参考/世界与地图.md`；`docs/设计图/生活区设计.md`、`docs/设计图/仓库区设计.md` |
-| 设置/按键/存档/体力/音乐 | `docs/开发参考/设置与存档.md` |
-| 内容注册/命名空间 | `docs/ContentRegistry 与命名空间.md` |
-| 回合/区域/保险 | `docs/开发参考/回合制时间与区域状态.md` |
-| 天空盒 | `docs/开发参考/太空天空盒.md` |
-| 未来规划/待决定 | `docs/未来规划.md`、`docs/下一步决定.md` |
-| 素材授权 | `docs/素材来源与授权.md`、`docs/音效来源与许可.md` |
+| 操作/加内容/调试 | [docs/操作指南.md](docs/操作指南.md) |
+| 武器/弹药/配件/换弹/近战/弹孔 | [docs/开发参考/武器系统.md](docs/开发参考/武器系统.md) |
+| 物品/UI/HUD/快捷栏/容器 | [docs/开发参考/物品与界面.md](docs/开发参考/物品与界面.md) |
+| 投掷物/爆炸/手持 | [docs/开发参考/投掷物与爆炸物.md](docs/开发参考/投掷物与爆炸物.md) |
+| 生命/黑肢/改造/难度 | [docs/开发参考/生命与改造.md](docs/开发参考/生命与改造.md) |
+| 敌人/AI/战术/掉落 | [docs/开发参考/敌人与AI.md](docs/开发参考/敌人与AI.md) |
+| 制造/经济/NPC | [docs/开发参考/制造与经济.md](docs/开发参考/制造与经济.md) |
+| 任务/对话/好感 | [docs/开发参考/任务与商人对话.md](docs/开发参考/任务与商人对话.md) |
+| 工具/技能/材料深化 | [docs/开发参考/深化规划.md](docs/开发参考/深化规划.md) |
+| 回合/区域/保险 | [docs/开发参考/回合制时间与区域状态.md](docs/开发参考/回合制时间与区域状态.md) |
+| 设置/按键/存档/体力/音乐 | [docs/开发参考/设置与存档.md](docs/开发参考/设置与存档.md) |
+| 世界/地图/物资/导出 | [docs/开发参考/世界与地图.md](docs/开发参考/世界与地图.md)、[docs/设计图/生活区设计.md](docs/设计图/生活区设计.md)、[docs/设计图/仓库区设计.md](docs/设计图/仓库区设计.md) |
+| 内容注册/命名空间 | [docs/ContentRegistry 与命名空间.md](<docs/ContentRegistry 与命名空间.md>) |
+| 天空盒 | [docs/开发参考/太空天空盒.md](docs/开发参考/太空天空盒.md) |
+| 路线/待拍板 | [docs/未来规划.md](docs/未来规划.md)、[docs/下一步决定.md](docs/下一步决定.md) |
+| 回合设计讨论 | [docs/设计讨论-回合制时间.md](docs/设计讨论-回合制时间.md) |
+| 素材与授权 | [docs/素材与授权.md](docs/素材与授权.md) |
 
 ---
 
 文档版本：v2.25
-最后更新：2026-11-28，文档校对（与代码对齐：`Profile.VERSION = 6`、`station_tools`、`TurnService.AREA_PROFILES` 四图、`ItemType` 0–9、材料组替代）。
+最后更新：2026-11-28，文档整合（合并规划/授权/操作指南，主文档改为索引式；新增 `AccessGate`）。
