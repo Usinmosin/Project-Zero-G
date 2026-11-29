@@ -1,7 +1,7 @@
 # ContentRegistry 与命名空间
 
 `ContentRegistry` 是 Autoload，启动时扫描 `data/` 下所有内容资源，提供短 id/完整 id 查询和存档兼容。
-`ItemDatabase` / `NpcDatabase` 旧门面已删除；ModLoader 尚未实现。
+`ItemDatabase` / `NpcDatabase` 旧门面已删除；**数据 Mod 已实现 P1**：`ModLoader` 扫描 `res://mods` + `user://mods`，按命名空间注册（见 [Mod 制作](开发参考/Mod 制作.md)）。
 
 ---
 
@@ -82,4 +82,4 @@ data/items/*.tres, data/weapons/*.tres
 
 ## 7. 未来 Mod
 
-数据 Mod 规划见 `docs/未来规划.md`：先抽象内容根路径，再做 `user://mods` 扫描与命名空间；当前不做。
+数据 Mod 已实现：`ModLoader` + `ContentRegistry._scan_mods()` 扫描 `res://mods` / `user://mods`，物品完整 id 为 `modid:item_id`；限制与格式见 [Mod 制作](开发参考/Mod 制作.md)。

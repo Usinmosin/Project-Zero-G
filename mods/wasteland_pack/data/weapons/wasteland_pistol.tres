@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_weapon"]
+[ext_resource type="Texture2D" path="res://mods/wasteland_pack/assets/pistol.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://scenes/entities/projectile.tscn" id="3_projectile"]
+[ext_resource type="Resource" path="res://data/projectiles/visual_pistol.tres" id="4_visual"]
+[ext_resource type="SpriteFrames" path="res://data/weapons/frames/pistol_frames.tres" id="5_frames"]
+[ext_resource type="AudioStream" path="res://audio/sfx/pistol_shot.mp3" id="6_shoot"]
+[ext_resource type="AudioStream" path="res://audio/sfx/reload_pistol.wav" id="7_reload"]
+
+[resource]
+script = ExtResource("1_weapon")
+series = &"wasteland"
+id = "wasteland_pistol"
+display_name = "废土手枪"
+description = "用废旧零件拼出来的 9x19 手枪：弹容 8，精度一般，但胜在好修。"
+caliber = "9x19"
+weapon_class = 1
+max_ammo = 8
+fire_rate = 0.42
+reload_time = 1.9
+auto_fire = false
+max_durability = 600.0
+durability_loss_per_shot = 4.0
+durability_accuracy_threshold = 0.6
+durability_max_spread_multiplier = 2.0
+has_action = true
+action_loss_per_shot = 1.2
+spread_angle = 1.9
+recoil_pitch = 2.4
+recoil_yaw = 1.4
+ergonomics = 70.0
+weight = 1.1
+volume = 1.5
+base_value = 450
+max_stack = 1
+tint_color = Color(0.85, 0.8, 0.72, 1)
+tags = Array[String](["pistol", "wasteland"])
+icon = ExtResource("2_icon")
+projectile_scene = ExtResource("3_projectile")
+projectile_visual = ExtResource("4_visual")
+sprite_frames = ExtResource("5_frames")
+shoot_sound = ExtResource("6_shoot")
+reload_sound = ExtResource("7_reload")

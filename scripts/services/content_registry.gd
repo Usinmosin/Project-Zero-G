@@ -73,6 +73,7 @@ func _ready() -> void:
 	_scan_content_dir(EQUIPMENT_DIR, "equipment")
 	_scan_content_dir(SKILL_DIR, "skills")
 	_scan_content_dir(BODY_MOD_DIR, "body_mods")
+	_scan_mods()
 	print("[ContentRegistry] 物品 %d / 敌人 %d / 地图 %d / NPC %d / 掉落表 %d / 装备布局 %d / 技能 %d / 身体改造 %d" % [
 		_items.size(),
 		_content["enemies"].size(),
@@ -483,6 +484,28 @@ func base_id_of(id: String) -> String:
 	return id
 
 
+# ==================== 数据 Mod（P1）====================
+# ModLoader 只发现包；这里按命名空间扫描包内的 data/ 目录。
+func _scan_mods() -> void:
+	if not is_instance_valid(ModLoader):
+		return
+	for mod in ModLoader.mods:
+		var mod_id := str(mod.get("id", ""))
+		var root_path := str(mod.get("root", ""))
+		if mod_id == "" or root_path == "":
+			continue
+		for sub in ["items", "weapons", "attachments", "body_modifications"]:
+			var item_dir: String = str(root_path) + "data/" + sub + "/"
+			if DirAccess.dir_exists_absolute(item_dir):
+				_scan_dir(item_dir, mod_id)
+		for entry in [["enemies", "enemies"], ["maps", "maps"], ["npcs", "npcs"],
+				["loot", "loot"], ["equipment", "equipment"], ["skills", "skills"],
+				["body_modifications", "body_mods"]]:
+			var content_dir: String = str(root_path) + "data/" + entry[0] + "/"
+			if DirAccess.dir_exists_absolute(content_dir):
+				_scan_content_dir(content_dir, entry[1], mod_id)
+		print("[ContentRegistry] 已扫描 Mod：%s（%s）" % [mod_id, root_path])
+
 func _scan_dir(path: String, p_namespace: String) -> void:
 	var dir := DirAccess.open(path)
 	if dir == null:
@@ -513,12 +536,15 @@ func _logical_resource_name(fname: String) -> String:
 func _register_path(full_path: String, p_namespace: String) -> void:
 	var res := load(full_path)
 	if res is ItemData:
+		# Mod 物品没有自带图标时，用 mod.json 里声明的包图标（支持 user:// 外部图片）
+		if p_namespace != CORE_NAMESPACE and res.icon == null:
+			res.icon = ModLoader.get_icon(p_namespace)
 		register_item(res, p_namespace)
 
 
 # ==================== 内容扫描（P10-B）====================
 
-func _scan_content_dir(path: String, kind: String) -> void:
+func _scan_content_dir(path: String, kind: String, p_namespace: String = CORE_NAMESPACE) -> void:
 	var dir := DirAccess.open(path)
 	if dir == null:
 		push_warning("ContentRegistry: 目录不存在 " + path)
@@ -528,36 +554,36 @@ func _scan_content_dir(path: String, kind: String) -> void:
 	while fname != "":
 		if dir.current_is_dir():
 			if not fname.begins_with("."):
-				_scan_content_dir(path + fname + "/", kind)
+				_scan_content_dir(path + fname + "/", kind, p_namespace)
 		elif _is_resource_file(fname):
-			_register_content_path(path + _logical_resource_name(fname), kind)
+			_register_content_path(path + _logical_resource_name(fname), kind, p_namespace)
 		fname = dir.get_next()
 	dir.list_dir_end()
 
 
-func _register_content_path(full_path: String, kind: String) -> void:
+func _register_content_path(full_path: String, kind: String, p_namespace: String = CORE_NAMESPACE) -> void:
 	var res := load(full_path)
 	if res == null:
 		return
 	match kind:
 		"enemies":
 			if res is EnemyData:
-				register_content(kind, res, res.id)
+				register_content(kind, res, res.id, p_namespace)
 		"maps":
 			if res is MapData:
-				register_content(kind, res, res.id)
+				register_content(kind, res, res.id, p_namespace)
 		"npcs":
 			if res is NpcData:
-				register_content(kind, res, res.id)
+				register_content(kind, res, res.id, p_namespace)
 		"loot":
 			if res is LootTableData:
-				register_content(kind, res, res.id)
+				register_content(kind, res, res.id, p_namespace)
 		"equipment":
 			if res is EquipmentLayoutData:
-				register_content(kind, res, res.id)
+				register_content(kind, res, res.id, p_namespace)
 		"skills":
 			if res is SkillData:
-				register_content(kind, res, res.id)
+				register_content(kind, res, res.id, p_namespace)
 		"body_mods":
 			if res is BodyModifierData:
-				register_content(kind, res, res.id)
+				register_content(kind, res, res.id, p_namespace)
