@@ -505,7 +505,26 @@ func _scan_mods() -> void:
 			var content_dir: String = str(root_path) + "data/" + entry[0] + "/"
 			if DirAccess.dir_exists_absolute(content_dir):
 				_scan_content_dir(content_dir, entry[1], mod_id)
+		_resolve_mod_map_scenes(mod_id, str(root_path))
 		print("[ContentRegistry] 已扫描 Mod：%s（%s）" % [mod_id, root_path])
+
+# Mod 地图用 scene_path（相对包根）而不是写死 user:// 或 res:// 路径
+func _resolve_mod_map_scenes(mod_id: String, root_path: String) -> void:
+	var table: Dictionary = _content.get("maps", {})
+	for key in table.keys():
+		if not str(key).begins_with(mod_id + ":"):
+			continue
+		var map = table[key]
+		if not (map is MapData):
+			continue
+		if map.scene_path == "":
+			continue
+		var scene_file: String = str(root_path) + map.scene_path
+		var packed = load(scene_file)
+		if packed is PackedScene:
+			map.scene = packed
+		else:
+			push_warning("ContentRegistry: Mod 地图场景加载失败 %s" % scene_file)
 
 func _scan_dir(path: String, p_namespace: String) -> void:
 	var dir := DirAccess.open(path)
