@@ -169,6 +169,8 @@ Enemy: move_towards_player()          # 使用战术目标
 ## 9. 新增敌人
 
 1. 复制 `data/enemies/drone_scav.tres` 改 `id`、`body_plan`、`is_biological`、`max_health`、`move_speed`；远程必须有 `primary_weapon` 与 `equipment_layout`。`ContentRegistry` 自动扫描 `data/enemies/`，无需注册表代码
+Mod 敌人：复制 `data/enemies/*.tres` 改 `id` / `tint_color` / `sprite_modulate` 等，地图 `enemy_roster_ids` 用完整 id（`包id:敌id`）；详细格式见项目外 `Mod 操作手册.md`。
+
 2. 在 `MapData.tres` 的 `enemy_roster_ids` 加 id（`core:` 前缀可选），`enemy_count_range` 控数量；刷怪点仍是 `enemy_spawn` 组的 `Marker3D`，`RaidSession` 随机挑点挑阵容
 3. F6 直跑地图没有 `MapData`，走 `RaidSession.DEFAULT_ROSTER`，把 id 加进该数组即可刷出
 4. 换贴图：设 `sprite` / `sprite_height` / `sprite_modulate` / `hide_mesh`，设了就隐藏占位网格
