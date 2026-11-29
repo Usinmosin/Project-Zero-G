@@ -78,6 +78,15 @@ mods/wasteland_pack/
 - 图标来自 OpenGameArt **CC0 Firearm Icons**（作者 AntumDeluge，原始来源 turacept，CC0）。
 - 外部安装验证：复制到 `%APPDATA%\Godot\app_userdata\Project- Zero-G\mods\wasteland_ext\`，改 `id` 为 `wasteland_ext`，启动后日志出现 `已加载 2 个 Mod：wasteland_pack(res), wasteland_ext(user)`，物品数 +1。
 
+## 8. 游戏内 Mod 管理
+
+主菜单「Mod 管理」按钮（`ModPanel`）：
+
+- 列出 `res://mods` + `user://mods` 发现的所有包，显示名称、id、版本、来源（项目内/外部）。
+- **启用/禁用**、**↑/↓ 调整加载顺序**（顺序决定命名空间冲突时谁先注册）。
+- 「打开 Mods 文件夹」直接打开 `user://mods`；「重新扫描」刷新列表。
+- 配置保存在 `user://mods_config.json`：`{"order": ["id"...], "disabled": ["id"...]}`。
+- **启用/禁用/排序在下次启动时生效**：`ContentRegistry` 只在启动时扫描，运行中不会卸载已注册内容。
 ## 8. 限制 / 下一步
 
 | 限制 | 说明 |

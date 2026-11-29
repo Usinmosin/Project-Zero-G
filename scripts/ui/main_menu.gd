@@ -10,6 +10,7 @@ extends Control
 @onready var _hint: Label = $Center/Panel/Margin/VBox/Hint
 
 var _music_panel: MusicPlayerPanel = null
+var _mod_panel: ModPanel = null
 var _difficulty_panel: DifficultyPanel = null
 var _main_buttons: Array[Button] = []
 var _confirm: ConfirmationDialog = null
@@ -44,7 +45,15 @@ func _ready() -> void:
 	vbox.add_child(music_button)
 	vbox.move_child(music_button, %SettingsButton.get_index())
 
-	_main_buttons = [%StartButton, %SettingsButton, %QuitButton, music_button]
+	_mod_panel = ModPanel.new()
+	add_child(_mod_panel)
+	var mod_button := Button.new()
+	mod_button.text = "Mod 管理"
+	mod_button.pressed.connect(_mod_panel.open)
+	vbox.add_child(mod_button)
+	vbox.move_child(mod_button, %SettingsButton.get_index())
+
+	_main_buttons = [%StartButton, %SettingsButton, %QuitButton, music_button, mod_button]
 	%StartButton.visible = true
 	%SettingsButton.visible = true
 	%QuitButton.visible = true

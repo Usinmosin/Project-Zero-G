@@ -8,8 +8,11 @@ extends Node
 
 const MOD_ROOTS := ["res://mods/", "user://mods/"]
 const MANIFEST := "mod.json"
+const CONFIG_PATH := "user://mods_config.json"
 
-var mods: Array[Dictionary] = []
+var mods: Array[Dictionary] = []        # 启用中的包（按加载顺序）
+var discovered: Array[Dictionary] = []  # 全部发现到的包（含禁用）
+var _config: Dictionary = {"order": [], "disabled": []}
 var _icons: Dictionary = {}   # mod_id -> Texture2D
 
 
@@ -18,17 +21,103 @@ func _ready() -> void:
 
 
 func scan() -> void:
+	_config = _load_config()
 	mods.clear()
+	discovered.clear()
 	_icons.clear()
 	for root in MOD_ROOTS:
 		_scan_root(root)
+	# 按配置顺序排序，再按名字；禁用项过滤到 mods 之外
+	var order: Array = _config.get("order", [])
+	var disabled: Array = _config.get("disabled", [])
+	discovered.sort_custom(func(a, b):
+		var ia := order.find(str(a["id"]))
+		var ib := order.find(str(b["id"]))
+		if ia < 0: ia = 9999
+		if ib < 0: ib = 9999
+		if ia == ib:
+			return str(a["name"]) < str(b["name"])
+		return ia < ib)
+	mods.clear()
+	for mod in discovered:
+		if disabled.has(str(mod["id"])):
+			continue
+		mods.append(mod)
 	if mods.is_empty():
-		print("[ModLoader] 未发现 Mod")
+		print("[ModLoader] 未发现启用的 Mod（发现 %d 个）" % discovered.size())
 	else:
 		var names: Array[String] = []
 		for mod in mods:
 			names.append("%s(%s)" % [str(mod["id"]), "user" if str(mod["root"]).begins_with("user://") else "res"])
 		print("[ModLoader] 已加载 %d 个 Mod：%s" % [mods.size(), ", ".join(names)])
+
+
+func set_enabled(mod_id: String, enabled: bool) -> void:
+	var disabled: Array = _config.get("disabled", [])
+	disabled.erase(mod_id)
+	if not enabled:
+		disabled.append(mod_id)
+	_config["disabled"] = disabled
+	_save_config()
+	scan()
+
+
+func is_enabled(mod_id: String) -> bool:
+	for mod in mods:
+		if str(mod["id"]) == mod_id:
+			return true
+	return false
+
+
+func move(mod_id: String, delta: int) -> void:
+	var ids: Array = []
+	for mod in discovered:
+		ids.append(str(mod["id"]))
+	var index := ids.find(mod_id)
+	if index < 0:
+		return
+	var target := clampi(index + delta, 0, ids.size() - 1)
+	if target == index:
+		return
+	ids.remove_at(index)
+	ids.insert(target, mod_id)
+	_config["order"] = ids
+	_save_config()
+	scan()
+
+
+func open_mods_folder() -> void:
+	var dir := OS.get_user_data_dir() + "/mods"
+	DirAccess.make_dir_recursive_absolute(dir)
+	OS.shell_open(dir)
+
+
+func _load_config() -> Dictionary:
+	if not FileAccess.file_exists(CONFIG_PATH):
+		return {"order": [], "disabled": []}
+	var file := FileAccess.open(CONFIG_PATH, FileAccess.READ)
+	if file == null:
+		return {"order": [], "disabled": []}
+	var parsed = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {"order": [], "disabled": []}
+	var out := {"order": [], "disabled": []}
+	var order = parsed.get("order", [])
+	var disabled = parsed.get("disabled", [])
+	if order is Array:
+		for id in order:
+			out["order"].append(str(id))
+	if disabled is Array:
+		for id in disabled:
+			out["disabled"].append(str(id))
+	return out
+
+
+func _save_config() -> void:
+	var file := FileAccess.open(CONFIG_PATH, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify(_config, "  "))
 
 
 func _scan_root(root: String) -> void:
@@ -52,11 +141,11 @@ func _scan_root(root: String) -> void:
 		if mod_id == "":
 			push_warning("ModLoader: 缺少 id " + manifest_path)
 			continue
-		for existing in mods:
+		for existing in discovered:
 			if str(existing["id"]) == mod_id:
 				push_warning("ModLoader: Mod id 重复，跳过 " + mod_id)
 				continue
-		mods.append({
+		discovered.append({
 			"id": mod_id,
 			"name": str(data.get("name", mod_id)),
 			"version": str(data.get("version", "")),
