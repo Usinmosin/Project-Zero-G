@@ -1,5 +1,16 @@
 # 设计方案：人体改造 · CDDA 式 CBM（研究稿）
 
+> **2026-11-29 已拍板**：`1A` 基地充电、`2A+B` 保留失败率/术后虚弱并加麻醉剂消耗、`3A` `V` 列表 + 数字键（暂用，后期可能改）、`4` **不按身体部位占位**——所有 CBM 共用一个无限插槽，按 `max_install` 决定重复安装（储电类可无限，主动技能类只能 1 件）、`5A` 先做 P1。
+>
+> **P1 已落地**：
+> - 数据：`BodyModifierData` 新增 `is_bionic / max_install / power_capacity_kj / passive_drain_w / spread_multiplier / recoil_multiplier / move_speed_multiplier / melee_damage_multiplier / active_* / install_anesthetic`。
+> - `BionicService`：容量（基础 50 kJ + 储电 CBM）、安装上限、主动列表、充电费用。
+> - 物品：`cbm_subdermal_plating`（减伤 8%）、`cbm_joint_servo`（移速 +8%）、`cbm_targeting`（散布 ×0.88、后坐 ×0.90、常开 5W）、`cbm_blood_filter`（流血/中毒抗性 50%）、`cbm_power_storage`（+100 kJ，可重复装）、`cbm_adrenaline`（主动：8 秒无限体力 + 近战 ×1.2，耗 20 kJ / 冷却 60 秒 / 术后虚弱 6 秒）、`anesthetic`（麻醉剂）。
+> - 医疗终端：显示电力条与「充满（¥）」按钮；安装检查上限、消耗本体 + 麻醉剂 + 材料、失败率/术后虚弱；卸下退一个本体。
+> - 局内：`PlayerBionics` 节点负责电力、被动系数（移速/散布/后坐/近战）、主动技能输入（`V` 激活第一个、`1~9` 按热键）、HUD 电力显示；玩家速度、体力（肾上腺素无限）、武器散布/后坐/近战都已接入。
+> - 测试：`bionic_runner` 21 项；全量 61 套件 / 1454 项。
+>
+> **P1 未做**：指尖激光/隐身/冲击波/单分子刃/EMP（P2/P3）、旧 4 件改造迁移、夜视。
 > 2026-11-29。现状只有 4 件「身体改造」物品（生命加成/受伤倍率/机械肢体），玩法薄；目标是把它们改成 CDDA 的 **CBM（Bionic Module，仿生模块）**：有安装位置、有电力、有被动/主动技能、有代价。
 
 ---

@@ -152,6 +152,7 @@ func _serialize_profile(p: Profile) -> Dictionary:
 		"equipment": _serialize_equipment(p.equipment),
 		"skills": p.skills.duplicate(true),
 		"body_modifications": p.body_modifications.duplicate(),
+		"bionic_power_kj": p.bionic_power_kj,
 		"blacked_parts": p.blacked_parts.duplicate(),
 		"known_recipes": p.known_recipes.duplicate(),
 		"workbench_tools": p.workbench_tools.duplicate(true),
@@ -265,6 +266,7 @@ func _deserialize_profile(d: Dictionary) -> Profile:
 	for id in d.get("body_modifications", []):
 		body_mods.append(str(id))
 	p.body_modifications = body_mods
+	p.bionic_power_kj = float(d.get("bionic_power_kj", 50.0))
 
 	var blacked: Array[String] = []
 	for id in d.get("blacked_parts", []):

@@ -55,6 +55,7 @@ var _regen_wait: float = 0.0
 var _sprint_exp_timer: float = 0.0
 var _endurance_exp_pool: float = 0.0
 var _stamina_initialized: bool = false
+var _bionics: PlayerBionics = null
 
 # 互动检测：在准星前方用球形查询收集所有可互动物体（尸体/掉落物叠在一起时也能选）
 @export var interact_range: float = 3.6
@@ -108,8 +109,20 @@ func _ready() -> void:
 
 	health_changed.emit(_health, health_component.max_health if health_component != null else max_health)
 
+	_bionics = PlayerBionics.new()
+	_bionics.name = "PlayerBionics"
+	add_child(_bionics)
+	_bionics.setup(self)
+
 
 # 局内安装/卸下身体改造后，重新应用 modifier
+func get_bionics() -> PlayerBionics:
+	return _bionics
+
+
+func bionic_modifier(kind: String) -> float:
+	return _bionics.modifier(kind) if _bionics != null else 1.0
+
 func refresh_body_modifications() -> void:
 	if health_component == null:
 		return
@@ -120,6 +133,8 @@ func refresh_body_modifications() -> void:
 			if mod != null:
 				mods.append(mod)
 	health_component.apply_body_modifiers(mods)
+	if _bionics != null:
+		_bionics.reload_from_profile()
 	_health = health_component.current_health
 
 	mouse_sensitivity = Settings.get_mouse_sensitivity()
@@ -366,7 +381,7 @@ func _physics_process(delta: float) -> void:
 		sprint_changed.emit(sprinting)
 
 	var speed := move_speed * float(limb["move_speed"]) * _encumbrance_speed_multiplier() * _overweight_speed_multiplier()
-	speed *= get_move_speed_multiplier()
+	speed *= get_move_speed_multiplier() * (_bionics.move_multiplier() if _bionics != null else 1.0)
 
 	var horizontal_velocity := Vector3(velocity.x, 0, velocity.z)
 	if direction:
@@ -695,6 +710,10 @@ func _update_stamina(delta: float) -> void:
 		_init_stamina()
 	var maximum := get_stamina_max()
 	_stamina = minf(_stamina, maximum)
+	if _bionics != null and _bionics.infinite_stamina():
+		_stamina = maximum
+		stamina_changed.emit(_stamina, maximum)
+		return
 
 	if _sprinting:
 		# 只有在地面才真正消耗体力；跳起来保持冲刺状态但不扣（落地继续跑）

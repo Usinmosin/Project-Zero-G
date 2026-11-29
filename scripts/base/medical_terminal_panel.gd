@@ -127,7 +127,8 @@ func _refresh() -> void:
 		_status.text = ""
 	var med_level := _skill_level("medical")
 	_content.add_child(_label("医疗等级：%d" % med_level, 16, Color(0.55, 0.85, 0.8)))
-	_content.add_child(_label("安装会消耗器官/变异本身与需求物品；卸下会退回仓库。", 13, Color(1, 1, 1, 0.55)))
+	_content.add_child(_label("安装会消耗本体、麻醉剂与需求物品；卸下会退回仓库。", 13, Color(1, 1, 1, 0.55)))
+	_build_power_section()
 	_refresh_tool_section()
 	if _current_tool() == "":
 		_content.add_child(_label("未安装医疗工具，无法进行器官改造。", 13, Color(1, 0.5, 0.4)))
@@ -254,13 +255,47 @@ func _all_stacks() -> Array:
 	return out
 
 
+func _build_power_section() -> void:
+	if GameState.profile == null:
+		return
+	var power := BionicService.power_kj(GameState.profile)
+	var capacity := BionicService.capacity_kj(GameState.profile)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	row.add_child(_label("仿生电力：%.0f / %.0f kJ" % [power, capacity], 15, Color(0.55, 0.85, 0.95)))
+	var missing := capacity - power
+	var charge := Button.new()
+	charge.text = "充满（¥%d）" % BionicService.charge_cost(GameState.profile)
+	charge.disabled = missing <= 0.01 or GameState.profile.currency < BionicService.charge_cost(GameState.profile)
+	charge.pressed.connect(_charge_bionics)
+	row.add_child(charge)
+	_content.add_child(row)
+
+
+func _charge_bionics() -> void:
+	if GameState.profile == null:
+		return
+	var cost := BionicService.charge_cost(GameState.profile)
+	if cost > GameState.profile.currency:
+		_status.text = "资金不足，无法充电。"
+		return
+	GameState.profile.currency -= cost
+	BionicService.set_power_kj(GameState.profile, BionicService.capacity_kj(GameState.profile))
+	_after_change()
+	_refresh()
+	_status.text = "已充满仿生电力（花费 ¥%d）。" % cost
+
 func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 	var installed := _is_installed(mod.id)
 	var skill_ok := med_level >= mod.required_skill_level
 	var tool_ok := _current_tool() != ""
 	var feature_locked := mod.replace_limb and not GameFeatures.DISABILITY_ENABLED
 	var organ_count := _count_item(mod.id)
+	var install_count := BionicService.installed_count(GameState.profile, mod.id)
+	var can_more := BionicService.can_install(GameState.profile, mod)
 	var ingredient_ok := true
+	if mod.is_bionic and mod.install_anesthetic and _count_item("anesthetic") < 1:
+		ingredient_ok = false
 	for ing in mod.required_items:
 		if ing == null or ing.item_id == "":
 			continue
@@ -307,6 +342,14 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 			"肢体替换：%s → %s" % [mod.part_id, "机械" if mod.limb_type == BodyModifierData.LimbType.MECHANICAL else "生物"],
 			12, Color(0.55, 0.85, 1.0)
 		))
+	if mod.is_bionic:
+		var limit_text := "∞" if mod.max_install < 0 else str(mod.max_install)
+		info.add_child(_label("已安装：%d / %s" % [install_count, limit_text], 12,
+			Color(0.55, 0.9, 0.65) if install_count > 0 else Color(0.7, 0.8, 0.9)))
+		if mod.install_anesthetic:
+			var have_anesthetic := _count_item("anesthetic")
+			info.add_child(_label("麻醉剂：%d / 1" % have_anesthetic, 12,
+				Color(0.7, 0.85, 0.9) if have_anesthetic >= 1 else Color(1, 0.5, 0.4)))
 	if mod.install_risk > 0.0:
 		info.add_child(_label("基础安装风险：%.0f%%（受难度影响）" % (mod.install_risk * 100.0), 12, Color(1, 0.7, 0.4)))
 
@@ -328,10 +371,7 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 	actions.custom_minimum_size = Vector2(120, 0)
 	row.add_child(actions)
 	var action := Button.new()
-	if installed:
-		action.text = "卸下"
-		action.pressed.connect(_uninstall.bind(mod))
-	else:
+	if can_more:
 		action.text = "安装"
 		action.disabled = not (skill_ok and organ_count >= 1 and ingredient_ok and tool_ok) or feature_locked
 		if feature_locked:
@@ -346,12 +386,19 @@ func _build_mod_card(mod: BodyModifierData, med_level: int) -> void:
 			action.tooltip_text = "缺少安装材料"
 		action.pressed.connect(_install.bind(mod))
 	actions.add_child(action)
-	if installed:
-		actions.add_child(_label("已安装", 12, Color(0.55, 0.9, 0.65)))
+	if install_count > 0:
+		var remove := Button.new()
+		remove.text = "卸下"
+		remove.pressed.connect(_uninstall.bind(mod))
+		actions.add_child(remove)
+		actions.add_child(_label("已安装 ×%d" % install_count, 12, Color(0.55, 0.9, 0.65)))
 
 
 func _install(mod: BodyModifierData) -> void:
-	if mod == null or _is_installed(mod.id):
+	if mod == null:
+		return
+	if not BionicService.can_install(GameState.profile, mod):
+		_status.text = "%s 已达安装上限。" % mod.display_name
 		return
 	if mod.replace_limb and not GameFeatures.DISABILITY_ENABLED:
 		_status.text = "残废/假肢系统尚未启用（占位）。"
@@ -370,6 +417,11 @@ func _install(mod: BodyModifierData) -> void:
 			_status.text = "缺少材料：%s。" % ing.item_id
 			return
 
+	if mod.is_bionic and mod.install_anesthetic:
+		if _count_item("anesthetic") < 1:
+			_status.text = "缺少麻醉剂，无法安装。"
+			return
+		_consume_item("anesthetic", 1)
 	_consume_item(mod.id, 1)
 	for ing in mod.required_items:
 		if ing != null and ing.item_id != "":
@@ -398,7 +450,7 @@ func _failure_chance(mod: BodyModifierData) -> float:
 func _uninstall(mod: BodyModifierData) -> void:
 	if mod == null:
 		return
-	GameState.profile.body_modifications.erase(mod.id)
+	GameState.profile.body_modifications.erase(mod.id)  # 只移除一个实例
 	TurnService.remove_effects_by_source(mod.id)
 	var stack := ItemStack.new()
 	stack.item = mod

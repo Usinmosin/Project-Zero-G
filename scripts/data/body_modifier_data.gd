@@ -29,6 +29,21 @@ enum LimbType {
 @export var install_risk: float = 0.0        # 基础安装失败率（受难度倍率影响）
 @export var status_resistance: Dictionary = {} # {"bleed": 0.5, "burn": 0.2, ...}
 
+@export_group("仿生模块（CBM）")
+@export var is_bionic: bool = false
+@export var max_install: int = 1              # 可安装次数；-1 = 无限（储电类）
+@export var power_capacity_kj: float = 0.0    # 电力储存类：+容量
+@export var passive_drain_w: float = 0.0      # 常开耗电（W）
+@export var spread_multiplier: float = 1.0    # 目标锁定
+@export var recoil_multiplier: float = 1.0
+@export var move_speed_multiplier: float = 1.0 # 关节伺服
+@export var melee_damage_multiplier: float = 1.0
+@export var active_ability_id: String = ""    # 主动技能 id（adrenaline / ...）
+@export var active_power_cost_kj: float = 0.0
+@export var active_cooldown_s: float = 0.0
+@export var active_duration_s: float = 0.0
+@export var active_hotkey: int = 0            # 1~9，V 列表里用
+@export var install_anesthetic: bool = true   # 安装要消耗 1 份麻醉剂
 @export_group("肢体替换")
 @export var replace_limb: bool = false       # true：把 part_id 替换成义体/移植肢体
 @export var limb_type: LimbType = LimbType.BIOLOGICAL
@@ -79,6 +94,21 @@ func effect_text() -> String:
 		lines.append("安装风险 %.0f%%" % (install_risk * 100.0))
 	if post_op_turns > 0:
 		lines.append("术后虚弱 %d 回合" % post_op_turns)
+	if is_bionic:
+		if power_capacity_kj > 0.0:
+			lines.append("电力容量 +%.0f kJ" % power_capacity_kj)
+		if passive_drain_w > 0.0:
+			lines.append("常开耗电 %.0f W" % passive_drain_w)
+		if not is_equal_approx(spread_multiplier, 1.0):
+			lines.append("散布 ×%.2f" % spread_multiplier)
+		if not is_equal_approx(recoil_multiplier, 1.0):
+			lines.append("后坐 ×%.2f" % recoil_multiplier)
+		if not is_equal_approx(move_speed_multiplier, 1.0):
+			lines.append("移速 ×%.2f" % move_speed_multiplier)
+		if not is_equal_approx(melee_damage_multiplier, 1.0):
+			lines.append("近战 ×%.2f" % melee_damage_multiplier)
+		if active_ability_id != "":
+			lines.append("主动：%s（%.0f kJ / 冷却 %.0fs / 持续 %.0fs）" % [active_ability_id, active_power_cost_kj, active_cooldown_s, active_duration_s])
 	if lines.is_empty():
 		lines.append("无直接生命修正")
 	return " · ".join(lines)

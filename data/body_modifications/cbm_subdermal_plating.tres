@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BodyModifierData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/battery.png" id="icon"]
+
+[resource]
+script = ExtResource("1_mod")
+icon = ExtResource("icon")
+category = 2
+is_bionic = true
+part_id = ""
+id = "cbm_subdermal_plating"
+display_name = "皮下合金板"
+description = "真皮层下植入合金网，全身减伤 8%，胸部生命 +10。"
+health_bonus = 10.0
+damage_multiplier = 0.92
+install_risk = 0.15
+required_skill_id = "medical"
+required_skill_level = 2
+volume = 0.8
+weight = 0.6
+base_value = 1200
+item_type = 7
+max_stack = 1

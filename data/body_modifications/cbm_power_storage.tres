@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BodyModifierData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/battery.png" id="icon"]
+
+[resource]
+script = ExtResource("1_mod")
+icon = ExtResource("icon")
+category = 2
+is_bionic = true
+part_id = ""
+id = "cbm_power_storage"
+display_name = "电力储存单元"
+description = "仿生电池组：电力容量 +100 kJ，可重复安装。"
+max_install = -1
+power_capacity_kj = 100.0
+install_risk = 0.1
+required_skill_id = "medical"
+required_skill_level = 2
+volume = 0.6
+weight = 0.4
+base_value = 900
+item_type = 7
+max_stack = 1

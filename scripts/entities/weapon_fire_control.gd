@@ -89,7 +89,7 @@ func melee_attack() -> void:
 	_c._fire_cooldown = maxf(_ctx.data.fire_rate / maxf(melee_speed, 0.05), 0.1)
 	award_weapon_tag_exp()
 
-	var damage: float = _ctx.data.melee_damage * float(mods.get("melee_damage", 1.0))
+	var damage: float = _ctx.data.melee_damage * float(mods.get("melee_damage", 1.0)) * _bionic_mult("melee")
 
 	var origin: Vector3 = _ctx.camera.global_position if _ctx.camera != null else player.global_position + Vector3.UP * 1.5
 	var forward: Vector3 = -_ctx.camera.global_transform.basis.z if _ctx.camera != null else -player.global_transform.basis.z
@@ -130,12 +130,19 @@ func melee_attack() -> void:
 	EventBus.noise_emitted.emit(noise_origin, 8.0, "melee")
 
 
+func _bionic_mult(kind: String) -> float:
+	if _ctx == null or _ctx.owner_body == null:
+		return 1.0
+	if _ctx.owner_body.has_method("bionic_modifier"):
+		return float(_ctx.owner_body.bionic_modifier(kind))
+	return 1.0
+
 func apply_recoil() -> void:
 	if _c == null or _ctx == null or _ctx.data == null:
 		return
 	var limb: Dictionary = _ctx.limb_penalties()
 	var mods := _skill_mods()
-	var recoil_mult := float(mods.get("recoil", 1.0))
+	var recoil_mult := float(mods.get("recoil", 1.0)) * _bionic_mult("recoil")
 	if _ctx.recoil != null and _ctx.recoil.has_method("apply_recoil_stats"):
 		var r := AttachmentService.get_effective_recoil(_ctx.data, _ctx.state)
 		var ergo := AttachmentService.get_effective_ergonomics(_ctx.data, _ctx.state)
@@ -183,7 +190,7 @@ func spawn_projectile() -> void:
 	spread_mult *= float(_skill_mods().get("spread", 1.0))
 	if _ctx.aiming:
 		spread_mult *= clampf(_ctx.data.aim_spread_multiplier, 0.0, 2.0)
-	var durability_spread: float = AttachmentService.barrel_spread_multiplier(_ctx.data, _ctx.state) * WeaponTierService.spread_mult(_ctx.state.tier)
+	var durability_spread: float = AttachmentService.barrel_spread_multiplier(_ctx.data, _ctx.state) * WeaponTierService.spread_mult(_ctx.state.tier) * _bionic_mult("spread")
 	var base_spread: float = AttachmentService.get_effective_spread(_ctx.data, _ctx.state)
 	var pellets: int = maxi(int(stats.get("pellets", 1)), 1)
 	for i in range(pellets):

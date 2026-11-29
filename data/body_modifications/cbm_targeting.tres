@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="BodyModifierData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/optic_lens.png" id="icon"]
+
+[resource]
+script = ExtResource("1_mod")
+icon = ExtResource("icon")
+category = 2
+is_bionic = true
+part_id = ""
+id = "cbm_targeting"
+display_name = "目标锁定系统"
+description = "眼-手协同处理器：散布 −12%，后坐 −10%，常开耗电 5W。"
+spread_multiplier = 0.88
+recoil_multiplier = 0.90
+passive_drain_w = 5.0
+install_risk = 0.20
+required_skill_id = "medical"
+required_skill_level = 3
+volume = 0.8
+weight = 0.6
+base_value = 1600
+item_type = 7
+max_stack = 1

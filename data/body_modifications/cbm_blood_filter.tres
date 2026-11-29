@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BodyModifierData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/body_modifier_data.gd" id="1_mod"]
+[ext_resource type="Texture2D" path="res://sprites/items/generated/medical_supplies.png" id="icon"]
+
+[resource]
+script = ExtResource("1_mod")
+icon = ExtResource("icon")
+category = 2
+is_bionic = true
+part_id = ""
+id = "cbm_blood_filter"
+display_name = "血液过滤"
+description = "血液透析滤芯：流血/中毒抗性 50%，胸部生命 +5。"
+health_bonus = 5.0
+status_resistance = {
+"bleed": 0.5,
+"poison": 0.5
+}
+install_risk = 0.18
+required_skill_id = "medical"
+required_skill_level = 3
+volume = 0.8
+weight = 0.6
+base_value = 1400
+item_type = 7
+max_stack = 1

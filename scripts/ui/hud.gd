@@ -48,6 +48,7 @@ var _reload_seg1: ProgressBar = null
 var _reload_seg2: ProgressBar = null
 var _reload_label: Label = null
 var _stamina_bar: ProgressBar = null
+var _bionic_label: Label = null
 var _stamina_label: Label = null
 var _stamina_fill: StyleBoxFlat = null
 var _skill_toast: PanelContainer = null
@@ -100,6 +101,7 @@ func _ready() -> void:
 	_build_fire_mode_label()
 	_build_reload_ui()
 	_build_stamina_ui()
+	_build_bionic_ui()
 	_build_skill_toast_ui()
 	_style_ui()
 	_build_timer_plate()
@@ -685,7 +687,34 @@ func _on_hud_display_changed() -> void:
 
 
 # ==================== 每帧：Raid 倒计时 / 撤离进度 ====================
+func _build_bionic_ui() -> void:
+	_bionic_label = Label.new()
+	_bionic_label.add_theme_font_size_override("font_size", 13)
+	_bionic_label.modulate = Color(0.55, 0.9, 0.95)
+	_bionic_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_bionic_label.position = Vector2(-300, 150)
+	_bionic_label.z_index = 20
+	add_child(_bionic_label)
+
+
+func _update_bionic_ui() -> void:
+	if _bionic_label == null:
+		return
+	var player := get_tree().get_first_node_in_group("player")
+	if player == null or not player.has_method("get_bionics"):
+		_bionic_label.text = ""
+		return
+	var bionics = player.get_bionics()
+	if bionics == null:
+		_bionic_label.text = ""
+		return
+	var text := "仿生电力 %.0f / %.0f kJ" % [bionics.power(), bionics.capacity()]
+	if bionics.infinite_stamina():
+		text += " · 肾上腺素"
+	_bionic_label.text = text
+
 func _process(_delta: float) -> void:
+	_update_bionic_ui()
 	_status_timer += _delta
 	if _status_timer >= 0.2:
 		_status_timer = 0.0

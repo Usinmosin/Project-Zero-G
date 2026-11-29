@@ -13,6 +13,7 @@ const VERSION := 6
 @export var equipment: Dictionary = {}       # 槽位 id -> ItemStack（服装/头盔/防弹衣/弹挂）
 @export var skills: Dictionary = {}          # {"shooting": {"level": 1, "exp": 0}}
 @export var body_modifications: Array[String] = []  # 已安装身体变异/器官改造 id
+@export var bionic_power_kj: float = 50.0          # 仿生电力（kJ），基地充电
 @export var blacked_parts: Array[String] = []       # 残废占位：持久化黑肢；默认不启用
 @export var known_recipes: Array[String] = []       # 已学会的制造配方 id
 @export var workbench_tools: Dictionary = {}        # {"crafting": tool_id, "gunsmithing": tool_id}
