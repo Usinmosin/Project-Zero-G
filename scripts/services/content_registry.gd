@@ -536,6 +536,10 @@ func _logical_resource_name(fname: String) -> String:
 
 func _register_path(full_path: String, p_namespace: String) -> void:
 	var res := load(full_path)
+	if res == null:
+		if p_namespace != CORE_NAMESPACE:
+			push_warning("ContentRegistry: Mod 资源加载失败 %s" % full_path)
+		return
 	if res is ItemData:
 		# Mod 物品没有自带图标时，用 mod.json 里声明的包图标（支持 user:// 外部图片）
 		if p_namespace != CORE_NAMESPACE and res.icon == null:

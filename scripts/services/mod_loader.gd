@@ -187,10 +187,14 @@ func _scan_root(root: String) -> void:
 		if mod_id == "":
 			push_warning("ModLoader: 缺少 id " + manifest_path)
 			continue
+		var duplicate := false
 		for existing in discovered:
 			if str(existing["id"]) == mod_id:
-				push_warning("ModLoader: Mod id 重复，跳过 " + mod_id)
-				continue
+				duplicate = true
+				break
+		if duplicate:
+			push_warning("ModLoader: Mod id 重复，跳过 " + mod_id)
+			continue
 		discovered.append({
 			"id": mod_id,
 			"name": str(data.get("name", mod_id)),
