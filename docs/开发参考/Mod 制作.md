@@ -78,6 +78,49 @@ mods/wasteland_pack/
 - 图标来自 OpenGameArt **CC0 Firearm Icons**（作者 AntumDeluge，原始来源 turacept，CC0）。
 - 外部安装验证：复制到 `%APPDATA%\Godot\app_userdata\Project- Zero-G\mods\wasteland_ext\`，改 `id` 为 `wasteland_ext`，启动后日志出现 `已加载 2 个 Mod：wasteland_pack(res), wasteland_ext(user)`，物品数 +1。
 
+## 9. Mod 脚本（P1）
+
+`mod.json` 增加 `"script": "mod.gd"`；脚本必须 `extends ModScript`，实现：
+
+```gdscript
+extends ModScript
+
+func on_setup(ctx: ModContext) -> void:
+    var pistol := ctx.get_item("wasteland_pistol") as WeaponData
+    if pistol != null:
+        pistol.description += "（已改）"
+
+    var mag := AttachmentData.new()
+    mag.id = "wasteland_mag"
+    mag.display_name = "废土扩容弹匣"
+    mag.slot_id = "magazine"
+    mag.tags = ["mag_adapter"]
+    mag.series = &"wasteland"
+    mag.magazine_ammo_bonus = 8
+    mag.icon = ctx.icon()
+    ctx.register_item(mag)
+```
+
+`ModContext` 只暴露：
+
+| 方法 | 作用 |
+|---|---|
+| `register_item(item)` | 以当前 Mod 命名空间注册物品 |
+| `get_item(id)` | 查当前 Mod 或完整 id |
+| `register_content(kind, res, base_id)` | 注册敌人/地图/NPC/掉落/技能等 |
+| `icon()` | 包图标（`mod.json` 的 `icon`） |
+| `log(msg)` | 带 `[Mod:id]` 前缀的日志 |
+
+执行时机：所有 Mod 数据扫描完成后、`ContentRegistry` 打印统计前。脚本可以改已注册数据、动态造物品。
+
+**异常隔离**：
+
+- 脚本 parse error / 不是 `ModScript` → `load`/`can_instantiate` 检查失败，标记 `failed` 并跳过，不影响其它 Mod。
+- 运行期错误只会中断该脚本的这次 `on_setup`；循环继续，其它 Mod 正常。
+- Mod 面板显示「脚本：正常 / 脚本异常：原因」。
+- **没有沙箱**：脚本可执行任意 GDScript，只安装信任的 Mod。
+
+示例包 `wasteland_pack/mod.gd` 会改武器描述并动态注册「废土扩容弹匣」。
 ## 8. 游戏内 Mod 管理
 
 主菜单「Mod 管理」按钮（`ModPanel`）：

@@ -74,6 +74,7 @@ func _ready() -> void:
 	_scan_content_dir(SKILL_DIR, "skills")
 	_scan_content_dir(BODY_MOD_DIR, "body_mods")
 	_scan_mods()
+	ModLoader.run_scripts()
 	print("[ContentRegistry] 物品 %d / 敌人 %d / 地图 %d / NPC %d / 掉落表 %d / 装备布局 %d / 技能 %d / 身体改造 %d" % [
 		_items.size(),
 		_content["enemies"].size(),

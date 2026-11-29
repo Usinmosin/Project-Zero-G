@@ -142,6 +142,11 @@ func _build_row(mod: Dictionary) -> Control:
 		Color(0.82, 0.92, 0.85) if enabled else Color(0.6, 0.65, 0.7)))
 	info.add_child(_label("%s · v%s · %s" % [mod_id, str(mod.get("version", "")), root], 11, Color(1, 1, 1, 0.5)))
 
+	var script_state := ModLoader.script_status(mod_id)
+	if script_state != "none":
+		var script_ok := script_state == "ok"
+		var script_text := "脚本：正常" if script_ok else "脚本异常：" + ModLoader.script_error(mod_id)
+		info.add_child(_label(script_text, 11, Color(0.55, 0.9, 0.65) if script_ok else Color(1, 0.45, 0.4)))
 	var enabled_label := _label("已启用" if enabled else "已禁用", 12,
 		Color(0.55, 0.9, 0.65) if enabled else Color(1, 0.6, 0.4))
 	row.add_child(enabled_label)

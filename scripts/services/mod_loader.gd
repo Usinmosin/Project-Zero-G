@@ -13,6 +13,8 @@ const CONFIG_PATH := "user://mods_config.json"
 var mods: Array[Dictionary] = []        # 启用中的包（按加载顺序）
 var discovered: Array[Dictionary] = []  # 全部发现到的包（含禁用）
 var _config: Dictionary = {"order": [], "disabled": []}
+var _script_state: Dictionary = {}   # mod_id -> {status, error}
+var _script_instances: Dictionary = {}
 var _icons: Dictionary = {}   # mod_id -> Texture2D
 
 
@@ -25,6 +27,8 @@ func scan() -> void:
 	mods.clear()
 	discovered.clear()
 	_icons.clear()
+	_script_state.clear()
+	_script_instances.clear()
 	for root in MOD_ROOTS:
 		_scan_root(root)
 	# 按配置顺序排序，再按名字；禁用项过滤到 mods 之外
@@ -51,6 +55,48 @@ func scan() -> void:
 			names.append("%s(%s)" % [str(mod["id"]), "user" if str(mod["root"]).begins_with("user://") else "res"])
 		print("[ModLoader] 已加载 %d 个 Mod：%s" % [mods.size(), ", ".join(names)])
 
+
+# ==================== Mod 脚本（受信任，无沙箱）====================
+# 在 ContentRegistry 扫描完所有 Mod 数据后调用；脚本可以注册额外内容或改数据。
+func run_scripts() -> void:
+	_script_state.clear()
+	_script_instances.clear()
+	for mod in mods:
+		var manifest: Dictionary = mod.get("manifest", {})
+		var script_rel := str(manifest.get("script", ""))
+		if script_rel == "":
+			continue
+		_run_script(mod, script_rel)
+
+
+func _run_script(mod: Dictionary, script_rel: String) -> void:
+	var mod_id := str(mod.get("id", ""))
+	var path := str(mod.get("root", "")) + script_rel
+	var script = load(path)
+	if script == null or not (script is GDScript) or not script.can_instantiate():
+		_script_state[mod_id] = {"status": "failed", "error": "脚本加载失败：" + path}
+		push_warning("ModLoader: %s 脚本加载失败 %s" % [mod_id, path])
+		return
+	var instance = script.new()
+	if instance == null or not (instance is ModScript):
+		_script_state[mod_id] = {"status": "failed", "error": "脚本必须 extends ModScript"}
+		push_warning("ModLoader: %s 的 mod.gd 必须 extends ModScript" % mod_id)
+		return
+	var ctx := ModContext.new(mod_id, str(mod.get("root", "")), mod.get("manifest", {}))
+	_script_state[mod_id] = {"status": "ok", "error": ""}
+	_script_instances[mod_id] = instance
+	if instance.has_method("on_setup"):
+		# 单个脚本的运行时错误只会中断它自己的这次调用；循环继续，其它 Mod 不受影响。
+		instance.call("on_setup", ctx)
+	print("[ModLoader] Mod 脚本已执行：%s（%s）" % [mod_id, script_rel])
+
+
+func script_status(mod_id: String) -> String:
+	return str(_script_state.get(mod_id, {}).get("status", "none"))
+
+
+func script_error(mod_id: String) -> String:
+	return str(_script_state.get(mod_id, {}).get("error", ""))
 
 func set_enabled(mod_id: String, enabled: bool) -> void:
 	var disabled: Array = _config.get("disabled", [])
