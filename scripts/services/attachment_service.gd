@@ -373,6 +373,14 @@ static func _stats(data: WeaponData, state: WeaponState) -> Dictionary:
 		for tag in att.granted_tags:
 			if tag != "" and not tags.has(tag):
 				tags.append(tag)
+	# 配件可以替换类别标签：移除优先（多个配件冲突时也保持移除）
+	var removed_tags: Array[String] = []
+	for att in installed:
+		for tag in att.removed_tags:
+			if tag != "" and not removed_tags.has(tag):
+				removed_tags.append(tag)
+	for tag in removed_tags:
+		tags.erase(tag)
 
 	var ergonomics := data.ergonomics if data != null else 50.0
 	var spread := data.spread_angle if data != null else 0.0

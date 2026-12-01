@@ -41,6 +41,7 @@ display_name = "4 倍瞄准镜"
 description = "高倍镜：开镜时视野拉到 4 倍左右，但人机功效下降、镜体较重。"
 slot_id = "optic"
 tags = Array[String](["scope"])
+granted_tags = Array[String](["sniper_rifle"])
 aim_fov_override = 28.0
 ergonomics_delta = -6.0
 recoil_pitch_mult = 0.95

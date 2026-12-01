@@ -190,6 +190,11 @@ func _show_attachment(att: AttachmentData) -> void:
 		for tag in att.granted_tags:
 			names.append(_tag_display_name(tag))
 		_add_stat("附加标签", "、".join(names))
+	if not att.removed_tags.is_empty():
+		var gone: PackedStringArray = PackedStringArray()
+		for tag in att.removed_tags:
+			gone.append(_tag_display_name(tag))
+		_add_stat("移除标签", "、".join(gone))
 	if not is_zero_approx(att.ergonomics_delta):
 		_add_stat("人机功效", "%+.0f" % att.ergonomics_delta)
 	if not is_equal_approx(att.recoil_pitch_mult, 1.0):

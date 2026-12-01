@@ -54,6 +54,7 @@ display_name = "4 倍镜 T3"
 description = "由 4 倍镜 升级而来。"
 slot_id = "optic"
 tags = Array[String](["scope"])
+granted_tags = Array[String](["sniper_rifle"])
 part_kind = 0
 part_max_durability = 0
 part_wear_mult = 1.0
